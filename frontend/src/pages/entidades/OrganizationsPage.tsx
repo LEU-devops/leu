@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
-import Loading from '../components/Loading'
-import OrganizationLogo from '../components/OrganizationLogo'
-import { organizationBackground } from '../utils/gradient'
-import { getOrganizations } from '../services/competition'
-import type { OrganizationHierarchy } from '../types/organizations'
+import Loading from '../../components/Loading'
+import OrganizationLogo from '../../components/OrganizationLogo'
+import { organizationBackground } from '../../utils/gradient'
+import { getOrganizations } from '../../services/competition'
+import type { OrganizationHierarchy } from '../../types/organizations'
 
 function sortOrganizations(input: OrganizationHierarchy[]): OrganizationHierarchy[] {
     return [...input].sort((a, b) => {

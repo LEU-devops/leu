@@ -1,23 +1,42 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import AppLayout from './layouts/AppLayout'
-import LoginPage from './pages/LoginPage'
-import RegisterPage from './pages/RegisterPage'
+import CopaLayout from './layouts/CopaLayout'
 import HomePage from './pages/HomePage'
-import BracketsPage from './pages/BracketsPage'
-import SchedulePage from './pages/SchedulePage'
-import AdminPage from './pages/AdminPage'
-import ChampionsPage from './pages/ChampionsPage'
-import StandingsPage from './pages/StandingsPage'
-import EventsPage from './pages/EventsPage'
-import OrganizationsPage from './pages/OrganizationsPage'
-import OrganizationDetailPage from './pages/OrganizationDetailPage'
-import OrganizationMembersPage from './pages/OrganizationMembersPage'
-import OrganizationIdentityPage from './pages/OrganizationIdentityPage'
-import OrganizationSportsPage from './pages/OrganizationSportsPage'
-import SportsTeamPage from './pages/SportsTeamPage'
-import OrganizationCopasPage from './pages/OrganizationCopasPage'
-import PublicProfilePage from './pages/PublicProfilePage'
-import ProfilePage from './pages/ProfilePage'
+import LoginPage from './pages/auth/LoginPage'
+import RegisterPage from './pages/auth/RegisterPage'
+import BracketsPage from './pages/copa/BracketsPage'
+import ChampionsPage from './pages/copa/ChampionsPage'
+import EventsPage from './pages/copa/EventsPage'
+import ManagePage from './pages/copa/ManagePage'
+import SchedulePage from './pages/copa/SchedulePage'
+import StandingsPage from './pages/copa/StandingsPage'
+import OrganizationCopasPage from './pages/entidades/OrganizationCopasPage'
+import OrganizationDetailPage from './pages/entidades/OrganizationDetailPage'
+import OrganizationIdentityPage from './pages/entidades/OrganizationIdentityPage'
+import OrganizationMembersPage from './pages/entidades/OrganizationMembersPage'
+import OrganizationSportsPage from './pages/entidades/OrganizationSportsPage'
+import OrganizationsPage from './pages/entidades/OrganizationsPage'
+import SportsTeamPage from './pages/entidades/SportsTeamPage'
+import ProfilePage from './pages/perfil/ProfilePage'
+import PublicProfilePage from './pages/perfil/PublicProfilePage'
+
+/** Redirects to `to`, keeping the rest of the path (for `/*` routes) and the query, e.g. `?edicao=`. */
+function LegacyRedirect({ to }: { to: string }) {
+    const rest = useParams()['*']
+    const { search, hash } = useLocation()
+    return <Navigate to={`${to}${rest ? `/${rest}` : ''}${search}${hash}`} replace />
+}
+
+/** Old Copa paths, from before the Copa pages were grouped under `/copa`. */
+const legacyCopaPaths: [string, string][] = [
+    ['/tabela', '/copa/tabela'],
+    ['/chaveamentos', '/copa/chaveamentos'],
+    ['/atletismo', '/copa/atletismo'],
+    ['/natacao', '/copa/natacao'],
+    ['/pontuacao', '/copa/max-min'],
+    ['/campeoes', '/copa/campeoes'],
+    ['/admin', '/copa/gerenciar'],
+]
 
 export default function App() {
   return (
@@ -28,6 +47,18 @@ export default function App() {
 
       <Route element={<AppLayout />}>
         <Route path="/home" element={<HomePage />} />
+
+        <Route path="/copa" element={<CopaLayout />}>
+          <Route index element={<LegacyRedirect to="/copa/tabela" />} />
+          <Route path="tabela" element={<SchedulePage />} />
+          <Route path="chaveamentos/:code?" element={<BracketsPage />} />
+          <Route path="atletismo/:code?" element={<EventsPage type="atletismo" />} />
+          <Route path="natacao/:code?" element={<EventsPage type="natacao" />} />
+          <Route path="max-min" element={<StandingsPage />} />
+          <Route path="campeoes" element={<ChampionsPage />} />
+          <Route path="gerenciar" element={<ManagePage />} />
+        </Route>
+
         <Route path="/entidades" element={<OrganizationsPage />} />
         <Route path="/entidades/:id" element={<OrganizationDetailPage />} />
         <Route path="/entidades/:id/membros" element={<OrganizationMembersPage />} />
@@ -37,13 +68,10 @@ export default function App() {
         <Route path="/times/:id" element={<SportsTeamPage />} />
         <Route path="/pessoas/:email" element={<PublicProfilePage />} />
         <Route path="/perfil" element={<ProfilePage />} />
-        <Route path="/chaveamentos/:code?" element={<BracketsPage />} />
-        <Route path="/tabela" element={<SchedulePage />} />
-        <Route path="/pontuacao" element={<StandingsPage />} />
-        <Route path="/campeoes" element={<ChampionsPage />} />
-        <Route path="/atletismo/:code?" element={<EventsPage type="atletismo" />} />
-        <Route path="/natacao/:code?" element={<EventsPage type="natacao" />} />
-        <Route path="/admin" element={<AdminPage />} />
+
+        {legacyCopaPaths.map(([from, to]) => (
+          <Route key={from} path={`${from}/*`} element={<LegacyRedirect to={to} />} />
+        ))}
       </Route>
     </Routes>
   )

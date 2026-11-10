@@ -1,10 +1,10 @@
 import { type ChangeEvent, useEffect, useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getDisplayName, getLoggedUser, getMyProfile, type UserProfile, updateMyProfile, uploadMyProfilePhoto } from '../services/auth'
-import Loading from '../components/Loading'
-import ProfileBadges from '../components/badges/ProfileBadges'
-import { getPublicProfile } from '../services/sports'
-import type { PublicProfile } from '../types/sports'
+import { getDisplayName, getLoggedUser, getMyProfile, type UserProfile, updateMyProfile, uploadMyProfilePhoto } from '../../services/auth'
+import Loading from '../../components/Loading'
+import ProfileBadges from '../../components/badges/ProfileBadges'
+import { getPublicProfile } from '../../services/sports'
+import type { PublicProfile } from '../../types/sports'
 
 export default function ProfilePage() {
     const user = getLoggedUser()

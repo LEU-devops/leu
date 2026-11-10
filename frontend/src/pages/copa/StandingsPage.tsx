@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import Loading from '../components/Loading'
-import EditionSelect from '../components/EditionSelect'
-import { useEdition } from '../contexts/edition'
-import FinalResults from '../components/results/FinalResults'
-import StandingsTable from '../components/standings/StandingsTable'
-import SummaryCards from '../components/standings/SummaryCards'
-import { getToken } from '../services/auth'
-import { getEditionResults, getMatches, getStandings, setTeamScoring, type TeamScoringInput } from '../services/competition'
-import type { EditionResults, ScheduledMatch } from '../types/competition'
-import type { Standings } from '../types/standings'
+import Loading from '../../components/Loading'
+import { useEdition } from '../../contexts/edition'
+import FinalResults from '../../components/results/FinalResults'
+import StandingsTable from '../../components/standings/StandingsTable'
+import SummaryCards from '../../components/standings/SummaryCards'
+import { getToken } from '../../services/auth'
+import { getEditionResults, getMatches, getStandings, setTeamScoring, type TeamScoringInput } from '../../services/competition'
+import type { EditionResults, ScheduledMatch } from '../../types/competition'
+import type { Standings } from '../../types/standings'
 
 function errorMessage(error: unknown): string {
     const text = error instanceof Error ? error.message : ''
@@ -104,10 +103,7 @@ export default function StandingsPage() {
     return (
         <main className="flex-1 space-y-6 p-4 md:p-8">
             <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">Pontuação</p>
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Máx e Mín</h1>
-                <EditionSelect className="mt-3 w-56" />
-                <p className="mt-1 max-w-2xl text-sm text-zinc-400">
+                <p className="max-w-2xl text-sm text-zinc-400">
                     Pontos de cada time por modalidade. Enquanto a chave ou as provas não terminam, a célula mostra a faixa de pontos possível e a faixa de colocação.
                     {canEdit ? ' O bônus de torcida e a penalidade podem ser alterados direto na tabela.' : ''}
                 </p>

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import Loading from '../components/Loading'
-import ProfileBadges from '../components/badges/ProfileBadges'
-import Timeline from '../components/Timeline'
-import ProfileParticipations from '../components/participations/ProfileParticipations'
-import { UserAvatar } from '../components/UserSearch'
-import { getLoggedUser } from '../services/auth'
-import { getPublicProfile } from '../services/sports'
-import type { PublicProfile } from '../types/sports'
+import Loading from '../../components/Loading'
+import ProfileBadges from '../../components/badges/ProfileBadges'
+import Timeline from '../../components/Timeline'
+import ProfileParticipations from '../../components/participations/ProfileParticipations'
+import { UserAvatar } from '../../components/UserSearch'
+import { getLoggedUser } from '../../services/auth'
+import { getPublicProfile } from '../../services/sports'
+import type { PublicProfile } from '../../types/sports'
 
 /** Public profile of anyone: photo, names and badges. */
 export default function PublicProfilePage() {

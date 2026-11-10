@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { storeToken } from '../services/auth'
+import { storeToken } from '../../services/auth'
 
 type LoginResponse = {
     token: string

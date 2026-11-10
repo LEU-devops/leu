@@ -1,23 +1,17 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { EditionContext } from '../contexts/edition'
+import { useSearchParams } from 'react-router-dom'
+import { EDITION_PARAM, EditionContext } from '../contexts/edition'
 import { getEditions } from '../services/competition'
 import type { CopaEdition } from '../types/competition'
 
-const STORAGE_KEY = 'leu_copa_edition'
-
-function storedId(): number | null {
-    try {
-        const value = Number(localStorage.getItem(STORAGE_KEY))
-        return Number.isInteger(value) && value > 0 ? value : null
-    } catch {
-        return null
-    }
-}
-
-/** Loads the Copa editions and remembers which one the viewer is looking at (per browser). */
+/**
+ * Loads the Copa editions. The edition shown comes from `?edicao=<id>` so links can be shared;
+ * without it (or with an unknown id) the current edition is shown.
+ */
 export default function EditionProvider({ children }: { children: ReactNode }) {
     const [editions, setEditions] = useState<CopaEdition[]>([])
-    const [pickedId, setPickedId] = useState<number | null>(storedId)
+    const [searchParams, setSearchParams] = useSearchParams()
+    const pickedId = Number(searchParams.get(EDITION_PARAM))
 
     const reload = useCallback(async () => {
         setEditions(await getEditions())
@@ -28,13 +22,12 @@ export default function EditionProvider({ children }: { children: ReactNode }) {
     }, [])
 
     const setEditionId = useCallback((id: number) => {
-        setPickedId(id)
-        try {
-            localStorage.setItem(STORAGE_KEY, String(id))
-        } catch {
-            // Private mode: the choice just is not remembered.
-        }
-    }, [])
+        setSearchParams((params) => {
+            const next = new URLSearchParams(params)
+            next.set(EDITION_PARAM, String(id))
+            return next
+        })
+    }, [setSearchParams])
 
     const value = useMemo(() => ({
         editions,

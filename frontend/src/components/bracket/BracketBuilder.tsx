@@ -171,7 +171,7 @@ export default function BracketBuilder({ modality, teams, onCreated }: Props) {
                 </p>
             ) : null}
             {teams.length === 0 ? (
-                <p className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">Esta edição ainda não tem times. Adicione as entidades participantes em Admin → Times da edição.</p>
+                <p className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">Esta edição ainda não tem times. Adicione as entidades participantes em Copa → Gerenciar → Times da edição.</p>
             ) : null}
             {error ? <p className="rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</p> : null}
 

@@ -1,25 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { getDisplayName, getLoggedUser, getToken } from '../services/auth'
+import { getDisplayName, getLoggedUser } from '../services/auth'
 import { getOrganizations } from '../services/competition'
 import type { OrganizationHierarchy, OrganizationMember } from '../types/organizations'
 import type { SportsTeam } from '../types/sports'
 import { getSportsTeams } from '../services/sports'
 import EditionProvider from '../components/EditionProvider'
 
-const publicLinks = [
+/** Top-level areas; each area groups its own pages behind sub-tabs (see CopaLayout). */
+const links = [
     { to: '/home', label: 'Home' },
+    { to: '/copa', label: 'Copa' },
     { to: '/entidades', label: 'Entidades' },
-    { to: '/chaveamentos', label: 'Chaveamentos' },
-    { to: '/tabela', label: 'Tabela' },
-    { to: '/atletismo', label: 'Atletismo' },
-    { to: '/natacao', label: 'Natação' },
-    { to: '/pontuacao', label: 'Máx e Mín' },
-    { to: '/campeoes', label: 'Campeões' },
 ]
-
-/** Only offered when logged in; the admin routes themselves require the management permission. */
-const adminLinks = [{ to: '/admin', label: 'Admin' }]
 
 interface ManageOrganizationItem {
     id: number
@@ -75,7 +68,6 @@ export default function AppLayout() {
     const navigate = useNavigate()
     const location = useLocation()
 
-    const links = getToken() ? [...publicLinks, ...adminLinks] : publicLinks
     const user = getLoggedUser()
     const displayName = user ? getDisplayName(user) : null
     const profileButtonName = user?.nickname ?? null

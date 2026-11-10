@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useParams } from 'react-router-dom'
-import EditionSelect from '../components/EditionSelect'
-import { editionLabel, useEdition } from '../contexts/edition'
-import BracketBuilder from '../components/bracket/BracketBuilder'
-import BracketView from '../components/bracket/BracketView'
-import Loading from '../components/Loading'
-import { getBracket, getModalities, getTeams, getTimeSlots, getVenues } from '../services/competition'
-import { isEventsModality, type BracketMatch, type Modality, type Team, type TimeSlot, type Venue } from '../types/competition'
+import { editionLabel, useEdition, useEditionSearch } from '../../contexts/edition'
+import BracketBuilder from '../../components/bracket/BracketBuilder'
+import BracketView from '../../components/bracket/BracketView'
+import Loading from '../../components/Loading'
+import { getBracket, getModalities, getTeams, getTimeSlots, getVenues } from '../../services/competition'
+import { isEventsModality, type BracketMatch, type Modality, type Team, type TimeSlot, type Venue } from '../../types/competition'
 
 /** Mounted with a key per edition and modality, so every state below starts fresh when the modality changes. */
 function ModalityContent({ modality }: { modality: Modality }) {
@@ -15,6 +14,7 @@ function ModalityContent({ modality }: { modality: Modality }) {
     const [venues, setVenues] = useState<Venue[]>([])
     const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([])
     const [error, setError] = useState<string | null>(null)
+    const editionSearch = useEditionSearch()
 
     useEffect(() => {
         if (modality.type !== 'chaveamento') return
@@ -41,7 +41,7 @@ function ModalityContent({ modality }: { modality: Modality }) {
         return (
             <p className="text-sm text-zinc-400">
                 Esta modalidade é decidida por provas, não por chaveamento.{' '}
-                <Link to={`/${modality.type}/${modality.code}`} className="font-semibold text-red-400 hover:text-red-300">
+                <Link to={`/copa/${modality.type}/${modality.code}${editionSearch}`} className="font-semibold text-red-400 hover:text-red-300">
                     Ver as provas
                 </Link>
                 .
@@ -62,6 +62,7 @@ function ModalityContent({ modality }: { modality: Modality }) {
 export default function BracketsPage() {
     const { code } = useParams()
     const { edition } = useEdition()
+    const editionSearch = useEditionSearch()
     const [loaded, setLoaded] = useState<{ editionId: number, modalities: Modality[] } | null>(null)
     const [error, setError] = useState<string | null>(null)
 
@@ -85,19 +86,14 @@ export default function BracketsPage() {
     return (
         <div className="flex flex-1 flex-col md:flex-row">
             <aside className="shrink-0 border-b border-white/10 bg-black/65 backdrop-blur md:w-64 md:border-r md:border-b-0">
-                <div className="px-5 pt-5 pb-3">
-                    <h1 className="text-xl font-semibold tracking-tight text-zinc-50">Chaveamentos</h1>
-                    <EditionSelect className="mt-3" />
-                </div>
-
-                {error ? <p className="px-5 pb-4 text-sm text-red-300">{error}</p> : null}
+                {error ? <p className="px-5 py-4 text-sm text-red-300">{error}</p> : null}
                 {modalities === null && !error ? <div className="h-16"><Loading /></div> : null}
 
-                <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible">
+                <nav className="flex gap-1 overflow-x-auto p-3 md:flex-col md:overflow-visible">
                     {modalities?.map((modality) => (
                         <NavLink
                             key={modality.code}
-                            to={`/chaveamentos/${modality.code}`}
+                            to={`/copa/chaveamentos/${modality.code}${editionSearch}`}
                             className={({ isActive }) =>
                                 `flex shrink-0 items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
                                     isActive ? 'bg-red-950/50 text-zinc-50' : 'text-zinc-300 hover:bg-white/5'

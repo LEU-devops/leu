@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import Loading from '../components/Loading'
-import { getOrganizations } from '../services/competition'
-import { getOrganizationPermissions } from '../services/organizations'
-import { getSportsTeams } from '../services/sports'
-import type { SportsTeam } from '../types/sports'
-import OrganizationHeader from '../components/OrganizationHeader'
-import { organizationBackground } from '../utils/gradient'
-import type { OrganizationPermissions } from '../types/organizations'
-import type { OrganizationHierarchy, OrganizationMember } from '../types/organizations'
+import Loading from '../../components/Loading'
+import { getOrganizations } from '../../services/competition'
+import { getOrganizationPermissions } from '../../services/organizations'
+import { getSportsTeams } from '../../services/sports'
+import type { SportsTeam } from '../../types/sports'
+import OrganizationHeader from '../../components/OrganizationHeader'
+import { organizationBackground } from '../../utils/gradient'
+import type { OrganizationPermissions } from '../../types/organizations'
+import type { OrganizationHierarchy, OrganizationMember } from '../../types/organizations'
 
 function memberInitials(name: string): string {
     const parts = name.trim().split(/\s+/).filter(Boolean)

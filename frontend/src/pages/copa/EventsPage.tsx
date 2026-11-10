@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Navigate, NavLink, useParams } from 'react-router-dom'
-import EditionSelect from '../components/EditionSelect'
-import { editionLabel, useEdition } from '../contexts/edition'
-import EventCard from '../components/events/EventCard'
-import EventsStandingsTable from '../components/events/EventsStandingsTable'
-import NewEventForm from '../components/events/NewEventForm'
-import RegistrationsSection from '../components/events/RegistrationsSection'
-import Loading from '../components/Loading'
-import { getToken } from '../services/auth'
-import { getEventsView, getModalities, getTeams, type EventsView } from '../services/competition'
-import type { EventsModalityType, Modality, Team } from '../types/competition'
+import { editionLabel, useEdition, useEditionSearch } from '../../contexts/edition'
+import EventCard from '../../components/events/EventCard'
+import EventsStandingsTable from '../../components/events/EventsStandingsTable'
+import NewEventForm from '../../components/events/NewEventForm'
+import RegistrationsSection from '../../components/events/RegistrationsSection'
+import Loading from '../../components/Loading'
+import { getToken } from '../../services/auth'
+import { getEventsView, getModalities, getTeams, type EventsView } from '../../services/competition'
+import type { EventsModalityType, Modality, Team } from '../../types/competition'
 
 const TITLES: Record<EventsModalityType, string> = { atletismo: 'Atletismo', natacao: 'Natação' }
 
@@ -103,6 +102,7 @@ interface Props {
 export default function EventsPage({ type }: Props) {
     const { code } = useParams()
     const { edition } = useEdition()
+    const editionSearch = useEditionSearch()
     const [loaded, setLoaded] = useState<{ key: string, modalities: Modality[] } | null>(null)
     const [error, setError] = useState<string | null>(null)
     const canEdit = Boolean(getToken())
@@ -127,16 +127,10 @@ export default function EventsPage({ type }: Props) {
     const selected = modalities?.find((m) => m.code === code?.toUpperCase()) ?? null
 
     // No modality in the URL: open the first one.
-    if (modalities && modalities.length > 0 && !code) return <Navigate to={`/${type}/${modalities[0].code}`} replace />
+    if (modalities && modalities.length > 0 && !code) return <Navigate to={`/copa/${type}/${modalities[0].code}${editionSearch}`} replace />
 
     return (
         <main className="flex-1 space-y-6 p-4 md:p-8">
-            <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">Provas</p>
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">{title}</h1>
-                <EditionSelect className="mt-3 w-56" />
-            </div>
-
             {error ? <p className="rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</p> : null}
             {modalities === null && !error ? <Loading /> : null}
 
@@ -151,7 +145,7 @@ export default function EventsPage({ type }: Props) {
                     {modalities.map((modality) => (
                         <NavLink
                             key={modality.code}
-                            to={`/${type}/${modality.code}`}
+                            to={`/copa/${type}/${modality.code}${editionSearch}`}
                             className={({ isActive }) =>
                                 `flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm transition ${isActive ? 'bg-red-950/50 text-zinc-50' : 'text-zinc-300 hover:bg-white/5'}`
                             }

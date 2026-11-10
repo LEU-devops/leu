@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import ConfirmDialog from '../components/ConfirmDialog'
-import Loading from '../components/Loading'
-import OrganizationLogo from '../components/OrganizationLogo'
-import { UserAvatar, UserSearch } from '../components/UserSearch'
-import AwardRow from '../components/AwardRow'
-import { getLoggedUser } from '../services/auth'
+import ConfirmDialog from '../../components/ConfirmDialog'
+import Loading from '../../components/Loading'
+import OrganizationLogo from '../../components/OrganizationLogo'
+import { UserAvatar, UserSearch } from '../../components/UserSearch'
+import AwardRow from '../../components/AwardRow'
+import { getLoggedUser } from '../../services/auth'
 import {
     createTeamStint,
     deleteSportsTeam,
@@ -18,12 +18,12 @@ import {
     setSportsTeamRoster,
     sportsErrorMessage,
     updateTeamStint,
-} from '../services/sports'
-import PeriodHistory from '../components/PeriodHistory'
-import ParticipationCard from '../components/participations/ParticipationCard'
-import NewParticipationForm from '../components/participations/NewParticipationForm'
-import type { Participation, SportsTeamDetail, SportsTeamMember, SportsTeamPermissions, StintPeriod, StintRole } from '../types/sports'
-import { organizationBackground } from '../utils/gradient'
+} from '../../services/sports'
+import PeriodHistory from '../../components/PeriodHistory'
+import ParticipationCard from '../../components/participations/ParticipationCard'
+import NewParticipationForm from '../../components/participations/NewParticipationForm'
+import type { Participation, SportsTeamDetail, SportsTeamMember, SportsTeamPermissions, StintPeriod, StintRole } from '../../types/sports'
+import { organizationBackground } from '../../utils/gradient'
 
 const INPUT_CLASS =
     'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-zinc-50 outline-none transition placeholder:text-zinc-600 focus:border-red-600'

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import Loading from '../components/Loading'
-import Select from '../components/Select'
-import Podium from '../components/results/Podium'
-import { editionLabel } from '../contexts/edition'
-import { getChampions, getCups, getModalityCatalog } from '../services/competition'
-import type { CatalogModality, ChampionsRow, Cup } from '../types/competition'
+import Loading from '../../components/Loading'
+import Select from '../../components/Select'
+import Podium from '../../components/results/Podium'
+import { editionLabel } from '../../contexts/edition'
+import { getChampions, getCups, getModalityCatalog } from '../../services/competition'
+import type { CatalogModality, ChampionsRow, Cup } from '../../types/competition'
 
 /** History of champions: the podium of every edition with saved results, by cup and by modality. */
 export default function ChampionsPage() {
@@ -60,9 +60,7 @@ export default function ChampionsPage() {
     return (
         <main className="flex-1 space-y-6 p-4 md:p-8">
             <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">Histórico</p>
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Campeões</h1>
-                <p className="mt-1 text-sm text-zinc-400">Pódio de cada edição encerrada ou registrada, geral ou por modalidade.</p>
+                <p className="text-sm text-zinc-400">Pódio de cada edição encerrada ou registrada, geral ou por modalidade.</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">

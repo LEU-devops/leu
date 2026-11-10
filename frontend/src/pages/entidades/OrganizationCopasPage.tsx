@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import EditionSelect from '../components/EditionSelect'
-import Loading from '../components/Loading'
-import ParticipationCard from '../components/participations/ParticipationCard'
-import { editionLabel, useEdition } from '../contexts/edition'
-import { getOrganization } from '../services/competition'
-import { getOrganizationPermissions } from '../services/organizations'
-import { getCopaEntries, getSportsTeams } from '../services/sports'
-import type { OrganizationHierarchy } from '../types/organizations'
-import type { Athlete, Participation, SportsTeam } from '../types/sports'
+import EditionSelect from '../../components/EditionSelect'
+import Loading from '../../components/Loading'
+import ParticipationCard from '../../components/participations/ParticipationCard'
+import { editionLabel, useEdition } from '../../contexts/edition'
+import { getOrganization } from '../../services/competition'
+import { getOrganizationPermissions } from '../../services/organizations'
+import { getCopaEntries, getSportsTeams } from '../../services/sports'
+import type { OrganizationHierarchy } from '../../types/organizations'
+import type { Athlete, Participation, SportsTeam } from '../../types/sports'
 
 function entryKey(entry: Participation): string {
     return `${entry.modality?.code}|${entry.copa_team?.id}`

@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import Loading from '../components/Loading'
-import VenuesSection from '../components/admin/VenuesSection'
-import EditionsSection from '../components/admin/EditionsSection'
-import ModalitiesSection from '../components/admin/ModalitiesSection'
-import EditionTeamsSection from '../components/admin/EditionTeamsSection'
-import ResultsSection from '../components/admin/ResultsSection'
-import EditionSelect from '../components/EditionSelect'
-import { editionLabel, useEdition } from '../contexts/edition'
-import { createTimeSlot, deleteTimeSlot, getTimeSlots } from '../services/competition'
-import type { TimeSlot } from '../types/competition'
+import Loading from '../../components/Loading'
+import VenuesSection from '../../components/admin/VenuesSection'
+import EditionsSection from '../../components/admin/EditionsSection'
+import ModalitiesSection from '../../components/admin/ModalitiesSection'
+import EditionTeamsSection from '../../components/admin/EditionTeamsSection'
+import ResultsSection from '../../components/admin/ResultsSection'
+import { editionLabel, useEdition } from '../../contexts/edition'
+import { createTimeSlot, deleteTimeSlot, getTimeSlots } from '../../services/competition'
+import type { TimeSlot } from '../../types/competition'
 
 const SLOT_MINUTES = 90
 
@@ -161,22 +160,17 @@ function TimeSlotsSection({ editionId }: { editionId: number }) {
     )
 }
 
-export default function AdminPage() {
+export default function ManagePage() {
     const { edition } = useEdition()
     return (
         <main className="flex-1 space-y-6 p-4 md:p-8">
-            <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">Administração</p>
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Admin</h1>
-            </div>
-
             <EditionsSection />
 
-            <div className="flex flex-wrap items-center gap-3 rounded-3xl border border-white/10 bg-white/[0.03] px-5 py-3">
-                <span className="text-sm text-zinc-300">Editando a edição</span>
-                <EditionSelect />
-                {edition ? <span className="text-xs text-zinc-500">Times, modalidades, horários e resultados abaixo são da {editionLabel(edition)}.</span> : null}
-            </div>
+            {edition ? (
+                <p className="rounded-3xl border border-white/10 bg-white/[0.03] px-5 py-3 text-sm text-zinc-300">
+                    Times, modalidades, horários e resultados abaixo são da <span className="font-semibold text-zinc-50">{editionLabel(edition)}</span>. Troque a edição no seletor acima.
+                </p>
+            ) : null}
 
             {edition ? <EditionTeamsSection key={`p-${edition.id}`} editionId={edition.id} /> : null}
             {edition ? <ModalitiesSection key={`m-${edition.id}`} editionId={edition.id} /> : null}
