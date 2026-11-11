@@ -1,12 +1,11 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { authMiddleware } from "../../middlewares/auth.middleware";
-import { requirePermission } from "../../middlewares/permission.middleware";
 import { resolveEditionId } from "../editions/controller";
 import { ConflictError, createTimeSlot, deleteTimeSlot, listTimeSlots, NotFoundError, ValidationError } from "./controller";
 
 const router = Router();
 
-const canManage = [authMiddleware, requirePermission("criar-chaveamento")];
+const canManage = [authMiddleware];
 
 /** Public list of the base time slots of `?edition=<id>` (default: current), in chronological order. */
 router.get("/", async (req: Request, res: Response) => {

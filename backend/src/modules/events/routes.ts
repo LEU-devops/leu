@@ -1,6 +1,5 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { authMiddleware } from "../../middlewares/auth.middleware";
-import { requirePermission } from "../../middlewares/permission.middleware";
 import {
     ConflictError,
     createEvent,
@@ -22,7 +21,7 @@ import type { ModalityRef } from "../../types/competition";
  */
 const router = Router();
 
-const canManage = [authMiddleware, requirePermission("criar-chaveamento")];
+const canManage = [authMiddleware];
 
 /** The modality of the URL in `?edition=<id>` (default: the current edition). */
 async function ref(req: Request): Promise<ModalityRef> {
