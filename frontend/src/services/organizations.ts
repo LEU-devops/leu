@@ -24,6 +24,11 @@ export function updateOrganizationMembers(id: number, change: MembersChange): Pr
     })
 }
 
+/** Affiliates the logged-in user to an AAA as a student; `null` leaves the current one. */
+export function setMyAffiliation(organizationId: number | null): Promise<null> {
+    return request('/auth/me/affiliation', { method: 'PUT', body: JSON.stringify({ organization_id: organizationId }) })
+}
+
 export function getOrganizationPositions(id: number): Promise<PositionPeriod[]> {
     return request(`/organizations/${id}/positions`)
 }

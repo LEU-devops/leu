@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { authMiddleware } from "../../middlewares/auth.middleware";
 import { signToken } from "../../utils/jwt";
+import { setUserAffiliation } from "../organizations/controller";
 import {
   ConflictError,
   getProfile,
@@ -42,6 +43,15 @@ router.get("/me", authMiddleware, async (req: Request, res: Response) => {
 
 router.put("/me", authMiddleware, async (req: Request, res: Response) => {
   res.json(await updateProfile(req.user!.email, req.body ?? {}));
+});
+
+/** The AAA the user is a student of. Body: `{ organization_id }` (null leaves the current one). */
+router.put("/me/affiliation", authMiddleware, async (req: Request, res: Response) => {
+  const raw = req.body?.organization_id;
+  if (raw !== null && !(Number.isInteger(raw) && raw > 0))
+    throw new ValidationError("organization_id must be a positive integer or null");
+  await setUserAffiliation(req.user!.email, raw);
+  res.sendStatus(204);
 });
 
 router.put(

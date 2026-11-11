@@ -12,13 +12,13 @@
 - [x] Página da Diretoria Interna (presidentes e vices das AAAs)
 - [ ] Histórico de gestões anteriores
 - [x] Passagem de gestão (transferir cargos e permissões para a nova gestão)
-- [ ] Vincular aluno à sua AAA (curso)
+- [x] Vincular aluno à sua AAA (curso)
 - [x] Permissões por diretoria (cada diretoria edita só o que é dela)
 
 ### Perfil
 
 - [x] Times em que o aluno joga
-- [ ] Histórico de times em que jogou
+- [x] Histórico de times em que jogou
 - [x] Premiações no perfil (ex: Ouro Vôlei Masc Copa Bixo 2025, Atleta Destaque Vôlei Masc 2026)
 - [x] Histórico de participação nas copas (modalidades e resultados)
 - [ ] Selo de membro do ClubLEU

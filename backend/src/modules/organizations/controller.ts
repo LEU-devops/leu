@@ -681,3 +681,63 @@ export async function deleteOrganizationPosition(organizationId: number, id: num
   await db("organization_positions").where({ id }).delete();
   return listOrganizationPositions(organizationId);
 }
+
+// --- AFFILIATION ---
+
+/**
+ * Sets the AAA a user is a student of ("aluno" period), from their own profile. A person is
+ * affiliated to one AAA at a time: switching ends the "aluno" period in the previous one.
+ * Management positions are kept by the secretaries, so someone holding one in an AAA cannot
+ * switch to (or leave for) another from here. `organizationId = null` leaves the current AAA.
+ */
+export async function setUserAffiliation(email: string, organizationId: number | null): Promise<void> {
+  await db.transaction(async (trx) => {
+    if (organizationId !== null) {
+      const organization = await trx("organizations").where({ id: organizationId }).first();
+      if (!organization) throw new NotFoundError(`Organization ${organizationId} not found`);
+      if (organization.name === LEU_NAME)
+        throw new ValidationError("Students affiliate to an AAA, not to the LEU");
+    }
+
+    const current = await trx("organization_positions as p")
+      .join("organizations as o", "o.id", "p.organization_id")
+      .where("p.user_email", email)
+      .whereNull("p.ended_on")
+      .whereNot("o.name", LEU_NAME)
+      .select<{ organization_id: number; role: OrganizationRole }[]>("p.organization_id", "p.role");
+
+    // Already in it (as a student or in its management): nothing to do.
+    if (organizationId !== null && current.some((row) => row.organization_id === organizationId)) return;
+
+    const management = current.find((row) => row.role !== "aluno");
+    if (management)
+      throw new ConflictError("You hold a management position in an AAA; ask its secretary to change it");
+    if (organizationId === null && current.length === 0)
+      throw new ValidationError("You are not affiliated to any AAA");
+
+    await closePeriods(
+      trx,
+      trx("organization_positions")
+        .where({ user_email: email, role: "aluno" })
+        .whereIn("organization_id", current.map((row) => row.organization_id))
+        .whereNull("ended_on"),
+    );
+    if (organizationId === null) return;
+
+    // Undoing a change made today reopens that period instead of starting a new one.
+    const endedToday = await trx("organization_positions")
+      .where({ organization_id: organizationId, user_email: email, role: "aluno", ended_on: today() })
+      .first();
+    if (endedToday)
+      await trx("organization_positions").where({ id: endedToday.id }).update({ ended_on: null });
+    else
+      await trx("organization_positions").insert({
+        organization_id: organizationId,
+        user_email: email,
+        role: "aluno",
+        director_area: null,
+        started_on: today(),
+        ended_on: null,
+      });
+  });
+}

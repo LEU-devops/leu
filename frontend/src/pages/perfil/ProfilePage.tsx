@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getDisplayName, getLoggedUser, getMyProfile, type UserProfile, updateMyProfile, uploadMyProfilePhoto } from '../../services/auth'
 import Loading from '../../components/Loading'
 import ProfileBadges from '../../components/badges/ProfileBadges'
+import AffiliationSection from '../../components/profile/AffiliationSection'
 import { getPublicProfile } from '../../services/sports'
 import type { PublicProfile } from '../../types/sports'
 
@@ -19,6 +20,11 @@ export default function ProfilePage() {
     const [success, setSuccess] = useState<string | null>(null)
     const photoInputId = useId()
     const [badgesProfile, setBadgesProfile] = useState<PublicProfile | null>(null)
+
+    function reloadBadgesProfile() {
+        if (user)
+            getPublicProfile(user.email).then(setBadgesProfile).catch(() => undefined)
+    }
 
     useEffect(() => {
         if (!user) {
@@ -208,6 +214,10 @@ export default function ProfilePage() {
                         {saving ? 'Salvando...' : 'Salvar alterações'}
                     </button>
                 </form>
+            ) : null}
+
+            {!loading && user && badgesProfile ? (
+                <AffiliationSection profile={badgesProfile} onChanged={reloadBadgesProfile} />
             ) : null}
 
             {!loading && user && badgesProfile ? (
