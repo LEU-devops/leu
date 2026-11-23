@@ -2,6 +2,13 @@ import type { Knex } from "knex";
 
 /** Empties every table (children first), so the seeds always start from a clean database. */
 const TABLES = [
+    "calendar_feed_tokens",
+    "calendar_event_links",
+    "calendar_event_exceptions",
+    "calendar_event_favorites",
+    "calendar_event_audiences",
+    "calendar_event_owners",
+    "calendar_events",
     "award_recipients",
     "awards",
     "participation_athletes",

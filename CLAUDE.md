@@ -49,6 +49,7 @@ Depois de mudar código, rode pelo menos o `tsc` e os testes do backend, e o `li
 - Rotas documentam o body e a visibilidade (ex.: `/** Public. */`) em um comentário JSDoc acima de cada handler.
 - Auth: JWT no header `Authorization: Bearer`. O `authMiddleware` preenche `req.user` (`UserPayload`, identificado por `email`).
 - **Permissões vêm dos cargos**, não de uma tabela de permissões. Elas são calculadas a partir de `organization_positions` (presidente, diretor de secretaria/marketing/esportes...) e de `sports_team_stints` (DM), em funções como `getOrganizationPermissions` / `assertCanManage*` (`modules/organizations/controller.ts`) e `getSportsTeamPermissions` (`modules/sports-teams`). O frontend consulta `GET /<recurso>/:id/permissions` para decidir o que mostrar. Hoje as rotas de gestão da Copa (editions, events, modalities, time-slots, venues) exigem apenas login (`canManage = [authMiddleware]`).
+- O calendário (`modules/calendar/`) tem regras próprias, que ficam em `visibility.ts` (funções puras com testes). Gerenciam os eventos a presidência e os diretores das entidades donas, os DMs (em evento de time) e a presidência da LEU, que modera tudo. Ver um evento depende dos públicos marcados nele. A tabela `events` é das provas da Copa; os eventos do calendário ficam em `calendar_events`.
 - A lógica pura (pontuação, classificação) fica separada do acesso ao banco e tem testes: `modules/events/scoring.ts`, `modules/standings/placement.ts`. Siga esse padrão para regras novas de cálculo.
 
 ## Frontend
@@ -64,6 +65,7 @@ Depois de mudar código, rode pelo menos o `tsc` e os testes do backend, e o `li
 ## Glossário
 
 - **AAA:** Associação Atlética Acadêmica (atlética de curso). A LEU e as AAAs são `organizations`.
+- **Presidência:** presidente **e** vice. Toda regra que vale para "a presidência" (de uma AAA ou da LEU) inclui os dois cargos.
 - **DM:** Diretor de Modalidade, que gerencia um time da LEU (elenco, treinos).
 - **Copa Eng / Copa Bixe (Bixo):** as copas entre AAAs. Uma `cup` tem `copa_editions` (uma por ano), e a edição atual é marcada com `is_current`.
 - **Modalidade:** esporte ou prova (código curto em maiúsculas, ex.: `VM` = vôlei masculino, `FF` = futsal feminino). Atletismo e natação são "eventos" com provas (`events`). As demais modalidades usam chaveamento (`matches`).

@@ -81,7 +81,7 @@ export const ORGANIZATION_ROLES: OrganizationRole[] = [
   "aluno",
 ];
 
-const LEU_NAME = "LEU";
+export const LEU_NAME = "LEU";
 
 type Position = { role: string; director_area: string | null };
 
@@ -92,19 +92,24 @@ function isDirectorOf(position: Position, area: string): boolean {
   );
 }
 
-/** Presidents and secretaries (diretores da Secretaria) manage members. */
+/** The presidency: presidente and vice. Every rule that names "the presidency" covers both. */
+export function isPresidency(role: string): boolean {
+  return role === "presidente" || role === "vice";
+}
+
+/** The presidency and secretaries (diretores da Secretaria) manage members. */
 function isMemberManager(position: Position): boolean {
-  return position.role === "presidente" || isDirectorOf(position, "secretaria");
+  return isPresidency(position.role) || isDirectorOf(position, "secretaria");
 }
 
-/** Presidents and marketing directors manage the visual identity. */
+/** The presidency and marketing directors manage the visual identity. */
 function isIdentityManager(position: Position): boolean {
-  return position.role === "presidente" || isDirectorOf(position, "marketing");
+  return isPresidency(position.role) || isDirectorOf(position, "marketing");
 }
 
-/** Presidents and sports directors manage teams, DMs and awards. */
+/** The presidency and sports directors manage teams, DMs and awards. */
 function isSportsManager(position: Position): boolean {
-  return position.role === "presidente" || isDirectorOf(position, "esportes");
+  return isPresidency(position.role) || isDirectorOf(position, "esportes");
 }
 
 /** Positions of `email` in organization `organizationId` and in the LEU (which manages all). */
@@ -149,7 +154,7 @@ export async function assertCanManageSports(
 ): Promise<void> {
   await assertOrganizationExists(organizationId);
   if (!(await getOrganizationPermissions(email, organizationId)).canManageSports)
-    throw new ForbiddenError("Only presidents and sports directors can manage teams and awards");
+    throw new ForbiddenError("Only the presidency and sports directors can manage teams and awards");
 }
 
 async function assertOrganizationExists(organizationId: number): Promise<void> {
@@ -163,7 +168,7 @@ export async function assertCanManageMembers(
 ): Promise<void> {
   await assertOrganizationExists(organizationId);
   if (!(await getOrganizationPermissions(email, organizationId)).canManageMembers)
-    throw new ForbiddenError("Only presidents and secretaries can manage members");
+    throw new ForbiddenError("Only the presidency and secretaries can manage members");
 }
 
 export async function assertCanManageIdentity(
@@ -172,7 +177,7 @@ export async function assertCanManageIdentity(
 ): Promise<void> {
   await assertOrganizationExists(organizationId);
   if (!(await getOrganizationPermissions(email, organizationId)).canManageIdentity)
-    throw new ForbiddenError("Only presidents and marketing directors can manage the visual identity");
+    throw new ForbiddenError("Only the presidency and marketing directors can manage the visual identity");
 }
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;

@@ -23,3 +23,20 @@ export function authMiddleware(
         return res.status(401).json({ message: "Invalid or expired token" });
     }
 }
+
+/**
+ * For public routes whose answer depends on who asks: fills `req.user` when a valid token
+ * comes, and otherwise goes on as an anonymous visitor (an expired token must not send a
+ * visitor of a public page to the login).
+ */
+export function optionalAuthMiddleware(req: Request, _res: Response, next: NextFunction) {
+    const authHeader = req.headers.authorization;
+    if (authHeader?.startsWith("Bearer ")) {
+        try {
+            req.user = verifyToken(authHeader.split(" ")[1]);
+        } catch {
+            req.user = undefined;
+        }
+    }
+    next();
+}

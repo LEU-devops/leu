@@ -11,6 +11,11 @@ export const ROLE_OPTIONS: { value: OrganizationRole, label: string }[] = [
 
 type Position = Pick<OrganizationMember, 'role' | 'director_area'>
 
+/** The presidency: presidente and vice. Every rule that names "the presidency" covers both. */
+export function isPresidency(role: OrganizationRole): boolean {
+    return role === 'presidente' || role === 'vice'
+}
+
 export function roleLabel({ role, director_area }: Position): string {
     if (role === 'diretor')
         return director_area ? `Diretor(a) de ${director_area}` : 'Diretor(a)'

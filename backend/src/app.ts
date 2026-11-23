@@ -18,6 +18,7 @@ import usersRoutes from "./modules/users/routes";
 import editionsRoutes, { cupsRouter } from "./modules/editions/routes";
 import championsRoutes from "./modules/results/routes";
 import participationsRoutes from "./modules/participations/routes";
+import calendarRoutes from "./modules/calendar/routes";
 
 import { errorMiddleware } from "./middlewares/error.middleware";
 config({ quiet: true });
@@ -72,6 +73,7 @@ app.use("/cups", cupsRouter);
 app.use("/copa-editions", editionsRoutes);
 app.use("/champions", championsRoutes);
 app.use("/participations", participationsRoutes);
+app.use("/calendar", calendarRoutes);
 
 app.use(errorMiddleware);
 

@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-do
 import AppLayout from './layouts/AppLayout'
 import CopaLayout from './layouts/CopaLayout'
 import HomePage from './pages/HomePage'
+import CalendarPage from './pages/calendario/CalendarPage'
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import BracketsPage from './pages/copa/BracketsPage'
@@ -47,6 +48,7 @@ export default function App() {
 
       <Route element={<AppLayout />}>
         <Route path="/home" element={<HomePage />} />
+        <Route path="/calendario" element={<CalendarPage />} />
 
         <Route path="/copa" element={<CopaLayout />}>
           <Route index element={<LegacyRedirect to="/copa/tabela" />} />

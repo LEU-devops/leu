@@ -6,10 +6,12 @@ import type { OrganizationHierarchy, OrganizationMember } from '../types/organiz
 import type { SportsTeam } from '../types/sports'
 import { getSportsTeams } from '../services/sports'
 import EditionProvider from '../components/EditionProvider'
+import { isPresidency } from '../utils/roles'
 
 /** Top-level areas; each area groups its own pages behind sub-tabs (see CopaLayout). */
 const links = [
     { to: '/home', label: 'Home' },
+    { to: '/calendario', label: 'Calendário' },
     { to: '/copa', label: 'Copa' },
     { to: '/entidades', label: 'Entidades' },
 ]
@@ -35,18 +37,18 @@ function isDirectorOf(member: OrganizationMember, area: string): boolean {
     return member.role === 'diretor' && (member.director_area ?? '').trim().toLowerCase() === area
 }
 
-/** Mirrors the backend rules: presidents and secretaries manage members; presidents and marketing manage the identity. */
+/** Mirrors the backend rules: the presidency (presidente, vice) and secretaries manage members; the presidency and marketing manage the identity. */
 function canManageMembers(member: OrganizationMember): boolean {
-    return member.role === 'presidente' || isDirectorOf(member, 'secretaria')
+    return isPresidency(member.role) || isDirectorOf(member, 'secretaria')
 }
 
 function canManageIdentity(member: OrganizationMember): boolean {
-    return member.role === 'presidente' || isDirectorOf(member, 'marketing')
+    return isPresidency(member.role) || isDirectorOf(member, 'marketing')
 }
 
-/** Presidents and sports directors manage teams, DMs and awards. */
+/** The presidency and sports directors manage teams, DMs and awards. */
 function canManageSports(member: OrganizationMember): boolean {
-    return member.role === 'presidente' || isDirectorOf(member, 'esportes')
+    return isPresidency(member.role) || isDirectorOf(member, 'esportes')
 }
 
 function organizationsToManage(organizations: OrganizationHierarchy[], userEmail: string): ManageOrganizationItem[] {

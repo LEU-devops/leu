@@ -91,7 +91,7 @@ export async function getSportsTeam(id: number): Promise<SportsTeamDetail> {
 }
 
 export interface SportsTeamPermissions {
-    /** Rename/delete the team and give awards: presidents and sports directors of its organization (or the LEU). */
+    /** Rename/delete the team and give awards: the presidency and sports directors of its organization (or the LEU). */
     canManageTeam: boolean;
     /** Edit athletes and DMs: the above, plus the team's own DMs. */
     canManageRoster: boolean;
@@ -134,7 +134,7 @@ export async function createSportsTeam(email: string, input: { organization_id?:
 
 async function assertCanManageTeam(email: string, id: number) {
     if (!(await getSportsTeamPermissions(email, id)).canManageTeam)
-        throw new ForbiddenError("Only presidents and sports directors can manage this team");
+        throw new ForbiddenError("Only the presidency and sports directors can manage this team");
 }
 
 export async function renameSportsTeam(email: string, id: number, input: { name?: unknown }): Promise<SportsTeamDetail> {
@@ -169,7 +169,7 @@ async function assertKeepsADm(trx: Knex.Transaction, teamId: number, permissions
 async function assertCanManageRoster(email: string, id: number): Promise<SportsTeamPermissions> {
     const permissions = await getSportsTeamPermissions(email, id);
     if (!permissions.canManageRoster)
-        throw new ForbiddenError("Only the team's DMs, presidents and sports directors can edit the roster");
+        throw new ForbiddenError("Only the team's DMs, the presidency and sports directors can edit the roster");
     return permissions;
 }
 

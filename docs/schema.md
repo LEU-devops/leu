@@ -5,7 +5,7 @@
 Gerado rodando todas as migrations em um SQLite em memória. Os tipos são os registrados pelo SQLite;
 tabelas, colunas e relações são as mesmas do Postgres de produção.
 
-23 tabelas. Legenda: PK chave primária, FK chave estrangeira, UK única.
+30 tabelas. Legenda: PK chave primária, FK chave estrangeira, UK única.
 
 ```mermaid
 erDiagram
@@ -24,6 +24,69 @@ erDiagram
         integer year
         datetime created_at
         integer participation_id FK "nullable, → participations"
+    }
+    calendar_event_audiences {
+        integer event_id PK, FK "→ calendar_events"
+        varchar audience PK
+    }
+    calendar_event_exceptions {
+        integer id PK
+        integer event_id FK "→ calendar_events"
+        varchar occurrence_date
+        varchar status "nullable"
+        varchar starts_at "nullable"
+        varchar ends_at "nullable"
+        varchar start_date "nullable"
+        varchar end_date "nullable"
+        varchar location "nullable"
+        varchar updated_by FK "nullable, → users"
+        varchar updated_at
+    }
+    calendar_event_favorites {
+        varchar user_email PK, FK "→ users"
+        integer event_id PK, FK "→ calendar_events"
+    }
+    calendar_event_links {
+        integer event_a_id PK, FK "→ calendar_events"
+        integer event_b_id PK, FK "→ calendar_events"
+        varchar created_by FK "nullable, → users"
+        varchar created_at
+    }
+    calendar_event_owners {
+        integer id PK
+        integer event_id FK "→ calendar_events"
+        integer organization_id FK "nullable, → organizations"
+        integer sports_team_id FK "nullable, → sports_teams"
+        varchar status
+        varchar invited_by FK "nullable, → users"
+        varchar responded_by FK "nullable, → users"
+        varchar responded_at "nullable"
+    }
+    calendar_events {
+        integer id PK
+        varchar title
+        text description "nullable"
+        varchar type
+        varchar starts_at "nullable"
+        varchar ends_at "nullable"
+        varchar start_date "nullable"
+        varchar end_date "nullable"
+        varchar location "nullable"
+        varchar link_url "nullable"
+        varchar status
+        varchar created_by FK "nullable, → users"
+        varchar updated_by FK "nullable, → users"
+        varchar created_at
+        varchar updated_at
+        varchar recurrence_weekdays "nullable"
+        integer recurrence_interval "nullable"
+        varchar recurrence_until "nullable"
+        integer recurrence_count "nullable"
+    }
+    calendar_feed_tokens {
+        varchar user_email PK, FK "→ users"
+        varchar token UK
+        varchar created_at
     }
     copa_editions {
         integer id PK
@@ -188,6 +251,22 @@ erDiagram
     sports_teams |o--o{ awards : "sports_team_id"
     organizations ||--o{ awards : "organization_id"
     participations |o--o{ awards : "participation_id"
+    calendar_events ||--o{ calendar_event_audiences : "event_id"
+    users |o--o{ calendar_event_exceptions : "updated_by"
+    calendar_events ||--o{ calendar_event_exceptions : "event_id"
+    calendar_events ||--o{ calendar_event_favorites : "event_id"
+    users ||--o{ calendar_event_favorites : "user_email"
+    users |o--o{ calendar_event_links : "created_by"
+    calendar_events ||--o{ calendar_event_links : "event_b_id"
+    calendar_events ||--o{ calendar_event_links : "event_a_id"
+    users |o--o{ calendar_event_owners : "responded_by"
+    users |o--o{ calendar_event_owners : "invited_by"
+    sports_teams |o--o{ calendar_event_owners : "sports_team_id"
+    organizations |o--o{ calendar_event_owners : "organization_id"
+    calendar_events ||--o{ calendar_event_owners : "event_id"
+    users |o--o{ calendar_events : "updated_by"
+    users |o--o{ calendar_events : "created_by"
+    users ||--o{ calendar_feed_tokens : "user_email"
     cups ||--o{ copa_editions : "cup_id"
     modalities ||--o{ edition_modalities : "modality_code"
     copa_editions ||--o{ edition_modalities : "edition_id"

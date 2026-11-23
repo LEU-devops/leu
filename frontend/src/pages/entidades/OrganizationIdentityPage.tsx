@@ -335,7 +335,7 @@ export default function OrganizationIdentityPage() {
 
             {!loading && !error && organization && !canManage ? (
                 <p className="rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">
-                    Apenas presidentes e diretores de Marketing da {organization.name} (ou da LEU) podem editar a identidade visual.
+                    Apenas a presidência (presidente e vice) e os diretores de Marketing da {organization.name} (ou da LEU) podem editar a identidade visual.
                 </p>
             ) : null}
 

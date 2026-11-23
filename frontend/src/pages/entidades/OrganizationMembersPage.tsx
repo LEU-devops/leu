@@ -11,7 +11,7 @@ import { sportsErrorMessage } from '../../services/sports'
 import PeriodHistory from '../../components/PeriodHistory'
 import type { PositionPeriod } from '../../types/sports'
 import { UserAvatar, UserSearch } from '../../components/UserSearch'
-import { ROLE_OPTIONS, roleLabel } from '../../utils/roles'
+import { isPresidency, ROLE_OPTIONS, roleLabel } from '../../utils/roles'
 import type { MemberAddition, OrganizationHierarchy, OrganizationMember, OrganizationRole, UserSearchResult } from '../../types/organizations'
 
 
@@ -32,7 +32,7 @@ function samePosition(a: Position, b: Position): boolean {
 }
 
 function isManagerPosition({ role, director_area }: Position): boolean {
-    return role === 'presidente' || (role === 'diretor' && (director_area ?? '').trim().toLowerCase() === 'secretaria')
+    return isPresidency(role) || (role === 'diretor' && (director_area ?? '').trim().toLowerCase() === 'secretaria')
 }
 
 function errorMessage(error: unknown): string {
@@ -369,7 +369,7 @@ export default function OrganizationMembersPage() {
 
             {!loading && !error && organization && !canManage ? (
                 <p className="rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">
-                    Apenas presidentes e secretários da {organization.name} (ou da LEU) podem gerenciar os membros.
+                    Apenas a presidência (presidente e vice) e os secretários da {organization.name} (ou da LEU) podem gerenciar os membros.
                 </p>
             ) : null}
 

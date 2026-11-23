@@ -282,7 +282,7 @@ export default function OrganizationSportsPage() {
 
             {!loading && !error && organization && !canManage ? (
                 <p className="rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">
-                    Apenas presidentes e diretores de Esportes da {organization.name} (ou da LEU) podem gerenciar times e premiações.
+                    Apenas a presidência (presidente e vice) e os diretores de Esportes da {organization.name} (ou da LEU) podem gerenciar times e premiações.
                 </p>
             ) : null}
 
