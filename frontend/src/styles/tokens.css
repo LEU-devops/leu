@@ -1,50 +1,74 @@
 /*
- * LEU design tokens. Components use only these variables.
- * Official colours: white, black and red #C10000.
+ * LEU design tokens. Official colours: white, black and red #C10000.
+ *
+ * Static tokens live in @theme, so Tailwind generates utilities for them
+ * (bg-leu-red, font-display, rounded-card, leu-md:…). They are prefixed with
+ * "leu-" so they never replace the default palette the legacy app still uses.
+ *
+ * Values that change with the viewport (header height, gutter, heading sizes)
+ * stay as plain variables on :root; use them with Tailwind's variable syntax,
+ * e.g. h-(--header-h), py-(--section-y), text-(length:--text-h2).
  */
-:root {
+@theme {
 	/* Colours */
-	--red: #c10000; /* marca, botões primários, rótulos. 6,4:1 sobre branco */
-	--red-hover: #8a0000; /* hover e pressionado */
-	--red-on-dark: #ff6b6b; /* texto e links sobre preto */
-	--red-soft: #fbe6e6; /* fundo de selos e destaques claros */
-	--black: #0e0e0e; /* cabeçalho, rodapé, seções escuras */
-	--graphite: #1c1c1c; /* cards sobre preto */
-	--gray-700: #4a4a4a; /* texto secundário */
-	--gray-400: #bdbdbd; /* texto secundário sobre preto */
-	--gray-200: #e3e3e3; /* bordas */
-	--gray-100: #f5f5f5; /* fundos de seção, placeholders de foto */
-	--white: #ffffff; /* fundo principal */
+	--color-leu-red: #c10000; /* marca, botões primários, rótulos. 6,4:1 sobre branco */
+	--color-leu-red-hover: #8a0000; /* hover e pressionado */
+	--color-leu-red-on-dark: #ff6b6b; /* texto e links sobre preto */
+	--color-leu-red-soft: #fbe6e6; /* fundo de selos e destaques claros */
+	--color-leu-black: #0e0e0e; /* cabeçalho, rodapé, seções escuras */
+	--color-leu-graphite: #1c1c1c; /* cards sobre preto */
+	--color-leu-gray-700: #4a4a4a; /* texto secundário */
+	--color-leu-gray-400: #bdbdbd; /* texto secundário sobre preto */
+	--color-leu-gray-200: #e3e3e3; /* bordas */
+	--color-leu-gray-100: #f5f5f5; /* fundos de seção, placeholders de foto */
 
 	/* Typography */
 	--font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
 	--font-body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-	--text-h1: 40px;
-	--text-h2: 30px;
-	--text-h3: 20px;
-	--text-body: 16px;
 	--text-caption: 13px;
-	--text-caption-lg: 14px;
 	--text-label: 13px;
-	--text-stat: 44px;
 	--tracking-label: 2px;
 
 	/* Shape */
 	--radius-card: 16px;
 	--radius-card-sm: 14px;
-	--radius-pill: 999px;
-	--tap-min: 44px;
-	--border: 1px solid var(--gray-200);
 
-	/* Layout */
+	/* Breakpoints of the site (sm = 640px is Tailwind's default) */
+	--breakpoint-leu-md: 60rem; /* 960px */
+	--breakpoint-leu-lg: 75rem; /* 1200px */
+
+	/* Motion */
+	--ease-leu: cubic-bezier(0.2, 0, 0, 1);
+	--animate-brilho: brilho 1.4s ease-in-out infinite;
+	--animate-abrir: abrir 180ms cubic-bezier(0.2, 0, 0, 1);
+
+	@keyframes brilho {
+		from { background-position: 100% 0; }
+		to { background-position: -100% 0; }
+	}
+	@keyframes abrir {
+		from { opacity: 0; transform: translateY(-6px); }
+	}
+}
+
+:root {
+	/* Aliases used by the remaining plain CSS and by inline themes (--acento, --atl-*) */
+	--red: var(--color-leu-red);
+	--red-on-dark: var(--color-leu-red-on-dark);
+	--black: var(--color-leu-black);
+	--white: #ffffff;
+	--gray-200: var(--color-leu-gray-200);
+
+	/* Responsive sizes */
+	--text-h1: 40px;
+	--text-h2: 30px;
+	--text-h3: 20px;
+	--text-stat: 44px;
+	--tap-min: 44px;
 	--content-max: 1200px;
 	--gutter: 20px;
 	--section-y: 56px;
 	--header-h: 64px;
-
-	/* Motion */
-	--ease: cubic-bezier(0.2, 0, 0, 1);
-	--dur: 160ms;
 
 	/* Focus ring */
 	--focus-ring: 0 0 0 3px var(--white), 0 0 0 5px var(--red);

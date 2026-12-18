@@ -3,7 +3,6 @@ import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
 import { urlInstagram } from '../../../lib/formato'
 import { obterContatos } from '../../../services/leu'
-import styles from './social.module.css'
 
 const t = textos.social.comissao
 
@@ -12,25 +11,25 @@ export default function Comissao() {
     const contatos = useAsync(obterContatos, [])
     const { email, instagram } = contatos.dados?.comissaoAcolhedora ?? {}
     return (
-        <section id="comissao" className="section section--dark on-dark" aria-labelledby="comissao-titulo">
-            <div className={`container ${styles.comissao}`}>
+        <section id="comissao" className="on-dark bg-leu-black py-(--section-y) text-white" aria-labelledby="comissao-titulo">
+            <div className="container-site grid items-start gap-10 leu-md:grid-cols-[1.5fr_1fr] leu-md:gap-16">
                 <div>
-                    <p className={styles.rotuloEscuro}>{t.rotulo}</p>
+                    <p className="m-0 mb-3 text-label font-bold tracking-label text-leu-red-on-dark uppercase">{t.rotulo}</p>
                     <h2 id="comissao-titulo">{t.titulo}</h2>
-                    <p className={styles.textoEscuro}>{t.texto}</p>
-                    <ul className={styles.comissaoItens}>
+                    <p className="m-0 mt-5 max-w-[60ch] text-[17px] text-leu-gray-400">{t.texto}</p>
+                    <ul className="m-0 mt-8 grid list-none gap-5 p-0 sm:grid-cols-3">
                         {t.itens.map((i) => (
-                            <li key={i.titulo}>
-                                <h3 className={styles.comissaoItemTitulo}>{i.titulo}</h3>
-                                <p>{i.texto}</p>
+                            <li key={i.titulo} className="border-t-3 border-leu-red-on-dark pt-3.5">
+                                <h3 className="m-0 text-lg">{i.titulo}</h3>
+                                <p className="m-0 mt-1.5 text-sm text-leu-gray-400">{i.texto}</p>
                             </li>
                         ))}
                     </ul>
                 </div>
-                <aside className={styles.ajuda} aria-labelledby="ajuda-titulo">
-                    <h3 id="ajuda-titulo" className={styles.ajudaTitulo}>{t.ajuda.titulo}</h3>
-                    <p>{t.ajuda.texto}</p>
-                    <div className={styles.ajudaAcoes}>
+                <aside className="rounded-card bg-leu-graphite p-7" aria-labelledby="ajuda-titulo">
+                    <h3 id="ajuda-titulo" className="m-0 text-(length:--text-h3)">{t.ajuda.titulo}</h3>
+                    <p className="m-0 mt-2.5 text-leu-gray-400">{t.ajuda.texto}</p>
+                    <div className="mt-6 flex flex-col gap-3">
                         {email ? (
                             <Button href={`mailto:${email}`} icone={<IconeEmail />} larguraTotal>{t.ajuda.email}</Button>
                         ) : (
@@ -39,7 +38,7 @@ export default function Comissao() {
                         {instagram ? (
                             <Button href={urlInstagram(instagram)} target="_blank" rel="noopener noreferrer" variante="contornoClaro" icone={<IconeInstagram />} larguraTotal>
                                 {t.ajuda.instagram}
-                                <span className="visually-hidden"> (abre em nova aba)</span>
+                                <span className="sr-only"> (abre em nova aba)</span>
                             </Button>
                         ) : (
                             <Button variante="contornoClaro" icone={<IconeInstagram />} larguraTotal disabled title="Instagram ainda não cadastrado">{t.ajuda.instagram}</Button>

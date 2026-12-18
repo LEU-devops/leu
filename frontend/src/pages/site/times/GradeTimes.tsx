@@ -8,9 +8,10 @@ import type { Time } from '../../../types/site'
 import CardTime from './CardTime'
 import PainelTime from './PainelTime'
 import { opcoesNaipe, type FiltroNaipe } from './naipes'
-import styles from './times.module.css'
 
 const ID_PAINEL = 'painel-time'
+
+// Column count comes from JS (useColunas) through --colunas, so the panel position always matches the layout.
 
 interface Props {
     estado: Estado<Time[]> & { recarregar: () => void }
@@ -73,9 +74,9 @@ export default function GradeTimes({ estado, idAberto }: Props) {
     }, [aberto])
 
     return (
-        <section className="section" aria-label="Times">
-            <div className="container">
-                <GrupoChips rotulo={textos.times.filtroRotulo} className={styles.filtros}>
+        <section className="py-(--section-y)" aria-label="Times">
+            <div className="container-site">
+                <GrupoChips rotulo={textos.times.filtroRotulo} className="mb-8">
                     {opcoesNaipe.map((o) => (
                         <Chip key={o.id} selecionado={naipe === o.id} aria-controls="grade-times" onClick={() => setNaipe(o.id)}>
                             {o.rotulo}
@@ -83,7 +84,7 @@ export default function GradeTimes({ estado, idAberto }: Props) {
                     ))}
                 </GrupoChips>
 
-                {naoEncontrado && <p className={styles.aviso} role="status">Não encontramos esse time. Escolha um dos times abaixo.</p>}
+                {naoEncontrado && <p className="m-0 mb-6 rounded-card-sm bg-leu-red-soft px-[18px] py-3.5 font-semibold text-leu-red-hover" role="status">Não encontramos esse time. Escolha um dos times abaixo.</p>}
 
                 <EstadoAsync
                     estado={estado}
@@ -94,7 +95,7 @@ export default function GradeTimes({ estado, idAberto }: Props) {
                         visiveis.length === 0 ? (
                             <Vazio mensagem="Nenhum time neste naipe." />
                         ) : (
-                            <ul id="grade-times" className={styles.grade} style={{ '--colunas': colunas } as CSSProperties}>
+                            <ul id="grade-times" className="m-0 grid list-none grid-cols-[repeat(var(--colunas,2),minmax(0,1fr))] gap-3 p-0 sm:gap-5" style={{ '--colunas': colunas } as CSSProperties}>
                                 {visiveis.map((t, i) => (
                                     <Fragment key={t.id}>
                                         <li>
@@ -110,7 +111,7 @@ export default function GradeTimes({ estado, idAberto }: Props) {
                                             />
                                         </li>
                                         {i === fimDaLinha && aberto && (
-                                            <li className={styles.linhaPainel}>
+                                            <li className="col-span-full">
                                                 <PainelTime ref={painelRef} id={ID_PAINEL} time={aberto} onFechar={() => fechar()} />
                                             </li>
                                         )}

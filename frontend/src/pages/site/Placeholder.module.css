@@ -1,7 +1,0 @@
-.hero {
-	background: var(--black);
-	color: var(--white);
-	padding-block: var(--section-y);
-}
-.corpo { padding-block: var(--section-y); color: var(--gray-700); }
-.corpo p { margin: 0 0 24px; max-width: 60ch; }

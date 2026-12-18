@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Footer from '../components/site/Footer'
 import Header from '../components/site/Header'
-import styles from './SiteLayout.module.css'
 
 /**
  * On navigation: scroll to the #hash target (waiting a little for async sections to render)
@@ -40,10 +39,10 @@ export default function SiteLayout() {
     useRolagemNaNavegacao(mainRef)
 
     return (
-        <div className={`site ${styles.layout}`}>
-            <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
+        <div className="site flex min-h-screen flex-col">
+            <a href="#conteudo" className="absolute -top-[100px] left-4 z-100 rounded-full bg-leu-red px-5 py-3 font-bold text-white focus:top-3">Pular para o conteúdo</a>
             <Header />
-            <main id="conteudo" ref={mainRef} tabIndex={-1} className={styles.main}>
+            <main id="conteudo" ref={mainRef} tabIndex={-1} className="flex-1 focus:outline-none">
                 <Outlet />
             </main>
             <Footer />

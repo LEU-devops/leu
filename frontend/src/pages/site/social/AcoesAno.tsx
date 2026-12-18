@@ -6,20 +6,19 @@ import { anoDe, formatarData } from '../../../lib/datas'
 import { numeroOuMarcador } from '../../../lib/formato'
 import { listarAcoesSociais } from '../../../services/leu'
 import type { AcaoSocial } from '../../../types/site'
-import styles from './social.module.css'
 
 const t = textos.social
 
 function Cards({ acoes }: { acoes: AcaoSocial[] }) {
     return (
-        <ul className={styles.acoes}>
+        <ul className="m-0 grid list-none gap-5 p-0 sm:grid-cols-2 leu-md:grid-cols-3">
             {acoes.map((a) => (
                 <li key={a.id}>
-                    <Card comPadding={false} className={styles.acao}>
-                        <Imagem imagem={a.foto} proporcao={4 / 3} legenda="[Foto da ação]" className={styles.acaoFoto} decorativa />
-                        <div className={styles.acaoTexto}>
-                            <p className={styles.acaoData}><time dateTime={a.data}>{formatarData(a.data)}</time></p>
-                            <h3 className={styles.acaoTitulo}>{a.titulo}</h3>
+                    <Card comPadding={false} className="h-full">
+                        <Imagem imagem={a.foto} proporcao={4 / 3} legenda="[Foto da ação]" className="rounded-none" decorativa />
+                        <div className="flex flex-col items-start gap-2 px-5 pt-[18px] pb-[22px]">
+                            <p className="m-0 text-caption font-semibold text-leu-gray-700"><time dateTime={a.data}>{formatarData(a.data)}</time></p>
+                            <h3 className="m-0 text-[19px]">{a.titulo}</h3>
                             {a.resultado && <Badge tom="suave">{numeroOuMarcador(a.resultado.valor)} {a.resultado.unidade}</Badge>}
                         </div>
                     </Card>
@@ -42,8 +41,8 @@ export default function AcoesAno() {
     const anos = [...new Set(anteriores.map((a) => anoDe(a.data)))].sort((a, b) => b - a)
 
     return (
-        <section className="section" aria-labelledby="acoes-titulo">
-            <div className="container">
+        <section className="py-(--section-y)" aria-labelledby="acoes-titulo">
+            <div className="container-site">
                 <SectionTitle id="acoes-titulo" rotulo="Ações sociais">{t.anoAcoes(ano)}</SectionTitle>
                 <EstadoAsync estado={acoes} esqueleto={<EsqueletoCards quantidade={3} colunas={[1, 2, 3]} />}>
                     {() => (
@@ -53,7 +52,7 @@ export default function AcoesAno() {
                                 <>
                                     <button
                                         type="button"
-                                        className={styles.linkBotao}
+                                        className="mt-6 inline-flex min-h-(--tap-min) cursor-pointer items-center border-0 bg-none p-0 font-bold text-leu-red underline underline-offset-4 hover:text-leu-red-hover"
                                         aria-expanded={verAnteriores}
                                         aria-controls="acoes-anteriores"
                                         onClick={() => setVerAnteriores((v) => !v)}
@@ -62,8 +61,8 @@ export default function AcoesAno() {
                                     </button>
                                     <div id="acoes-anteriores" hidden={!verAnteriores}>
                                         {anos.map((a) => (
-                                            <div key={a} className={styles.anoAnterior}>
-                                                <h3 className={styles.anoTitulo}>{a}</h3>
+                                            <div key={a} className="mt-8">
+                                                <h3 className="m-0 mb-4 text-(length:--text-h3)">{a}</h3>
                                                 <Cards acoes={anteriores.filter((x) => anoDe(x.data) === a)} />
                                             </div>
                                         ))}

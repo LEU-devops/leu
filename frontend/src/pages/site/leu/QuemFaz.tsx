@@ -5,7 +5,6 @@ import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
 import { listarDiretorias } from '../../../services/leu'
 import type { GrupoDiretoria } from '../../../types/site'
-import styles from './leu.module.css'
 
 const grupos: { id: GrupoDiretoria; rotulo: string }[] = [
     { id: 'diretoria', rotulo: 'Diretoria' },
@@ -26,14 +25,14 @@ export default function QuemFaz() {
     const ativo = disponiveis.some((g) => g.id === grupo) ? grupo : disponiveis[0]?.id
 
     return (
-        <section id="quem-faz" className="section" aria-labelledby="quem-faz-titulo">
-            <div className="container">
+        <section id="quem-faz" className="py-(--section-y)" aria-labelledby="quem-faz-titulo">
+            <div className="container-site">
                 <SectionTitle id="quem-faz-titulo" rotulo={`Gestão ${ano ?? '[ANO]'}`}>{textos.home.quemFaz.titulo}</SectionTitle>
                 <EstadoAsync estado={diretorias} esqueleto={<EsqueletoCards quantidade={7} colunas={[2, 4, 7]} proporcao={1} />}>
                     {() => (
                         <>
                             {disponiveis.length > 1 && (
-                                <GrupoChips rotulo="Filtrar por grupo" className={styles.filtros}>
+                                <GrupoChips rotulo="Filtrar por grupo" className="mb-8">
                                     {disponiveis.map((g) => (
                                         <Chip key={g.id} selecionado={g.id === ativo} aria-controls="quem-faz-grade" onClick={() => setGrupo(g.id)}>
                                             {g.rotulo}

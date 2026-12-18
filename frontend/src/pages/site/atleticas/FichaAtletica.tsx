@@ -6,7 +6,6 @@ import ConquistasAtletica from './ConquistasAtletica'
 import DiretoriaAtletica from './DiretoriaAtletica'
 import ModalidadesAtletica from './ModalidadesAtletica'
 import SobreAtletica from './SobreAtletica'
-import styles from './atleticas.module.css'
 
 interface Props {
     atletica: Atletica | undefined
@@ -18,18 +17,18 @@ interface Props {
 export default function FichaAtletica({ atletica, siglaPedida }: Props) {
     if (!atletica) {
         return (
-            <div className="container">
-                <p className={styles.aviso}>{siglaPedida ? textos.atleticas.naoEncontrada : textos.atleticas.semSelecao}</p>
+            <div className="container-site">
+                <p className="m-0 mb-(--section-y) rounded-card border border-dashed border-leu-gray-200 p-8 text-center text-leu-gray-700">{siglaPedida ? textos.atleticas.naoEncontrada : textos.atleticas.semSelecao}</p>
             </div>
         )
     }
     return (
-        <article className={styles.ficha} style={temaAtletica(atletica)} aria-labelledby="ficha-titulo">
+        <article className="mb-(--section-y) focus:outline-none" style={temaAtletica(atletica)} aria-labelledby="ficha-titulo">
             <CabecalhoFicha atletica={atletica} />
-            <div className={`container ${styles.fichaCorpo}`}>
+            <div className="container-site [--acento:var(--atl-primaria,var(--red))]">
                 <SobreAtletica atletica={atletica} />
                 <DiretoriaAtletica sigla={atletica.sigla} />
-                <div className={styles.fichaDuas}>
+                <div className="grid gap-x-14 leu-md:grid-cols-2">
                     <ModalidadesAtletica timeIds={atletica.timeIds} />
                     <ConquistasAtletica conquistas={atletica.conquistas} />
                 </div>

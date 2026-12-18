@@ -2,7 +2,6 @@ import { Card, Imagem, SectionTitle } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
 import { obterImagensSite } from '../../../services/leu'
-import styles from './social.module.css'
 
 const t = textos.social.torcida
 
@@ -10,16 +9,16 @@ const t = textos.social.torcida
 export default function Torcida() {
     const imagens = useAsync(obterImagensSite, [])
     return (
-        <section id="torcida" className="section" aria-labelledby="torcida-titulo">
-            <div className={`container ${styles.torcida}`}>
+        <section id="torcida" className="py-(--section-y)" aria-labelledby="torcida-titulo">
+            <div className="container-site grid items-start gap-10 leu-md:grid-cols-[1.4fr_1fr] leu-md:items-center leu-md:gap-16">
                 <div>
                     <SectionTitle id="torcida-titulo" rotulo={t.rotulo} subtitulo={t.texto}>{t.titulo}</SectionTitle>
-                    <ul className={styles.miniCards}>
+                    <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-3">
                         {t.cards.map((c) => (
                             <li key={c.titulo}>
-                                <Card tom="cinza" className={styles.miniCard}>
-                                    <h3 className={styles.miniTitulo}>{c.titulo}</h3>
-                                    <p>{c.texto}</p>
+                                <Card tom="cinza" className="h-full gap-1.5 p-5">
+                                    <h3 className="m-0 text-lg">{c.titulo}</h3>
+                                    <p className="m-0 text-sm text-leu-gray-700">{c.texto}</p>
                                 </Card>
                             </li>
                         ))}

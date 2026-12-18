@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { SectionTitle } from '../../components/ui'
 import { usePageMeta } from '../../hooks/usePageMeta'
-import styles from './Placeholder.module.css'
 
 interface Props {
     titulo: string
@@ -16,13 +15,13 @@ export default function PaginaPlaceholder({ titulo, descricao, rotulo, children 
     usePageMeta(titulo, descricao)
     return (
         <>
-            <section className={styles.hero}>
-                <div className="container">
+            <section className="bg-leu-black py-(--section-y) text-white">
+                <div className="container-site">
                     <SectionTitle nivel={1} rotulo={rotulo} sobreEscuro className="">{titulo}</SectionTitle>
                 </div>
             </section>
-            <section className={styles.corpo}>
-                <div className="container">{children ?? <p>Em breve.</p>}</div>
+            <section className="py-(--section-y) text-leu-gray-700 [&_p]:m-0 [&_p]:mb-6 [&_p]:max-w-[60ch]">
+                <div className="container-site">{children ?? <p>Em breve.</p>}</div>
             </section>
         </>
     )

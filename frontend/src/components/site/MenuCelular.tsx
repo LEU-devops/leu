@@ -5,7 +5,9 @@ import { linkClubLeu, menuEventos, menuInstitucional } from '../../config/navega
 import { cx } from '../../lib/cx'
 import { IconeFechar } from '../ui'
 import Logo from './Logo'
-import styles from './Header.module.css'
+import { iconeBotao } from './estilosHeader'
+
+const grupo = 'm-0 mb-2 text-label font-bold tracking-label text-leu-gray-400 uppercase'
 
 interface Props {
     id: string
@@ -42,26 +44,26 @@ export default function MenuCelular({ id, aberto, onFechar }: Props) {
 
     const item = (para: string, rotulo: string, evento = false) => (
         <li key={para}>
-            <NavLink to={para} end={para === '/'} onClick={onFechar} className={({ isActive }) => cx(styles.celularLink, evento && styles.linkEvento, isActive && styles.ativo)}>
+            <NavLink to={para} end={para === '/'} onClick={onFechar} className={({ isActive }) => cx('-ml-[15px] flex min-h-[52px] items-center border-l-3 pl-3 font-display text-[26px]', evento ? 'text-leu-red-on-dark' : 'text-white', isActive ? 'border-leu-red' : 'border-transparent')}>
                 {rotulo}
             </NavLink>
         </li>
     )
 
     return createPortal(
-        <div ref={painelRef} id={id} className={cx(styles.celular, 'site', 'on-dark')} role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={aoTeclar}>
-            <div className={styles.celularTopo}>
+        <div ref={painelRef} id={id} className={'site on-dark fixed inset-0 z-100 flex flex-col overflow-y-auto bg-leu-black text-white'} role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={aoTeclar}>
+            <div className="flex h-(--header-h) shrink-0 items-center justify-between px-(--gutter)">
                 <Logo onClick={onFechar} />
-                <button type="button" className={styles.iconeBotao} aria-label="Fechar menu" onClick={onFechar}>
+                <button type="button" className={iconeBotao} aria-label="Fechar menu" onClick={onFechar}>
                     <IconeFechar />
                 </button>
             </div>
-            <nav aria-label="Principal" className={styles.celularNav}>
-                <p className={styles.celularGrupo}>Institucional</p>
+            <nav aria-label="Principal" className="px-(--gutter) pt-4 pb-10 [&_ul]:m-0 [&_ul]:mb-6 [&_ul]:list-none [&_ul]:p-0">
+                <p className={grupo}>Institucional</p>
                 <ul>{menuInstitucional.map((i) => item(i.para, i.rotulo))}</ul>
-                <p className={styles.celularGrupo}>Eventos</p>
+                <p className={grupo}>Eventos</p>
                 <ul>{menuEventos.map((i) => item(i.para, i.rotulo, true))}</ul>
-                <Link to={linkClubLeu.para} className={styles.celularClub} onClick={onFechar}>{linkClubLeu.rotulo}</Link>
+                <Link to={linkClubLeu.para} className="inline-flex min-h-(--tap-min) items-center font-bold text-white underline underline-offset-4" onClick={onFechar}>{linkClubLeu.rotulo}</Link>
             </nav>
         </div>,
         document.body,

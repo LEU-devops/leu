@@ -1,19 +1,18 @@
 import { Link } from 'react-router-dom'
 import { IconeSetaDireita } from '../../../components/ui'
 import { textos } from '../../../content/textos'
-import styles from './atleticas.module.css'
 
 /** Black informative band in 3 columns. */
 export default function FaixaInfo() {
     return (
-        <section className="section section--dark on-dark" aria-label="Sobre as atléticas na LEU">
-            <ul className={`container ${styles.faixa}`}>
+        <section className="on-dark bg-leu-black py-(--section-y) text-white" aria-label="Sobre as atléticas na LEU">
+            <ul className="container-site mx-auto grid list-none gap-10 leu-md:grid-cols-3 leu-md:gap-12">
                 {textos.atleticas.faixa.map((item) => (
                     <li key={item.titulo}>
-                        <h2 className={styles.faixaTitulo}>{item.titulo}</h2>
-                        <p className={styles.faixaTexto}>{item.texto}</p>
+                        <h2 className="m-0 mb-3 text-(length:--text-h3)">{item.titulo}</h2>
+                        <p className="m-0 text-leu-gray-400">{item.texto}</p>
                         {'link' in item && (
-                            <Link to={item.link.para} className={styles.faixaLink}>
+                            <Link to={item.link.para} className="mt-2 inline-flex min-h-(--tap-min) items-center gap-1.5 font-bold text-leu-red-on-dark underline-offset-4 hover:underline">
                                 {item.link.rotulo} <IconeSetaDireita />
                             </Link>
                         )}

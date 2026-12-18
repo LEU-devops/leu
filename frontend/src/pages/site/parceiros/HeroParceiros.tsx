@@ -3,7 +3,6 @@ import { Button, Esqueleto } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import LogoParceiro from './LogoParceiro'
 import type { EstadoParceiros } from './tipos'
-import styles from './parceiros.module.css'
 
 const t = textos.parceiros.hero
 const ORDEM = { patrocinador: 0, beneficio: 1, outro: 2 } as const
@@ -16,19 +15,19 @@ export default function HeroParceiros({ parceiros }: { parceiros: EstadoParceiro
     const vagas = Math.max(0, 6 - mural.length)
 
     const lateral = (
-        <ul className={styles.mural} aria-label="Alguns parceiros">
+        <ul className="m-0 grid list-none grid-cols-3 gap-3 p-0" aria-label="Alguns parceiros">
             {parceiros.status === 'carregando'
                 ? Array.from({ length: 6 }, (_, i) => <li key={i} aria-hidden="true"><Esqueleto proporcao={3 / 2} sobreEscuro /></li>)
                 : (
                     <>
                         {mural.map((p) => (
                             <li key={p.id}>
-                                <LogoParceiro logo={p.logo} nome={p.nome} />
-                                <span className="visually-hidden">{p.nome}</span>
+                                <LogoParceiro logo={p.logo} nome={p.nome} className="border-transparent" />
+                                <span className="sr-only">{p.nome}</span>
                             </li>
                         ))}
                         {Array.from({ length: vagas }, (_, i) => (
-                            <li key={`vaga-${i}`} aria-hidden="true"><LogoParceiro logo={null} nome="" /></li>
+                            <li key={`vaga-${i}`} aria-hidden="true"><LogoParceiro logo={null} nome="" className="border-transparent" /></li>
                         ))}
                     </>
                 )}

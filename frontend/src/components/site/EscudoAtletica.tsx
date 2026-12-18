@@ -1,7 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { cx } from '../../lib/cx'
 import type { Atletica } from '../../types/site'
-import styles from './EscudoAtletica.module.css'
 
 interface Props {
     atletica: Pick<Atletica, 'sigla' | 'escudo'>
@@ -18,7 +17,7 @@ export default function EscudoAtletica({ atletica, tamanho, decorativo, classNam
     const estilo = tamanho ? ({ '--tamanho': `${tamanho}px` } as CSSProperties) : undefined
     const temImagem = atletica.escudo && !falhou
     return (
-        <span className={cx(styles.escudo, className)} style={estilo}>
+        <span className={cx('box-border inline-flex size-[var(--tamanho,64px)] shrink-0 items-center justify-center overflow-hidden rounded-full border border-leu-gray-200 bg-white', className)} style={estilo}>
             {temImagem ? (
                 <img
                     src={atletica.escudo!.url}
@@ -28,9 +27,10 @@ export default function EscudoAtletica({ atletica, tamanho, decorativo, classNam
                     loading="lazy"
                     decoding="async"
                     onError={() => setFalhou(true)}
+                    className="size-[78%] object-contain"
                 />
             ) : (
-                <span className={styles.sigla} aria-hidden={decorativo || undefined}>{atletica.sigla}</span>
+                <span className="font-display text-[length:calc(var(--tamanho,64px)*0.24)] leading-none text-leu-black" aria-hidden={decorativo || undefined}>{atletica.sigla}</span>
             )}
         </span>
     )

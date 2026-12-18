@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { cx } from '../../lib/cx'
 import SectionLabel from './SectionLabel'
-import styles from './Section.module.css'
 
 interface Props {
     children: ReactNode
@@ -19,10 +18,10 @@ interface Props {
 export default function SectionTitle({ children, rotulo, subtitulo, nivel = 2, id, centralizado, sobreEscuro, className }: Props) {
     const Tag = `h${nivel}` as const
     return (
-        <header className={cx(styles.header, centralizado && styles.center, className)}>
+        <header className={cx('mb-10', centralizado && 'text-center', className)}>
             {rotulo && <SectionLabel sobreEscuro={sobreEscuro}>{rotulo}</SectionLabel>}
-            <Tag id={id} className={styles.title}>{children}</Tag>
-            {subtitulo && <p className={cx(styles.subtitle, sobreEscuro && styles.subtitleOnDark)}>{subtitulo}</p>}
+            <Tag id={id} className="m-0">{children}</Tag>
+            {subtitulo && <p className={cx('mt-4 mb-0 max-w-[68ch] text-[17px]', centralizado && 'mx-auto', sobreEscuro ? 'text-leu-gray-400' : 'text-leu-gray-700')}>{subtitulo}</p>}
         </header>
     )
 }

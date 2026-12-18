@@ -2,12 +2,13 @@ import type { ReactNode } from 'react'
 import type { EstadoAsync as Estado } from '../../hooks/useAsync'
 import { cx } from '../../lib/cx'
 import Button from './Button'
-import styles from './EstadoAsync.module.css'
+
+const estado = 'flex flex-col items-center justify-center gap-4 px-4 py-12 text-center text-leu-gray-700 [&_p]:m-0 [&_p]:max-w-[48ch]'
 
 export function Carregando({ rotulo = 'Carregando' }: { rotulo?: string }) {
     return (
-        <div className={styles.estado} role="status" aria-live="polite">
-            <span className={styles.spinner} aria-hidden="true" />
+        <div className={estado} role="status" aria-live="polite">
+            <span className="size-8 animate-[spin_800ms_linear_infinite] rounded-full border-3 border-leu-gray-200 border-t-leu-red" aria-hidden="true" />
             <p>{rotulo}…</p>
         </div>
     )
@@ -15,8 +16,8 @@ export function Carregando({ rotulo = 'Carregando' }: { rotulo?: string }) {
 
 export function Erro({ mensagem = 'Não foi possível carregar estas informações.', onTentarDeNovo, sobreEscuro }: { mensagem?: string; onTentarDeNovo?: () => void; sobreEscuro?: boolean }) {
     return (
-        <div className={cx(styles.estado, sobreEscuro && styles.escuro)} role="alert">
-            <p className={styles.titulo}>{mensagem}</p>
+        <div className={cx(estado, sobreEscuro && 'text-leu-gray-400')} role="alert">
+            <p className={cx('font-bold', sobreEscuro ? 'text-white' : 'text-leu-black')}>{mensagem}</p>
             {onTentarDeNovo && <Button variante={sobreEscuro ? 'contornoClaro' : 'contorno'} tamanho="sm" onClick={onTentarDeNovo}>Tentar de novo</Button>}
         </div>
     )
@@ -24,7 +25,7 @@ export function Erro({ mensagem = 'Não foi possível carregar estas informaçõ
 
 export function Vazio({ mensagem = 'Nada por aqui ainda.' }: { mensagem?: string }) {
     return (
-        <div className={styles.estado}>
+        <div className={estado}>
             <p>{mensagem}</p>
         </div>
     )

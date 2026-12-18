@@ -5,7 +5,9 @@ import { textos } from '../../../content/textos'
 import type { EstadoAsync as Estado } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import type { Atletica } from '../../../types/site'
-import styles from './atleticas.module.css'
+
+const grade = 'm-0 grid list-none grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2.5 p-0 leu-md:grid-cols-[repeat(auto-fit,minmax(104px,1fr))] leu-md:gap-3'
+const opcao = 'box-border flex h-full min-h-[124px] flex-col items-center justify-center gap-2.5 rounded-card-sm border-2 border-leu-gray-200 bg-white px-2 py-3.5 transition-colors duration-160 ease-leu hover:border-leu-black'
 
 interface Props {
     estado: Estado<Atletica[]> & { recarregar: () => void }
@@ -26,33 +28,33 @@ function rolarParaFicha(idFicha: string) {
 /** One compact card per atlética. Choosing one changes the URL to /atleticas/:sigla. */
 export default function Seletor({ estado, sigla, idFicha }: Props) {
     const esqueleto = (
-        <ul className={styles.seletor} aria-hidden="true">
+        <ul className={grade} aria-hidden="true">
             {Array.from({ length: 9 }, (_, i) => (
                 <li key={i}><Esqueleto altura={124} /></li>
             ))}
         </ul>
     )
     return (
-        <section className={styles.seletorSecao} aria-labelledby="seletor-legenda">
-            <div className="container">
-                <p id="seletor-legenda" className={styles.legenda}>{textos.atleticas.seletorLegenda}</p>
+        <section className="pt-10 pb-6" aria-labelledby="seletor-legenda">
+            <div className="container-site">
+                <p id="seletor-legenda" className="m-0 mb-4 font-semibold text-leu-gray-700">{textos.atleticas.seletorLegenda}</p>
                 <EstadoAsync estado={estado} esqueleto={esqueleto} mensagemVazio="Nenhuma atlética cadastrada ainda.">
                     {(lista) => (
-                        <ul className={styles.seletor} aria-labelledby="seletor-legenda">
+                        <ul className={grade} aria-labelledby="seletor-legenda">
                             {lista.map((a) => {
                                 const ativa = a.sigla.toLowerCase() === sigla?.toLowerCase()
                                 return (
                                     <li key={a.sigla}>
                                         <Link
                                             to={ativa ? '/atleticas' : `/atleticas/${a.sigla.toLowerCase()}`}
-                                            className={cx(styles.opcao, ativa && styles.opcaoAtiva)}
+                                            className={cx(opcao, ativa && 'border-leu-red bg-leu-red-soft hover:border-leu-red')}
                                             aria-expanded={ativa}
                                             aria-controls={idFicha}
                                             aria-label={`${a.sigla}${ativa ? ': fechar ficha' : ': ver ficha'}`}
                                             onClick={() => !ativa && rolarParaFicha(idFicha)}
                                         >
                                             <EscudoAtletica atletica={a} tamanho={56} decorativo />
-                                            <span className={styles.opcaoSigla} aria-hidden="true">{a.sigla}</span>
+                                            <span className="text-sm font-bold tracking-[0.5px]" aria-hidden="true">{a.sigla}</span>
                                         </Link>
                                     </li>
                                 )

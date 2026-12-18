@@ -4,9 +4,9 @@ import { useAsync, type EstadoAsync } from '../../../hooks/useAsync'
 import { listarAtleticas, obterNumerosAlcance } from '../../../services/leu'
 import type { PropostaParceria } from '../../../types/site'
 import FormularioParceria from './FormularioParceria'
-import styles from './parceiros.module.css'
 
 const t = textos.parceiros.sejaParceiro
+const cota = 'rounded-card bg-white p-6 text-leu-black'
 
 /** Red block: reach numbers, sponsorship tiers, form and media kit. */
 export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<PropostaParceria> }) {
@@ -21,12 +21,12 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
     const cotas = proposta.dados?.cotas ?? []
 
     return (
-        <section id="seja-parceiro" className={`section ${styles.seja} on-dark`} aria-labelledby="seja-titulo">
-            <div className="container">
-                <p className={styles.sejaRotulo}>{t.rotulo}</p>
-                <h2 id="seja-titulo" className={styles.sejaTitulo}>{t.titulo}</h2>
+        <section id="seja-parceiro" className="on-dark scroll-mt-(--header-h) bg-leu-red py-(--section-y) text-white" aria-labelledby="seja-titulo">
+            <div className="container-site">
+                <p className="m-0 mb-3 text-label font-bold tracking-label uppercase">{t.rotulo}</p>
+                <h2 id="seja-titulo" className="m-0 max-w-[22ch]">{t.titulo}</h2>
 
-                <ul className={styles.sejaNumeros} aria-busy={alcance.status === 'carregando'}>
+                <ul className="mt-10 mb-12 grid list-none grid-cols-2 gap-x-5 gap-y-7 border-y border-white/35 px-0 py-8 leu-md:grid-cols-4" aria-busy={alcance.status === 'carregando'}>
                     {itens.map((i) => (
                         <li key={i.rotulo}>
                             {alcance.status === 'carregando' ? (
@@ -38,15 +38,15 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
                     ))}
                 </ul>
 
-                <div className={styles.sejaGrade}>
-                    <ul className={styles.cotas} aria-label="Cotas de parceria">
+                <div className="grid gap-8 leu-md:grid-cols-2 leu-md:items-start leu-md:gap-12">
+                    <ul className="m-0 grid list-none gap-4 p-0" aria-label="Cotas de parceria">
                         {proposta.status === 'carregando' &&
                             Array.from({ length: 3 }, (_, i) => <li key={i} aria-hidden="true"><Esqueleto altura={140} /></li>)}
-                        {proposta.status === 'erro' && <li className={styles.cota}>Não foi possível carregar as cotas.</li>}
+                        {proposta.status === 'erro' && <li className={cota}>Não foi possível carregar as cotas.</li>}
                         {cotas.map((c) => (
-                            <li key={c.id} className={styles.cota}>
-                                <h3 className={styles.cotaNome}>{c.nome}</h3>
-                                <ul className={styles.cotaLista}>
+                            <li key={c.id} className={cota}>
+                                <h3 className="m-0 mb-3 text-2xl">{c.nome}</h3>
+                                <ul className="m-0 grid gap-1 pl-5 text-leu-gray-700">
                                     {c.contrapartidas.map((x, i) => <li key={i}>{x}</li>)}
                                 </ul>
                             </li>
@@ -56,9 +56,9 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
                     <div>
                         <FormularioParceria cotas={cotas} />
                         {proposta.dados?.midiaKitUrl && (
-                            <a href={proposta.dados.midiaKitUrl} target="_blank" rel="noopener noreferrer" className={styles.midiaKit}>
+                            <a href={proposta.dados.midiaKitUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-(--tap-min) items-center gap-1.5 font-bold text-white underline underline-offset-4">
                                 {t.midiaKit} <IconeSetaDiagonal />
-                                <span className="visually-hidden"> (abre em nova aba)</span>
+                                <span className="sr-only"> (abre em nova aba)</span>
                             </a>
                         )}
                     </div>

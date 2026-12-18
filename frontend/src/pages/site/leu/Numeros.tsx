@@ -3,7 +3,6 @@ import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
 import { calcularNumeros } from '../../../lib/numeros'
 import { listarAtleticas, listarTimes } from '../../../services/leu'
-import styles from './leu.module.css'
 
 const t = textos.home.numeros
 
@@ -18,12 +17,12 @@ export default function Numeros() {
         { rotulo: t.modalidades, valor: n?.modalidades },
     ]
     return (
-        <section className={`${styles.numeros} on-dark`} aria-label="A LEU em números" aria-busy={dados.status === 'carregando'}>
-            <ul className={`container ${styles.numerosLista}`}>
+        <section className="on-dark bg-leu-red py-12 text-white" aria-label="A LEU em números" aria-busy={dados.status === 'carregando'}>
+            <ul className="container-site mx-auto grid list-none grid-cols-2 gap-x-6 gap-y-8 leu-md:grid-cols-4">
                 {itens.map((i) => (
                     <li key={i.rotulo}>
                         {dados.status === 'carregando' ? (
-                            <div className={styles.numeroEsqueleto}>
+                            <div className="flex flex-col gap-2">
                                 <Esqueleto largura={88} altura={48} sobreEscuro />
                                 <Esqueleto largura="70%" altura={14} sobreEscuro />
                             </div>

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { cx } from '../../lib/cx'
 import type { Imagem as TipoImagem } from '../../types/site'
-import styles from './PhotoPlaceholder.module.css'
+
+const caixa = 'relative box-border flex w-full items-center justify-center overflow-hidden rounded-card-sm bg-leu-gray-100 text-center text-leu-gray-700'
+const caixaEscura = 'bg-leu-graphite text-leu-gray-400'
 
 interface PlaceholderProps {
     /** Caption shown until there is a photo, e.g. "[Foto do time]". */
@@ -18,8 +20,8 @@ interface PlaceholderProps {
 export default function PhotoPlaceholder({ legenda = '[Foto]', proporcao = 4 / 3, sobreEscuro, decorativa, className }: PlaceholderProps) {
     const a11y = decorativa ? { 'aria-hidden': true as const } : { role: 'img', 'aria-label': legenda }
     return (
-        <div className={cx(styles.box, sobreEscuro && styles.escuro, className)} style={{ aspectRatio: proporcao }} {...a11y}>
-            <span className={styles.legenda} aria-hidden="true">{legenda}</span>
+        <div className={cx(caixa, sobreEscuro && caixaEscura, className)} style={{ aspectRatio: proporcao }} {...a11y}>
+            <span className="px-4 py-3 text-caption font-semibold" aria-hidden="true">{legenda}</span>
         </div>
     )
 }
@@ -41,13 +43,13 @@ export function Imagem({ imagem, legenda, proporcao, sobreEscuro, decorativa, cl
     const razao = proporcao ?? imagem?.proporcao ?? 4 / 3
     if (!imagem || falhou) return <PhotoPlaceholder legenda={legenda ?? imagem?.alt} proporcao={razao} sobreEscuro={sobreEscuro} decorativa={decorativa} className={className} />
     return (
-        <div className={cx(styles.box, sobreEscuro && styles.escuro, className)} style={{ aspectRatio: razao }}>
+        <div className={cx(caixa, sobreEscuro && caixaEscura, className)} style={{ aspectRatio: razao }}>
             <img
                 src={imagem.url}
                 alt={decorativa ? '' : imagem.alt}
                 loading={prioritaria ? 'eager' : 'lazy'}
                 decoding="async"
-                className={cx(styles.img, ajuste === 'contain' && styles.contain)}
+                className={cx('absolute inset-0 size-full object-cover', ajuste === 'contain' && 'box-border object-contain p-[8%]')}
                 onError={() => setFalhou(true)}
             />
         </div>
