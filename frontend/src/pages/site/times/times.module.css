@@ -1,0 +1,123 @@
+.filtros { margin-bottom: 32px; }
+.aviso {
+	margin: 0 0 24px;
+	padding: 14px 18px;
+	border-radius: var(--radius-card-sm);
+	background: var(--red-soft);
+	color: var(--red-hover);
+	font-weight: 600;
+}
+
+/* Column count comes from JS (useColunas) so the panel position always matches the layout. */
+.grade {
+	display: grid;
+	grid-template-columns: repeat(var(--colunas, 2), minmax(0, 1fr));
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+@media (min-width: 640px) { .grade { gap: 20px; } }
+
+.card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	padding: 0;
+	overflow: hidden;
+	border: 2px solid var(--gray-200);
+	border-radius: var(--radius-card);
+	background: var(--white);
+	color: var(--black);
+	text-align: left;
+	cursor: pointer;
+	transition: border-color var(--dur) var(--ease);
+}
+.card:hover { border-color: var(--black); }
+.cardAberto,
+.cardAberto:hover { border-color: var(--red); }
+.cardFoto { border-radius: 0; }
+.cardTexto { display: flex; flex-direction: column; gap: 2px; padding: 14px 52px 16px 16px; }
+.cardModalidade { font-family: var(--font-display); font-size: 18px; line-height: 1.15; }
+.cardNaipe { color: var(--gray-700); font-size: var(--text-caption-lg); font-weight: 600; }
+.cardIcone {
+	position: absolute;
+	right: 12px;
+	bottom: 14px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background: var(--black);
+	color: var(--white);
+}
+.cardAberto .cardIcone { background: var(--red); }
+@media (min-width: 640px) { .cardModalidade { font-size: 20px; } }
+
+/* Panel row */
+.linhaPainel { grid-column: 1 / -1; }
+.painel {
+	position: relative;
+	display: grid;
+	gap: 24px;
+	box-sizing: border-box;
+	padding: 20px;
+	border: 2px solid var(--red);
+	border-radius: var(--radius-card);
+	background: var(--white);
+	animation: abrir 180ms var(--ease);
+}
+.painel:focus { outline: none; }
+.painel:focus-visible { box-shadow: var(--focus-ring); }
+@keyframes abrir { from { opacity: 0; transform: translateY(-6px); } }
+@media (min-width: 640px) { .painel { padding: 28px; } }
+@media (min-width: 960px) { .painel { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; padding: 32px; } }
+.painelFoto { align-self: start; }
+.painelFechar {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--tap-min);
+	height: var(--tap-min);
+	border: 0;
+	border-radius: 50%;
+	background: var(--white);
+	color: var(--black);
+	cursor: pointer;
+}
+.painelFechar:hover { background: var(--gray-100); }
+.painelInfo { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
+.painelTitulo { margin: 0; font-size: var(--text-h2); }
+.painelDados {
+	display: grid;
+	gap: 18px 32px;
+	width: 100%;
+	margin: 8px 0 0;
+}
+@media (min-width: 640px) { .painelDados { grid-template-columns: 1fr 1fr; } }
+.painelDados dt {
+	margin: 0 0 4px;
+	color: var(--red);
+	font-size: var(--text-label);
+	font-weight: 700;
+	letter-spacing: var(--tracking-label);
+	text-transform: uppercase;
+}
+.painelDados dd { margin: 0; }
+.painelLargo { grid-column: 1 / -1; }
+.painelLista { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.painelAcoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+
+/* CTA */
+.cta { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+@media (min-width: 960px) { .cta { flex-direction: row; align-items: center; justify-content: space-between; gap: 48px; } }
+.ctaTexto { margin: 12px 0 0; max-width: 60ch; color: var(--gray-700); }

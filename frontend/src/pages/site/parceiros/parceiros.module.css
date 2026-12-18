@@ -1,0 +1,204 @@
+.logo { background: var(--white); border: var(--border); }
+
+/* ---------- Hero wall */
+.mural {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.mural .logo { border-color: transparent; }
+
+/* ---------- Patrocinadores */
+.master { display: grid; gap: 20px; margin: 0 0 20px; padding: 0; list-style: none; }
+@media (min-width: 960px) { .master { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.masterCard { height: 100%; gap: 20px; padding: 24px; }
+.masterTexto { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.masterTexto h3 { margin: 0; font-size: 26px; }
+.masterTexto p { margin: 0; color: var(--gray-700); }
+@media (min-width: 640px) {
+	.masterCard { flex-direction: row; align-items: center; }
+	.masterCard > :first-child { flex: 0 0 44%; }
+}
+.apoio {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+@media (min-width: 640px) { .apoio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 960px) { .apoio { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.apoioCard { height: 100%; align-items: flex-start; gap: 10px; padding: 16px; }
+.apoioNome { margin: 0; font-family: var(--font-body); font-size: 16px; font-weight: 700; }
+.linkSeta {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: var(--tap-min);
+	color: var(--red);
+	font-weight: 700;
+}
+.linkSeta:hover { color: var(--red-hover); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- Benefícios */
+.filtros { margin-bottom: 28px; }
+.beneficios {
+	display: grid;
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+@media (min-width: 640px) { .beneficios { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .beneficios { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } }
+.beneficioCard { height: 100%; align-items: flex-start; gap: 8px; padding: 18px; }
+.beneficioCard > :first-child { align-self: stretch; margin-bottom: 6px; }
+.categoria {
+	margin: 0;
+	color: var(--red);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: var(--tracking-label);
+	text-transform: uppercase;
+}
+.beneficioNome { margin: 0; font-family: var(--font-body); font-size: 17px; font-weight: 700; }
+.beneficioLocal { margin: 4px 0 0; color: var(--gray-700); font-size: var(--text-caption-lg); overflow-wrap: anywhere; }
+a.beneficioLocal { display: inline-flex; align-items: center; min-height: var(--tap-min); margin: 0; color: var(--red); font-weight: 600; }
+
+/* ---------- Outros */
+.outros { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 960px) { .outros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
+.outroCard { height: 100%; flex-direction: row; align-items: flex-start; gap: 20px; padding: 20px; }
+.outroLogo { flex: 0 0 88px; width: 88px; }
+@media (min-width: 640px) { .outroLogo { flex-basis: 120px; width: 120px; } }
+.outroTexto { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.outroTexto p { margin: 0; color: var(--gray-700); }
+.outroNome { margin: 0; font-size: 20px; }
+
+/* ---------- Seja parceiro (red) */
+.seja { background: var(--red); color: var(--white); scroll-margin-top: var(--header-h); }
+.sejaRotulo {
+	margin: 0 0 12px;
+	font-size: var(--text-label);
+	font-weight: 700;
+	letter-spacing: var(--tracking-label);
+	text-transform: uppercase;
+}
+.sejaTitulo { margin: 0; max-width: 22ch; }
+.sejaNumeros {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 28px 20px;
+	margin: 40px 0 48px;
+	padding: 32px 0;
+	border-block: 1px solid rgb(255 255 255 / 0.35);
+	list-style: none;
+}
+@media (min-width: 960px) { .sejaNumeros { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sejaGrade { display: grid; gap: 32px; }
+@media (min-width: 960px) { .sejaGrade { grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; } }
+.cotas { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.cota {
+	padding: 24px;
+	border-radius: var(--radius-card);
+	background: var(--white);
+	color: var(--black);
+}
+.cotaNome { margin: 0 0 12px; font-size: 24px; }
+.cotaLista { margin: 0; padding-left: 20px; color: var(--gray-700); display: grid; gap: 4px; }
+.midiaKit {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: var(--tap-min);
+	margin-top: 16px;
+	color: var(--white);
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+/* Form (dark, on red) */
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	padding: 28px;
+	border-radius: var(--radius-card);
+	background: var(--black);
+	color: var(--white);
+}
+.formTitulo { margin: 0; font-size: var(--text-h3); }
+.formSucesso { margin: 0; color: var(--gray-400); }
+.campo { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.campo > label,
+.campo > legend { padding: 0; font-weight: 700; font-size: 14px; }
+.campo > legend { margin-bottom: 8px; }
+.input {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 48px;
+	padding: 0 16px;
+	border: 1px solid var(--gray-700);
+	border-radius: 12px;
+	background: var(--graphite);
+	color: var(--white);
+	font-size: 16px;
+}
+.input:focus-visible { outline: none; border-color: var(--white); box-shadow: var(--focus-ring-dark); }
+.inputErro { border-color: var(--red-on-dark); }
+.erro { margin: 0; min-height: 0; color: var(--red-on-dark); font-size: var(--text-caption-lg); font-weight: 600; }
+.erro:empty { display: none; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.opcao {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: var(--tap-min);
+	padding: 0 16px;
+	border: 1px solid var(--gray-700);
+	border-radius: var(--radius-pill);
+	font-weight: 600;
+	cursor: pointer;
+}
+.opcao input { accent-color: var(--red); width: 18px; height: 18px; margin: 0; }
+.opcao:has(input:focus-visible) { box-shadow: var(--focus-ring-dark); }
+.opcaoMarcada { border-color: var(--white); background: var(--graphite); }
+
+/* ---------- Club LEU band */
+.club { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 960px) { .club { grid-template-columns: auto 1fr; gap: 64px; } }
+.clubTexto { margin: 16px 0 28px; max-width: 56ch; color: var(--gray-400); }
+.clubPeriodo { font-weight: 500; }
+.carteirinha {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	gap: 4px;
+	box-sizing: border-box;
+	width: min(100%, 340px);
+	aspect-ratio: 1.586;
+	padding: 24px;
+	border-radius: var(--radius-card);
+	background: linear-gradient(135deg, var(--red) 0%, var(--red-hover) 100%);
+	box-shadow: 0 20px 40px rgb(0 0 0 / 0.4);
+	transform: rotate(-4deg);
+}
+.carteirinhaMarca { position: absolute; top: 20px; left: 24px; font-family: var(--font-display); font-size: 28px; }
+.carteirinhaClub {
+	position: absolute;
+	top: 26px;
+	right: 24px;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: var(--tracking-label);
+	text-transform: uppercase;
+}
+.carteirinhaNome { font-family: var(--font-display); font-size: 22px; }
+.carteirinhaCurso { font-size: var(--text-caption); opacity: 0.9; }

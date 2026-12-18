@@ -1,0 +1,81 @@
+/*
+ * LEU design tokens. Components use only these variables.
+ * Official colours: white, black and red #C10000.
+ */
+:root {
+	/* Colours */
+	--red: #c10000; /* marca, botões primários, rótulos. 6,4:1 sobre branco */
+	--red-hover: #8a0000; /* hover e pressionado */
+	--red-on-dark: #ff6b6b; /* texto e links sobre preto */
+	--red-soft: #fbe6e6; /* fundo de selos e destaques claros */
+	--black: #0e0e0e; /* cabeçalho, rodapé, seções escuras */
+	--graphite: #1c1c1c; /* cards sobre preto */
+	--gray-700: #4a4a4a; /* texto secundário */
+	--gray-400: #bdbdbd; /* texto secundário sobre preto */
+	--gray-200: #e3e3e3; /* bordas */
+	--gray-100: #f5f5f5; /* fundos de seção, placeholders de foto */
+	--white: #ffffff; /* fundo principal */
+
+	/* Typography */
+	--font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
+	--font-body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+	--text-h1: 40px;
+	--text-h2: 30px;
+	--text-h3: 20px;
+	--text-body: 16px;
+	--text-caption: 13px;
+	--text-caption-lg: 14px;
+	--text-label: 13px;
+	--text-stat: 44px;
+	--tracking-label: 2px;
+
+	/* Shape */
+	--radius-card: 16px;
+	--radius-card-sm: 14px;
+	--radius-pill: 999px;
+	--tap-min: 44px;
+	--border: 1px solid var(--gray-200);
+
+	/* Layout */
+	--content-max: 1200px;
+	--gutter: 20px;
+	--section-y: 56px;
+	--header-h: 64px;
+
+	/* Motion */
+	--ease: cubic-bezier(0.2, 0, 0, 1);
+	--dur: 160ms;
+
+	/* Focus ring */
+	--focus-ring: 0 0 0 3px var(--white), 0 0 0 5px var(--red);
+	--focus-ring-dark: 0 0 0 3px var(--black), 0 0 0 5px var(--red-on-dark);
+}
+
+@media (min-width: 640px) {
+	:root {
+		--gutter: 24px;
+		--text-h1: 48px;
+		--text-h2: 34px;
+	}
+}
+
+@media (min-width: 960px) {
+	:root {
+		--gutter: 32px;
+		--section-y: 72px;
+		--text-h1: 56px;
+		--text-h2: 38px;
+		--text-h3: 22px;
+		--text-stat: 52px;
+		--header-h: 72px;
+	}
+}
+
+@media (min-width: 1200px) {
+	:root {
+		--section-y: 88px;
+		--text-h1: 64px;
+		--text-h2: 40px;
+		--text-stat: 56px;
+	}
+}

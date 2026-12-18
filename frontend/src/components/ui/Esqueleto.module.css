@@ -1,0 +1,23 @@
+.bloco {
+	display: block;
+	border-radius: 8px;
+	background: linear-gradient(90deg, var(--gray-100) 0%, var(--gray-200) 50%, var(--gray-100) 100%);
+	background-size: 200% 100%;
+	animation: brilho 1.4s ease-in-out infinite;
+}
+.escuro {
+	background: linear-gradient(90deg, var(--graphite) 0%, var(--gray-700) 50%, var(--graphite) 100%);
+	background-size: 200% 100%;
+}
+@keyframes brilho {
+	from { background-position: 100% 0; }
+	to { background-position: -100% 0; }
+}
+.grade {
+	display: grid;
+	gap: 20px;
+	grid-template-columns: repeat(var(--cols-sm, 1), minmax(0, 1fr));
+}
+@media (min-width: 640px) { .grade { grid-template-columns: repeat(var(--cols-md, 2), minmax(0, 1fr)); } }
+@media (min-width: 960px) { .grade { grid-template-columns: repeat(var(--cols-lg, 3), minmax(0, 1fr)); } }
+.card { display: flex; flex-direction: column; gap: 12px; }
