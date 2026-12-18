@@ -12,6 +12,8 @@ export default function HeroLeu() {
         <Hero
             tom="grafite"
             idTitulo="hero-leu"
+            telaCheia
+            fixo
             rotulo={t.rotulo}
             titulo={t.titulo}
             texto={t.texto}

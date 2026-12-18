@@ -35,8 +35,27 @@ export const contatosMock: ContatosLeu = {
     grupoTorcida: undefined,
 }
 
+/**
+ * Files in public/fotos; the suffix is the recommended aspect ratio. Photos are cropped to fill, so
+ * keep the subject near the centre. Each `variantes` entry is the crop used on screens up to
+ * larguraMax px (640 = phones, 960 = tablets); `url` is the desktop one. Replace a file keeping its
+ * name, or point the url to a new one.
+ */
 export const imagensSiteMock: ImagensSite = {
-    heroLeu: null,
-    heroSocial: null,
-    torcida: null,
+    heroLeu: {
+        url: '/fotos/hero-leu-16x9.jpg',
+        alt: '[Descrição da foto de capa da página LEU]',
+        proporcao: 16 / 9,
+        variantes: [
+            { larguraMax: 639, url: '/fotos/hero-leu-9x16.jpg', proporcao: 9 / 16 },
+            { larguraMax: 959, url: '/fotos/hero-leu-3x4.jpg', proporcao: 3 / 4 },
+        ],
+    },
+    heroSocial: {
+        url: '/fotos/hero-social-16x9.jpg',
+        alt: '[Descrição da foto de capa da página Social]',
+        proporcao: 16 / 9,
+        variantes: [{ larguraMax: 639, url: '/fotos/hero-social-4x5.jpg', proporcao: 4 / 5 }],
+    },
+    torcida: { url: '/fotos/torcida-4x5.jpg', alt: '[Descrição da foto da torcida]', proporcao: 4 / 5 },
 }

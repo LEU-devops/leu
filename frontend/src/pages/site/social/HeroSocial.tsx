@@ -11,6 +11,7 @@ export default function HeroSocial() {
         <Hero
             tom="grafite"
             idTitulo="hero-social"
+            fixo
             rotulo={t.rotulo}
             titulo={t.titulo}
             texto={t.texto}

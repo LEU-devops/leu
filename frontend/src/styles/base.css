@@ -10,6 +10,14 @@
 		scroll-padding-top: calc(var(--header-h) + 16px);
 	}
 
+	/* Institutional site: native scrollbar hidden, components/site/BarraRolagem draws one over the content. */
+	html.rolagem-propria {
+		scrollbar-width: none;
+	}
+	html.rolagem-propria::-webkit-scrollbar {
+		display: none;
+	}
+
 	body {
 		margin: 0;
 		min-width: 320px;

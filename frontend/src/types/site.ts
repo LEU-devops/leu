@@ -12,6 +12,18 @@ export interface Imagem {
     alt: string
     /** Width / height, used to reserve space before the image loads. */
     proporcao?: number
+    /**
+     * Other crops of the same photo for smaller screens (art direction). The browser picks the
+     * first one whose larguraMax fits the screen; `url` is used above all of them.
+     */
+    variantes?: VarianteImagem[]
+}
+
+/** One crop of an image, used on screens up to `larguraMax` px wide. */
+export interface VarianteImagem {
+    larguraMax: number
+    url: string
+    proporcao?: number
 }
 
 /* ------------------------------------------------------------------ Atléticas */

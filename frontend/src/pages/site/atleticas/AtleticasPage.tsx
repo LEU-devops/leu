@@ -22,7 +22,7 @@ export default function AtleticasPage() {
 
     return (
         <>
-            <HeroAtleticas total={atleticas.dados?.length ?? null} />
+            <HeroAtleticas />
             <Seletor estado={atleticas} sigla={sigla} idFicha={ID_FICHA} />
             <div id={ID_FICHA}>
                 {atleticas.status === 'ok' && <FichaAtletica atletica={selecionada} siglaPedida={sigla} />}

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { entreAspas, formatarCurso } from '../../lib/formato'
+import { formatarCurso } from '../../lib/formato'
 import type { Diretoria } from '../../types/site'
 import { Imagem } from '../ui'
 
@@ -35,7 +35,7 @@ export default function DiretoriaGrade({ diretorias, colunas: [sm, md, lg], nive
                             {d.membros.map((m) => (
                                 <li key={m.id}>
                                     <Imagem imagem={m.foto} proporcao={1} legenda="[Foto]" className="rounded-card-sm" decorativa />
-                                    <p className="m-0 mt-2.5 text-[15px] leading-[1.3] font-bold wrap-anywhere">{entreAspas(m.apelido)}</p>
+                                    <p className="m-0 mt-2.5 text-[15px] leading-[1.3] font-bold wrap-anywhere">{m.apelido}</p>
                                     <p className="m-0 mt-0.5 text-caption text-leu-gray-700">{formatarCurso(m.curso)}</p>
                                 </li>
                             ))}

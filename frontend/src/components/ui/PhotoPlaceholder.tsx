@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { cx } from '../../lib/cx'
 import type { Imagem as TipoImagem } from '../../types/site'
+import FonteImagem from './FonteImagem'
 
 const caixa = 'relative box-border flex w-full items-center justify-center overflow-hidden rounded-card-sm bg-leu-gray-100 text-center text-leu-gray-700'
 const caixaEscura = 'bg-leu-graphite text-leu-gray-400'
@@ -44,8 +45,8 @@ export function Imagem({ imagem, legenda, proporcao, sobreEscuro, decorativa, cl
     if (!imagem || falhou) return <PhotoPlaceholder legenda={legenda ?? imagem?.alt} proporcao={razao} sobreEscuro={sobreEscuro} decorativa={decorativa} className={className} />
     return (
         <div className={cx(caixa, sobreEscuro && caixaEscura, className)} style={{ aspectRatio: razao }}>
-            <img
-                src={imagem.url}
+            <FonteImagem
+                imagem={imagem}
                 alt={decorativa ? '' : imagem.alt}
                 loading={prioritaria ? 'eager' : 'lazy'}
                 decoding="async"

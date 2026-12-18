@@ -1,3 +1,4 @@
+import Janela from '../../../components/site/Janela'
 import { textos } from '../../../content/textos'
 import { usePageMeta } from '../../../hooks/usePageMeta'
 import AcoesAno from './AcoesAno'
@@ -13,12 +14,14 @@ export default function SocialPage() {
     return (
         <>
             <HeroSocial />
-            <Torcida />
-            <Contribui />
-            <AcoesAno />
-            <Comissao />
-            <Galeria />
-            <CtaTorcida />
+            <Janela>
+                <Torcida />
+                <Contribui />
+                <AcoesAno />
+                <Comissao />
+                <Galeria />
+                <CtaTorcida />
+            </Janela>
         </>
     )
 }

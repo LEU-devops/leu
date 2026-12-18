@@ -83,8 +83,7 @@ export const textos = {
     atleticas: {
         hero: {
             rotulo: 'Atléticas associadas',
-            /** "[N] atléticas, uma engenharia": N is computed. */
-            titulo: (n: number | null) => `${n ?? '[N]'} atléticas, uma engenharia`,
+            titulo: '9 atléticas, uma engenharia',
             texto: '[Texto curto sobre as atléticas associadas à LEU.]',
         },
         seletorLegenda: 'Escolha uma atlética para ver a ficha completa.',
