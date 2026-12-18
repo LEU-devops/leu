@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 
-const SALT_ROUNDS = 5;
+const SALT_ROUNDS = 10;
 
 /**
  * Hash (encrypt) a password

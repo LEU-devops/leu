@@ -36,7 +36,7 @@ export default function DiretoriaGrade({ diretorias, colunas: [sm, md, lg], nive
                                 <li key={m.id}>
                                     <Imagem imagem={m.foto} proporcao={1} legenda="[Foto]" className="rounded-card-sm" decorativa />
                                     <p className="m-0 mt-2.5 text-[15px] leading-[1.3] font-bold wrap-anywhere">{m.apelido}</p>
-                                    <p className="m-0 mt-0.5 text-caption text-leu-gray-700">{formatarCurso(m.curso)}</p>
+                                    {m.curso && <p className="m-0 mt-0.5 text-caption text-leu-gray-700">{formatarCurso(m.curso)}</p>}
                                 </li>
                             ))}
                         </ul>

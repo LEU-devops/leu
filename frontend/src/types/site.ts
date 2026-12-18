@@ -58,7 +58,7 @@ export interface FichaEditavelAtletica {
     sobre: string
     escudo: Imagem | null
     paleta: PaletaAtletica
-    instagram?: string
+    instagram?: string | null
     cursos: string[]
 }
 
@@ -68,7 +68,7 @@ export interface Atletica extends FichaEditavelAtletica {
     /** Full sigla, e.g. "AAAFEE". */
     siglaCompleta: string
     /** Year the atlética was founded. */
-    anoFundacao?: number
+    anoFundacao?: number | null
     titulosCopaEngenharia: number | null
     titulosCopaBixo: number | null
     conquistas: Conquista[]
@@ -82,8 +82,8 @@ export interface MembroDiretoria {
     id: string
     /** Only nickname and course are ever shown, never the real name. */
     apelido: string
-    /** Course without "Engenharia", e.g. "Elétrica". Shown as "Eng. Elétrica". */
-    curso: string
+    /** Course without "Engenharia", e.g. "Elétrica". Shown as "Eng. Elétrica". null = not filled in. */
+    curso: string | null
     foto?: Imagem | null
 }
 

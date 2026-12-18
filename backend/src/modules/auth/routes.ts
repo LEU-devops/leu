@@ -4,10 +4,12 @@ import path from "node:path";
 import { authMiddleware } from "../../middlewares/auth.middleware";
 import { signToken } from "../../utils/jwt";
 import {
+  changePassword,
   ConflictError,
   getProfile,
   getUserPayload,
   registerUser,
+  UnauthorizedError,
   updateProfile,
   updateProfilePhoto,
   validateUserAuth,
@@ -18,21 +20,23 @@ const router = Router();
 
 // --- LOGIN ---
 router.post("/login", async (req: Request, res: Response) => {
-  const { email, password } = req.body;
+  const { email: typedEmail, password } = req.body ?? {};
 
-  if (!(await validateUserAuth(email, password))) return res.sendStatus(401);
+  const email = await validateUserAuth(typedEmail, password);
+  if (email === null) return res.sendStatus(401);
 
   return res.json({
     token: signToken(await getUserPayload(email)),
   });
 });
 
-// --- REGISTER --- This route is primarily only for internal use, it will not be consumed by the frontend
+// --- REGISTER ---
+/** Body: `{ email, password, nickname, fullName?, ra?, cpf?, course? }`. Answers like the login. */
 router.post("/register", async (req: Request, res: Response) => {
-  await registerUser(req.body);
+  const email = await registerUser(req.body ?? {});
 
-  return res.json({
-    token: signToken(await getUserPayload(req.body.email)),
+  return res.status(201).json({
+    token: signToken(await getUserPayload(email)),
   });
 });
 
@@ -40,8 +44,15 @@ router.get("/me", authMiddleware, async (req: Request, res: Response) => {
   res.json(await getProfile(req.user!.email));
 });
 
+/** Body: any of `{ nickname, fullName, ra, cpf, course }`; null clears an optional field. */
 router.put("/me", authMiddleware, async (req: Request, res: Response) => {
   res.json(await updateProfile(req.user!.email, req.body ?? {}));
+});
+
+/** Body: `{ currentPassword, newPassword }`. */
+router.put("/me/password", authMiddleware, async (req: Request, res: Response) => {
+  await changePassword(req.user!.email, req.body ?? {});
+  res.sendStatus(204);
 });
 
 router.put(
@@ -88,6 +99,8 @@ router.put(
 router.use((err: Error, _req: Request, res: Response, next: NextFunction) => {
   if (err instanceof ValidationError)
     return res.status(400).json({ message: err.message });
+  if (err instanceof UnauthorizedError)
+    return res.status(401).json({ message: "Unauthorized" });
   if (err instanceof ConflictError)
     return res.status(409).json({ message: err.message });
   next(err);

@@ -19,6 +19,8 @@ interface Identity {
     website: string | null;
     contact_email: string | null;
     store_url: string | null;
+    site_code: string | null;
+    courses: string[];
 }
 
 function identity(id: number, shortName: string, name: string, gradient: string, accent: string | null, about: string | null, extras: Partial<Identity> = {}): Identity {
@@ -34,6 +36,8 @@ function identity(id: number, shortName: string, name: string, gradient: string,
         website: null,
         contact_email: `contato@${handle}.example.com`,
         store_url: null,
+        site_code: null,
+        courses: [],
         ...extras,
     };
 }
@@ -43,19 +47,19 @@ const ORGANIZATIONS: Identity[] = [
         "A LEU reúne as atléticas das engenharias da UNICAMP e organiza a Copa Eng, a Copa Bixo e o InterGestões.\n\nTambém representa as engenharias nos campeonatos universitários.",
         { website: "https://leu.example.com", store_url: "https://loja.leu.example.com" }),
     identity(ORG.KI, "AAAKI", "Associação Atlética Acadêmica Kamal Ismail", "linear-gradient(135deg, #14532d 0%, #052e16 100%)", "#22c55e",
-        "Atlética da Engenharia Civil, Arquitetura e Urbanismo."),
-    identity(ORG.ECA, "AAAECA", "Associação Atlética Acadêmica da Engenharia de Controle e Automação", "linear-gradient(135deg, #1e3a8a 0%, #172554 100%)", "#3b82f6", null),
-    identity(ORG.ETA, "AAAETA", "Associação Atlética Acadêmica das Engenharias de Telecomunicações, Transportes e Ambiental", "linear-gradient(135deg, #0f766e 0%, #134e4a 100%)", "#14b8a6", null),
+        "Atlética das Engenharias de Produção e de Manufatura.", { site_code: "AKI", courses: ["Produção", "Manufatura"] }),
+    identity(ORG.ECA, "AAAECA", "Associação Atlética Acadêmica da Engenharia de Controle e Automação", "linear-gradient(135deg, #1e3a8a 0%, #172554 100%)", "#3b82f6", null, { courses: ["Controle e Automação"] }),
+    identity(ORG.ETA, "AAAETA", "Associação Atlética Acadêmica das Engenharias de Telecomunicações, Transportes e Ambiental", "linear-gradient(135deg, #0f766e 0%, #134e4a 100%)", "#14b8a6", null, { courses: ["Transportes", "Telecomunicações", "Ambiental"] }),
     identity(ORG.FEA, "AAAFEA", "Associação Atlética Acadêmica da Faculdade de Engenharia de Alimentos", "linear-gradient(135deg, #854d0e 0%, #422006 100%)", "#eab308",
-        "Atlética da Engenharia de Alimentos. Bicampeã da Copa Bixo.", { store_url: "https://loja.aaafea.example.com" }),
-    identity(ORG.FEAGRI, "AAAFEAGRI", "Associação Atlética Acadêmica da Faculdade de Engenharia Agrícola", "linear-gradient(135deg, #4d7c0f 0%, #1a2e05 100%)", "#84cc16", null),
+        "Atlética da Engenharia de Alimentos. Bicampeã da Copa Bixo.", { courses: ["Alimentos"], store_url: "https://loja.aaafea.example.com" }),
+    identity(ORG.FEAGRI, "AAAFEAGRI", "Associação Atlética Acadêmica da Faculdade de Engenharia Agrícola", "linear-gradient(135deg, #4d7c0f 0%, #1a2e05 100%)", "#84cc16", null, { courses: ["Agrícola"] }),
     identity(ORG.FEE, "AAAFEE", "Associação Atlética Acadêmica da Faculdade de Engenharia Elétrica", "linear-gradient(135deg, #9f1239 0%, #4c0519 100%)", "#f43f5e",
         "Atlética da Engenharia Elétrica e de Computação. Até 2024 competia como FEEC.",
-        { website: "https://aaafee.example.com", store_url: "https://loja.aaafee.example.com" }),
-    identity(ORG.FEQ, "AAAFEQ", "Associação Atlética Acadêmica da Faculdade de Engenharia Química", "linear-gradient(135deg, #9a3412 0%, #431407 100%)", "#f97316", null),
+        { site_code: "FEEC", courses: ["Elétrica", "Computação"], website: "https://aaafee.example.com", store_url: "https://loja.aaafee.example.com" }),
+    identity(ORG.FEQ, "AAAFEQ", "Associação Atlética Acadêmica da Faculdade de Engenharia Química", "linear-gradient(135deg, #9a3412 0%, #431407 100%)", "#f97316", null, { courses: ["Química"] }),
     identity(ORG.MEC, "AAAMEC", "Associação Atlética Acadêmica da Engenharia Mecânica", "linear-gradient(135deg, #334155 0%, #0f172a 100%)", null,
-        "Atlética da Engenharia Mecânica."),
-    identity(ORG.XD, "AAAXD", "Associação Atlética Acadêmica X de Dezembro", "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", "#a855f7", null),
+        "Atlética da Engenharia Mecânica.", { courses: ["Mecânica"] }),
+    identity(ORG.XD, "AAAXD", "Associação Atlética Acadêmica X de Dezembro", "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", "#a855f7", null, { courses: ["Civil"] }),
 ];
 
 type Role = "presidente" | "vice" | "diretor" | "membro" | "conselheiro" | "aluno";

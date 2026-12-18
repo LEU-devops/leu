@@ -1,5 +1,5 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { clearToken } from '../services/auth'
+import { clearToken, SESSION_EVENT } from '../services/auth'
 import { obterUsuarioAtual } from '../services/leu'
 import type { Usuario } from '../types/site'
 import { estadoSessao, podeEditar, type EstadoSessao, type Recurso } from './permissoes'
@@ -32,6 +32,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             ativo = false
         }
     }, [versao])
+
+    // Someone logged in: load who it is before protected routes decide.
+    useEffect(() => {
+        const aoEntrar = () => {
+            setCarregando(true)
+            setVersao((v) => v + 1)
+        }
+        window.addEventListener(SESSION_EVENT, aoEntrar)
+        return () => window.removeEventListener(SESSION_EVENT, aoEntrar)
+    }, [])
 
     const sair = useCallback(() => {
         clearToken()

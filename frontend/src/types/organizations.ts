@@ -30,6 +30,11 @@ export interface OrganizationIdentity {
   website: string | null;
   contact_email: string | null;
   store_url: string | null;
+  /** Short code used in the site ("FEEC"); null = `short_name` without "AAA". */
+  site_code: string | null;
+  /** Without "Engenharia", e.g. "Elétrica". */
+  courses: string[];
+  founded_year: number | null;
 }
 
 export interface OrganizationHierarchy extends OrganizationIdentity {

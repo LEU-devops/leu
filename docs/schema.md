@@ -120,6 +120,9 @@ erDiagram
         text website "nullable"
         text contact_email "nullable"
         text store_url "nullable"
+        varchar site_code UK "nullable"
+        text courses
+        integer founded_year "nullable"
     }
     participation_athletes {
         integer participation_id PK, FK "→ participations"
@@ -168,6 +171,7 @@ erDiagram
         text ra UK "nullable"
         text cpf UK "nullable"
         text profile_photo_url "nullable"
+        text course "nullable"
     }
     venues {
         serial id PK

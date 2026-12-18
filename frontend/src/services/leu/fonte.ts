@@ -1,7 +1,7 @@
 /**
- * Where the site's data comes from. Today: the mocks in src/mocks, with a simulated delay.
- * Tomorrow: the API. Components only see the typed functions of each service, so switching
- * VITE_DATA_SOURCE to "api" does not change them.
+ * Where the site's data comes from: the mocks in src/mocks, with a simulated delay, or the API.
+ * Components only see the typed functions of each service, so the source does not change them.
+ * With "api", the resources the backend does not have yet (see RECURSOS_NA_API) stay on mocks.
  *
  *   VITE_DATA_SOURCE = mock (default) | api
  *   VITE_MOCK_LATENCY = delay in ms (default 450)
@@ -9,7 +9,12 @@
  */
 import { getToken } from '../auth'
 
-export const usandoMock = import.meta.env.VITE_DATA_SOURCE !== 'api'
+/** First segment of the paths the backend already answers. Add one here when its endpoint exists. */
+const RECURSOS_NA_API = ['atleticas', 'diretorias', 'auth']
+
+export function usandoMock(caminho: string): boolean {
+    return import.meta.env.VITE_DATA_SOURCE !== 'api' || !RECURSOS_NA_API.includes(caminho.split(/[/?]/)[1])
+}
 
 const latencia = Number(import.meta.env.VITE_MOCK_LATENCY ?? 450)
 const falhar = import.meta.env.VITE_MOCK_FAIL === 'true'
@@ -34,7 +39,13 @@ function simular<T>(dados: T): Promise<T> {
     })
 }
 
-async function getJson<T>(caminho: string): Promise<T> {
+/** URL of a file the API serves ("/uploads/..."); other URLs stay as they are. */
+export function urlArquivo(url: string): string {
+    return url.startsWith('/uploads/') ? `${baseApi}${url}` : url
+}
+
+/** GET straight from the API, without mock or cache. */
+export async function getJson<T>(caminho: string): Promise<T> {
     const token = getToken()
     const resposta = await fetch(`${baseApi}${caminho}`, {
         headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -44,7 +55,7 @@ async function getJson<T>(caminho: string): Promise<T> {
 }
 
 async function buscarSemCache<T>(caminho: string, mock: () => T | undefined): Promise<T> {
-    if (!usandoMock) return getJson<T>(caminho)
+    if (!usandoMock(caminho)) return getJson<T>(caminho)
     const dados = await simular(mock())
     if (dados === undefined) throw new ErroServico('Não encontrado.', 404)
     return dados
@@ -73,7 +84,7 @@ export function buscar<T>(caminho: string, mock: () => T | undefined): Promise<T
 
 /** Sends `corpo` to the API with POST, or waits and answers `respostaMock` when using mocks. */
 export async function enviar<T>(caminho: string, corpo: unknown, respostaMock: T): Promise<T> {
-    if (usandoMock) return simular(respostaMock)
+    if (usandoMock(caminho)) return simular(respostaMock)
     const token = getToken()
     const resposta = await fetch(`${baseApi}${caminho}`, {
         method: 'POST',

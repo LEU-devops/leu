@@ -1,7 +1,7 @@
 import express, { NextFunction, Request, Response, Router } from "express";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { authMiddleware } from "../../middlewares/auth.middleware";
+import { authMiddleware, optionalAuthMiddleware } from "../../middlewares/auth.middleware";
 import {
     assertCanManageIdentity,
     createOrganizationPosition,
@@ -18,6 +18,7 @@ import {
     updateOrganizationIdentity,
     listOrganizationsHierarchy,
     NotFoundError,
+    OrganizationHierarchy,
     updateOrganizationMembers,
     ValidationError,
 } from "./controller";
@@ -31,14 +32,19 @@ function parseId(raw: unknown): number {
     return id;
 }
 
-/** Public list of organizations and their members hierarchy. */
-router.get("/", async (_req: Request, res: Response) => {
-    res.json(await listOrganizationsHierarchy());
+/** Members carry e-mails, so visitors get none. The public site uses /atleticas and /diretorias. */
+function visibleTo(req: Request, organization: OrganizationHierarchy): OrganizationHierarchy {
+    return req.user ? organization : { ...organization, members: [] };
+}
+
+/** Public list of organizations; the members hierarchy is only for logged-in users. */
+router.get("/", optionalAuthMiddleware, async (req: Request, res: Response) => {
+    res.json((await listOrganizationsHierarchy()).map((organization) => visibleTo(req, organization)));
 });
 
-router.get("/:id", async (req: Request, res: Response) => {
+router.get("/:id", optionalAuthMiddleware, async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
-    res.json(await getOrganizationHierarchy(id));
+    res.json(visibleTo(req, await getOrganizationHierarchy(id)));
 });
 
 /** What the logged-in user can do in this organization. */
@@ -47,7 +53,7 @@ router.get("/:id/permissions", authMiddleware, async (req: Request, res: Respons
     res.json(await getOrganizationPermissions(req.user!.email, id));
 });
 
-/** Text fields of the visual identity (sigla, full name, gradient, accent color, about, links). */
+/** Text fields of the visual identity (sigla, full name, gradient, accent color, about, links, courses, founded year, site code). */
 router.put("/:id/identity", authMiddleware, async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
     await assertCanManageIdentity(req.user!.email, id);
@@ -111,10 +117,10 @@ router.delete("/:id/images/:kind", authMiddleware, async (req: Request, res: Res
     res.json(organization);
 });
 
-// --- POSITION HISTORY --- (read: public; write: same people who manage the members)
+// --- POSITION HISTORY --- (read: logged-in users, it has e-mails; write: same people who manage the members)
 
 /** Every period (current and past) of every person in the organization. */
-router.get("/:id/positions", async (req: Request, res: Response) => {
+router.get("/:id/positions", authMiddleware, async (req: Request, res: Response) => {
     res.json(await listOrganizationPositions(parseId(req.params.id)));
 });
 

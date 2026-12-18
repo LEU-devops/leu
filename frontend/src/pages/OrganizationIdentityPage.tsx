@@ -88,7 +88,7 @@ const ERROR_TRANSLATIONS: [RegExp, string][] = [
     [/name is required/, 'O nome completo é obrigatório.'],
     [/already uses this name/, 'Já existe outra entidade com esse nome.'],
     [/name must have at most/, 'O nome completo pode ter no máximo 200 caracteres.'],
-    [/about must have at most/, 'A descrição pode ter no máximo 2000 caracteres.'],
+    [/about must have at most/, 'A descrição pode ter no máximo 600 caracteres.'],
     [/instagram must be/, 'Instagram inválido. Use @usuario ou o link do perfil.'],
     [/website must be/, 'Link do site inválido.'],
     [/store_url must be/, 'Link da loja inválido.'],
@@ -454,11 +454,11 @@ export default function OrganizationIdentityPage() {
                             </Card>
 
                             <Card title="Descrição">
-                                <Field label="Descrição" hint={`${draft.about.length}/2000 — história, missão, o que a entidade faz.`}>
+                                <Field label="Descrição" hint={`${draft.about.length}/600 — história, missão, o que a entidade faz.`}>
                                     <textarea
                                         value={draft.about}
                                         onChange={(event) => update('about', event.target.value)}
-                                        maxLength={2000}
+                                        maxLength={600}
                                         rows={6}
                                         className={`${INPUT_CLASS} resize-y`}
                                     />

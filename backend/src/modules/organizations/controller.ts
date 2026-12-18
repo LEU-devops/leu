@@ -2,7 +2,9 @@ import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { organization_positions, organizations, sports_team_stints, users } from "../../db/schema";
 import { db, first, isUniqueViolation, type Database } from "../../services/db";
 import type { Organization, OrganizationRole } from "../../types/organizations";
+import { MAX_COURSE_LENGTH, normalizeCourse } from "../../utils/courses";
 import { isIsoDate, today } from "../../utils/dates";
+import { siteCode } from "../site/view";
 
 export type { OrganizationRole };
 
@@ -47,7 +49,7 @@ export const ORGANIZATION_ROLES: OrganizationRole[] = [
 ];
 
 /** `short_name` of the LEU, whose board manages every organization. */
-const LEU = "LEU";
+export const LEU = "LEU";
 
 type Position = { role: string; director_area: string | null };
 
@@ -193,6 +195,35 @@ function instagramHandle(value: unknown): string | null {
   return handle;
 }
 
+/** The site card has room for this much text (LIMITE_SOBRE_ATLETICA in the frontend). */
+const MAX_ABOUT_LENGTH = 600;
+const MAX_COURSES = 10;
+const SITE_CODE = /^[A-Z0-9]{2,12}$/;
+
+function parseCourses(value: unknown): string[] {
+  if (!Array.isArray(value) || value.some((course) => typeof course !== "string"))
+    throw new ValidationError("courses must be an array of strings");
+  const courses = new Map<string, string>();
+  for (const raw of value as string[]) {
+    const course = normalizeCourse(raw);
+    if (course.length === 0) continue;
+    if (course.length > MAX_COURSE_LENGTH)
+      throw new ValidationError(`Each course must have at most ${MAX_COURSE_LENGTH} characters`);
+    if (!courses.has(course.toLowerCase())) courses.set(course.toLowerCase(), course);
+  }
+  if (courses.size > MAX_COURSES)
+    throw new ValidationError(`courses must have at most ${MAX_COURSES} items`);
+  return [...courses.values()];
+}
+
+function parseFoundedYear(value: unknown): number | null {
+  if (value === null) return null;
+  const currentYear = Number(today().slice(0, 4));
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 1900 || value > currentYear)
+    throw new ValidationError(`founded_year must be a year between 1900 and ${currentYear}`);
+  return value;
+}
+
 export type IdentityInput = Partial<Record<keyof OrganizationIdentity, unknown>>;
 
 /** Updates the text fields of the identity. Only the fields present in `input` change. */
@@ -218,7 +249,7 @@ export async function updateOrganizationIdentity(
     changes.name = name;
   }
   if (input.about !== undefined)
-    changes.about = optionalText(input.about, "about", 2000);
+    changes.about = optionalText(input.about, "about", MAX_ABOUT_LENGTH);
   if (input.gradient !== undefined) {
     if (typeof input.gradient !== "string" || !GRADIENT.test(input.gradient.trim()))
       throw new ValidationError("Invalid gradient");
@@ -239,6 +270,15 @@ export async function updateOrganizationIdentity(
       throw new ValidationError("contact_email must be a valid e-mail");
     changes.contact_email = email;
   }
+  if (input.courses !== undefined) changes.courses = parseCourses(input.courses);
+  if (input.founded_year !== undefined) changes.founded_year = parseFoundedYear(input.founded_year);
+  if (input.site_code !== undefined) {
+    if (current.short_name === LEU) throw new ValidationError("The LEU has no site_code");
+    const code = optionalText(input.site_code, "site_code", 12)?.toUpperCase() ?? null;
+    if (code !== null && !SITE_CODE.test(code))
+      throw new ValidationError("site_code must have 2 to 12 letters or digits");
+    changes.site_code = code;
+  }
 
   if (Object.keys(changes).length === 0)
     throw new ValidationError("Nothing to change");
@@ -249,6 +289,14 @@ export async function updateOrganizationIdentity(
     const taken = await first(db.select().from(organizations)
       .where(and(eq(sql`lower(${organizations[field]})`, value.toLowerCase()), ne(organizations.id, organizationId))));
     if (taken) throw new ConflictError(`Another organization already uses this ${field}`);
+  }
+
+  // The code may come from site_code or from short_name, so compare the resulting ones.
+  if (changes.site_code !== undefined || changes.short_name !== undefined) {
+    const code = siteCode({ ...current, ...changes });
+    const others = await db.select().from(organizations).where(ne(organizations.id, organizationId));
+    if (others.some((other) => siteCode(other) === code))
+      throw new ConflictError("Another organization already uses this site_code");
   }
 
   await db.update(organizations).set(changes).where(eq(organizations.id, organizationId));

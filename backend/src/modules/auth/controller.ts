@@ -1,16 +1,15 @@
-import { eq } from "drizzle-orm";
-import { users } from "../../db/schema";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { organization_positions, organizations, users } from "../../db/schema";
 import { db, first, isUniqueViolation } from "../../services/db";
 import { User, UserPayload } from "../../types/users";
+import { MAX_COURSE_LENGTH, normalizeCourse } from "../../utils/courses";
 import { hashPassword, verifyPassword } from "../../utils/passwords";
+import { LEU } from "../organizations/controller";
+import { siteCode } from "../site/view";
 
-export interface RegisterUserInput {
-  email: string;
-  password: string;
-  nickname: string;
-  fullName?: string | null;
-  ra?: string | null;
-  cpf?: string | null;
+export interface RegisterUserInput extends UpdateProfileInput {
+  email?: unknown;
+  password?: unknown;
 }
 
 export interface UpdateProfileInput {
@@ -18,6 +17,7 @@ export interface UpdateProfileInput {
   fullName?: unknown;
   ra?: unknown;
   cpf?: unknown;
+  course?: unknown;
 }
 
 export class ValidationError extends Error {
@@ -26,6 +26,11 @@ export class ValidationError extends Error {
 
 export class ConflictError extends Error {
   name = "Conflict Error";
+}
+
+/** The token is valid but its user no longer exists. */
+export class UnauthorizedError extends Error {
+  name = "Unauthorized Error";
 }
 
 export function onlyDigits(value: string): string {
@@ -61,34 +66,75 @@ function normalizeCpf(value: unknown): string | null {
 function normalizeNickname(value: unknown): string {
   if (typeof value !== "string" || value.trim().length === 0)
     throw new ValidationError("nickname is required");
-  return value.trim();
+  const nickname = value.trim();
+  if (nickname.length > 60)
+    throw new ValidationError("nickname must have at most 60 characters");
+  return nickname;
 }
 
-export async function registerUser({
-  email,
-  password,
-  nickname,
-  fullName,
-  ra,
-  cpf,
-}: RegisterUserInput) {
-  const passwordHash = await hashPassword(password);
+function normalizeCourseInput(value: unknown): string | null {
+  const text = normalizeOptionalText(value);
+  if (text === null) return null;
+  const course = normalizeCourse(text);
+  if (course.length > MAX_COURSE_LENGTH)
+    throw new ValidationError(`course must have at most ${MAX_COURSE_LENGTH} characters`);
+  return course || null;
+}
 
-  await db.insert(users).values({
-    email,
-    password: passwordHash,
-    nickname: normalizeNickname(nickname),
-    full_name: normalizeOptionalText(fullName),
-    ra: normalizeRa(ra),
-    cpf: normalizeCpf(cpf),
-    profile_photo_url: null,
-  });
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function normalizeEmail(value: unknown): string {
+  const email = typeof value === "string" ? value.trim().toLowerCase() : "";
+  if (!EMAIL.test(email) || email.length > 255)
+    throw new ValidationError("email must be a valid e-mail");
+  return email;
+}
+
+const MIN_PASSWORD_LENGTH = 8;
+/** bcrypt ignores everything after this. */
+const MAX_PASSWORD_BYTES = 72;
+
+function validatePassword(value: unknown): string {
+  if (typeof value !== "string" || value.length < MIN_PASSWORD_LENGTH)
+    throw new ValidationError(`password must have at least ${MIN_PASSWORD_LENGTH} characters`);
+  if (Buffer.byteLength(value) > MAX_PASSWORD_BYTES)
+    throw new ValidationError(`password must have at most ${MAX_PASSWORD_BYTES} bytes`);
+  return value;
+}
+
+/** E-mails are compared ignoring case: older accounts may have been saved with capitals. */
+async function findUser(email: string): Promise<User | undefined> {
+  return first(db.select().from(users).where(sql`lower(${users.email}) = ${email.trim().toLowerCase()}`));
+}
+
+/** Creates the account and returns its e-mail as stored. */
+export async function registerUser(input: RegisterUserInput): Promise<string> {
+  const email = normalizeEmail(input.email);
+  const password = validatePassword(input.password);
+  const profile = {
+    nickname: normalizeNickname(input.nickname),
+    full_name: normalizeOptionalText(input.fullName),
+    ra: normalizeRa(input.ra),
+    cpf: normalizeCpf(input.cpf),
+    course: normalizeCourseInput(input.course),
+  };
+  if (await findUser(email)) throw new ConflictError("E-mail already registered");
+
+  const passwordHash = await hashPassword(password);
+  try {
+    await db.insert(users).values({ email, password: passwordHash, ...profile });
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error;
+    // Two simultaneous registrations, or an RA/CPF that is taken.
+    throw new ConflictError((await findUser(email)) ? "E-mail already registered" : "RA or CPF already used by another user");
+  }
+  return email;
 }
 
 export async function getUserPayload(email: string): Promise<UserPayload> {
   const user = await first(db.select().from(users).where(eq(users.email, email)));
 
-  if (!user) throw new Error(`User with email ${email} not found`);
+  if (!user) throw new UnauthorizedError(`User with email ${email} not found`);
 
   return {
     email: user.email,
@@ -98,20 +144,46 @@ export async function getUserPayload(email: string): Promise<UserPayload> {
   };
 }
 
-export async function validateUserAuth(email: string, password: string) {
-  const user = await first(db.select({ password: users.password }).from(users).where(eq(users.email, email)));
-
-  if (!user) return false;
-
-  return await verifyPassword(password, user.password);
+/** The stored e-mail when the credentials match, otherwise null. */
+export async function validateUserAuth(email: unknown, password: unknown): Promise<string | null> {
+  if (typeof email !== "string" || typeof password !== "string") return null;
+  const user = await findUser(email);
+  if (!user) return null;
+  return (await verifyPassword(password, user.password)) ? user.email : null;
 }
 
-export async function getProfile(
-  email: string,
-): Promise<UserPayload & { ra: string | null; cpf: string | null }> {
+export interface Profile extends UserPayload {
+  ra: string | null;
+  cpf: string | null;
+  course: string | null;
+  /** Whether the user is in the LEU's board now (president, vice or director). */
+  leu_board: boolean;
+  /** AAAs whose board the user is in now, by site code ("FEEC"). */
+  board_of: string[];
+}
+
+/** Boards the user is in now. Only guides the interface: each write checks its own permission. */
+async function getBoards(email: string): Promise<Pick<Profile, "leu_board" | "board_of">> {
+  const rows = await db
+    .select({ short_name: organizations.short_name, site_code: organizations.site_code })
+    .from(organization_positions)
+    .innerJoin(organizations, eq(organizations.id, organization_positions.organization_id))
+    .where(and(
+      eq(organization_positions.user_email, email),
+      isNull(organization_positions.ended_on),
+      inArray(organization_positions.role, ["presidente", "vice", "diretor"]),
+    ))
+    .orderBy(organizations.short_name);
+  return {
+    leu_board: rows.some((row) => row.short_name === LEU),
+    board_of: rows.filter((row) => row.short_name !== LEU).map(siteCode),
+  };
+}
+
+export async function getProfile(email: string): Promise<Profile> {
   const user = await first(db.select().from(users).where(eq(users.email, email)));
 
-  if (!user) throw new Error(`User with email ${email} not found`);
+  if (!user) throw new UnauthorizedError(`User with email ${email} not found`);
 
   return {
     email: user.email,
@@ -119,25 +191,21 @@ export async function getProfile(
     full_name: user.full_name,
     ra: user.ra,
     cpf: user.cpf,
+    course: user.course,
     profile_photo_url: user.profile_photo_url,
+    ...(await getBoards(email)),
   };
 }
 
-export async function updateProfile(
-  email: string,
-  input: UpdateProfileInput,
-): Promise<UserPayload & { ra: string | null; cpf: string | null }> {
+/** Changes only the fields present in `input`. */
+export async function updateProfile(email: string, input: UpdateProfileInput): Promise<Profile> {
   const changes: Partial<User> = {};
 
-  if (input.nickname !== undefined)
-    changes.nickname = normalizeNickname(input.nickname);
-
-  if (input.fullName !== undefined)
-    changes.full_name = normalizeOptionalText(input.fullName);
-
+  if (input.nickname !== undefined) changes.nickname = normalizeNickname(input.nickname);
+  if (input.fullName !== undefined) changes.full_name = normalizeOptionalText(input.fullName);
   if (input.ra !== undefined) changes.ra = normalizeRa(input.ra);
-
   if (input.cpf !== undefined) changes.cpf = normalizeCpf(input.cpf);
+  if (input.course !== undefined) changes.course = normalizeCourseInput(input.course);
 
   if (Object.keys(changes).length === 0)
     throw new ValidationError("Provide at least one field to update");
@@ -153,10 +221,17 @@ export async function updateProfile(
   return getProfile(email);
 }
 
-export async function updateProfilePhoto(
+export async function changePassword(
   email: string,
-  photoUrl: string,
-): Promise<UserPayload & { ra: string | null; cpf: string | null }> {
+  input: { currentPassword?: unknown; newPassword?: unknown },
+): Promise<void> {
+  const newPassword = validatePassword(input.newPassword);
+  if (!(await validateUserAuth(email, input.currentPassword)))
+    throw new ValidationError("Current password is incorrect");
+  await db.update(users).set({ password: await hashPassword(newPassword) }).where(eq(users.email, email));
+}
+
+export async function updateProfilePhoto(email: string, photoUrl: string): Promise<Profile> {
   await db.update(users).set({ profile_photo_url: photoUrl }).where(eq(users.email, email));
   return getProfile(email);
 }

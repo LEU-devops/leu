@@ -33,7 +33,7 @@ export const textos = {
         },
         historia: {
             rotulo: 'Nossa história',
-            titulo: '[Título da seção de história]',
+            titulo: 'Uma história construída em equipe',
         },
         quemFaz: {
             titulo: 'Quem faz a LEU',
@@ -53,16 +53,16 @@ export const textos = {
         rotulo: 'Nossa missão',
         titulo: 'Esporte, representação e integração',
         itens: [
-            { numero: '01', titulo: 'Fomentar o esporte', texto: '[Frase sobre fomentar o esporte nas engenharias.]' },
-            { numero: '02', titulo: 'Representar as engenharias', texto: '[Frase sobre representar as engenharias no esporte universitário.]' },
-            { numero: '03', titulo: 'Integrar as atléticas', texto: '[Frase sobre integrar as atléticas.]' },
+            { numero: '01', titulo: 'Fomentar o esporte', texto: 'Organizamos times, treinos e competições para que todo aluno de engenharia tenha espaço para jogar, do calouro ao veterano.' },
+            { numero: '02', titulo: 'Representar as engenharias', texto: 'Reunimos as engenharias sob uma só camisa e levamos a Engenharia Unicamp à TUSCA e a outros campeonatos universitários.' },
+            { numero: '03', titulo: 'Integrar as atléticas', texto: 'Aproximamos as atléticas com copas, eventos e projetos em comum: rivais na quadra, parceiras fora dela.' },
         ],
     },
 
     identidade: {
         titulo: 'Nossa identidade',
-        texto: 'O brasão da LEU é a pata de um urso com os dizeres “Engenharia Unicamp”. [Texto sobre a história e o significado do brasão.]',
-        cores: '[Texto sobre as cores oficiais.]',
+        texto: 'O brasão da LEU é a pata de um urso com os dizeres “Engenharia Unicamp”. O urso representa a força e a garra de quem joga e torce pela liga, e a pata é a marca que deixamos por onde passamos.',
+        cores: 'Vermelho, preto e branco são as cores oficiais da LEU. Elas estão nos uniformes, nas bandeiras e na arquibancada, e unem as atléticas quando todas jogam do mesmo lado.',
         /** The three official colours (values come from the design tokens). */
         paleta: [
             { nome: 'Vermelho', token: '--red', valor: '#C10000' },
@@ -74,9 +74,9 @@ export const textos = {
     },
 
     eventos: {
-        jubileu: { rotulo: 'Integração', descricao: '[Descrição curta do JubiLEU.]', botao: 'Conheça o JubiLEU' },
+        jubileu: { rotulo: 'Integração', descricao: 'Os Jogos Universitários Boêmios de Integração da LEU: dinâmicas, provas e o tradicional caça para receber os calouros e aproximar as atléticas.', botao: 'Conheça o JubiLEU' },
         copas: { rotulo: 'Competição interna', descricao: 'Copa Engenharia e Copa Bixo.', botao: 'Ver as Copas' },
-        tusca: { rotulo: 'A grande viagem', descricao: '[Descrição curta da TUSCA.]', botao: 'Ir para a TUSCA' },
+        tusca: { rotulo: 'A grande viagem', descricao: 'Times e torcida da Engenharia Unicamp pegam a estrada juntos para dias de jogos, arquibancada e festa.', botao: 'Ir para a TUSCA' },
     },
 
     /* ------------------------------------------------------ Página Atléticas */
@@ -84,13 +84,14 @@ export const textos = {
         hero: {
             rotulo: 'Atléticas associadas',
             titulo: '9 atléticas, uma engenharia',
-            texto: '[Texto curto sobre as atléticas associadas à LEU.]',
+            texto: 'Cada atlética tem seus cursos, suas cores e sua história. Juntas, elas formam a LEU. Encontre a sua e conheça quem faz parte dela.',
         },
         seletorLegenda: 'Escolha uma atlética para ver a ficha completa.',
         semSelecao: 'Escolha uma atlética acima para ver a ficha.',
         naoEncontrada: 'Não encontramos essa atlética. Escolha uma das opções acima.',
         ficha: {
             sobre: 'Sobre a atlética',
+            semSobre: 'Esta atlética ainda não escreveu sua apresentação.',
             numeros: {
                 copaEngenharia: 'títulos na Copa Engenharia',
                 copaBixo: 'títulos na Copa Bixo',
@@ -102,9 +103,9 @@ export const textos = {
             conquistas: 'Conquistas recentes',
         },
         faixa: [
-            { titulo: 'Como a atlética participa', texto: '[Como as atléticas participam da LEU.]' },
-            { titulo: 'Competições internas', texto: '[Texto sobre a Copa Engenharia e a Copa Bixo.]', link: { rotulo: 'Ver as Copas', para: '/copas' } },
-            { titulo: 'Calouro?', texto: '[Texto para calouros.]', link: { rotulo: 'Conheça a torcida', para: '/social#torcida' } },
+            { titulo: 'Como a atlética participa', texto: 'Cada atlética tem diretoria própria e participa das decisões da liga: seus presidentes e vices formam a Diretoria Interna da LEU.' },
+            { titulo: 'Competições internas', texto: 'Todo ano, as atléticas se enfrentam em duas copas: a Copa Engenharia, aberta a todos os alunos, e a Copa Bixo, só para calouros.', link: { rotulo: 'Ver as Copas', para: '/copas' } },
+            { titulo: 'Calouro?', texto: 'Encontre a atlética do seu curso, jogue a Copa Bixo e venha para o JubiLEU. Não precisa ser atleta: na torcida também tem lugar para você.', link: { rotulo: 'Conheça a torcida', para: '/social#torcida' } },
         ],
     },
 
@@ -174,7 +175,7 @@ export const textos = {
         },
         clubLeu: {
             titulo: 'Ainda não é sócio do Club LEU?',
-            texto: '[Texto sobre os descontos que o sócio do Club LEU tem nos parceiros.]',
+            texto: 'Sócios têm desconto nos produtos da LEU e benefícios exclusivos nos nossos parceiros. Assine e aproveite.',
             botao: (preco: string) => `Quero ser sócio · ${preco}`,
         },
     },
@@ -189,11 +190,11 @@ export const textos = {
         torcida: {
             rotulo: 'A torcida',
             titulo: 'O urso nunca torce sozinho',
-            texto: '[Parágrafo sobre a torcida da Engenharia Unicamp.]',
+            texto: 'Na quadra, cada atlética tem a sua cor. Na arquibancada da Engenharia Unicamp, todo mundo veste vermelho, preto e branco. A torcida acompanha os times, viaja junto para a TUSCA e faz barulho do primeiro ao último ponto.',
             cards: [
-                { titulo: 'Mascote', texto: '[Texto sobre o mascote.]' },
-                { titulo: 'Gritos', texto: '[Texto sobre os gritos da torcida.]' },
-                { titulo: 'Regras', texto: '[Regras da torcida.]' },
+                { titulo: 'Mascote', texto: 'O urso é o símbolo da Engenharia Unicamp. A pata dele está no nosso brasão.' },
+                { titulo: 'Gritos', texto: 'Ninguém nasce sabendo: chegue junto, aprenda com os veteranos e solte a voz.' },
+                { titulo: 'Regras', texto: 'Apoie os nossos times, respeite adversários e arbitragem e cuide de quem está do seu lado. Opressão não entra na arquibancada.' },
             ],
             legendaFoto: '[Foto do mascote ou das bandeiras]',
         },
@@ -209,22 +210,22 @@ export const textos = {
             rotulo: 'Comissão Acolhedora',
             titulo: 'Aqui não tem espaço para opressão',
             texto:
-                '[A Comissão Acolhedora acolhe quem sofrer machismo, racismo, LGBTfobia, gordofobia ou qualquer outra opressão nos espaços e eventos da LEU, sempre com sigilo.]',
+                'A Comissão Acolhedora está ao lado de quem sofrer machismo, racismo, LGBTfobia, gordofobia ou qualquer outra opressão nos espaços e eventos da LEU, sempre com sigilo.',
             itens: [
-                { titulo: 'Acolhe', texto: '[Escuta quem precisa, com sigilo.]' },
-                { titulo: 'Orienta', texto: '[Orienta sobre os próximos passos e encaminhamentos.]' },
-                { titulo: 'Está nos eventos', texto: '[Tem membros presentes em todos os eventos.]' },
+                { titulo: 'Acolhe', texto: 'Escuta quem precisa, com respeito, sem julgamento e com sigilo.' },
+                { titulo: 'Orienta', texto: 'Explica os próximos passos e os encaminhamentos possíveis em cada caso.' },
+                { titulo: 'Está nos eventos', texto: 'Tem membros presentes em todos os eventos da LEU para ajudar na hora.' },
             ],
             ajuda: {
                 titulo: 'Precisa de ajuda?',
-                texto: '[Fale com a comissão pelo canal que preferir.]',
+                texto: 'Se você sofreu ou presenciou uma situação de opressão, fale com a comissão pelo canal que preferir.',
                 email: 'Enviar e-mail',
                 instagram: 'Instagram da comissão',
             },
         },
         galeria: {
             rotulo: 'Galeria',
-            titulo: '[Título da galeria]',
+            titulo: 'A Engenharia Unicamp em imagens',
             link: (usuario: string) => `Siga @${usuario}`,
         },
         cta: {
@@ -239,7 +240,7 @@ export const textos = {
             chave: 'alimentosKg',
             titulo: 'Arrecadação e doação de alimentos',
             eventos: ['Copas', 'JubiLEU'],
-            texto: '[Descrição da arrecadação de alimentos nos eventos.]',
+            texto: 'Nas Copas e no JubiLEU, as atléticas arrecadam alimentos, que são doados a instituições de caridade.',
             unidade: 'kg arrecadados',
             destaque: true,
         },
@@ -247,7 +248,7 @@ export const textos = {
             chave: 'tampinhasKg',
             titulo: 'Tampinhas e lacres',
             eventos: ['TUSCA'],
-            texto: '[Descrição da coleta de tampinhas e lacres.]',
+            texto: 'As atléticas juntam tampinhas e lacres ao longo do ano, e tudo o que é arrecadado vai para a CompeTUSCA.',
             unidade: 'kg arrecadados',
             destaque: false,
         },
@@ -255,7 +256,7 @@ export const textos = {
             chave: 'doadoresSangue',
             titulo: 'Doação de sangue',
             eventos: ['JubiLEU'],
-            texto: '[Descrição da campanha de doação de sangue.]',
+            texto: 'Durante o JubiLEU, mobilizamos calouros e veteranos para doar sangue e ajudar a salvar vidas.',
             unidade: 'doadores',
             destaque: false,
         },
@@ -263,7 +264,7 @@ export const textos = {
             chave: 'acoesSociais',
             titulo: 'Ações sociais',
             eventos: ['JubiLEU', 'Ano todo'],
-            texto: '[Descrição das ações sociais organizadas pela Diretoria Social.]',
+            texto: 'A Diretoria Social organiza ações e parcerias com projetos como a Operação Natal, no JubiLEU e ao longo do ano.',
             unidade: 'ações',
             destaque: false,
         },

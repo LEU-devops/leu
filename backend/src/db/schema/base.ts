@@ -13,6 +13,8 @@ export const users = pgTable("users", {
     ra: text().unique(),
     cpf: text().unique(),
     profile_photo_url: text(),
+    /** Without "Engenharia", e.g. "Elétrica" (see utils/courses). */
+    course: text(),
 });
 
 /** The LEU and the AAAs. */
@@ -33,6 +35,13 @@ export const organizations = pgTable("organizations", {
     website: text(),
     contact_email: text(),
     store_url: text(),
+
+    // Public site card (/atleticas/:sigla)
+    /** Short code used in the site and its URLs ("FEEC"); null = `short_name` without "AAA". */
+    site_code: varchar({ length: 12 }).unique(),
+    /** Courses the AAA represents, without "Engenharia". */
+    courses: text().array().notNull().default(sql`'{}'::text[]`),
+    founded_year: integer(),
 });
 
 /**

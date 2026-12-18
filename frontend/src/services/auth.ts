@@ -10,10 +10,20 @@ export interface AuthUser {
 export interface UserProfile extends AuthUser {
   ra: string | null;
   cpf: string | null;
+  /** Without "Engenharia", e.g. "Elétrica". */
+  course: string | null;
+  /** In the LEU's board now (president, vice or director). */
+  leu_board: boolean;
+  /** AAAs whose board the user is in now, by site code ("FEEC"). */
+  board_of: string[];
 }
+
+/** Fired on `window` when someone logs in (the token changed), so the site reloads the user. */
+export const SESSION_EVENT = "leu:session";
 
 export function storeToken(token: string) {
   localStorage.setItem(TOKEN_KEY, token);
+  window.dispatchEvent(new Event(SESSION_EVENT));
 }
 
 export function getToken() {
@@ -71,6 +81,66 @@ export function getDisplayName(
   return user.full_name?.trim() || user.nickname;
 }
 
+/** Error of an account call, with the HTTP status (401 wrong login, 409 already registered...). */
+export class AuthError extends Error {
+  readonly status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "AuthError";
+    this.status = status;
+  }
+}
+
+async function send(method: string, path: string, body: unknown): Promise<Response> {
+  const token = getToken();
+  const response = await fetch(`${import.meta.env.VITE_API_URL ?? "/api"}${path}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    const text = await response.text();
+    let message = text;
+    try {
+      message = (JSON.parse(text) as { message?: string }).message ?? text;
+    } catch {
+      // Not JSON: keep the text.
+    }
+    throw new AuthError(message, response.status);
+  }
+  return response;
+}
+
+/** Logs in and stores the token. */
+export async function login(email: string, password: string): Promise<void> {
+  const response = await send("POST", "/auth/login", { email, password });
+  storeToken(((await response.json()) as { token: string }).token);
+}
+
+export interface RegisterInput {
+  email: string;
+  /** At least 8 characters. */
+  password: string;
+  nickname: string;
+  fullName?: string | null;
+  ra?: string | null;
+  cpf?: string | null;
+  course?: string | null;
+}
+
+/** Creates the account and leaves the person logged in. */
+export async function register(input: RegisterInput): Promise<void> {
+  const response = await send("POST", "/auth/register", input);
+  storeToken(((await response.json()) as { token: string }).token);
+}
+
+export async function changeMyPassword(currentPassword: string, newPassword: string): Promise<void> {
+  await send("PUT", "/auth/me/password", { currentPassword, newPassword });
+}
+
 export async function getMyProfile(): Promise<UserProfile> {
   const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/me`, {
     headers: { Authorization: `Bearer ${getToken()}` },
@@ -84,6 +154,7 @@ export async function updateMyProfile(input: {
   fullName?: string | null;
   ra?: string | null;
   cpf?: string | null;
+  course?: string | null;
 }): Promise<UserProfile> {
   const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/me`, {
     method: "PUT",
