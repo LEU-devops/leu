@@ -1,0 +1,117 @@
+import { useEffect, type KeyboardEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../../auth/useAuth'
+import { iniciais } from '../../auth/permissoes'
+import { rotasConta } from '../../config/navegacao'
+import { cx } from '../../lib/cx'
+import { Button, IconeSeta, IconeUsuario } from '../ui'
+import { avatar as classeAvatar, avatarCompacto, iconeBotao } from './estilosHeader'
+import { usePopover } from './usePopover'
+
+/**
+ * Right side of the header.
+ * Visitor: red "Entrar" button opening the "Acesse sua conta" panel.
+ * Logged in: pill with avatar + nickname opening the user menu.
+ * `compacto` (mobile): icon-only trigger.
+ */
+/** Floating panel under the account button. */
+const painel = 'absolute top-[calc(100%+12px)] right-0 z-60 m-0 box-border flex w-[260px] list-none flex-col gap-2.5 rounded-card border border-leu-gray-200 bg-white p-5 text-leu-black shadow-[0_12px_32px_rgb(0_0_0/0.18)]'
+const menuItem = 'box-border flex min-h-(--tap-min) w-full cursor-pointer items-center rounded-[10px] border-0 bg-transparent px-3 text-left text-[15px] font-medium text-leu-black hover:bg-leu-gray-100 focus-visible:bg-leu-gray-100'
+
+export default function MenuConta({ compacto = false }: { compacto?: boolean }) {
+    const { usuario, estado, carregando } = useAuth()
+    if (carregando) return <span className={cx('inline-block h-(--tap-min) w-[110px] rounded-full bg-leu-graphite', compacto && 'w-(--tap-min)')} aria-hidden="true" />
+    return usuario ? <MenuUsuario compacto={compacto} apelido={usuario.apelido} gestor={estado === 'gestor'} /> : <PainelVisitante compacto={compacto} />
+}
+
+function PainelVisitante({ compacto }: { compacto: boolean }) {
+    const { aberto, alternar, gatilhoRef, painelRef, painelId } = usePopover()
+    const gatilho = { ref: gatilhoRef, type: 'button' as const, onClick: alternar, 'aria-expanded': aberto, 'aria-controls': painelId }
+
+    return (
+        <div className="relative">
+            {compacto ? (
+                <button {...gatilho} className={iconeBotao} aria-label="Acessar sua conta">
+                    <IconeUsuario />
+                </button>
+            ) : (
+                <button {...gatilho} className="inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2 rounded-full border-0 bg-leu-red pr-5 pl-4 text-[15px] font-bold text-white transition-colors duration-160 ease-leu hover:bg-leu-red-hover aria-expanded:bg-leu-red-hover">
+                    <IconeUsuario />
+                    Entrar
+                </button>
+            )}
+            {aberto && (
+                <div ref={painelRef} id={painelId} className={painel} role="dialog" aria-labelledby={`${painelId}-titulo`}>
+                    <p id={`${painelId}-titulo`} className="m-0 mb-1.5 text-base font-bold">Acesse sua conta</p>
+                    <Button to={rotasConta.entrar} larguraTotal>Entrar</Button>
+                    <Button to={rotasConta.criarConta} variante="contorno" larguraTotal>Criar conta</Button>
+                </div>
+            )}
+        </div>
+    )
+}
+
+function MenuUsuario({ compacto, apelido, gestor }: { compacto: boolean; apelido: string; gestor: boolean }) {
+    const { aberto, abrir, alternar, fechar, gatilhoRef, painelRef, painelId } = usePopover<HTMLUListElement>()
+    const { sair } = useAuth()
+
+    // Move focus into the menu when it opens.
+    useEffect(() => {
+        if (aberto) painelRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+    }, [aberto, painelRef])
+
+    function itens() {
+        return Array.from(painelRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+    }
+
+    function aoTeclarMenu(e: KeyboardEvent<HTMLUListElement>) {
+        const lista = itens()
+        const atual = lista.indexOf(document.activeElement as HTMLElement)
+        const ir = (i: number) => lista[(i + lista.length) % lista.length]?.focus()
+        if (e.key === 'ArrowDown') { e.preventDefault(); ir(atual + 1) }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); ir(atual - 1) }
+        else if (e.key === 'Home') { e.preventDefault(); ir(0) }
+        else if (e.key === 'End') { e.preventDefault(); ir(lista.length - 1) }
+        else if (e.key === 'Tab') fechar()
+    }
+
+    function aoTeclarGatilho(e: KeyboardEvent<HTMLButtonElement>) {
+        if (e.key === 'ArrowDown' && !aberto) { e.preventDefault(); abrir() }
+    }
+
+    const avatar = <span className={cx(classeAvatar, compacto && avatarCompacto)} aria-hidden="true">{iniciais(apelido)}</span>
+
+    return (
+        <div className="relative">
+            <button
+                ref={gatilhoRef}
+                type="button"
+                className={compacto ? iconeBotao : 'inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2.5 rounded-full border border-leu-gray-700 bg-leu-graphite py-1 pr-3.5 pl-1 text-sm font-semibold text-white hover:border-leu-gray-400 aria-expanded:border-leu-gray-400'}
+                aria-haspopup="menu"
+                aria-expanded={aberto}
+                aria-controls={painelId}
+                aria-label={compacto ? `Menu da conta de ${apelido}` : undefined}
+                onClick={alternar}
+                onKeyDown={aoTeclarGatilho}
+            >
+                {avatar}
+                {!compacto && (
+                    <>
+                        <span className="max-w-40 truncate">{apelido}</span>
+                        <IconeSeta />
+                    </>
+                )}
+            </button>
+            {aberto && (
+                <ul ref={painelRef} id={painelId} role="menu" aria-label="Sua conta" className={cx(painel, 'gap-0 p-2')} onKeyDown={aoTeclarMenu}>
+                    <li role="none"><Link role="menuitem" to={rotasConta.minhaArea} className={menuItem}>Minha área</Link></li>
+                    <li role="none"><Link role="menuitem" to={rotasConta.carteirinha} className={menuItem}>Carteirinha Club LEU</Link></li>
+                    {gestor && <li role="none"><Link role="menuitem" to={rotasConta.gestao} className={menuItem}>Painel de gestão</Link></li>}
+                    <li role="none" className="mt-1.5 border-t border-leu-gray-200 pt-1.5">
+                        <button role="menuitem" type="button" className={menuItem} onClick={() => { sair(); fechar(true) }}>Sair</button>
+                    </li>
+                </ul>
+            )}
+        </div>
+    )
+}

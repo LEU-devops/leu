@@ -1,0 +1,82 @@
+/*
+ * Global base for the institutional site. Mobile first; breakpoints sm (640) / leu-md (960) / leu-lg (1200).
+ * Only what Tailwind utilities can't express well lives here: element defaults, heading scale
+ * inside .site, the focus ring and the reduced-motion override. Everything is in @layer base,
+ * so any utility class on an element wins.
+ */
+@layer base {
+	html {
+		background: var(--white);
+		scroll-padding-top: calc(var(--header-h) + 16px);
+	}
+
+	/* Institutional site: native scrollbar hidden, components/site/BarraRolagem draws one over the content. */
+	html.rolagem-propria {
+		scrollbar-width: none;
+	}
+	html.rolagem-propria::-webkit-scrollbar {
+		display: none;
+	}
+
+	body {
+		margin: 0;
+		min-width: 320px;
+		background: var(--white);
+		color: var(--black);
+		font-family: var(--font-body);
+		font-size: 16px;
+		line-height: 1.55;
+		font-synthesis: none;
+		text-rendering: optimizeLegibility;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	#root {
+		min-height: 100vh;
+	}
+
+	/* Site headings */
+	.site :where(h1, h2, h3) {
+		font-family: var(--font-display);
+		font-weight: 400;
+		line-height: 1.08;
+		letter-spacing: -0.01em;
+		margin: 0;
+	}
+	.site h1 { font-size: var(--text-h1); }
+	.site h2 { font-size: var(--text-h2); }
+	.site h3 { font-size: var(--text-h3); line-height: 1.2; }
+
+	/* Focus ring; .on-dark marks dark areas */
+	.site :focus-visible {
+		outline: none;
+		box-shadow: var(--focus-ring);
+		border-radius: 6px;
+	}
+	.site .on-dark :focus-visible,
+	.site .on-dark:focus-visible {
+		box-shadow: var(--focus-ring-dark);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*, *::before, *::after {
+			transition-duration: 0.01ms !important;
+			animation-duration: 0.01ms !important;
+		}
+	}
+}
+
+/* Page content column: max width plus the responsive gutter. */
+@utility container-site {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: calc(var(--content-max) + 2 * var(--gutter));
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}

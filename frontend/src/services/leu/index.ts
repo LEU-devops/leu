@@ -1,0 +1,8 @@
+export * from './atleticas'
+export * from './diretorias'
+export * from './times'
+export * from './parceiros'
+export * from './social'
+export * from './institucional'
+export * from './usuario'
+export { ErroServico, usandoMock } from './fonte'

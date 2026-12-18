@@ -1,0 +1,85 @@
+/**
+ * Where the site's data comes from. Today: the mocks in src/mocks, with a simulated delay.
+ * Tomorrow: the API. Components only see the typed functions of each service, so switching
+ * VITE_DATA_SOURCE to "api" does not change them.
+ *
+ *   VITE_DATA_SOURCE = mock (default) | api
+ *   VITE_MOCK_LATENCY = delay in ms (default 450)
+ *   VITE_MOCK_FAIL    = "true" makes every mock call fail, to test error states
+ */
+import { getToken } from '../auth'
+
+export const usandoMock = import.meta.env.VITE_DATA_SOURCE !== 'api'
+
+const latencia = Number(import.meta.env.VITE_MOCK_LATENCY ?? 450)
+const falhar = import.meta.env.VITE_MOCK_FAIL === 'true'
+const baseApi = import.meta.env.VITE_API_URL ?? '/api'
+
+export class ErroServico extends Error {
+    readonly status?: number
+    constructor(mensagem: string, status?: number) {
+        super(mensagem)
+        this.name = 'ErroServico'
+        this.status = status
+    }
+}
+
+function simular<T>(dados: T): Promise<T> {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            if (falhar) reject(new ErroServico('Falha simulada (VITE_MOCK_FAIL).'))
+            // Copy so that a component never mutates the mock itself.
+            else resolve(structuredClone(dados))
+        }, latencia)
+    })
+}
+
+async function getJson<T>(caminho: string): Promise<T> {
+    const token = getToken()
+    const resposta = await fetch(`${baseApi}${caminho}`, {
+        headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    })
+    if (!resposta.ok) throw new ErroServico(`Erro ${resposta.status} ao buscar ${caminho}`, resposta.status)
+    return resposta.json() as Promise<T>
+}
+
+async function buscarSemCache<T>(caminho: string, mock: () => T | undefined): Promise<T> {
+    if (!usandoMock) return getJson<T>(caminho)
+    const dados = await simular(mock())
+    if (dados === undefined) throw new ErroServico('Não encontrado.', 404)
+    return dados
+}
+
+/** Same GET within this time reuses the answer (several sections of a page ask for the same list). */
+const VALIDADE_CACHE_MS = 60_000
+const cache = new Map<string, { quando: number; promessa: Promise<unknown> }>()
+
+/**
+ * Reads `caminho` from the API, or answers with `mock()` when using mocks.
+ * `mock` may return undefined to mean "not found" (404).
+ * Answers are cached for a minute; failures are not cached.
+ */
+export function buscar<T>(caminho: string, mock: () => T | undefined): Promise<T> {
+    const guardado = cache.get(caminho)
+    if (guardado && Date.now() - guardado.quando < VALIDADE_CACHE_MS) {
+        // Each caller gets its own copy so nobody mutates the shared answer.
+        return guardado.promessa.then((d) => structuredClone(d) as T)
+    }
+    const promessa = buscarSemCache(caminho, mock)
+    cache.set(caminho, { quando: Date.now(), promessa })
+    promessa.catch(() => cache.delete(caminho))
+    return promessa.then((d) => structuredClone(d))
+}
+
+/** Sends `corpo` to the API with POST, or waits and answers `respostaMock` when using mocks. */
+export async function enviar<T>(caminho: string, corpo: unknown, respostaMock: T): Promise<T> {
+    if (usandoMock) return simular(respostaMock)
+    const token = getToken()
+    const resposta = await fetch(`${baseApi}${caminho}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify(corpo),
+    })
+    if (!resposta.ok) throw new ErroServico(`Erro ${resposta.status} ao enviar para ${caminho}`, resposta.status)
+    return resposta.status === 204 ? respostaMock : (resposta.json() as Promise<T>)
+}
