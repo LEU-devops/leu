@@ -4,7 +4,7 @@ import { uploadUrl } from '../services/organizations'
 import { organizationBackground } from '../utils/gradient'
 import OrganizationLogo from './OrganizationLogo'
 
-type HeaderIdentity = Pick<OrganizationIdentity, 'name' | 'description' | 'gradient' | 'logo_url' | 'banner_url' | 'accent_color' | 'instagram' | 'website' | 'contact_email' | 'store_url'>
+type HeaderIdentity = Pick<OrganizationIdentity, 'short_name' | 'name' | 'gradient' | 'logo_url' | 'banner_url' | 'accent_color' | 'instagram' | 'website' | 'contact_email' | 'store_url'>
 
 interface Props {
     organization: HeaderIdentity
@@ -77,7 +77,7 @@ export function OrganizationLinks({ organization }: { organization: HeaderIdenti
     return links.length > 0 ? <div className="flex flex-wrap gap-2">{links}</div> : null
 }
 
-/** Top of an organization's page: banner (or gradient), logo, name, description and links. */
+/** Top of an organization's page: banner (or gradient), logo, sigla, full name and links. */
 export default function OrganizationHeader({ organization, logoSrc, bannerSrc, actions }: Props) {
     const banner = bannerSrc !== undefined ? bannerSrc : organization.banner_url ? uploadUrl(organization.banner_url) : null
 
@@ -101,8 +101,8 @@ export default function OrganizationHeader({ organization, logoSrc, bannerSrc, a
                     <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500" style={{ color: organization.accent_color ?? undefined }}>
                         Entidade
                     </p>
-                    <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">{organization.name}</h1>
-                    <p className="text-sm text-zinc-400">{organization.description || 'Sem descrição cadastrada.'}</p>
+                    <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">{organization.short_name}</h1>
+                    <p className="text-sm text-zinc-400">{organization.name}</p>
                 </div>
                 <OrganizationLinks organization={organization} />
                 {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}

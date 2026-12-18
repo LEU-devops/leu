@@ -133,7 +133,7 @@ function NewAwardForm({ organization, teams, onCreated }: { organization: Organi
         <div className="space-y-4">
             <p className="text-xs text-zinc-500">
                 Medalha para uma ou mais pessoas, fora de um campeonato (ex.: Atleta Revelação nos Melhores do Ano). Resultados de equipe e premiações dentro de um campeonato
-                (MVP, destaque) ficam na participação, na página do time{organization.name !== 'LEU' ? ' ou em Copas' : ''}.
+                (MVP, destaque) ficam na participação, na página do time{organization.short_name !== 'LEU' ? ' ou em Copas' : ''}.
             </p>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -197,7 +197,7 @@ function NewAwardForm({ organization, teams, onCreated }: { organization: Organi
                         <div>
                             <p className="font-semibold text-zinc-100">{title.trim()}</p>
                             <p className="text-xs text-zinc-400">
-                                {[placement === 'nenhuma' ? null : PLACEMENT_LABELS[placement], competition.trim() || null, yearNumber, team?.name, organization.name].filter(Boolean).join(' · ')}
+                                {[placement === 'nenhuma' ? null : PLACEMENT_LABELS[placement], competition.trim() || null, yearNumber, team?.name, organization.short_name].filter(Boolean).join(' · ')}
                             </p>
                         </div>
                     </div>
@@ -282,18 +282,18 @@ export default function OrganizationSportsPage() {
 
             {!loading && !error && organization && !canManage ? (
                 <p className="rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">
-                    Apenas presidentes e diretores de Esportes da {organization.name} (ou da LEU) podem gerenciar times e premiações.
+                    Apenas presidentes e diretores de Esportes da {organization.short_name} (ou da LEU) podem gerenciar times e premiações.
                 </p>
             ) : null}
 
             {!loading && !error && organization && canManage ? (
                 <div className="mx-auto max-w-5xl space-y-6">
                     <header>
-                        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">{organization.name}</p>
+                        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">{organization.short_name}</p>
                         <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Gerenciar esportes</h1>
                         <p className="text-sm text-zinc-400">
                             Times, DMs e premiações avulsas (ex.: Melhores do Ano). O elenco e os campeonatos de cada time ficam na página do time e podem ser editados também pelos DMs.
-                            {organization.name !== 'LEU' ? <> Atletas e premiações nas Copas da LEU ficam em <Link to={`/entidades/${organization.id}/copas`} className="underline hover:text-zinc-200">Copas</Link>.</> : null}
+                            {organization.short_name !== 'LEU' ? <> Atletas e premiações nas Copas da LEU ficam em <Link to={`/entidades/${organization.id}/copas`} className="underline hover:text-zinc-200">Copas</Link>.</> : null}
                         </p>
                     </header>
 

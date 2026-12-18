@@ -73,7 +73,7 @@ export default function EditionTeamsSection({ editionId }: { editionId: number }
                     <Select
                         value=""
                         placeholder="Adicionar entidade..."
-                        options={available.map((organization) => ({ value: organization.id, label: organization.short_name ? `${organization.short_name} (${organization.name})` : organization.name }))}
+                        options={available.map((organization) => ({ value: organization.id, label: `${organization.short_name} (${organization.name})` }))}
                         onChange={(organizationId) => void run(async () => {
                             const team = await addTeam(editionId, organizationId)
                             setTeams((list) => sortByName([...(list ?? []), team]))

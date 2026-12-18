@@ -1,5 +1,8 @@
-import { Knex } from "knex";
-import { db } from "../../services/db";
+import { and, asc, desc, eq, ne, sql, type SQL } from "drizzle-orm";
+import type { PgTable } from "drizzle-orm/pg-core";
+import * as schema from "../../db/schema";
+import { copa_editions, cups, edition_modalities, edition_organizations } from "../../db/schema";
+import { db, first, type Database } from "../../services/db";
 import type { CopaEdition, Cup } from "../../types/competition";
 
 export class ValidationError extends Error {
@@ -18,11 +21,11 @@ export class NotFoundError extends Error {
 
 /** By name. */
 export async function listCups(): Promise<Cup[]> {
-    return db("cups").select("*").orderBy("name");
+    return db.select().from(cups).orderBy(asc(cups.name));
 }
 
 async function getCup(id: number): Promise<Cup> {
-    const cup = await db("cups").where({ id }).first();
+    const cup = await first(db.select().from(cups).where(eq(cups.id, id)));
     if (!cup) throw new NotFoundError(`Cup ${id} not found`);
     return cup;
 }
@@ -34,77 +37,64 @@ function parseName(raw: unknown, field = "name"): string {
 }
 
 async function assertCupNameFree(name: string, exceptId?: number) {
-    const query = db("cups").whereRaw("LOWER(name) = ?", [name.toLowerCase()]);
-    if (exceptId !== undefined) query.whereNot({ id: exceptId });
-    if (await query.first()) throw new ConflictError(`Cup ${name} already exists`);
+    const clash = await first(db.select().from(cups)
+        .where(and(eq(sql`lower(${cups.name})`, name.toLowerCase()), exceptId === undefined ? undefined : ne(cups.id, exceptId))));
+    if (clash) throw new ConflictError(`Cup ${name} already exists`);
 }
 
 export async function createCup(input: { name?: unknown }): Promise<Cup> {
     const name = parseName(input.name);
     await assertCupNameFree(name);
-    const [row] = await db("cups").insert({ name }).returning("id");
-    return getCup(typeof row === "object" ? row.id : row);
+    const [cup] = await db.insert(cups).values({ name }).returning();
+    return cup;
 }
 
 export async function renameCup(id: number, input: { name?: unknown }): Promise<Cup> {
     await getCup(id);
     const name = parseName(input.name);
     await assertCupNameFree(name, id);
-    await db("cups").where({ id }).update({ name });
+    await db.update(cups).set({ name }).where(eq(cups.id, id));
     return getCup(id);
 }
 
 /** Only a cup without editions. */
 export async function deleteCup(id: number): Promise<void> {
     await getCup(id);
-    if (await db("copa_editions").where({ cup_id: id }).first())
+    if (await first(db.select().from(copa_editions).where(eq(copa_editions.cup_id, id))))
         throw new ConflictError("This cup already has editions");
-    await db("cups").where({ id }).delete();
+    await db.delete(cups).where(eq(cups.id, id));
 }
 
 // --- EDITIONS ---
 
-interface EditionJoinRow {
-    id: number;
-    cup_id: number;
-    cup_name: string;
-    year: number;
-    custom_name: string | null;
-    is_current: boolean | number;
-    finished: boolean | number;
-}
-
-function editionsQuery(trx: Knex = db) {
-    return trx("copa_editions as e")
-        .join("cups as c", "c.id", "e.cup_id")
-        .select<EditionJoinRow[]>("e.id", "e.cup_id", "c.name as cup_name", "e.year", "e.name as custom_name", "e.is_current", "e.finished");
-}
-
-/** SQLite stores booleans as 0/1; make the API shape the same on every database. */
-function toEdition(row: EditionJoinRow): CopaEdition {
-    return {
-        id: row.id,
-        cup_id: row.cup_id,
-        cup_name: row.cup_name,
-        year: row.year,
-        name: row.custom_name ?? row.cup_name,
-        custom_name: row.custom_name,
-        is_current: Boolean(row.is_current),
-        finished: Boolean(row.finished),
-    };
+/** Newest first. */
+async function editionsWhere(condition?: SQL): Promise<CopaEdition[]> {
+    const rows = await db
+        .select({
+            id: copa_editions.id,
+            cup_id: copa_editions.cup_id,
+            cup_name: cups.name,
+            year: copa_editions.year,
+            custom_name: copa_editions.name,
+            is_current: copa_editions.is_current,
+            finished: copa_editions.finished,
+        })
+        .from(copa_editions)
+        .innerJoin(cups, eq(cups.id, copa_editions.cup_id))
+        .where(condition)
+        .orderBy(desc(copa_editions.year), asc(cups.name));
+    return rows.map((row) => ({ ...row, name: row.custom_name ?? row.cup_name }));
 }
 
 /** Newest first. */
 export async function listEditions(filter: { cupId?: number } = {}): Promise<CopaEdition[]> {
-    const query = editionsQuery().orderBy("e.year", "desc").orderBy("c.name");
-    if (filter.cupId !== undefined) query.where("e.cup_id", filter.cupId);
-    return (await query).map(toEdition);
+    return editionsWhere(filter.cupId === undefined ? undefined : eq(copa_editions.cup_id, filter.cupId));
 }
 
 export async function getEdition(id: number): Promise<CopaEdition> {
-    const row = await editionsQuery().where("e.id", id).first();
-    if (!row) throw new NotFoundError(`Edition ${id} not found`);
-    return toEdition(row);
+    const [edition]: (CopaEdition | undefined)[] = await editionsWhere(eq(copa_editions.id, id));
+    if (!edition) throw new NotFoundError(`Edition ${id} not found`);
+    return edition;
 }
 
 /**
@@ -118,7 +108,7 @@ export async function resolveEditionId(raw: unknown): Promise<number> {
         await getEdition(id);
         return id;
     }
-    const current = await db("copa_editions").where({ is_current: true }).first();
+    const current = await first(db.select().from(copa_editions).where(eq(copa_editions.is_current, true)));
     if (!current) throw new NotFoundError("No current Copa edition");
     return current.id;
 }
@@ -136,20 +126,23 @@ function parseCustomName(raw: unknown): string | null {
 }
 
 async function assertYearFree(cupId: number, year: number, exceptId?: number) {
-    const query = db("copa_editions").where({ cup_id: cupId, year });
-    if (exceptId !== undefined) query.whereNot({ id: exceptId });
-    if (await query.first()) throw new ConflictError("This cup already has an edition in this year");
+    const clash = await first(db.select().from(copa_editions).where(and(
+        eq(copa_editions.cup_id, cupId),
+        eq(copa_editions.year, year),
+        exceptId === undefined ? undefined : ne(copa_editions.id, exceptId),
+    )));
+    if (clash) throw new ConflictError("This cup already has an edition in this year");
 }
 
-async function makeCurrent(trx: Knex, id: number) {
-    await trx("copa_editions").update({ is_current: false });
-    await trx("copa_editions").where({ id }).update({ is_current: true });
+async function makeCurrent(trx: Database, id: number) {
+    await trx.update(copa_editions).set({ is_current: false });
+    await trx.update(copa_editions).set({ is_current: true }).where(eq(copa_editions.id, id));
 }
 
 /** The edition a new one copies: the latest of the same cup, else the latest of any cup. */
 async function lastEdition(cupId: number): Promise<{ id: number } | undefined> {
-    return await db("copa_editions").where({ cup_id: cupId }).orderBy("year", "desc").first("id")
-        ?? await db("copa_editions").orderBy("year", "desc").orderBy("id", "desc").first("id");
+    return await first(db.select().from(copa_editions).where(eq(copa_editions.cup_id, cupId)).orderBy(desc(copa_editions.year)))
+        ?? await first(db.select().from(copa_editions).orderBy(desc(copa_editions.year), desc(copa_editions.id)));
 }
 
 export interface CreateEditionInput {
@@ -173,18 +166,22 @@ export async function createEdition(input: CreateEditionInput): Promise<CopaEdit
     const source = await lastEdition(cup.id);
 
     const id = await db.transaction(async (trx) => {
-        const [row] = await trx("copa_editions").insert({ cup_id: cup.id, year, name, is_current: false, finished: false }).returning("id");
-        const editionId: number = typeof row === "object" ? row.id : row;
+        const [{ editionId }] = await trx.insert(copa_editions)
+            .values({ cup_id: cup.id, year, name })
+            .returning({ editionId: copa_editions.id });
 
-        const modalities = source
-            ? (await trx("edition_modalities").where({ edition_id: source.id }).select("modality_code")).map((m) => m.modality_code)
-            : (await trx("modalities").select("code")).map((m) => m.code);
-        if (modalities.length > 0)
-            await trx("edition_modalities").insert(modalities.map((code) => ({ edition_id: editionId, modality_code: code })));
+        const codes = source
+            ? await trx.select({ code: edition_modalities.modality_code }).from(edition_modalities).where(eq(edition_modalities.edition_id, source.id))
+            : await trx.select({ code: schema.modalities.code }).from(schema.modalities);
+        if (codes.length > 0)
+            await trx.insert(edition_modalities).values(codes.map(({ code }) => ({ edition_id: editionId, modality_code: code })));
 
-        const participants = source ? await trx("edition_organizations").where({ edition_id: source.id }).select("organization_id", "display_name") : [];
+        const participants = source
+            ? await trx.select({ organization_id: edition_organizations.organization_id, display_name: edition_organizations.display_name })
+                .from(edition_organizations).where(eq(edition_organizations.edition_id, source.id))
+            : [];
         if (participants.length > 0)
-            await trx("edition_organizations").insert(participants.map((p) => ({ ...p, edition_id: editionId, bonus_torcida: false, penalty_points: 0 })));
+            await trx.insert(edition_organizations).values(participants.map((participant) => ({ ...participant, edition_id: editionId })));
 
         if (input.makeCurrent === true) await makeCurrent(trx, editionId);
         return editionId;
@@ -203,14 +200,16 @@ export async function updateEdition(id: number, input: { cupId?: unknown; year?:
         throw new ValidationError("isCurrent can only be set to true (make another edition current instead)");
 
     await db.transaction(async (trx) => {
-        await trx("copa_editions").where({ id }).update({ cup_id: cupId, year, name });
+        await trx.update(copa_editions).set({ cup_id: cupId, year, name }).where(eq(copa_editions.id, id));
         if (input.isCurrent === true) await makeCurrent(trx, id);
     });
     return getEdition(id);
 }
 
 /** Tables holding what was played or decided in an edition. */
-export const EDITION_DATA_TABLES = ["matches", "registrations", "events", "participations", "edition_results", "modality_results"] as const;
+const EDITION_DATA_TABLES = [
+    schema.matches, schema.registrations, schema.events, schema.participations, schema.edition_results, schema.modality_results,
+];
 
 /**
  * Only an edition where nothing was played or logged (no bracket, registration, event,
@@ -221,8 +220,8 @@ export async function deleteEdition(id: number): Promise<void> {
     const edition = await getEdition(id);
     if (edition.is_current) throw new ConflictError("The current edition cannot be deleted");
     for (const table of EDITION_DATA_TABLES) {
-        if (await db(table).where({ edition_id: id }).first())
+        if (await first(db.select({ edition_id: table.edition_id }).from(table as PgTable).where(eq(table.edition_id, id))))
             throw new ConflictError("This edition already has brackets, registrations, events, participations or results");
     }
-    await db("copa_editions").where({ id }).delete();
+    await db.delete(copa_editions).where(eq(copa_editions.id, id));
 }

@@ -1,11 +1,8 @@
 # Modelo do banco de dados
 
-<!-- Gerado por `npm run schema:diagram` (backend/scripts/schema-diagram.ts) a partir das migrations. Não edite à mão. -->
+<!-- Gerado por `npm run schema:diagram` (backend/scripts/schema-diagram.ts) a partir do schema do Drizzle (backend/src/db/schema). Não edite à mão. -->
 
-Gerado rodando todas as migrations em um SQLite em memória. Os tipos são os registrados pelo SQLite;
-tabelas, colunas e relações são as mesmas do Postgres de produção.
-
-23 tabelas. Legenda: PK chave primária, FK chave estrangeira, UK única.
+22 tabelas. Legenda: PK chave primária, FK chave estrangeira, UK única.
 
 ```mermaid
 erDiagram
@@ -14,19 +11,19 @@ erDiagram
         varchar user_email PK, FK "→ users"
     }
     awards {
-        integer id PK
+        serial id PK
         integer organization_id FK "→ organizations"
         integer sports_team_id FK "nullable, → sports_teams"
+        integer participation_id FK "nullable, → participations"
         varchar kind
         varchar title
         varchar placement "nullable"
         varchar competition "nullable"
         integer year
-        datetime created_at
-        integer participation_id FK "nullable, → participations"
+        timestamp created_at
     }
     copa_editions {
-        integer id PK
+        serial id PK
         integer cup_id FK "→ cups"
         integer year
         varchar name "nullable"
@@ -34,7 +31,7 @@ erDiagram
         boolean finished
     }
     cups {
-        integer id PK
+        serial id PK
         varchar name UK
     }
     edition_modalities {
@@ -60,35 +57,35 @@ erDiagram
         integer position PK
     }
     events {
-        integer id PK
+        serial id PK
+        integer edition_id FK "→ copa_editions"
         varchar modality_code FK "→ modalities"
         varchar name
         boolean demonstrativa
         boolean revezamento
         boolean finished
         integer sort_order
-        integer edition_id FK "nullable, → copa_editions"
     }
     matches {
-        integer id PK
+        serial id PK
         integer edition_id FK "→ copa_editions"
         varchar modality_code FK "→ modalities"
         varchar stage
         integer round
         integer position
+        integer next_match_id FK "nullable, → matches"
+        varchar next_slot "nullable"
         integer team_a_id FK "nullable, → organizations"
         integer team_b_id FK "nullable, → organizations"
         varchar score_a "nullable"
         varchar score_b "nullable"
         integer winner_id FK "nullable, → organizations"
-        integer next_match_id FK "nullable, → matches"
-        varchar next_slot "nullable"
+        boolean walkover
         varchar status
-        datetime scheduled_at "nullable"
+        timestamp scheduled_at "nullable"
         integer venue_id FK "nullable, → venues"
         integer redator_team_id FK "nullable, → organizations"
         integer mesario_team_id FK "nullable, → organizations"
-        boolean walkover
     }
     modalities {
         varchar code PK
@@ -102,7 +99,7 @@ erDiagram
         integer position
     }
     organization_positions {
-        integer id PK
+        serial id PK
         integer organization_id FK "→ organizations"
         varchar user_email FK "→ users"
         varchar role
@@ -111,26 +108,25 @@ erDiagram
         varchar ended_on "nullable"
     }
     organizations {
-        integer id PK
+        serial id PK
+        varchar short_name UK
         varchar name UK
-        varchar description "nullable"
         text gradient
+        text accent_color "nullable"
         text logo_url "nullable"
         text banner_url "nullable"
-        text accent_color "nullable"
         text about "nullable"
         text instagram "nullable"
         text website "nullable"
         text contact_email "nullable"
         text store_url "nullable"
-        text short_name "nullable"
     }
     participation_athletes {
         integer participation_id PK, FK "→ participations"
         varchar user_email PK, FK "→ users"
     }
     participations {
-        integer id PK
+        serial id PK
         varchar kind
         integer organization_id FK "→ organizations"
         integer sports_team_id FK "nullable, → sports_teams"
@@ -139,11 +135,7 @@ erDiagram
         integer placement "nullable"
         integer edition_id FK "nullable, → copa_editions"
         varchar modality_code FK "nullable, → modalities"
-        datetime created_at
-    }
-    permissions {
-        varchar email FK "→ users"
-        varchar permission
+        timestamp created_at
     }
     registrations {
         integer edition_id PK, FK "→ copa_editions"
@@ -151,7 +143,7 @@ erDiagram
         integer team_id PK, FK "→ organizations"
     }
     sports_team_stints {
-        integer id PK
+        serial id PK
         integer team_id FK "→ sports_teams"
         varchar user_email FK "→ users"
         varchar role
@@ -159,14 +151,14 @@ erDiagram
         varchar ended_on "nullable"
     }
     sports_teams {
-        integer id PK
+        serial id PK
         integer organization_id FK "→ organizations"
         varchar name
     }
     time_slots {
-        integer id PK
-        datetime starts_at UK
-        integer edition_id FK "nullable, → copa_editions"
+        serial id PK
+        integer edition_id FK "→ copa_editions"
+        timestamp starts_at UK
     }
     users {
         varchar email PK
@@ -178,54 +170,53 @@ erDiagram
         text profile_photo_url "nullable"
     }
     venues {
-        integer id PK
+        serial id PK
         varchar name
         integer parent_id FK "nullable, → venues"
     }
 
-    users ||--o{ award_recipients : "user_email"
     awards ||--o{ award_recipients : "award_id"
-    sports_teams |o--o{ awards : "sports_team_id"
+    users ||--o{ award_recipients : "user_email"
     organizations ||--o{ awards : "organization_id"
+    sports_teams |o--o{ awards : "sports_team_id"
     participations |o--o{ awards : "participation_id"
     cups ||--o{ copa_editions : "cup_id"
-    modalities ||--o{ edition_modalities : "modality_code"
     copa_editions ||--o{ edition_modalities : "edition_id"
-    organizations ||--o{ edition_organizations : "organization_id"
+    modalities ||--o{ edition_modalities : "modality_code"
     copa_editions ||--o{ edition_organizations : "edition_id"
-    organizations ||--o{ edition_results : "organization_id"
+    organizations ||--o{ edition_organizations : "organization_id"
     copa_editions ||--o{ edition_results : "edition_id"
-    organizations ||--o{ event_results : "team_id"
+    organizations ||--o{ edition_results : "organization_id"
     events ||--o{ event_results : "event_id"
+    organizations ||--o{ event_results : "team_id"
+    copa_editions ||--o{ events : "edition_id"
     modalities ||--o{ events : "modality_code"
-    copa_editions |o--o{ events : "edition_id"
-    organizations |o--o{ matches : "mesario_team_id"
-    organizations |o--o{ matches : "redator_team_id"
-    venues |o--o{ matches : "venue_id"
-    matches |o--o{ matches : "next_match_id"
-    organizations |o--o{ matches : "winner_id"
-    organizations |o--o{ matches : "team_b_id"
-    organizations |o--o{ matches : "team_a_id"
-    modalities ||--o{ matches : "modality_code"
     copa_editions ||--o{ matches : "edition_id"
-    organizations ||--o{ modality_results : "organization_id"
-    modalities ||--o{ modality_results : "modality_code"
+    modalities ||--o{ matches : "modality_code"
+    matches |o--o{ matches : "next_match_id"
+    organizations |o--o{ matches : "team_a_id"
+    organizations |o--o{ matches : "team_b_id"
+    organizations |o--o{ matches : "winner_id"
+    venues |o--o{ matches : "venue_id"
+    organizations |o--o{ matches : "redator_team_id"
+    organizations |o--o{ matches : "mesario_team_id"
     copa_editions ||--o{ modality_results : "edition_id"
-    users ||--o{ organization_positions : "user_email"
+    modalities ||--o{ modality_results : "modality_code"
+    organizations ||--o{ modality_results : "organization_id"
     organizations ||--o{ organization_positions : "organization_id"
-    users ||--o{ participation_athletes : "user_email"
+    users ||--o{ organization_positions : "user_email"
     participations ||--o{ participation_athletes : "participation_id"
-    modalities |o--o{ participations : "modality_code"
-    copa_editions |o--o{ participations : "edition_id"
-    sports_teams |o--o{ participations : "sports_team_id"
+    users ||--o{ participation_athletes : "user_email"
     organizations ||--o{ participations : "organization_id"
-    users ||--o{ permissions : "email"
-    organizations ||--o{ registrations : "team_id"
-    modalities ||--o{ registrations : "modality_code"
+    sports_teams |o--o{ participations : "sports_team_id"
+    copa_editions |o--o{ participations : "edition_id"
+    modalities |o--o{ participations : "modality_code"
     copa_editions ||--o{ registrations : "edition_id"
-    users ||--o{ sports_team_stints : "user_email"
+    modalities ||--o{ registrations : "modality_code"
+    organizations ||--o{ registrations : "team_id"
     sports_teams ||--o{ sports_team_stints : "team_id"
+    users ||--o{ sports_team_stints : "user_email"
     organizations ||--o{ sports_teams : "organization_id"
-    copa_editions |o--o{ time_slots : "edition_id"
+    copa_editions ||--o{ time_slots : "edition_id"
     venues |o--o{ venues : "parent_id"
 ```

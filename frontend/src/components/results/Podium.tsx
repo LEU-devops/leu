@@ -17,7 +17,7 @@ export default function Podium({ entries }: { entries: ResultEntry[] }) {
                     <li key={entry.organization.id}>
                         <Link
                             to={`/entidades/${entry.organization.id}`}
-                            title={`${entry.position}º · ${entry.organization.name}`}
+                            title={`${entry.position}º · ${entry.organization.short_name}`}
                             className={`flex items-center gap-2 rounded-2xl border bg-black/30 py-1 pl-1 pr-3 transition hover:border-white/25 ${champion ? 'border-amber-400/40' : 'border-white/10'}`}
                         >
                             <OrganizationLogo organization={entry.organization} className={champion ? 'h-9 w-9' : 'h-7 w-7'} />

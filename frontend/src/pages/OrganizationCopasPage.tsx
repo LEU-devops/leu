@@ -98,10 +98,10 @@ export default function OrganizationCopasPage() {
                 <div className="mx-auto max-w-4xl space-y-6">
                     <header className="space-y-3">
                         <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">{organization.name}</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">{organization.short_name}</p>
                             <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Copas da LEU</h1>
                             <p className="text-sm text-zinc-400">
-                                Modalidades em que a {organization.name} joga em cada edição. O resultado vem direto da Copa (chaveamento ou provas)
+                                Modalidades em que a {organization.short_name} joga em cada edição. O resultado vem direto da Copa (chaveamento ou provas)
                                 {canManage ? '; aqui a diretoria de Esportes informa quem jogou e dá premiações individuais.' : '.'}
                             </p>
                         </div>
@@ -111,7 +111,7 @@ export default function OrganizationCopasPage() {
                     {entries === null && !error ? <Loading /> : null}
                     {entries?.length === 0 ? (
                         <p className="rounded-2xl border border-dashed border-white/10 px-4 py-6 text-center text-sm text-zinc-500">
-                            A {organization.name} não está em nenhuma chave ou inscrição {edition ? `da ${editionLabel(edition)}` : 'desta edição'}.
+                            A {organization.short_name} não está em nenhuma chave ou inscrição {edition ? `da ${editionLabel(edition)}` : 'desta edição'}.
                             {canManage ? ' Se deveria estar, confira com a administração da Copa se ela está entre os times da edição.' : ''}
                         </p>
                     ) : null}

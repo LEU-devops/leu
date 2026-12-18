@@ -16,14 +16,15 @@ export interface OrganizationMember {
 
 export interface OrganizationIdentity {
   id: number;
+  /** Sigla, the label used across the app ("AAAFEA"). */
+  short_name: string;
+  /** Full name ("Associação Atlética Acadêmica..."). */
   name: string;
-  /** Abbreviation shown in the Copas by default ("FEA"). */
-  short_name: string | null;
-  description: string | null;
   gradient: string;
   logo_url: string | null;
   banner_url: string | null;
   accent_color: string | null;
+  /** Description shown on the organization's page. */
   about: string | null;
   instagram: string | null;
   website: string | null;

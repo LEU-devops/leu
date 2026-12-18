@@ -1,5 +1,8 @@
-import { Knex } from "knex";
-import { db } from "../../services/db";
+import { and, asc, eq, inArray, notInArray, or, type SQL } from "drizzle-orm";
+import * as schema from "../../db/schema";
+import { awards, award_recipients, edition_organizations, matches, modality_results, participation_athletes, participations, registrations, sports_teams, users } from "../../db/schema";
+import { db, first, type Database } from "../../services/db";
+import type { ParticipationKind } from "../../types/sports";
 import { AwardView, listAwards } from "../awards/controller";
 import {
     assertCanManageSports,
@@ -15,19 +18,9 @@ import { getStandings } from "../standings/controller";
 import { listEditions } from "../editions/controller";
 import type { Range } from "../standings/placement";
 
-export type ParticipationKind = "externo" | "copa";
+export type { ParticipationKind };
 
-interface ParticipationRow {
-    id: number;
-    kind: ParticipationKind;
-    organization_id: number;
-    sports_team_id: number | null;
-    competition: string | null;
-    year: number | null;
-    placement: number | null;
-    edition_id: number | null;
-    modality_code: string | null;
-}
+type ParticipationRow = Omit<typeof participations.$inferSelect, "created_at">;
 
 export interface Athlete {
     email: string;
@@ -73,13 +66,14 @@ async function copaResults(editionIds: number[]): Promise<Map<string, { position
     const results = new Map<string, { position: Range; finished: boolean }>();
     const ids = [...new Set(editionIds)];
     if (ids.length === 0) return results;
-    const saved = await db("modality_results").whereIn("edition_id", ids).select("*");
+    const saved = await db.select().from(modality_results).where(inArray(modality_results.edition_id, ids));
     const withSaved = new Set(saved.map((row) => `${row.edition_id}|${row.modality_code}`));
     for (const row of saved)
         results.set(copaKey(row.edition_id, row.modality_code, row.organization_id), { position: { min: row.position, max: row.position }, finished: true });
 
-    const editionsWithLive = await db("copa_editions").whereIn("id", ids).where({ finished: false }).pluck("id");
-    for (const editionId of editionsWithLive) {
+    const editionsWithLive = await db.select({ id: schema.copa_editions.id }).from(schema.copa_editions)
+        .where(and(inArray(schema.copa_editions.id, ids), eq(schema.copa_editions.finished, false)));
+    for (const { id: editionId } of editionsWithLive) {
         const standings = await getStandings(editionId);
         const finished = new Map(standings.modalities.map((modality) => [modality.code, modality.finished]));
         for (const team of standings.teams) {
@@ -102,19 +96,27 @@ async function toViews(rows: (Omit<ParticipationRow, "id"> & { id: number | null
 
     const [athletes, sportsTeams, modalities, editions, copaNames, organizations] = await Promise.all([
         ids.length > 0
-            ? db("participation_athletes as a").join("users as u", "u.email", "a.user_email").whereIn("a.participation_id", ids)
-                .orderBy("u.nickname").select("a.participation_id", "a.user_email as email", "u.nickname as name", "u.profile_photo_url")
+            ? db.select({
+                participation_id: participation_athletes.participation_id,
+                email: participation_athletes.user_email,
+                name: users.nickname,
+                profile_photo_url: users.profile_photo_url,
+            })
+                .from(participation_athletes)
+                .innerJoin(users, eq(users.email, participation_athletes.user_email))
+                .where(inArray(participation_athletes.participation_id, ids))
+                .orderBy(asc(users.nickname))
             : [],
-        teamIds.length > 0 ? db("sports_teams").whereIn("id", teamIds).select("id", "name") : [],
-        codes.length > 0 ? db("modalities").whereIn("code", codes).select("code", "name") : [],
+        teamIds.length > 0 ? db.select({ id: sports_teams.id, name: sports_teams.name }).from(sports_teams).where(inArray(sports_teams.id, teamIds)) : [],
+        codes.length > 0 ? db.select().from(schema.modalities).where(inArray(schema.modalities.code, codes)) : [],
         editionIds.length > 0 ? listEditions().then((all) => all.filter((edition) => editionIds.includes(edition.id))) : [],
-        editionIds.length > 0 ? db("edition_organizations").whereIn("edition_id", editionIds).select("edition_id", "organization_id", "display_name") : [],
+        editionIds.length > 0 ? db.select().from(edition_organizations).where(inArray(edition_organizations.edition_id, editionIds)) : [],
         organizationSummaries(rows.map((row) => row.organization_id)),
     ]);
-    const awards = ids.length > 0 ? (await listAwards({ participationIds: ids })) : [];
+    const given = ids.length > 0 ? await listAwards({ participationIds: ids }) : [];
     const modalityByCode = new Map(modalities.map((m) => [m.code, m]));
     const editionById = new Map(editions.map((e) => [e.id, e]));
-    const copaNameOf = new Map(copaNames.map((row) => [`${row.edition_id}|${row.organization_id}`, row.display_name as string]));
+    const copaNameOf = new Map(copaNames.map((row) => [`${row.edition_id}|${row.organization_id}`, row.display_name]));
     const results = await copaResults(editionIds);
 
     return rows.map((row) => {
@@ -132,7 +134,7 @@ async function toViews(rows: (Omit<ParticipationRow, "id"> & { id: number | null
             year: edition ? edition.year : row.year ?? 0,
             edition: edition ? { id: edition.id, name: edition.name, year: edition.year } : null,
             modality: modality ? { code: modality.code, name: modality.name } : null,
-            copa_team: isCopa ? { id: organization.id, name: copaNameOf.get(`${row.edition_id}|${row.organization_id}`) ?? organization.name } : null,
+            copa_team: isCopa ? { id: organization.id, name: copaNameOf.get(`${row.edition_id}|${row.organization_id}`) ?? organization.short_name } : null,
             placement: isCopa ? (result?.finished ? result.position.min : null) : row.placement,
             position_range: result?.position ?? null,
             // In a closed edition, a modality without a saved result is just "participação".
@@ -140,7 +142,7 @@ async function toViews(rows: (Omit<ParticipationRow, "id"> & { id: number | null
             athletes: athletes
                 .filter((athlete) => athlete.participation_id === row.id)
                 .map(({ email, name, profile_photo_url }) => ({ email, name, profile_photo_url })),
-            awards: awards.filter((award) => award.participation_id === row.id),
+            awards: given.filter((award) => award.participation_id === row.id),
         };
     });
 }
@@ -152,15 +154,16 @@ function sortViews(views: ParticipationView[]): ParticipationView[] {
 
 /** Participations of a sports team, or the ones a user played in. */
 export async function listParticipations(filter: { teamId?: number; email?: string }): Promise<ParticipationView[]> {
-    const query = db("participations").select<ParticipationRow[]>("*");
-    if (filter.teamId !== undefined) query.where({ sports_team_id: filter.teamId });
+    const conditions: SQL[] = [];
+    if (filter.teamId !== undefined) conditions.push(eq(participations.sports_team_id, filter.teamId));
     if (filter.email !== undefined)
-        query.whereIn("id", db("participation_athletes").select("participation_id").where({ user_email: filter.email }));
-    return sortViews(await toViews(await query));
+        conditions.push(inArray(participations.id, db.select({ id: participation_athletes.participation_id }).from(participation_athletes)
+            .where(eq(participation_athletes.user_email, filter.email))));
+    return sortViews(await toViews(await db.select().from(participations).where(and(...conditions))));
 }
 
 async function participationRow(id: number): Promise<ParticipationRow> {
-    const row = await db("participations").where({ id }).first();
+    const row = await first(db.select().from(participations).where(eq(participations.id, id)));
     if (!row) throw new NotFoundError(`Participation ${id} not found`);
     return row;
 }
@@ -170,22 +173,33 @@ export async function getParticipation(id: number): Promise<ParticipationView> {
     return view;
 }
 
+/** Condition: the matches an organization plays. */
+function playedBy(organizationId: number) {
+    return or(eq(matches.team_a_id, organizationId), eq(matches.team_b_id, organizationId));
+}
+
+/** Condition: the Copa participations of an organization in an edition. */
+function copaParticipationOf(editionId: number, organizationId: number) {
+    return and(eq(participations.kind, "copa"), eq(participations.edition_id, editionId), eq(participations.organization_id, organizationId));
+}
+
 /**
  * Every modality of an edition in which the organization plays (in a bracket, registered or with a
  * saved result), with the result and the athletes/awards filled in so far.
  */
 export async function listCopaEntries(organizationId: number, editionId: number): Promise<ParticipationView[]> {
     const [inMatches, registered, ranked, existing] = await Promise.all([
-        db("matches").where({ edition_id: editionId })
-            .where((q) => q.where({ team_a_id: organizationId }).orWhere({ team_b_id: organizationId }))
-            .distinct("modality_code"),
-        db("registrations").where({ edition_id: editionId, team_id: organizationId }).select("modality_code"),
-        db("modality_results").where({ edition_id: editionId, organization_id: organizationId }).select("modality_code"),
-        db("participations").where({ kind: "copa", edition_id: editionId, organization_id: organizationId }).select<ParticipationRow[]>("*"),
+        db.selectDistinct({ code: matches.modality_code }).from(matches)
+            .where(and(eq(matches.edition_id, editionId), playedBy(organizationId))),
+        db.select({ code: registrations.modality_code }).from(registrations)
+            .where(and(eq(registrations.edition_id, editionId), eq(registrations.team_id, organizationId))),
+        db.select({ code: modality_results.modality_code }).from(modality_results)
+            .where(and(eq(modality_results.edition_id, editionId), eq(modality_results.organization_id, organizationId))),
+        db.select().from(participations).where(copaParticipationOf(editionId, organizationId)),
     ]);
 
     const entries = new Map<string, Omit<ParticipationRow, "id"> & { id: number | null }>();
-    for (const { modality_code: code } of [...inMatches, ...registered, ...ranked]) {
+    for (const { code } of [...inMatches, ...registered, ...ranked]) {
         entries.set(code, {
             id: null, kind: "copa", organization_id: organizationId, sports_team_id: null,
             competition: null, year: null, placement: null, edition_id: editionId, modality_code: code,
@@ -199,9 +213,12 @@ export async function listCopaEntries(organizationId: number, editionId: number)
 /** Whether the organization plays the modality in the edition (bracket, registration or saved result). */
 async function playsModality(editionId: number, code: string, organizationId: number): Promise<boolean> {
     return Boolean(
-        await db("matches").where({ edition_id: editionId, modality_code: code }).where((q) => q.where({ team_a_id: organizationId }).orWhere({ team_b_id: organizationId })).first()
-        ?? await db("registrations").where({ edition_id: editionId, modality_code: code, team_id: organizationId }).first()
-        ?? await db("modality_results").where({ edition_id: editionId, modality_code: code, organization_id: organizationId }).first(),
+        await first(db.select({ code: matches.modality_code }).from(matches)
+            .where(and(eq(matches.edition_id, editionId), eq(matches.modality_code, code), playedBy(organizationId))))
+        ?? await first(db.select({ code: registrations.modality_code }).from(registrations)
+            .where(and(eq(registrations.edition_id, editionId), eq(registrations.modality_code, code), eq(registrations.team_id, organizationId))))
+        ?? await first(db.select({ code: modality_results.modality_code }).from(modality_results)
+            .where(and(eq(modality_results.edition_id, editionId), eq(modality_results.modality_code, code), eq(modality_results.organization_id, organizationId)))),
     );
 }
 
@@ -246,28 +263,22 @@ async function parseAthletes(raw: unknown): Promise<string[]> {
         throw new ValidationError("athletes must be an array of emails");
     const emails = [...new Set((raw as string[]).map((email) => email.trim()))];
     if (emails.length > 0) {
-        const users = await db("users").whereIn("email", emails).select("email");
-        if (users.length !== emails.length) throw new ValidationError("Some athletes do not exist");
+        const found = await db.select({ email: users.email }).from(users).where(inArray(users.email, emails));
+        if (found.length !== emails.length) throw new ValidationError("Some athletes do not exist");
     }
     return emails;
 }
 
 /** Replaces the athletes; someone with an award in this participation cannot be removed before the award. */
-async function replaceAthletes(trx: Knex.Transaction, participationId: number, emails: string[]) {
-    const awarded = await trx("award_recipients as r")
-        .join("awards as a", "a.id", "r.award_id")
-        .where("a.participation_id", participationId)
-        .whereNotIn("r.user_email", emails.length > 0 ? emails : [""])
-        .first("r.user_email");
+async function replaceAthletes(trx: Database, participationId: number, emails: string[]) {
+    const awarded = await first(trx.select({ user_email: award_recipients.user_email }).from(award_recipients)
+        .innerJoin(awards, eq(awards.id, award_recipients.award_id))
+        .where(and(eq(awards.participation_id, participationId), notInArray(award_recipients.user_email, emails))));
     if (awarded) throw new ValidationError("An athlete with an award here cannot be removed; delete the award first");
 
-    await trx("participation_athletes").where({ participation_id: participationId }).delete();
+    await trx.delete(participation_athletes).where(eq(participation_athletes.participation_id, participationId));
     if (emails.length > 0)
-        await trx("participation_athletes").insert(emails.map((user_email) => ({ participation_id: participationId, user_email })));
-}
-
-function insertedId(row: unknown): number {
-    return typeof row === "object" && row !== null ? (row as { id: number }).id : (row as number);
+        await trx.insert(participation_athletes).values(emails.map((user_email) => ({ participation_id: participationId, user_email })));
 }
 
 export interface ExternalInput {
@@ -281,7 +292,7 @@ export interface ExternalInput {
 /** A championship outside the LEU Copas (TUSCA...), registered by the team's DMs or sports board. */
 export async function createExternalParticipation(email: string, input: ExternalInput): Promise<ParticipationView> {
     const teamId = Number(input.sports_team_id);
-    const team = Number.isInteger(teamId) ? await db("sports_teams").where({ id: teamId }).first() : undefined;
+    const team = Number.isInteger(teamId) ? await first(db.select().from(sports_teams).where(eq(sports_teams.id, teamId))) : undefined;
     if (!team) throw new ValidationError("sports_team_id must be a team");
     await assertCanManage(email, { kind: "externo", organization_id: team.organization_id, sports_team_id: team.id });
 
@@ -291,10 +302,9 @@ export async function createExternalParticipation(email: string, input: External
     const athletes = await parseAthletes(input.athletes ?? []);
 
     const id = await db.transaction(async (trx) => {
-        const [row] = await trx("participations")
-            .insert({ kind: "externo", organization_id: team.organization_id, sports_team_id: team.id, competition, year, placement })
-            .returning("id");
-        const participationId = insertedId(row);
+        const [{ participationId }] = await trx.insert(participations)
+            .values({ kind: "externo", organization_id: team.organization_id, sports_team_id: team.id, competition, year, placement })
+            .returning({ participationId: participations.id });
         await replaceAthletes(trx, participationId, athletes);
         return participationId;
     });
@@ -318,12 +328,11 @@ export async function updateParticipation(email: string, id: number, input: Exte
 
     await db.transaction(async (trx) => {
         if (Object.keys(changes).length > 0) {
-            await trx("participations").where({ id }).update(changes);
+            await trx.update(participations).set(changes).where(eq(participations.id, id));
             if (changes.competition !== undefined || changes.year !== undefined)
-                await trx("awards").where({ participation_id: id }).update({
-                    competition: changes.competition ?? row.competition,
-                    year: changes.year ?? row.year ?? undefined,
-                });
+                await trx.update(awards)
+                    .set({ competition: changes.competition ?? row.competition, year: changes.year ?? row.year ?? undefined })
+                    .where(eq(awards.participation_id, id));
         }
         if (athletes !== null) await replaceAthletes(trx, id, athletes);
     });
@@ -344,13 +353,14 @@ export async function setCopaAthletes(email: string, editionId: number, input: {
 
     const athletes = await parseAthletes(input.athletes ?? []);
     const id = await db.transaction(async (trx) => {
-        const existing = await trx("participations").where({ kind: "copa", edition_id: editionId, modality_code: code, organization_id: organizationId }).first();
+        const existing = await first(trx.select().from(participations)
+            .where(and(copaParticipationOf(editionId, organizationId), eq(participations.modality_code, code))));
         let participationId = existing?.id;
         if (participationId === undefined) {
-            const [row] = await trx("participations")
-                .insert({ kind: "copa", organization_id: organizationId, edition_id: editionId, modality_code: code })
-                .returning("id");
-            participationId = insertedId(row);
+            const [created] = await trx.insert(participations)
+                .values({ kind: "copa", organization_id: organizationId, edition_id: editionId, modality_code: code })
+                .returning({ id: participations.id });
+            participationId = created.id;
         }
         await replaceAthletes(trx, participationId, athletes);
         return participationId;
@@ -362,7 +372,7 @@ export async function setCopaAthletes(email: string, editionId: number, input: {
 export async function deleteParticipation(email: string, id: number): Promise<void> {
     const row = await participationRow(id);
     await assertCanManage(email, row);
-    await db("participations").where({ id }).delete();
+    await db.delete(participations).where(eq(participations.id, id));
 }
 
 /** An individual award given in this championship (MVP, destaque...), to athletes of the participation. */
@@ -380,8 +390,8 @@ export async function addParticipationAward(email: string, id: number, input: { 
         throw new ValidationError("Awards go to athletes of this participation");
 
     await db.transaction(async (trx) => {
-        const [award] = await trx("awards")
-            .insert({
+        const [{ awardId }] = await trx.insert(awards)
+            .values({
                 organization_id: row.organization_id,
                 sports_team_id: row.sports_team_id,
                 participation_id: id,
@@ -391,9 +401,8 @@ export async function addParticipationAward(email: string, id: number, input: { 
                 competition: view.modality ? `${view.competition} · ${view.modality.name}` : view.competition,
                 year: view.year,
             })
-            .returning("id");
-        const awardId = insertedId(award);
-        await trx("award_recipients").insert(recipients.map((user_email) => ({ award_id: awardId, user_email })));
+            .returning({ awardId: awards.id });
+        await trx.insert(award_recipients).values(recipients.map((user_email) => ({ award_id: awardId, user_email })));
     });
     return getParticipation(id);
 }
@@ -401,7 +410,7 @@ export async function addParticipationAward(email: string, id: number, input: { 
 export async function deleteParticipationAward(email: string, id: number, awardId: number): Promise<ParticipationView> {
     const row = await participationRow(id);
     await assertCanManage(email, row);
-    const deleted = await db("awards").where({ id: awardId, participation_id: id }).delete();
-    if (deleted === 0) throw new NotFoundError(`Award ${awardId} not found in this participation`);
+    const deleted = await db.delete(awards).where(and(eq(awards.id, awardId), eq(awards.participation_id, id))).returning({ id: awards.id });
+    if (deleted.length === 0) throw new NotFoundError(`Award ${awardId} not found in this participation`);
     return getParticipation(id);
 }

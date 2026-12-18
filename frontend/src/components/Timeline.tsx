@@ -87,7 +87,7 @@ export default function Timeline({ profile }: { profile: PublicProfile }) {
                 <li key={organization.id} className="rounded-3xl border border-white/10 bg-white/[0.03] p-4">
                     <Link to={`/entidades/${organization.id}`} className="mb-3 flex items-center gap-3">
                         <OrganizationLogo organization={organization} className="h-9 w-9" />
-                        <span className="font-semibold text-zinc-100" style={{ color: organization.accent_color ?? undefined }}>{organization.name}</span>
+                        <span className="font-semibold text-zinc-100" style={{ color: organization.accent_color ?? undefined }}>{organization.short_name}</span>
                     </Link>
                     <ol className="relative ml-4 space-y-3 border-l border-white/10 pl-5">
                         {entries.map((entry) => {

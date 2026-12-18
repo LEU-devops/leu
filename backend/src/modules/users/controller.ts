@@ -1,4 +1,6 @@
-import { db } from "../../services/db";
+import { desc, eq } from "drizzle-orm";
+import { organization_positions, sports_team_stints, sports_teams, users } from "../../db/schema";
+import { db, first } from "../../services/db";
 import { AwardView, listAwards } from "../awards/controller";
 import { NotFoundError, organizationSummaries, OrganizationSummary, OrganizationRole } from "../organizations/controller";
 import { StintRole } from "../../types/sports";
@@ -26,24 +28,29 @@ export interface PublicProfile {
 
 /** What anyone can see of a user: no RA/CPF. Badges and the timeline are derived from this on the frontend. */
 export async function getPublicProfile(email: string): Promise<PublicProfile> {
-    const user = await db("users")
-        .select("email", "nickname", "full_name", "profile_photo_url")
-        .where({ email })
-        .first();
+    const user = await first(db
+        .select({ email: users.email, nickname: users.nickname, full_name: users.full_name, profile_photo_url: users.profile_photo_url })
+        .from(users)
+        .where(eq(users.email, email)));
     if (!user) throw new NotFoundError(`User ${email} not found`);
 
-    const positions = await db("organization_positions")
-        .where({ user_email: email })
-        .orderBy("started_on", "desc")
-        .select("organization_id", "role", "director_area", "started_on", "ended_on");
+    const positions = await db.select().from(organization_positions)
+        .where(eq(organization_positions.user_email, email))
+        .orderBy(desc(organization_positions.started_on));
 
-    const stints = await db("sports_team_stints as s")
-        .join("sports_teams as t", "t.id", "s.team_id")
-        .where("s.user_email", email)
-        .orderBy("s.started_on", "desc")
-        .select<{ team_id: number, team_name: string, organization_id: number, role: StintRole, started_on: string, ended_on: string | null }[]>(
-            "s.team_id", "t.name as team_name", "t.organization_id", "s.role", "s.started_on", "s.ended_on",
-        );
+    const stints = await db
+        .select({
+            team_id: sports_team_stints.team_id,
+            team_name: sports_teams.name,
+            organization_id: sports_teams.organization_id,
+            role: sports_team_stints.role,
+            started_on: sports_team_stints.started_on,
+            ended_on: sports_team_stints.ended_on,
+        })
+        .from(sports_team_stints)
+        .innerJoin(sports_teams, eq(sports_teams.id, sports_team_stints.team_id))
+        .where(eq(sports_team_stints.user_email, email))
+        .orderBy(desc(sports_team_stints.started_on));
 
     const organizations = await organizationSummaries([
         ...positions.map((position) => position.organization_id),

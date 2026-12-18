@@ -50,8 +50,8 @@ export default function ChampionsPage() {
     const titles = new Map<string, { name: string, count: number }>()
     for (const row of rows ?? []) {
         for (const entry of row.podium.filter((item) => item.position === 1)) {
-            const current = titles.get(entry.organization.name) ?? { name: entry.name, count: 0 }
-            titles.set(entry.organization.name, { ...current, count: current.count + 1 })
+            const current = titles.get(entry.organization.short_name) ?? { name: entry.name, count: 0 }
+            titles.set(entry.organization.short_name, { ...current, count: current.count + 1 })
         }
     }
     const ranking = [...titles.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR'))

@@ -38,8 +38,8 @@ function title(participation: Participation): string {
 /** What the participation is about: the modality (Copa) or the team, with its organization. */
 function subtitle(participation: Participation): string {
     if (participation.kind === 'copa')
-        return [participation.modality?.name, participation.organization.name].filter(Boolean).join(' · ')
-    return [participation.team?.name, participation.organization.name].filter(Boolean).join(' · ')
+        return [participation.modality?.name, participation.organization.short_name].filter(Boolean).join(' · ')
+    return [participation.team?.name, participation.organization.short_name].filter(Boolean).join(' · ')
 }
 
 /** A championship played: result, athletes and the individual awards given there; editable by its managers. */

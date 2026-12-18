@@ -1,3 +1,5 @@
+import { and, eq, inArray } from "drizzle-orm";
+import * as schema from "../../db/schema";
 import { db } from "../../services/db";
 import { isEventsModality, type Modality, type ModalityType } from "../../types/competition";
 import { listModalities } from "../modalities/controller";
@@ -100,8 +102,8 @@ export async function getStandings(editionId: number): Promise<Standings> {
     const modalities = await listModalities(editionId);
     const codes = modalities.map((modality) => modality.code);
     const [matches, registrations, teams] = await Promise.all([
-        db("matches").where({ edition_id: editionId }).whereIn("modality_code", codes).select("id", "modality_code", "round", "team_a_id", "team_b_id", "winner_id", "walkover"),
-        db("registrations").where({ edition_id: editionId }).whereIn("modality_code", codes).select("*"),
+        db.select().from(schema.matches).where(and(eq(schema.matches.edition_id, editionId), inArray(schema.matches.modality_code, codes))),
+        db.select().from(schema.registrations).where(and(eq(schema.registrations.edition_id, editionId), inArray(schema.registrations.modality_code, codes))),
         listTeams(editionId),
     ]);
     const eventsByModality = await loadEvents(db, editionId, modalities.filter((m) => isEventsModality(m.type)).map((m) => m.code));
@@ -115,7 +117,7 @@ export async function getStandings(editionId: number): Promise<Standings> {
               )
             : scoreBracketModality(
                   modality,
-                  matches.filter((m) => m.modality_code === modality.code).map((m) => ({ ...m, walkover: Boolean(m.walkover) })),
+                  matches.filter((m) => m.modality_code === modality.code),
               ),
     );
 

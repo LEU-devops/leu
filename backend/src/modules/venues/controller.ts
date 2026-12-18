@@ -1,4 +1,6 @@
-import { db } from "../../services/db";
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
+import { venues } from "../../db/schema";
+import { db, first } from "../../services/db";
 import { Venue } from "../../types/competition";
 
 export class ValidationError extends Error {
@@ -22,31 +24,39 @@ export interface VenueWithPath extends Venue {
 
 /** Every venue, with the full path from its root, ordered by path. */
 export async function listVenues(): Promise<VenueWithPath[]> {
-    const venues = await db("venues").select("*");
-    const byId = new Map(venues.map((v) => [v.id, v]));
+    const rows = await db.select().from(venues);
+    const byId = new Map(rows.map((v) => [v.id, v]));
 
     function pathOf(venue: Venue): string {
         const parent = venue.parent_id === null ? undefined : byId.get(venue.parent_id);
         return parent ? pathOf(parent) + PATH_SEPARATOR + venue.name : venue.name;
     }
 
-    return venues
+    return rows
         .map((venue) => ({ ...venue, path: pathOf(venue) }))
         .sort((a, b) => a.path.localeCompare(b.path));
 }
 
 /** Ids of a venue and every venue nested under it. Useful to filter matches by area. */
 export async function venueSubtreeIds(venueId: number): Promise<number[]> {
-    const rows = await db
-        .withRecursive("subtree", (qb) => {
-            qb.select("id").from("venues").where({ id: venueId })
-                .unionAll((uqb) => {
-                    uqb.select("venues.id").from("venues").join("subtree", "venues.parent_id", "subtree.id");
-                });
-        })
-        .select("id")
-        .from("subtree");
-    return rows.map((r: { id: number }) => r.id);
+    const { rows } = await db.execute<{ id: number }>(sql`
+        with recursive subtree as (
+            select id from ${venues} where id = ${venueId}
+            union all
+            select child.id from ${venues} child join subtree on child.parent_id = subtree.id
+        )
+        select id from subtree`);
+    return rows.map((row) => row.id);
+}
+
+async function assertNameFree(name: string, parentId: number | null, exceptId?: number) {
+    const duplicate = await first(db.select().from(venues).where(and(
+        eq(venues.name, name),
+        parentId === null ? isNull(venues.parent_id) : eq(venues.parent_id, parentId),
+        exceptId === undefined ? undefined : ne(venues.id, exceptId),
+    )));
+    if (duplicate)
+        throw new ConflictError(`Venue "${name}" already exists under the same parent`);
 }
 
 export async function createVenue(input: { name?: unknown; parentId?: unknown }): Promise<VenueWithPath> {
@@ -58,20 +68,15 @@ export async function createVenue(input: { name?: unknown; parentId?: unknown })
     if (input.parentId !== undefined && input.parentId !== null) {
         if (typeof input.parentId !== "number" || !Number.isInteger(input.parentId))
             throw new ValidationError("parentId must be an integer or null");
-        const parent = await db("venues").where({ id: input.parentId }).first();
+        const parent = await first(db.select().from(venues).where(eq(venues.id, input.parentId)));
         if (!parent)
             throw new ValidationError(`Parent venue ${input.parentId} not found`);
         parentId = input.parentId;
     }
 
-    const duplicate = await db("venues").where({ name }).andWhere((qb) => {
-        if (parentId === null) qb.whereNull("parent_id");
-        else qb.where({ parent_id: parentId });
-    }).first();
-    if (duplicate)
-        throw new ConflictError(`Venue "${name}" already exists under the same parent`);
+    await assertNameFree(name, parentId);
 
-    const [{ id }] = await db("venues").insert({ name, parent_id: parentId }).returning("id");
+    const [{ id }] = await db.insert(venues).values({ name, parent_id: parentId }).returning({ id: venues.id });
     const created = (await listVenues()).find((v) => v.id === id)!;
     return created;
 }
@@ -89,7 +94,7 @@ export interface VenueUpdateInput {
 export async function updateVenue(id: number, input: VenueUpdateInput): Promise<VenueWithPath> {
     if (!Number.isInteger(id))
         throw new ValidationError("id must be an integer");
-    const venue = await db("venues").where({ id }).first();
+    const venue = await first(db.select().from(venues).where(eq(venues.id, id)));
     if (!venue)
         throw new NotFoundError(`Venue ${id} not found`);
 
@@ -109,20 +114,15 @@ export async function updateVenue(id: number, input: VenueUpdateInput): Promise<
                 throw new ValidationError("parentId must be an integer or null");
             if ((await venueSubtreeIds(id)).includes(input.parentId))
                 throw new ValidationError("A venue cannot be moved under itself or one of its own venues");
-            if (!await db("venues").where({ id: input.parentId }).first())
+            if (!(await first(db.select().from(venues).where(eq(venues.id, input.parentId)))))
                 throw new ValidationError(`Parent venue ${input.parentId} not found`);
             parentId = input.parentId;
         }
     }
 
-    const duplicate = await db("venues").where({ name }).whereNot({ id }).andWhere((qb) => {
-        if (parentId === null) qb.whereNull("parent_id");
-        else qb.where({ parent_id: parentId });
-    }).first();
-    if (duplicate)
-        throw new ConflictError(`Venue "${name}" already exists under the same parent`);
+    await assertNameFree(name, parentId, id);
 
-    await db("venues").where({ id }).update({ name, parent_id: parentId });
+    await db.update(venues).set({ name, parent_id: parentId }).where(eq(venues.id, id));
     return (await listVenues()).find((v) => v.id === id)!;
 }
 
@@ -133,7 +133,7 @@ export async function updateVenue(id: number, input: VenueUpdateInput): Promise<
 export async function deleteVenue(id: number): Promise<void> {
     if (!Number.isInteger(id))
         throw new ValidationError("id must be an integer");
-    const deleted = await db("venues").where({ id }).delete();
-    if (deleted === 0)
+    const deleted = await db.delete(venues).where(eq(venues.id, id)).returning({ id: venues.id });
+    if (deleted.length === 0)
         throw new NotFoundError(`Venue ${id} not found`);
 }

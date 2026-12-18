@@ -132,7 +132,7 @@ export default function OrganizationDetailPage() {
                     return
                 }
                 setOrganization(current)
-                setAssociations(current.name === 'LEU' ? data.filter((row) => row.id !== id) : [])
+                setAssociations(current.short_name === 'LEU' ? data.filter((row) => row.id !== id) : [])
             })
             .catch(() => {
                 if (!cancelled)
@@ -176,7 +176,7 @@ export default function OrganizationDetailPage() {
             diretoriaInterna: associations
                 .map((association) => ({
                     id: association.id,
-                    name: association.name,
+                    name: association.short_name,
                     gradient: association.gradient,
                     accent: association.accent_color,
                     members: association.members
@@ -215,7 +215,7 @@ export default function OrganizationDetailPage() {
                                         Gerenciar esportes
                                     </Link>
                                 ) : null}
-                                {organization.name !== 'LEU' ? (
+                                {organization.short_name !== 'LEU' ? (
                                     <Link to={`/entidades/${organization.id}/copas`} className={MANAGE_BUTTON}>
                                         Copas
                                     </Link>

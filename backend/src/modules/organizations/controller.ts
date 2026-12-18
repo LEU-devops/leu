@@ -1,14 +1,10 @@
-import { db } from "../../services/db";
+import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { organization_positions, organizations, sports_team_stints, users } from "../../db/schema";
+import { db, first, isUniqueViolation, type Database } from "../../services/db";
+import type { Organization, OrganizationRole } from "../../types/organizations";
 import { isIsoDate, today } from "../../utils/dates";
-import type { Knex } from "knex";
 
-export type OrganizationRole =
-  | "aluno"
-  | "membro"
-  | "conselheiro"
-  | "diretor"
-  | "presidente"
-  | "vice";
+export type { OrganizationRole };
 
 export interface OrganizationMember {
   email: string;
@@ -19,42 +15,11 @@ export interface OrganizationMember {
 }
 
 /** Visual identity and public info of an organization (everything but its members). */
-export interface OrganizationIdentity {
-  id: number;
-  name: string;
-  /** Abbreviation shown in the Copas by default ("FEA"). */
-  short_name: string | null;
-  description: string | null;
-  gradient: string;
-  logo_url: string | null;
-  banner_url: string | null;
-  accent_color: string | null;
-  about: string | null;
-  instagram: string | null;
-  website: string | null;
-  contact_email: string | null;
-  store_url: string | null;
-}
+export type OrganizationIdentity = Organization;
 
 export interface OrganizationHierarchy extends OrganizationIdentity {
   members: OrganizationMember[];
 }
-
-const IDENTITY_COLUMNS = [
-  "id",
-  "name",
-  "short_name",
-  "description",
-  "gradient",
-  "logo_url",
-  "banner_url",
-  "accent_color",
-  "about",
-  "instagram",
-  "website",
-  "contact_email",
-  "store_url",
-] as const;
 
 export class NotFoundError extends Error {
   name = "Not Found Error";
@@ -81,7 +46,8 @@ export const ORGANIZATION_ROLES: OrganizationRole[] = [
   "aluno",
 ];
 
-const LEU_NAME = "LEU";
+/** `short_name` of the LEU, whose board manages every organization. */
+const LEU = "LEU";
 
 type Position = { role: string; director_area: string | null };
 
@@ -112,16 +78,15 @@ async function relevantPositions(
   email: string,
   organizationId: number,
 ): Promise<Position[]> {
-  return db("organization_positions as ou")
-    .join("organizations as o", "o.id", "ou.organization_id")
-    .where("ou.user_email", email)
-    .whereNull("ou.ended_on")
-    .andWhere((query) =>
-      query
-        .where("ou.organization_id", organizationId)
-        .orWhere("o.name", LEU_NAME),
-    )
-    .select<Position[]>("ou.role", "ou.director_area");
+  return db
+    .select({ role: organization_positions.role, director_area: organization_positions.director_area })
+    .from(organization_positions)
+    .innerJoin(organizations, eq(organizations.id, organization_positions.organization_id))
+    .where(and(
+      eq(organization_positions.user_email, email),
+      isNull(organization_positions.ended_on),
+      or(eq(organizations.id, organizationId), eq(organizations.short_name, LEU)),
+    ));
 }
 
 export interface OrganizationPermissions {
@@ -143,6 +108,20 @@ export async function getOrganizationPermissions(
   };
 }
 
+/** The Copas (editions, brackets, events, venues, schedule) are run by the LEU's sports managers. */
+export async function canManageCopas(email: string): Promise<boolean> {
+  const positions = await db
+    .select({ role: organization_positions.role, director_area: organization_positions.director_area })
+    .from(organization_positions)
+    .innerJoin(organizations, eq(organizations.id, organization_positions.organization_id))
+    .where(and(
+      eq(organization_positions.user_email, email),
+      isNull(organization_positions.ended_on),
+      eq(organizations.short_name, LEU),
+    ));
+  return positions.some(isSportsManager);
+}
+
 export async function assertCanManageSports(
   email: string,
   organizationId: number,
@@ -153,7 +132,7 @@ export async function assertCanManageSports(
 }
 
 async function assertOrganizationExists(organizationId: number): Promise<void> {
-  const exists = await db("organizations").where({ id: organizationId }).first();
+  const exists = await first(db.select().from(organizations).where(eq(organizations.id, organizationId)));
   if (!exists) throw new NotFoundError(`Organization ${organizationId} not found`);
 }
 
@@ -221,24 +200,23 @@ export async function updateOrganizationIdentity(
   organizationId: number,
   input: IdentityInput,
 ): Promise<OrganizationHierarchy> {
-  const current = await db("organizations").where({ id: organizationId }).first();
+  const current = await first(db.select().from(organizations).where(eq(organizations.id, organizationId)));
   if (!current) throw new NotFoundError(`Organization ${organizationId} not found`);
 
   const changes: Partial<OrganizationIdentity> = {};
 
+  if (input.short_name !== undefined) {
+    const shortName = optionalText(input.short_name, "short_name", 20)?.toUpperCase();
+    if (!shortName) throw new ValidationError("short_name is required");
+    if (shortName !== current.short_name && current.short_name === LEU)
+      throw new ValidationError("The LEU short_name cannot be changed");
+    changes.short_name = shortName;
+  }
   if (input.name !== undefined) {
-    const name = optionalText(input.name, "name", 30);
+    const name = optionalText(input.name, "name", 200);
     if (name === null) throw new ValidationError("name is required");
-    if (name !== current.name && current.name === LEU_NAME)
-      throw new ValidationError("The LEU name cannot be changed");
     changes.name = name;
   }
-  if (input.short_name !== undefined) {
-    const shortName = optionalText(input.short_name, "short_name", 12);
-    changes.short_name = shortName?.toUpperCase() ?? null;
-  }
-  if (input.description !== undefined)
-    changes.description = optionalText(input.description, "description", 200);
   if (input.about !== undefined)
     changes.about = optionalText(input.about, "about", 2000);
   if (input.gradient !== undefined) {
@@ -265,15 +243,15 @@ export async function updateOrganizationIdentity(
   if (Object.keys(changes).length === 0)
     throw new ValidationError("Nothing to change");
 
-  if (changes.name && changes.name !== current.name) {
-    const taken = await db("organizations")
-      .whereRaw("LOWER(name) = ?", [changes.name.toLowerCase()])
-      .whereNot({ id: organizationId })
-      .first();
-    if (taken) throw new ConflictError("Another organization already uses this name");
+  for (const field of ["short_name", "name"] as const) {
+    const value = changes[field];
+    if (value === undefined || value === current[field]) continue;
+    const taken = await first(db.select().from(organizations)
+      .where(and(eq(sql`lower(${organizations[field]})`, value.toLowerCase()), ne(organizations.id, organizationId))));
+    if (taken) throw new ConflictError(`Another organization already uses this ${field}`);
   }
 
-  await db("organizations").where({ id: organizationId }).update(changes);
+  await db.update(organizations).set(changes).where(eq(organizations.id, organizationId));
   return getOrganizationHierarchy(organizationId);
 }
 
@@ -286,10 +264,10 @@ export async function setOrganizationImage(
   url: string | null,
 ): Promise<{ previous: string | null; organization: OrganizationHierarchy }> {
   const column = kind === "logo" ? "logo_url" : "banner_url";
-  const current = await db("organizations").where({ id: organizationId }).first();
+  const current = await first(db.select().from(organizations).where(eq(organizations.id, organizationId)));
   if (!current) throw new NotFoundError(`Organization ${organizationId} not found`);
 
-  await db("organizations").where({ id: organizationId }).update({ [column]: url });
+  await db.update(organizations).set({ [column]: url }).where(eq(organizations.id, organizationId));
   return {
     previous: current[column],
     organization: await getOrganizationHierarchy(organizationId),
@@ -309,12 +287,13 @@ export async function searchUsers(query: string): Promise<UserSearchResult[]> {
   if (term.length < 2) return [];
   const like = `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
-  const rows = await db("users")
-    .select("email", "nickname", "full_name", "profile_photo_url")
-    .whereRaw("LOWER(nickname) LIKE ? ESCAPE '\\'", [like])
-    .orWhereRaw("LOWER(COALESCE(full_name, '')) LIKE ? ESCAPE '\\'", [like])
-    .orWhereRaw("LOWER(email) LIKE ? ESCAPE '\\'", [like])
-    .orderBy("nickname", "asc")
+  const rows = await db.select().from(users)
+    .where(or(
+      sql`lower(${users.nickname}) like ${like}`,
+      sql`lower(coalesce(${users.full_name}, '')) like ${like}`,
+      sql`lower(${users.email}) like ${like}`,
+    ))
+    .orderBy(asc(users.nickname))
     .limit(10);
 
   return rows.map((row) => ({
@@ -373,12 +352,13 @@ function parseRemovals(raw: unknown): string[] {
  * so undoing a change on the same day leaves no zero-length entry in the history.
  */
 export async function closePeriods(
-  trx: Knex.Transaction,
-  openPeriods: Knex.QueryBuilder,
+  trx: Database,
+  table: typeof organization_positions | typeof sports_team_stints,
+  ids: number[],
 ): Promise<void> {
   const day = today();
-  await openPeriods.clone().where("started_on", day).delete();
-  await openPeriods.clone().update({ ended_on: day });
+  await trx.delete(table).where(and(inArray(table.id, ids), eq(table.started_on, day)));
+  await trx.update(table).set({ ended_on: day }).where(inArray(table.id, ids));
 }
 
 /**
@@ -402,27 +382,27 @@ export async function updateOrganizationMembers(
 
   await db.transaction(async (trx) => {
     if (removals.length > 0) {
-      const current = trx("organization_positions")
-        .where({ organization_id: organizationId })
-        .whereIn("user_email", removals)
-        .whereNull("ended_on");
-      const existing = await current.clone().select("user_email");
+      const existing = await trx.select().from(organization_positions).where(and(
+        eq(organization_positions.organization_id, organizationId),
+        inArray(organization_positions.user_email, removals),
+        isNull(organization_positions.ended_on),
+      ));
       if (existing.length !== new Set(removals).size)
         throw new ValidationError("Some removed users are not members");
 
-      await closePeriods(trx, current);
+      await closePeriods(trx, organization_positions, existing.map((position) => position.id));
     }
 
     if (additions.length > 0) {
-      const users = await trx("users").whereIn("email", addedEmails).select("email");
-      if (users.length !== addedEmails.length)
+      const found = await trx.select({ email: users.email }).from(users).where(inArray(users.email, addedEmails));
+      if (found.length !== addedEmails.length)
         throw new ValidationError("Some added users do not exist");
 
-      const alreadyMembers = await trx("organization_positions")
-        .where({ organization_id: organizationId })
-        .whereIn("user_email", addedEmails)
-        .whereNull("ended_on")
-        .select("user_email");
+      const alreadyMembers = await trx.select().from(organization_positions).where(and(
+        eq(organization_positions.organization_id, organizationId),
+        inArray(organization_positions.user_email, addedEmails),
+        isNull(organization_positions.ended_on),
+      ));
       if (alreadyMembers.length > 0)
         throw new ValidationError(
           `Already a member: ${alreadyMembers.map((row) => row.user_email).join(", ")}`,
@@ -430,37 +410,30 @@ export async function updateOrganizationMembers(
 
       for (const addition of additions) {
         // Undoing a removal made today reopens that period instead of starting a new one.
-        const endedToday = await trx("organization_positions")
-          .where({ organization_id: organizationId, user_email: addition.email, role: addition.role, ended_on: today() })
-          .andWhere((query) => addition.director_area === null
-            ? query.whereNull("director_area")
-            : query.where("director_area", addition.director_area))
-          .first();
+        const endedToday = await first(trx.select().from(organization_positions).where(and(
+          eq(organization_positions.organization_id, organizationId),
+          eq(organization_positions.user_email, addition.email),
+          eq(organization_positions.role, addition.role),
+          eq(organization_positions.ended_on, today()),
+          addition.director_area === null
+            ? isNull(organization_positions.director_area)
+            : eq(organization_positions.director_area, addition.director_area),
+        )));
         if (endedToday)
-          await trx("organization_positions").where({ id: endedToday.id }).update({ ended_on: null });
+          await trx.update(organization_positions).set({ ended_on: null }).where(eq(organization_positions.id, endedToday.id));
         else
-          await trx("organization_positions").insert({
+          await trx.insert(organization_positions).values({
             organization_id: organizationId,
             user_email: addition.email,
             role: addition.role,
             director_area: addition.director_area,
             started_on: today(),
-            ended_on: null,
           });
       }
     }
   });
 
   return getOrganizationHierarchy(organizationId);
-}
-
-interface OrganizationMemberRow {
-  organization_id: number;
-  user_email: string;
-  user_name: string | null;
-  profile_photo_url: string | null;
-  role: OrganizationRole;
-  director_area: string | null;
 }
 
 const ROLE_PRIORITY: Record<OrganizationRole, number> = {
@@ -476,17 +449,21 @@ const ROLE_PRIORITY: Record<OrganizationRole, number> = {
 export async function listOrganizationsHierarchy(): Promise<
   OrganizationHierarchy[]
 > {
-  const organizations = await db("organizations")
-    .select<OrganizationIdentity[]>(...IDENTITY_COLUMNS)
-    .orderByRaw("CASE WHEN name = ? THEN 0 ELSE 1 END", [LEU_NAME])
-    .orderBy("name", "asc");
+  const rows = await db.select().from(organizations)
+    .orderBy(sql`case when ${organizations.short_name} = ${LEU} then 0 else 1 end`, asc(organizations.short_name));
 
-  const members = await db("organization_positions as ou")
-    .leftJoin("users as u", "u.email", "ou.user_email")
-    .whereNull("ou.ended_on")
-    .select<
-      OrganizationMemberRow[]
-    >("ou.organization_id", "ou.user_email", "u.nickname as user_name", "u.profile_photo_url", "ou.role", "ou.director_area");
+  const members = await db
+    .select({
+      organization_id: organization_positions.organization_id,
+      user_email: organization_positions.user_email,
+      user_name: users.nickname,
+      profile_photo_url: users.profile_photo_url,
+      role: organization_positions.role,
+      director_area: organization_positions.director_area,
+    })
+    .from(organization_positions)
+    .innerJoin(users, eq(users.email, organization_positions.user_email))
+    .where(isNull(organization_positions.ended_on));
 
   const grouped = new Map<number, OrganizationMember[]>();
 
@@ -494,7 +471,7 @@ export async function listOrganizationsHierarchy(): Promise<
     const list = grouped.get(member.organization_id) ?? [];
     list.push({
       email: member.user_email,
-      name: member.user_name ?? member.user_email,
+      name: member.user_name,
       profile_photo_url: member.profile_photo_url,
       role: member.role,
       director_area: member.director_area,
@@ -516,7 +493,7 @@ export async function listOrganizationsHierarchy(): Promise<
     });
   }
 
-  return organizations.map((organization) => ({
+  return rows.map((organization) => ({
     ...organization,
     members: grouped.get(organization.id) ?? [],
   }));
@@ -526,26 +503,28 @@ export async function listOrganizationsHierarchy(): Promise<
 export async function getOrganizationHierarchy(
   id: number,
 ): Promise<OrganizationHierarchy> {
-  const organizations = await listOrganizationsHierarchy();
-  const organization = organizations.find((row) => row.id === id);
+  const hierarchy = await listOrganizationsHierarchy();
+  const organization = hierarchy.find((row) => row.id === id);
   if (!organization) throw new NotFoundError(`Organization ${id} not found`);
   return organization;
 }
 
 /** Just enough of an organization to show its name, logo and colors next to a team. */
-export interface OrganizationSummary {
-  id: number;
-  name: string;
-  logo_url: string | null;
-  gradient: string;
-  accent_color: string | null;
-}
+export type OrganizationSummary = Pick<Organization, "id" | "short_name" | "name" | "logo_url" | "gradient" | "accent_color">;
 
 export async function organizationSummaries(ids: number[]): Promise<Map<number, OrganizationSummary>> {
   if (ids.length === 0) return new Map();
-  const rows = await db("organizations")
-    .whereIn("id", [...new Set(ids)])
-    .select<OrganizationSummary[]>("id", "name", "logo_url", "gradient", "accent_color");
+  const rows = await db
+    .select({
+      id: organizations.id,
+      short_name: organizations.short_name,
+      name: organizations.name,
+      logo_url: organizations.logo_url,
+      gradient: organizations.gradient,
+      accent_color: organizations.accent_color,
+    })
+    .from(organizations)
+    .where(inArray(organizations.id, [...new Set(ids)]));
   return new Map(rows.map((row) => [row.id, row]));
 }
 
@@ -575,12 +554,6 @@ export function parsePeriod(input: { started_on?: unknown; ended_on?: unknown })
   return { started_on: input.started_on, ended_on: ended };
 }
 
-/** Postgres and SQLite word unique violations differently; both mean "already has a current period". */
-export function isUniqueViolation(error: unknown): boolean {
-  if (!(error instanceof Error)) return false;
-  return /UNIQUE constraint failed|duplicate key value/.test(error.message);
-}
-
 export interface PositionView extends Period {
   id: number;
   email: string;
@@ -593,17 +566,21 @@ export interface PositionView extends Period {
 /** Every period of every person in the organization: current ones first, then the most recent. */
 export async function listOrganizationPositions(organizationId: number): Promise<PositionView[]> {
   await assertOrganizationExists(organizationId);
-  const rows = await db("organization_positions as p")
-    .join("users as u", "u.email", "p.user_email")
-    .where("p.organization_id", organizationId)
-    .orderByRaw("CASE WHEN p.ended_on IS NULL THEN 0 ELSE 1 END")
-    .orderBy("p.ended_on", "desc")
-    .orderBy("p.started_on", "desc")
-    .select<PositionView[]>(
-      "p.id", "p.user_email as email", "u.nickname as name", "u.profile_photo_url",
-      "p.role", "p.director_area", "p.started_on", "p.ended_on",
-    );
-  return rows;
+  return db
+    .select({
+      id: organization_positions.id,
+      email: organization_positions.user_email,
+      name: users.nickname,
+      profile_photo_url: users.profile_photo_url,
+      role: organization_positions.role,
+      director_area: organization_positions.director_area,
+      started_on: organization_positions.started_on,
+      ended_on: organization_positions.ended_on,
+    })
+    .from(organization_positions)
+    .innerJoin(users, eq(users.email, organization_positions.user_email))
+    .where(eq(organization_positions.organization_id, organizationId))
+    .orderBy(sql`${organization_positions.ended_on} desc nulls first`, desc(organization_positions.started_on));
 }
 
 function parseRoleAndArea(input: { role?: unknown; director_area?: unknown }) {
@@ -639,12 +616,12 @@ async function savePosition(write: () => Promise<unknown>) {
 /** Adds a period by hand, usually a past one from before the app existed. */
 export async function createOrganizationPosition(organizationId: number, input: PositionInput): Promise<PositionView[]> {
   await assertOrganizationExists(organizationId);
-  if (typeof input.email !== "string" || !(await db("users").where({ email: input.email }).first()))
+  if (typeof input.email !== "string" || !(await first(db.select().from(users).where(eq(users.email, input.email)))))
     throw new ValidationError("User does not exist");
   const { role, director_area } = parseRoleAndArea(input);
   const period = parsePeriod(input);
 
-  await savePosition(() => db("organization_positions").insert({
+  await savePosition(() => db.insert(organization_positions).values({
     organization_id: organizationId,
     user_email: input.email as string,
     role,
@@ -655,7 +632,8 @@ export async function createOrganizationPosition(organizationId: number, input: 
 }
 
 async function positionRow(organizationId: number, id: number) {
-  const row = await db("organization_positions").where({ id, organization_id: organizationId }).first();
+  const row = await first(db.select().from(organization_positions)
+    .where(and(eq(organization_positions.id, id), eq(organization_positions.organization_id, organizationId))));
   if (!row) throw new NotFoundError(`Position ${id} not found`);
   return row;
 }
@@ -671,13 +649,15 @@ export async function updateOrganizationPosition(organizationId: number, id: num
     started_on: input.started_on ?? row.started_on,
     ended_on: input.ended_on === undefined ? row.ended_on : input.ended_on,
   });
-  await savePosition(() => db("organization_positions").where({ id }).update({ role, director_area, ...period }));
+  await savePosition(() => db.update(organization_positions)
+    .set({ role, director_area, ...period })
+    .where(eq(organization_positions.id, id)));
   return listOrganizationPositions(organizationId);
 }
 
 /** Deletes a period entered by mistake (to end a current one, set its `ended_on`). */
 export async function deleteOrganizationPosition(organizationId: number, id: number): Promise<PositionView[]> {
   await positionRow(organizationId, id);
-  await db("organization_positions").where({ id }).delete();
+  await db.delete(organization_positions).where(eq(organization_positions.id, id));
   return listOrganizationPositions(organizationId);
 }

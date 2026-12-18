@@ -224,7 +224,7 @@ export default function SportsTeamPage() {
             {team ? (
                 <Link to={`/entidades/${team.organization.id}`} className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-zinc-200">
                     <span aria-hidden>←</span>
-                    Voltar para {team.organization.name}
+                    Voltar para {team.organization.short_name}
                 </Link>
             ) : null}
 
@@ -240,7 +240,7 @@ export default function SportsTeamPage() {
                         <OrganizationLogo organization={team.organization} />
                         <div className="min-w-0 flex-1">
                             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500" style={{ color: accent ?? undefined }}>
-                                Time · {team.organization.name}
+                                Time · {team.organization.short_name}
                             </p>
                             {renaming !== null ? (
                                 <form className="mt-1 flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); void saveName() }}>
@@ -385,7 +385,7 @@ export default function SportsTeamPage() {
                             : <p className="text-center text-sm text-zinc-500">Nenhuma premiação ainda.</p>}
                         {permissions.canManageTeam ? (
                             <p className="text-center text-xs text-zinc-500">
-                                Para premiar, use <Link to={`/entidades/${team.organization.id}/esportes`} className="underline hover:text-zinc-300">Gerenciar Esportes da {team.organization.name}</Link>.
+                                Para premiar, use <Link to={`/entidades/${team.organization.id}/esportes`} className="underline hover:text-zinc-300">Gerenciar Esportes da {team.organization.short_name}</Link>.
                             </p>
                         ) : null}
                     </section>

@@ -23,7 +23,7 @@ const adminLinks = [{ to: '/admin', label: 'Admin' }]
 
 interface ManageOrganizationItem {
     id: number
-    name: string
+    short_name: string
     members: boolean
     identity: boolean
     sports: boolean
@@ -62,7 +62,7 @@ function organizationsToManage(organizations: OrganizationHierarchy[], userEmail
             const positions = organization.members.filter((member) => member.email === userEmail)
             return {
                 id: organization.id,
-                name: organization.name,
+                short_name: organization.short_name,
                 members: positions.some(canManageMembers),
                 identity: positions.some(canManageIdentity),
                 sports: positions.some(canManageSports),
@@ -235,7 +235,7 @@ export default function AppLayout() {
                                             to={`/entidades/${organization.id}/membros`}
                                             className="block rounded-xl px-3 py-2 text-sm text-zinc-200 transition hover:bg-white/10"
                                         >
-                                            {organization.name}: Gerenciar Membros
+                                            {organization.short_name}: Gerenciar Membros
                                         </Link>
                                     ) : null,
                                     organization.identity ? (
@@ -244,7 +244,7 @@ export default function AppLayout() {
                                             to={`/entidades/${organization.id}/identidade`}
                                             className="block rounded-xl px-3 py-2 text-sm text-zinc-200 transition hover:bg-white/10"
                                         >
-                                            {organization.name}: Gerenciar IV
+                                            {organization.short_name}: Gerenciar IV
                                         </Link>
                                     ) : null,
                                     organization.sports ? (
@@ -253,7 +253,7 @@ export default function AppLayout() {
                                             to={`/entidades/${organization.id}/esportes`}
                                             className="block rounded-xl px-3 py-2 text-sm text-zinc-200 transition hover:bg-white/10"
                                         >
-                                            {organization.name}: Gerenciar Esportes
+                                            {organization.short_name}: Gerenciar Esportes
                                         </Link>
                                     ) : null,
                                 ])}
@@ -264,7 +264,7 @@ export default function AppLayout() {
                                         to={`/times/${team.id}`}
                                         className="block rounded-xl px-3 py-2 text-sm text-zinc-200 transition hover:bg-white/10"
                                     >
-                                        DM: {team.name} ({team.organization.name})
+                                        DM: {team.name} ({team.organization.short_name})
                                     </Link>
                                 ))}
                             </div>

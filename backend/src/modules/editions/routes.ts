@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { authMiddleware } from "../../middlewares/auth.middleware";
-import { requirePermission } from "../../middlewares/permission.middleware";
+import { requireCopasManager } from "../../middlewares/permission.middleware";
 import {
     ConflictError,
     createCup,
@@ -19,7 +19,7 @@ import { addModalityToEdition, removeModalityFromEdition } from "../modalities/c
 import { addTeam, listTeams, removeTeam, updateTeam } from "../teams/controller";
 import { closeEdition, getResults, reopenEdition, setResults } from "../results/controller";
 
-const canManage = [authMiddleware, requirePermission("criar-chaveamento")];
+const canManage = [authMiddleware, requireCopasManager];
 
 function parseId(raw: unknown): number {
     const id = Number(raw);

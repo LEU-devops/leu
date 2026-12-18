@@ -1,6 +1,6 @@
 import type { OrganizationIdentity, OrganizationRole } from './organizations'
 
-export type OrganizationSummary = Pick<OrganizationIdentity, 'id' | 'name' | 'logo_url' | 'gradient' | 'accent_color'>
+export type OrganizationSummary = Pick<OrganizationIdentity, 'id' | 'short_name' | 'name' | 'logo_url' | 'gradient' | 'accent_color'>
 
 export interface SportsTeamMember {
     email: string

@@ -8,9 +8,9 @@ import type { OrganizationHierarchy } from '../types/organizations'
 
 function sortOrganizations(input: OrganizationHierarchy[]): OrganizationHierarchy[] {
     return [...input].sort((a, b) => {
-        if (a.name === 'LEU' && b.name !== 'LEU') return -1
-        if (b.name === 'LEU' && a.name !== 'LEU') return 1
-        return a.name.localeCompare(b.name, 'pt-BR')
+        if (a.short_name === 'LEU' && b.short_name !== 'LEU') return -1
+        if (b.short_name === 'LEU' && a.short_name !== 'LEU') return 1
+        return a.short_name.localeCompare(b.short_name, 'pt-BR')
     })
 }
 
@@ -73,8 +73,8 @@ export default function OrganizationsPage() {
                                 <header className="flex items-center gap-3 border-b border-white/10 pb-4">
                                 <OrganizationLogo organization={organization} className="h-12 w-12" />
                                 <div>
-                                    <h2 className="text-lg font-semibold text-zinc-100 transition group-hover:text-red-300">{organization.name}</h2>
-                                    <p className="text-xs text-zinc-500">{organization.description || 'Sem descrição cadastrada.'}</p>
+                                    <h2 className="text-lg font-semibold text-zinc-100 transition group-hover:text-red-300">{organization.short_name}</h2>
+                                    <p className="text-xs text-zinc-500">{organization.name}</p>
                                 </div>
                                 </header>
 

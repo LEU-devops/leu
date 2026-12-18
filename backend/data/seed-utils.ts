@@ -1,4 +1,6 @@
-import type { Knex } from "knex";
+import { getTableName, sql } from "drizzle-orm";
+import type { PgTable } from "drizzle-orm/pg-core";
+import { db } from "../src/services/db";
 
 /**
  * Helpers shared by the seeds (kept out of data/seeds, where every file must be a seed).
@@ -27,11 +29,10 @@ export const TEAM = {
 /** Every AAA (all organizations but the LEU). */
 export const AAAS = [ORG.KI, ORG.ECA, ORG.ETA, ORG.FEA, ORG.FEAGRI, ORG.FEE, ORG.FEQ, ORG.MEC, ORG.XD];
 
-/** Postgres: explicit ids do not advance the sequences, so later inserts would collide. */
-export async function syncSequences(knex: Knex, tables: string[]): Promise<void> {
-    if (knex.client.config.client !== "pg") return;
+/** Explicit ids do not advance the sequences, so later inserts would collide. */
+export async function syncSequences(...tables: PgTable[]): Promise<void> {
     for (const table of tables)
-        await knex.raw(`SELECT setval(pg_get_serial_sequence('${table}', 'id'), COALESCE((SELECT MAX(id) FROM ${table}), 0) + 1, false)`);
+        await db.execute(sql`select setval(pg_get_serial_sequence(${getTableName(table)}, 'id'), coalesce((select max(id) from ${table}), 0) + 1, false)`);
 }
 
 /** Seeded people by key: [nickname, full name]. E-mails are `<key>@example.com`, except the dev account. */

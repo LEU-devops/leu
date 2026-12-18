@@ -1,4 +1,6 @@
-import { db } from "../../services/db";
+import { and, asc, desc, eq, inArray, type SQL } from "drizzle-orm";
+import * as schema from "../../db/schema";
+import { db, first } from "../../services/db";
 import {
     assertCanManageSports,
     NotFoundError,
@@ -6,7 +8,7 @@ import {
     OrganizationSummary,
     ValidationError,
 } from "../organizations/controller";
-import { AWARD_PLACEMENTS, Award, AwardKind, AwardPlacement } from "../../types/sports";
+import { AWARD_PLACEMENTS, AwardKind, AwardPlacement } from "../../types/sports";
 
 export interface AwardView {
     id: number;
@@ -24,29 +26,32 @@ export interface AwardView {
 
 /** Awards granted by an organization, of a team, of some participations, or received by a user; newest first. */
 export async function listAwards(filter: { organizationId?: number, teamId?: number, email?: string, participationIds?: number[] }): Promise<AwardView[]> {
-    const query = db("awards")
-        .select<Award[]>("*")
-        .orderBy("year", "desc")
-        .orderBy("id", "desc");
-    if (filter.organizationId !== undefined) query.where({ organization_id: filter.organizationId });
-    if (filter.teamId !== undefined) query.where({ sports_team_id: filter.teamId });
-    if (filter.participationIds !== undefined) query.whereIn("participation_id", filter.participationIds);
+    const conditions: SQL[] = [];
+    if (filter.organizationId !== undefined) conditions.push(eq(schema.awards.organization_id, filter.organizationId));
+    if (filter.teamId !== undefined) conditions.push(eq(schema.awards.sports_team_id, filter.teamId));
+    if (filter.participationIds !== undefined) conditions.push(inArray(schema.awards.participation_id, filter.participationIds));
     if (filter.email !== undefined)
-        query.whereIn("id", db("award_recipients").select("award_id").where({ user_email: filter.email }));
-    const awards = await query;
+        conditions.push(inArray(schema.awards.id, db.select({ id: schema.award_recipients.award_id }).from(schema.award_recipients)
+            .where(eq(schema.award_recipients.user_email, filter.email))));
+    const awards = await db.select().from(schema.awards).where(and(...conditions))
+        .orderBy(desc(schema.awards.year), desc(schema.awards.id));
     if (awards.length === 0) return [];
 
     const ids = awards.map((award) => award.id);
-    const recipients = await db("award_recipients as r")
-        .join("users as u", "u.email", "r.user_email")
-        .whereIn("r.award_id", ids)
-        .orderBy("u.nickname", "asc")
-        .select<{ award_id: number, email: string, name: string, profile_photo_url: string | null }[]>(
-            "r.award_id", "r.user_email as email", "u.nickname as name", "u.profile_photo_url",
-        );
+    const recipients = await db
+        .select({
+            award_id: schema.award_recipients.award_id,
+            email: schema.award_recipients.user_email,
+            name: schema.users.nickname,
+            profile_photo_url: schema.users.profile_photo_url,
+        })
+        .from(schema.award_recipients)
+        .innerJoin(schema.users, eq(schema.users.email, schema.award_recipients.user_email))
+        .where(inArray(schema.award_recipients.award_id, ids))
+        .orderBy(asc(schema.users.nickname));
     const teamIds = awards.map((award) => award.sports_team_id).filter((id): id is number => id !== null);
     const teams = teamIds.length > 0
-        ? await db("sports_teams").whereIn("id", teamIds).select("id", "name")
+        ? await db.select({ id: schema.sports_teams.id, name: schema.sports_teams.name }).from(schema.sports_teams).where(inArray(schema.sports_teams.id, teamIds))
         : [];
     const teamsById = new Map(teams.map((team) => [team.id, team]));
     const organizations = await organizationSummaries(awards.map((award) => award.organization_id));
@@ -60,7 +65,7 @@ export async function listAwards(filter: { organizationId?: number, teamId?: num
         year: award.year,
         organization: organizations.get(award.organization_id)!,
         team: award.sports_team_id !== null ? teamsById.get(award.sports_team_id) ?? null : null,
-        participation_id: award.participation_id ?? null,
+        participation_id: award.participation_id,
         recipients: recipients
             .filter((recipient) => recipient.award_id === award.id)
             .map(({ email, name, profile_photo_url }) => ({ email, name, profile_photo_url })),
@@ -115,7 +120,7 @@ export async function createAward(email: string, input: CreateAwardInput): Promi
     let teamId: number | null = null;
     if (input.sports_team_id !== null && input.sports_team_id !== undefined && input.sports_team_id !== "") {
         teamId = Number(input.sports_team_id);
-        const team = Number.isInteger(teamId) ? await db("sports_teams").where({ id: teamId }).first() : undefined;
+        const team = Number.isInteger(teamId) ? await first(db.select().from(schema.sports_teams).where(eq(schema.sports_teams.id, teamId))) : undefined;
         if (!team || team.organization_id !== organizationId)
             throw new ValidationError("sports_team_id must be a team of this organization");
     }
@@ -125,11 +130,11 @@ export async function createAward(email: string, input: CreateAwardInput): Promi
     const recipients = [...new Set((input.recipients as string[]).map((item) => item.trim()))];
 
     const id = await db.transaction(async (trx) => {
-        const users = await trx("users").whereIn("email", recipients).select("email");
+        const users = await trx.select({ email: schema.users.email }).from(schema.users).where(inArray(schema.users.email, recipients));
         if (users.length !== recipients.length) throw new ValidationError("Some recipients do not exist");
 
-        const [row] = await trx("awards")
-            .insert({
+        const [{ awardId }] = await trx.insert(schema.awards)
+            .values({
                 organization_id: organizationId,
                 sports_team_id: teamId,
                 kind,
@@ -138,9 +143,8 @@ export async function createAward(email: string, input: CreateAwardInput): Promi
                 competition: optionalText(input.competition, "competition", 80),
                 year,
             })
-            .returning("id");
-        const awardId: number = typeof row === "object" ? row.id : row;
-        await trx("award_recipients").insert(recipients.map((user_email) => ({ award_id: awardId, user_email })));
+            .returning({ awardId: schema.awards.id });
+        await trx.insert(schema.award_recipients).values(recipients.map((user_email) => ({ award_id: awardId, user_email })));
         return awardId;
     });
 
@@ -149,8 +153,8 @@ export async function createAward(email: string, input: CreateAwardInput): Promi
 }
 
 export async function deleteAward(email: string, id: number): Promise<void> {
-    const award = await db("awards").where({ id }).first();
+    const award = await first(db.select().from(schema.awards).where(eq(schema.awards.id, id)));
     if (!award) throw new NotFoundError(`Award ${id} not found`);
     await assertCanManageSports(email, award.organization_id);
-    await db("awards").where({ id }).delete();
+    await db.delete(schema.awards).where(eq(schema.awards.id, id));
 }

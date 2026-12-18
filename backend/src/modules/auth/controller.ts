@@ -1,4 +1,6 @@
-import { db } from "../../services/db";
+import { eq } from "drizzle-orm";
+import { users } from "../../db/schema";
+import { db, first, isUniqueViolation } from "../../services/db";
 import { User, UserPayload } from "../../types/users";
 import { hashPassword, verifyPassword } from "../../utils/passwords";
 
@@ -72,7 +74,7 @@ export async function registerUser({
 }: RegisterUserInput) {
   const passwordHash = await hashPassword(password);
 
-  await db("users").insert({
+  await db.insert(users).values({
     email,
     password: passwordHash,
     nickname: normalizeNickname(nickname),
@@ -84,10 +86,7 @@ export async function registerUser({
 }
 
 export async function getUserPayload(email: string): Promise<UserPayload> {
-  const user = await db("users")
-    .select("email", "nickname", "full_name", "profile_photo_url")
-    .where({ email })
-    .first();
+  const user = await first(db.select().from(users).where(eq(users.email, email)));
 
   if (!user) throw new Error(`User with email ${email} not found`);
 
@@ -100,7 +99,7 @@ export async function getUserPayload(email: string): Promise<UserPayload> {
 }
 
 export async function validateUserAuth(email: string, password: string) {
-  const user = await db("users").select("password").where({ email }).first();
+  const user = await first(db.select({ password: users.password }).from(users).where(eq(users.email, email)));
 
   if (!user) return false;
 
@@ -110,10 +109,7 @@ export async function validateUserAuth(email: string, password: string) {
 export async function getProfile(
   email: string,
 ): Promise<UserPayload & { ra: string | null; cpf: string | null }> {
-  const user = await db("users")
-    .select("email", "nickname", "full_name", "ra", "cpf", "profile_photo_url")
-    .where({ email })
-    .first();
+  const user = await first(db.select().from(users).where(eq(users.email, email)));
 
   if (!user) throw new Error(`User with email ${email} not found`);
 
@@ -131,7 +127,7 @@ export async function updateProfile(
   email: string,
   input: UpdateProfileInput,
 ): Promise<UserPayload & { ra: string | null; cpf: string | null }> {
-  const changes: Record<string, string | null> = {};
+  const changes: Partial<User> = {};
 
   if (input.nickname !== undefined)
     changes.nickname = normalizeNickname(input.nickname);
@@ -147,12 +143,9 @@ export async function updateProfile(
     throw new ValidationError("Provide at least one field to update");
 
   try {
-    await db("users").where({ email }).update(changes);
+    await db.update(users).set(changes).where(eq(users.email, email));
   } catch (error) {
-    if (
-      error instanceof Error &&
-      /UNIQUE constraint failed: users\.(ra|cpf)/.test(error.message)
-    )
+    if (isUniqueViolation(error))
       throw new ConflictError("RA or CPF already used by another user");
     throw error;
   }
@@ -164,6 +157,6 @@ export async function updateProfilePhoto(
   email: string,
   photoUrl: string,
 ): Promise<UserPayload & { ra: string | null; cpf: string | null }> {
-  await db("users").where({ email }).update({ profile_photo_url: photoUrl });
+  await db.update(users).set({ profile_photo_url: photoUrl }).where(eq(users.email, email));
   return getProfile(email);
 }

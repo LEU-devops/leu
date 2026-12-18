@@ -35,7 +35,7 @@ const CHAMPIONSHIPS: Championship[] = [
         awards: [["Revelação do Campeonato", ["igor"]]] },
 ];
 
-export async function seed(): Promise<void> {
+export async function seedChampionships(): Promise<void> {
     for (const championship of CHAMPIONSHIPS) {
         const participation = await createExternalParticipation(DEV_EMAIL, {
             sports_team_id: championship.team,

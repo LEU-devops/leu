@@ -1,4 +1,5 @@
-import type { Knex } from "knex";
+import { organization_positions, organizations } from "../../src/db/schema";
+import { db } from "../../src/services/db";
 import { email, ORG, type PersonKey, syncSequences } from "../seed-utils";
 
 /**
@@ -9,9 +10,8 @@ import { email, ORG, type PersonKey, syncSequences } from "../seed-utils";
 
 interface Identity {
     id: number;
-    name: string;
     short_name: string;
-    description: string;
+    name: string;
     gradient: string;
     accent_color: string | null;
     about: string | null;
@@ -21,13 +21,12 @@ interface Identity {
     store_url: string | null;
 }
 
-function identity(id: number, name: string, shortName: string, description: string, gradient: string, accent: string | null, about: string | null, extras: Partial<Identity> = {}): Identity {
-    const handle = name.toLowerCase();
+function identity(id: number, shortName: string, name: string, gradient: string, accent: string | null, about: string | null, extras: Partial<Identity> = {}): Identity {
+    const handle = shortName.toLowerCase();
     return {
         id,
-        name,
         short_name: shortName,
-        description,
+        name,
         gradient,
         accent_color: accent,
         about,
@@ -40,23 +39,23 @@ function identity(id: number, name: string, shortName: string, description: stri
 }
 
 const ORGANIZATIONS: Identity[] = [
-    identity(ORG.LEU, "LEU", "LEU", "Liga das Engenharias da UNICAMP", "linear-gradient(135deg, #7f1d1d 0%, #111827 100%)", "#ef4444",
+    identity(ORG.LEU, "LEU", "Liga das Engenharias da UNICAMP", "linear-gradient(135deg, #7f1d1d 0%, #111827 100%)", "#ef4444",
         "A LEU reúne as atléticas das engenharias da UNICAMP e organiza a Copa Eng, a Copa Bixo e o InterGestões.\n\nTambém representa as engenharias nos campeonatos universitários.",
         { website: "https://leu.example.com", store_url: "https://loja.leu.example.com" }),
-    identity(ORG.KI, "AAAKI", "KI", "Associação Atlética Acadêmica Kamal Ismail", "linear-gradient(135deg, #14532d 0%, #052e16 100%)", "#22c55e",
+    identity(ORG.KI, "AAAKI", "Associação Atlética Acadêmica Kamal Ismail", "linear-gradient(135deg, #14532d 0%, #052e16 100%)", "#22c55e",
         "Atlética da Engenharia Civil, Arquitetura e Urbanismo."),
-    identity(ORG.ECA, "AAAECA", "ECA", "Associação Atlética Acadêmica da Engenharia de Controle e Automação", "linear-gradient(135deg, #1e3a8a 0%, #172554 100%)", "#3b82f6", null),
-    identity(ORG.ETA, "AAAETA", "ETA", "Associação Atlética Acadêmica das Engenharias de Telecomunicações, Transportes e Ambiental", "linear-gradient(135deg, #0f766e 0%, #134e4a 100%)", "#14b8a6", null),
-    identity(ORG.FEA, "AAAFEA", "FEA", "Associação Atlética Acadêmica da Faculdade de Engenharia de Alimentos", "linear-gradient(135deg, #854d0e 0%, #422006 100%)", "#eab308",
+    identity(ORG.ECA, "AAAECA", "Associação Atlética Acadêmica da Engenharia de Controle e Automação", "linear-gradient(135deg, #1e3a8a 0%, #172554 100%)", "#3b82f6", null),
+    identity(ORG.ETA, "AAAETA", "Associação Atlética Acadêmica das Engenharias de Telecomunicações, Transportes e Ambiental", "linear-gradient(135deg, #0f766e 0%, #134e4a 100%)", "#14b8a6", null),
+    identity(ORG.FEA, "AAAFEA", "Associação Atlética Acadêmica da Faculdade de Engenharia de Alimentos", "linear-gradient(135deg, #854d0e 0%, #422006 100%)", "#eab308",
         "Atlética da Engenharia de Alimentos. Bicampeã da Copa Bixo.", { store_url: "https://loja.aaafea.example.com" }),
-    identity(ORG.FEAGRI, "AAAFEAGRI", "FEAGRI", "Associação Atlética Acadêmica da Faculdade de Engenharia Agrícola", "linear-gradient(135deg, #4d7c0f 0%, #1a2e05 100%)", "#84cc16", null),
-    identity(ORG.FEE, "AAAFEE", "FEE", "Associação Atlética Acadêmica da Faculdade de Engenharia Elétrica", "linear-gradient(135deg, #9f1239 0%, #4c0519 100%)", "#f43f5e",
+    identity(ORG.FEAGRI, "AAAFEAGRI", "Associação Atlética Acadêmica da Faculdade de Engenharia Agrícola", "linear-gradient(135deg, #4d7c0f 0%, #1a2e05 100%)", "#84cc16", null),
+    identity(ORG.FEE, "AAAFEE", "Associação Atlética Acadêmica da Faculdade de Engenharia Elétrica", "linear-gradient(135deg, #9f1239 0%, #4c0519 100%)", "#f43f5e",
         "Atlética da Engenharia Elétrica e de Computação. Até 2024 competia como FEEC.",
         { website: "https://aaafee.example.com", store_url: "https://loja.aaafee.example.com" }),
-    identity(ORG.FEQ, "AAAFEQ", "FEQ", "Associação Atlética Acadêmica da Faculdade de Engenharia Química", "linear-gradient(135deg, #9a3412 0%, #431407 100%)", "#f97316", null),
-    identity(ORG.MEC, "AAAMEC", "MEC", "Associação Atlética Acadêmica da Engenharia Mecânica", "linear-gradient(135deg, #334155 0%, #0f172a 100%)", null,
+    identity(ORG.FEQ, "AAAFEQ", "Associação Atlética Acadêmica da Faculdade de Engenharia Química", "linear-gradient(135deg, #9a3412 0%, #431407 100%)", "#f97316", null),
+    identity(ORG.MEC, "AAAMEC", "Associação Atlética Acadêmica da Engenharia Mecânica", "linear-gradient(135deg, #334155 0%, #0f172a 100%)", null,
         "Atlética da Engenharia Mecânica."),
-    identity(ORG.XD, "AAAXD", "XD", "Associação Atlética Acadêmica X de Dezembro", "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", "#a855f7", null),
+    identity(ORG.XD, "AAAXD", "Associação Atlética Acadêmica X de Dezembro", "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", "#a855f7", null),
 ];
 
 type Role = "presidente" | "vice" | "diretor" | "membro" | "conselheiro" | "aluno";
@@ -72,11 +71,11 @@ function students(organizationId: number, people: PersonKey[], startedOn = "2025
     return people.map((person) => position(organizationId, person, "aluno", null, startedOn));
 }
 
-export async function seed(knex: Knex): Promise<void> {
-    await knex("organizations").insert(ORGANIZATIONS);
-    await syncSequences(knex, ["organizations"]);
+export async function seedOrganizations(): Promise<void> {
+    await db.insert(organizations).values(ORGANIZATIONS);
+    await syncSequences(organizations);
 
-    await knex("organization_positions").insert([
+    await db.insert(organization_positions).values([
         // --- LEU, 2026 ---
         position(ORG.LEU, "dev", "presidente"),
         position(ORG.LEU, "mariana", "vice"),

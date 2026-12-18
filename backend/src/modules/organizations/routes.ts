@@ -47,7 +47,7 @@ router.get("/:id/permissions", authMiddleware, async (req: Request, res: Respons
     res.json(await getOrganizationPermissions(req.user!.email, id));
 });
 
-/** Text fields of the visual identity (name, description, gradient, accent color, about, links). */
+/** Text fields of the visual identity (sigla, full name, gradient, accent color, about, links). */
 router.put("/:id/identity", authMiddleware, async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
     await assertCanManageIdentity(req.user!.email, id);

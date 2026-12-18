@@ -211,7 +211,7 @@ export default function OrganizationMembersPage() {
                     setLoadError('Entidade não encontrada.')
                     return
                 }
-                const leu = all.find((row) => row.name === 'LEU')
+                const leu = all.find((row) => row.short_name === 'LEU')
                 setOrganization(current)
                 setPositions(history)
                 setCanManage(allowed)
@@ -292,7 +292,7 @@ export default function OrganizationMembersPage() {
 
     const areaSuggestions = useMemo(() => {
         const areas = new Set<string>(['Secretaria'])
-        if (organization?.name === 'LEU')
+        if (organization?.short_name === 'LEU')
             LEU_AREAS.forEach((area) => areas.add(area))
         members.forEach((member) => member.director_area && areas.add(member.director_area))
         return [...areas].sort((a, b) => a.localeCompare(b, 'pt-BR'))
@@ -369,14 +369,14 @@ export default function OrganizationMembersPage() {
 
             {!loading && !error && organization && !canManage ? (
                 <p className="rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">
-                    Apenas presidentes e secretários da {organization.name} (ou da LEU) podem gerenciar os membros.
+                    Apenas presidentes e secretários da {organization.short_name} (ou da LEU) podem gerenciar os membros.
                 </p>
             ) : null}
 
             {!loading && !error && organization && canManage ? (
                 <div className="mx-auto max-w-3xl space-y-6 pb-28">
                     <header>
-                        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">{organization.name}</p>
+                        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">{organization.short_name}</p>
                         <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Gerenciar membros</h1>
                         <p className="text-sm text-zinc-400">
                             Adicione e remova membros à vontade; nada é salvo até você clicar em “Salvar alterações”. Para trocar o cargo de alguém, remova e adicione de novo com o novo cargo.
@@ -516,7 +516,7 @@ export default function OrganizationMembersPage() {
                     onCancel={closeDialog}
                     onConfirm={() => (selfChange ? setStep('self') : save())}
                 >
-                    <p className="mb-4">As seguintes alterações serão aplicadas aos membros da {organization.name}:</p>
+                    <p className="mb-4">As seguintes alterações serão aplicadas aos membros da {organization.short_name}:</p>
                     <ChangeSummary changes={changes} />
                 </ConfirmDialog>
             ) : null}
@@ -532,8 +532,8 @@ export default function OrganizationMembersPage() {
                 >
                     <p>
                         {selfChange.after
-                            ? <>Você está trocando o seu próprio cargo de <strong className="text-zinc-100">{roleLabel(selfChange.before)}</strong> para <strong className="text-zinc-100">{roleLabel(selfChange.after)}</strong> na {organization.name}.</>
-                            : <>Você está se removendo do cargo de <strong className="text-zinc-100">{roleLabel(selfChange.before)}</strong> da {organization.name}.</>}
+                            ? <>Você está trocando o seu próprio cargo de <strong className="text-zinc-100">{roleLabel(selfChange.before)}</strong> para <strong className="text-zinc-100">{roleLabel(selfChange.after)}</strong> na {organization.short_name}.</>
+                            : <>Você está se removendo do cargo de <strong className="text-zinc-100">{roleLabel(selfChange.before)}</strong> da {organization.short_name}.</>}
                     </p>
                     {losesAccess ? (
                         <p className="mt-3 rounded-xl border border-red-900/60 bg-red-950/40 px-3 py-2 text-red-200">

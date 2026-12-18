@@ -1,9 +1,10 @@
-import type { Knex } from "knex";
+import { copa_editions, cups, edition_modalities, edition_organizations, modalities, time_slots, venues } from "../../src/db/schema";
 import { createEvent, setEventResults, setRegistrations, updateEvent } from "../../src/modules/events/controller";
 import { createBracket, getBracket, setMatchResult, setMatchSchedule } from "../../src/modules/modalities/controller";
 import { addParticipationAward, setCopaAthletes } from "../../src/modules/participations/controller";
 import { closeEdition, setResults } from "../../src/modules/results/controller";
 import { updateTeam } from "../../src/modules/teams/controller";
+import { db } from "../../src/services/db";
 import type { Modality, ModalityRef } from "../../src/types/competition";
 import { AAAS, DEV_EMAIL, email, ORG, type PersonKey, syncSequences } from "../seed-utils";
 
@@ -142,16 +143,16 @@ async function copaAthletes(editionId: number, code: string, organizationId: num
         await addParticipationAward(DEV_EMAIL, participation.id!, { title, recipients: recipients.map(email) });
 }
 
-export async function seed(knex: Knex): Promise<void> {
+export async function seedCopas(): Promise<void> {
     // --- Catalog, venues, cups, editions ---
-    await knex("modalities").insert(MODALITIES);
-    await knex("venues").insert(VENUES);
-    await knex("cups").insert([
+    await db.insert(modalities).values(MODALITIES);
+    await db.insert(venues).values(VENUES);
+    await db.insert(cups).values([
         { id: CUP.ENG, name: "Copa Eng" },
         { id: CUP.BIXO, name: "Copa Bixo" },
         { id: CUP.INTER, name: "InterGestões" },
     ]);
-    await knex("copa_editions").insert([
+    await db.insert(copa_editions).values([
         { id: ED.ENG_2026, cup_id: CUP.ENG, year: 2026, name: null, is_current: true, finished: false },
         { id: ED.BIXO_2026, cup_id: CUP.BIXO, year: 2026, name: null, is_current: false, finished: false },
         { id: ED.INTER_2026, cup_id: CUP.INTER, year: 2026, name: null, is_current: false, finished: true },
@@ -160,7 +161,7 @@ export async function seed(knex: Knex): Promise<void> {
         { id: ED.ENG_2023, cup_id: CUP.ENG, year: 2023, name: null, is_current: false, finished: true },
         { id: ED.BIXO_2025, cup_id: CUP.BIXO, year: 2025, name: null, is_current: false, finished: true },
     ]);
-    await syncSequences(knex, ["venues", "cups", "copa_editions"]);
+    await syncSequences(venues, cups, copa_editions);
 
     const withoutTennis = ALL_CODES.filter((code) => code !== "TM" && code !== "TF");
     const editionModalities: [number, string[]][] = [
@@ -168,17 +169,17 @@ export async function seed(knex: Knex): Promise<void> {
         [ED.BIXO_2026, BIXO_CODES], [ED.BIXO_2025, BIXO_CODES],
         [ED.INTER_2026, ["FM", "VM", "XA", "TMM"]],
     ];
-    await knex("edition_modalities").insert(editionModalities.flatMap(([edition_id, codes]) => codes.map((modality_code) => ({ edition_id, modality_code }))));
+    await db.insert(edition_modalities).values(editionModalities.flatMap(([edition_id, codes]) => codes.map((modality_code) => ({ edition_id, modality_code }))));
 
     const team = (edition_id: number, organization_id: number, display_name = SHORT[organization_id]) => ({ edition_id, organization_id, display_name });
-    await knex("edition_organizations").insert([
+    await db.insert(edition_organizations).values([
         ...[ED.ENG_2026, ED.ENG_2025].flatMap((edition) => AAAS.map((org) => team(edition, org))),
         ...[ED.ENG_2024, ED.ENG_2023].flatMap((edition) => AAAS.map((org) => team(edition, org, org === FEE ? "FEEC" : SHORT[org]))),
         ...[ED.BIXO_2026, ED.BIXO_2025].flatMap((edition) => BIXO_TEAMS.map((org) => team(edition, org))),
         ...[LEU, FEE, FEA, KI, MEC, XD].map((org) => team(ED.INTER_2026, org)),
     ]);
 
-    await knex("time_slots").insert([
+    await db.insert(time_slots).values([
         ...DAYS_2026.flatMap((day) => HOURS.map((hour) => ({ edition_id: ED.ENG_2026, starts_at: at(day, hour) }))),
         ...["2026-03-14", "2026-03-15"].flatMap((day) => HOURS.slice(0, 6).map((hour) => ({ edition_id: ED.BIXO_2026, starts_at: at(day, hour) }))),
     ]);

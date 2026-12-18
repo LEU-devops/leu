@@ -1,14 +1,15 @@
-import type { Knex } from "knex";
+import { users } from "../../src/db/schema";
+import { db } from "../../src/services/db";
 import { hashPassword } from "../../src/utils/passwords";
 import { DEV_EMAIL, PEOPLE, SEED_PASSWORD } from "../seed-utils";
 
 /**
- * Every user logs in with the password "123456". `dev@test.com` can manage the Copas
- * ("criar-chaveamento") and, as LEU president (02_organizations), every entity.
+ * Every user logs in with the password "123456". `dev@test.com` is the LEU president
+ * (02_organizations), so it manages every entity and the Copas.
  */
-export async function seed(knex: Knex): Promise<void> {
+export async function seedPeople(): Promise<void> {
     const password = await hashPassword(SEED_PASSWORD);
-    await knex("users").insert(PEOPLE.map((person, index) => ({
+    await db.insert(users).values(PEOPLE.map((person, index) => ({
         email: person.email,
         nickname: person.nickname,
         full_name: person.full_name,
@@ -17,5 +18,4 @@ export async function seed(knex: Knex): Promise<void> {
         cpf: null,
         profile_photo_url: null,
     })));
-    await knex("permissions").insert({ email: DEV_EMAIL, permission: "criar-chaveamento" });
 }

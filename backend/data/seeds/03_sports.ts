@@ -1,4 +1,5 @@
-import type { Knex } from "knex";
+import { sports_team_stints, sports_teams } from "../../src/db/schema";
+import { db } from "../../src/services/db";
 import { email, ORG, type PersonKey, syncSequences, TEAM } from "../seed-utils";
 
 /**
@@ -25,11 +26,11 @@ function athletes(teamId: number, people: PersonKey[], startedOn = "2025-03-01")
     return people.map((person) => stint(teamId, person, "atleta", startedOn));
 }
 
-export async function seed(knex: Knex): Promise<void> {
-    await knex("sports_teams").insert(TEAMS);
-    await syncSequences(knex, ["sports_teams"]);
+export async function seedSportsTeams(): Promise<void> {
+    await db.insert(sports_teams).values(TEAMS);
+    await syncSequences(sports_teams);
 
-    await knex("sports_team_stints").insert([
+    await db.insert(sports_team_stints).values([
         // AAAFEE Vôlei Masculino: dev plays since 2022 and is the DM in 2026; Thiago was DM in 2025.
         stint(TEAM.FEE_VOLEI_M, "dev", "atleta", "2022-03-01"),
         stint(TEAM.FEE_VOLEI_M, "dev", "dm"),

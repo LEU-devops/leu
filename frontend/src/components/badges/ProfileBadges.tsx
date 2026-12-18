@@ -34,7 +34,7 @@ function awardDetail(award: Award): string {
         award.placement ? PLACEMENT_LABELS[award.placement] : null,
         [award.competition, award.year].filter(Boolean).join(' '),
         award.team?.name,
-        award.organization.name,
+        award.organization.short_name,
     ].filter(Boolean).join(' · ')
 }
 
@@ -44,7 +44,7 @@ type ProfileStint = PublicProfile['team_stints'][number]
 
 const isManagement = (position: ProfilePosition) => position.role !== 'aluno'
 const isInternalBoard = (position: ProfilePosition) =>
-    position.organization.name !== 'LEU' && (position.role === 'presidente' || position.role === 'vice')
+    position.organization.short_name !== 'LEU' && (position.role === 'presidente' || position.role === 'vice')
 
 function groupBy<T>(items: T[], key: (item: T) => string | number): Map<string | number, T[]> {
     const groups = new Map<string | number, T[]>()
@@ -80,7 +80,7 @@ function computeBadges(profile: PublicProfile): Badge[] {
             badges.push({
                 key: `org-${organization.id}`,
                 group: 'Gestão',
-                label: organization.name,
+                label: organization.short_name,
                 detail: `${current ? '' : 'ex-'}${roleLabel(shown)} · ${latestYears(sameRole)}`,
                 icon: <OrganizationLogo organization={organization} className="h-10 w-10 border-0 bg-transparent" />,
                 background: organizationBackground(organization.gradient),
@@ -94,7 +94,7 @@ function computeBadges(profile: PublicProfile): Badge[] {
             badges.push({
                 key: `aluno-${organization.id}`,
                 group: 'Entidades',
-                label: organization.name,
+                label: organization.short_name,
                 detail: 'Aluno(a)',
                 icon: <OrganizationLogo organization={organization} className="h-10 w-10 border-0 bg-transparent" />,
                 background: organizationBackground(organization.gradient),
@@ -111,7 +111,7 @@ function computeBadges(profile: PublicProfile): Badge[] {
             key: 'diretoria-interna',
             group: 'Gestão',
             label: current.length > 0 ? 'Diretoria Interna' : 'ex-Diretoria Interna',
-            detail: `LEU · ${[...new Set((current.length > 0 ? current : board).map((position) => position.organization.name))].join(', ')} · ${latestYears(board)}`,
+            detail: `LEU · ${[...new Set((current.length > 0 ? current : board).map((position) => position.organization.short_name))].join(', ')} · ${latestYears(board)}`,
             icon: <ColumnsIcon />,
             background: 'linear-gradient(135deg, #7f1d1d 0%, #111827 100%)',
             past: current.length === 0,
@@ -129,7 +129,7 @@ function computeBadges(profile: PublicProfile): Badge[] {
                 key: `team-${team.id}`,
                 group: 'Times',
                 label: team.name,
-                detail: `${current ? 'Atleta' : 'ex-atleta'} · ${organization.name} · ${latestYears(athlete)}`,
+                detail: `${current ? 'Atleta' : 'ex-atleta'} · ${organization.short_name} · ${latestYears(athlete)}`,
                 icon: <JerseyIcon color={organization.accent_color ?? '#f4f4f5'} />,
                 background: organizationBackground(organization.gradient),
                 ring: organization.accent_color,
@@ -143,7 +143,7 @@ function computeBadges(profile: PublicProfile): Badge[] {
                 key: `dm-${team.id}`,
                 group: 'Times',
                 label: current ? 'DM' : 'ex-DM',
-                detail: `${team.name} · ${organization.name} · ${latestYears(dm)}`,
+                detail: `${team.name} · ${organization.short_name} · ${latestYears(dm)}`,
                 icon: <WhistleIcon />,
                 background: organizationBackground(organization.gradient),
                 ring: '#f4f4f5',
@@ -177,7 +177,7 @@ function computeBadges(profile: PublicProfile): Badge[] {
             key: `participation-${participation.id}`,
             group: 'Premiações',
             label: `${participation.competition} ${participation.year}`,
-            detail: [placementLabel(participation.placement), what, participation.organization.name].filter(Boolean).join(' · '),
+            detail: [placementLabel(participation.placement), what, participation.organization.short_name].filter(Boolean).join(' · '),
             icon: <TrophyIcon color={color} />,
             background: DARK_TILE,
             ring: color,

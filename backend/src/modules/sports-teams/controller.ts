@@ -1,5 +1,6 @@
-import type { Knex } from "knex";
-import { db } from "../../services/db";
+import { and, asc, desc, eq, inArray, isNull, ne, sql, type SQL } from "drizzle-orm";
+import { awards, sports_team_stints, sports_teams, users } from "../../db/schema";
+import { db, first, isUniqueViolation, type Database } from "../../services/db";
 import { AwardView, listAwards } from "../awards/controller";
 import {
     assertCanManageSports,
@@ -11,7 +12,6 @@ import {
     organizationSummaries,
     OrganizationSummary,
     closePeriods,
-    isUniqueViolation,
     parsePeriod,
     Period,
 } from "../organizations/controller";
@@ -39,22 +39,32 @@ export interface SportsTeamDetail extends SportsTeamView {
     awards: AwardView[];
 }
 
+/** Condition: current periods as DM of a team. */
+function currentDmOf(teamId: number) {
+    return and(eq(sports_team_stints.team_id, teamId), eq(sports_team_stints.role, "dm"), isNull(sports_team_stints.ended_on));
+}
+
 /** Teams (optionally of one organization, or with a given current member) with their current rosters. */
 export async function listSportsTeams(filter: { organizationId?: number, memberEmail?: string } = {}): Promise<SportsTeamView[]> {
-    const query = db("sports_teams").select("id", "organization_id", "name").orderBy("name", "asc");
-    if (filter.organizationId !== undefined) query.where({ organization_id: filter.organizationId });
+    const conditions: SQL[] = [];
+    if (filter.organizationId !== undefined) conditions.push(eq(sports_teams.organization_id, filter.organizationId));
     if (filter.memberEmail !== undefined)
-        query.whereIn("id", db("sports_team_stints").select("team_id").where({ user_email: filter.memberEmail }).whereNull("ended_on"));
-    const teams = await query;
+        conditions.push(inArray(sports_teams.id, db.select({ id: sports_team_stints.team_id }).from(sports_team_stints)
+            .where(and(eq(sports_team_stints.user_email, filter.memberEmail), isNull(sports_team_stints.ended_on)))));
+    const teams = await db.select().from(sports_teams).where(and(...conditions)).orderBy(asc(sports_teams.name));
     if (teams.length === 0) return [];
 
-    const stints = await db("sports_team_stints as m")
-        .join("users as u", "u.email", "m.user_email")
-        .whereIn("m.team_id", teams.map((team) => team.id))
-        .whereNull("m.ended_on")
-        .select<{ team_id: number, email: string, name: string, profile_photo_url: string | null, role: StintRole }[]>(
-            "m.team_id", "m.user_email as email", "u.nickname as name", "u.profile_photo_url", "m.role",
-        );
+    const stints = await db
+        .select({
+            team_id: sports_team_stints.team_id,
+            email: sports_team_stints.user_email,
+            name: users.nickname,
+            profile_photo_url: users.profile_photo_url,
+            role: sports_team_stints.role,
+        })
+        .from(sports_team_stints)
+        .innerJoin(users, eq(users.email, sports_team_stints.user_email))
+        .where(and(inArray(sports_team_stints.team_id, teams.map((team) => team.id)), isNull(sports_team_stints.ended_on)));
 
     const byTeam = new Map<number, Map<string, SportsTeamMemberView>>();
     for (const stint of stints) {
@@ -79,7 +89,7 @@ export async function listSportsTeams(filter: { organizationId?: number, memberE
 }
 
 async function teamRow(id: number) {
-    const team = await db("sports_teams").where({ id }).first();
+    const team = await first(db.select().from(sports_teams).where(eq(sports_teams.id, id)));
     if (!team) throw new NotFoundError(`Team ${id} not found`);
     return team;
 }
@@ -100,7 +110,7 @@ export interface SportsTeamPermissions {
 export async function getSportsTeamPermissions(email: string, id: number): Promise<SportsTeamPermissions> {
     const team = await teamRow(id);
     const { canManageSports } = await getOrganizationPermissions(email, team.organization_id);
-    const dm = await db("sports_team_stints").where({ team_id: id, user_email: email, role: "dm" }).whereNull("ended_on").first();
+    const dm = await first(db.select().from(sports_team_stints).where(and(currentDmOf(id), eq(sports_team_stints.user_email, email))));
     return { canManageTeam: canManageSports, canManageRoster: canManageSports || Boolean(dm) };
 }
 
@@ -112,11 +122,12 @@ function teamName(raw: unknown): string {
 }
 
 async function assertNameFree(organizationId: number, name: string, exceptId?: number) {
-    const query = db("sports_teams")
-        .where({ organization_id: organizationId })
-        .whereRaw("LOWER(name) = ?", [name.toLowerCase()]);
-    if (exceptId !== undefined) query.whereNot({ id: exceptId });
-    if (await query.first()) throw new ConflictError("This organization already has a team with this name");
+    const clash = await first(db.select().from(sports_teams).where(and(
+        eq(sports_teams.organization_id, organizationId),
+        eq(sql`lower(${sports_teams.name})`, name.toLowerCase()),
+        exceptId === undefined ? undefined : ne(sports_teams.id, exceptId),
+    )));
+    if (clash) throw new ConflictError("This organization already has a team with this name");
 }
 
 export async function createSportsTeam(email: string, input: { organization_id?: unknown, name?: unknown }): Promise<SportsTeamDetail> {
@@ -127,8 +138,7 @@ export async function createSportsTeam(email: string, input: { organization_id?:
 
     const name = teamName(input.name);
     await assertNameFree(organizationId, name);
-    const [row] = await db("sports_teams").insert({ organization_id: organizationId, name }).returning("id");
-    const id = typeof row === "object" ? row.id : row;
+    const [{ id }] = await db.insert(sports_teams).values({ organization_id: organizationId, name }).returning({ id: sports_teams.id });
     return getSportsTeam(id);
 }
 
@@ -142,7 +152,7 @@ export async function renameSportsTeam(email: string, id: number, input: { name?
     const team = await teamRow(id);
     const name = teamName(input.name);
     await assertNameFree(team.organization_id, name, id);
-    await db("sports_teams").where({ id }).update({ name });
+    await db.update(sports_teams).set({ name }).where(eq(sports_teams.id, id));
     return getSportsTeam(id);
 }
 
@@ -153,16 +163,16 @@ export async function renameSportsTeam(email: string, id: number, input: { name?
 export async function deleteSportsTeam(email: string, id: number): Promise<void> {
     await assertCanManageTeam(email, id);
     await db.transaction(async (trx) => {
-        await trx("awards").where({ sports_team_id: id }).update({ sports_team_id: null });
-        await trx("sports_team_stints").where({ team_id: id }).delete();
-        await trx("sports_teams").where({ id }).delete();
+        await trx.update(awards).set({ sports_team_id: null }).where(eq(awards.sports_team_id, id));
+        await trx.delete(sports_team_stints).where(eq(sports_team_stints.team_id, id));
+        await trx.delete(sports_teams).where(eq(sports_teams.id, id));
     });
 }
 
 /** DMs (not managers) must leave at least one current DM, so they cannot orphan the team by accident. */
-async function assertKeepsADm(trx: Knex.Transaction, teamId: number, permissions: SportsTeamPermissions) {
+async function assertKeepsADm(trx: Database, teamId: number, permissions: SportsTeamPermissions) {
     if (permissions.canManageTeam) return;
-    const dm = await trx("sports_team_stints").where({ team_id: teamId, role: "dm" }).whereNull("ended_on").first();
+    const dm = await first(trx.select().from(sports_team_stints).where(currentDmOf(teamId)));
     if (!dm) throw new ValidationError("The team must keep at least one DM");
 }
 
@@ -200,25 +210,31 @@ export async function setSportsTeamRoster(email: string, id: number, input: { me
 
     await db.transaction(async (trx) => {
         if (emails.length > 0) {
-            const users = await trx("users").whereIn("email", emails).select("email");
-            if (users.length !== emails.length) throw new ValidationError("Some users do not exist");
+            const found = await trx.select({ email: users.email }).from(users).where(inArray(users.email, emails));
+            if (found.length !== emails.length) throw new ValidationError("Some users do not exist");
         }
 
-        const open = await trx("sports_team_stints").where({ team_id: id }).whereNull("ended_on").select("id", "user_email", "role");
+        const open = await trx.select().from(sports_team_stints)
+            .where(and(eq(sports_team_stints.team_id, id), isNull(sports_team_stints.ended_on)));
         const openKeys = new Set(open.map((stint) => `${stint.user_email}|${stint.role}`));
 
         const toClose = open.filter((stint) => !wanted.has(`${stint.user_email}|${stint.role}`)).map((stint) => stint.id);
         if (toClose.length > 0)
-            await closePeriods(trx, trx("sports_team_stints").whereIn("id", toClose));
+            await closePeriods(trx, sports_team_stints, toClose);
 
         for (const key of [...wanted].filter((item) => !openKeys.has(item))) {
             const [user_email, role] = key.split("|") as [string, StintRole];
             // Undoing a removal made today reopens that period instead of starting a new one.
-            const endedToday = await trx("sports_team_stints").where({ team_id: id, user_email, role, ended_on: today() }).first();
+            const endedToday = await first(trx.select().from(sports_team_stints).where(and(
+                eq(sports_team_stints.team_id, id),
+                eq(sports_team_stints.user_email, user_email),
+                eq(sports_team_stints.role, role),
+                eq(sports_team_stints.ended_on, today()),
+            )));
             if (endedToday)
-                await trx("sports_team_stints").where({ id: endedToday.id }).update({ ended_on: null });
+                await trx.update(sports_team_stints).set({ ended_on: null }).where(eq(sports_team_stints.id, endedToday.id));
             else
-                await trx("sports_team_stints").insert({ team_id: id, user_email, role, started_on: today(), ended_on: null });
+                await trx.insert(sports_team_stints).values({ team_id: id, user_email, role, started_on: today() });
         }
 
         await assertKeepsADm(trx, id, permissions);
@@ -240,13 +256,20 @@ export interface StintView extends Period {
 /** Every period (current and past) of athletes and DMs: current first, then the most recent. */
 export async function listTeamStints(id: number): Promise<StintView[]> {
     await teamRow(id);
-    return db("sports_team_stints as s")
-        .join("users as u", "u.email", "s.user_email")
-        .where("s.team_id", id)
-        .orderByRaw("CASE WHEN s.ended_on IS NULL THEN 0 ELSE 1 END")
-        .orderBy("s.ended_on", "desc")
-        .orderBy("s.started_on", "desc")
-        .select<StintView[]>("s.id", "s.user_email as email", "u.nickname as name", "u.profile_photo_url", "s.role", "s.started_on", "s.ended_on");
+    return db
+        .select({
+            id: sports_team_stints.id,
+            email: sports_team_stints.user_email,
+            name: users.nickname,
+            profile_photo_url: users.profile_photo_url,
+            role: sports_team_stints.role,
+            started_on: sports_team_stints.started_on,
+            ended_on: sports_team_stints.ended_on,
+        })
+        .from(sports_team_stints)
+        .innerJoin(users, eq(users.email, sports_team_stints.user_email))
+        .where(eq(sports_team_stints.team_id, id))
+        .orderBy(sql`${sports_team_stints.ended_on} desc nulls first`, desc(sports_team_stints.started_on));
 }
 
 function parseStintRole(raw: unknown): StintRole {
@@ -254,7 +277,7 @@ function parseStintRole(raw: unknown): StintRole {
     return raw as StintRole;
 }
 
-async function writeStint(write: (trx: Knex.Transaction) => Promise<unknown>, teamId: number, permissions: SportsTeamPermissions) {
+async function writeStint(write: (trx: Database) => Promise<unknown>, teamId: number, permissions: SportsTeamPermissions) {
     try {
         await db.transaction(async (trx) => {
             await write(trx);
@@ -277,16 +300,17 @@ export interface StintInput {
 /** Adds a period by hand, usually a past one from before the app existed. */
 export async function createTeamStint(email: string, id: number, input: StintInput): Promise<StintView[]> {
     const permissions = await assertCanManageRoster(email, id);
-    if (typeof input.email !== "string" || !(await db("users").where({ email: input.email }).first()))
+    if (typeof input.email !== "string" || !(await first(db.select().from(users).where(eq(users.email, input.email)))))
         throw new ValidationError("User does not exist");
     const role = parseStintRole(input.role);
     const period = parsePeriod(input);
-    await writeStint((trx) => trx("sports_team_stints").insert({ team_id: id, user_email: input.email as string, role, ...period }), id, permissions);
+    await writeStint((trx) => trx.insert(sports_team_stints).values({ team_id: id, user_email: input.email as string, role, ...period }), id, permissions);
     return listTeamStints(id);
 }
 
 async function stintRow(teamId: number, stintId: number) {
-    const row = await db("sports_team_stints").where({ id: stintId, team_id: teamId }).first();
+    const row = await first(db.select().from(sports_team_stints)
+        .where(and(eq(sports_team_stints.id, stintId), eq(sports_team_stints.team_id, teamId))));
     if (!row) throw new NotFoundError(`Period ${stintId} not found`);
     return row;
 }
@@ -300,7 +324,7 @@ export async function updateTeamStint(email: string, id: number, stintId: number
         started_on: input.started_on ?? row.started_on,
         ended_on: input.ended_on === undefined ? row.ended_on : input.ended_on,
     });
-    await writeStint((trx) => trx("sports_team_stints").where({ id: stintId }).update({ role, ...period }), id, permissions);
+    await writeStint((trx) => trx.update(sports_team_stints).set({ role, ...period }).where(eq(sports_team_stints.id, stintId)), id, permissions);
     return listTeamStints(id);
 }
 
@@ -308,6 +332,6 @@ export async function updateTeamStint(email: string, id: number, stintId: number
 export async function deleteTeamStint(email: string, id: number, stintId: number): Promise<StintView[]> {
     const permissions = await assertCanManageRoster(email, id);
     await stintRow(id, stintId);
-    await writeStint((trx) => trx("sports_team_stints").where({ id: stintId }).delete(), id, permissions);
+    await writeStint((trx) => trx.delete(sports_team_stints).where(eq(sports_team_stints.id, stintId)), id, permissions);
     return listTeamStints(id);
 }

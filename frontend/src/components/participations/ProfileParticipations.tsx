@@ -23,7 +23,7 @@ export default function ProfileParticipations({ profile }: { profile: PublicProf
                             <TrophyIcon color={color} className={`h-8 w-8 shrink-0 ${participation.placement !== null && participation.placement <= 3 ? '' : 'opacity-60'}`} />
                             <span className="min-w-0 flex-1">
                                 <span className="block truncate text-sm font-semibold text-zinc-100">{participation.competition} {participation.year}</span>
-                                <span className="block truncate text-xs text-zinc-400">{[what, participation.organization.name].filter(Boolean).join(' · ')}</span>
+                                <span className="block truncate text-xs text-zinc-400">{[what, participation.organization.short_name].filter(Boolean).join(' · ')}</span>
                                 {mine.length > 0 ? (
                                     <span className="mt-1 flex flex-wrap gap-x-3 text-xs text-zinc-300">
                                         {mine.map((award) => (

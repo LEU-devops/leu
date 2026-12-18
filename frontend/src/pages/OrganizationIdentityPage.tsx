@@ -27,9 +27,8 @@ const GRADIENT_PRESETS: GradientParts[] = [
 
 /** Text fields as edited in the form (strings, never null). */
 interface Draft {
-    name: string
     short_name: string
-    description: string
+    name: string
     about: string
     gradient: GradientParts
     useAccent: boolean
@@ -45,9 +44,8 @@ type ImageChange = { file: File, preview: string } | 'remove' | null
 
 function draftFrom(organization: OrganizationHierarchy): Draft {
     return {
+        short_name: organization.short_name,
         name: organization.name,
-        short_name: organization.short_name ?? '',
-        description: organization.description ?? '',
         about: organization.about ?? '',
         gradient: parseGradient(organization.gradient),
         useAccent: organization.accent_color !== null,
@@ -68,9 +66,8 @@ function nullable(text: string): string | null {
 function diff(organization: OrganizationHierarchy, draft: Draft): IdentityChange {
     const original = draftFrom(organization)
     const change: IdentityChange = {}
+    if (draft.short_name.trim().toUpperCase() !== original.short_name) change.short_name = draft.short_name.trim().toUpperCase()
     if (draft.name.trim() !== original.name) change.name = draft.name.trim()
-    if (draft.short_name.trim().toUpperCase() !== original.short_name) change.short_name = nullable(draft.short_name)?.toUpperCase() ?? null
-    if (draft.description.trim() !== original.description) change.description = nullable(draft.description)
     if (draft.about.trim() !== original.about) change.about = nullable(draft.about)
     const gradient = buildGradient(draft.gradient)
     if (gradient !== buildGradient(original.gradient)) change.gradient = gradient
@@ -84,12 +81,14 @@ function diff(organization: OrganizationHierarchy, draft: Draft): IdentityChange
 }
 
 const ERROR_TRANSLATIONS: [RegExp, string][] = [
-    [/name is required/, 'O nome é obrigatório.'],
-    [/LEU name cannot be changed/, 'O nome da LEU não pode ser alterado.'],
+    [/short_name is required/, 'A sigla é obrigatória.'],
+    [/LEU short_name cannot be changed/, 'A sigla da LEU não pode ser alterada.'],
+    [/already uses this short_name/, 'Já existe outra entidade com essa sigla.'],
+    [/short_name must have at most/, 'A sigla pode ter no máximo 20 caracteres.'],
+    [/name is required/, 'O nome completo é obrigatório.'],
     [/already uses this name/, 'Já existe outra entidade com esse nome.'],
-    [/name must have at most/, 'O nome pode ter no máximo 30 caracteres.'],
-    [/description must have at most/, 'O nome completo pode ter no máximo 200 caracteres.'],
-    [/about must have at most/, 'O texto "Sobre" pode ter no máximo 2000 caracteres.'],
+    [/name must have at most/, 'O nome completo pode ter no máximo 200 caracteres.'],
+    [/about must have at most/, 'A descrição pode ter no máximo 2000 caracteres.'],
     [/instagram must be/, 'Instagram inválido. Use @usuario ou o link do perfil.'],
     [/website must be/, 'Link do site inválido.'],
     [/store_url must be/, 'Link da loja inválido.'],
@@ -271,9 +270,8 @@ export default function OrganizationIdentityPage() {
     const preview = organization && draft
         ? {
             ...organization,
+            short_name: draft.short_name.trim().toUpperCase() || organization.short_name,
             name: draft.name.trim() || organization.name,
-            short_name: nullable(draft.short_name)?.toUpperCase() ?? null,
-            description: nullable(draft.description),
             gradient: buildGradient(draft.gradient),
             accent_color: draft.useAccent ? draft.accent : null,
             instagram: nullable(draft.instagram.replace(/^@/, '')),
@@ -321,7 +319,7 @@ export default function OrganizationIdentityPage() {
         }
     }
 
-    const isLeu = organization?.name === 'LEU'
+    const isLeu = organization?.short_name === 'LEU'
 
     return (
         <main className="flex-1 space-y-6 p-4 md:p-8">
@@ -335,14 +333,14 @@ export default function OrganizationIdentityPage() {
 
             {!loading && !error && organization && !canManage ? (
                 <p className="rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">
-                    Apenas presidentes e diretores de Marketing da {organization.name} (ou da LEU) podem editar a identidade visual.
+                    Apenas presidentes e diretores de Marketing da {organization.short_name} (ou da LEU) podem editar a identidade visual.
                 </p>
             ) : null}
 
             {!loading && !error && organization && draft && preview && canManage ? (
                 <div className="mx-auto max-w-6xl space-y-6 pb-28">
                     <header>
-                        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">{organization.name}</p>
+                        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">{organization.short_name}</p>
                         <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Identidade visual</h1>
                         <p className="text-sm text-zinc-400">As alterações aparecem na pré-visualização e só são publicadas ao clicar em “Salvar alterações”.</p>
                     </header>
@@ -350,22 +348,19 @@ export default function OrganizationIdentityPage() {
                     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                         <div className="space-y-6">
                             <Card title="Nome">
-                                <Field label="Nome (sigla)" hint={isLeu ? 'O nome da LEU não pode ser alterado.' : 'Usado nos menus e cards. Até 30 caracteres.'}>
-                                    <input value={draft.name} onChange={(event) => update('name', event.target.value)} maxLength={30} disabled={isLeu} className={INPUT_CLASS} />
-                                </Field>
-                                <Field label="Nome nas Copas" hint="Como o time aparece por padrão em chaveamentos e pontuação (ex.: FEA). Cada edição pode usar outro.">
+                                <Field label="Sigla" hint={isLeu ? 'A sigla da LEU não pode ser alterada.' : 'Usada nos menus e cards (ex.: AAAFEA). Nas Copas aparece sem o "AAA", e cada edição pode usar outro nome.'}>
                                     <input
                                         value={draft.short_name}
                                         onChange={(event) => update('short_name', event.target.value.toUpperCase())}
-                                        maxLength={12}
-                                        placeholder={draft.name.replace(/^AAA/, '') || 'FEA'}
+                                        maxLength={20}
+                                        disabled={isLeu}
                                         className={`${INPUT_CLASS} uppercase`}
                                     />
                                 </Field>
                                 <Field label="Nome completo">
                                     <input
-                                        value={draft.description}
-                                        onChange={(event) => update('description', event.target.value)}
+                                        value={draft.name}
+                                        onChange={(event) => update('name', event.target.value)}
                                         maxLength={200}
                                         placeholder="Associação Atlética Acadêmica..."
                                         className={INPUT_CLASS}
@@ -458,8 +453,8 @@ export default function OrganizationIdentityPage() {
                                 </div>
                             </Card>
 
-                            <Card title="Sobre">
-                                <Field label="Texto “Sobre”" hint={`${draft.about.length}/2000 — história, missão, o que a entidade faz.`}>
+                            <Card title="Descrição">
+                                <Field label="Descrição" hint={`${draft.about.length}/2000 — história, missão, o que a entidade faz.`}>
                                     <textarea
                                         value={draft.about}
                                         onChange={(event) => update('about', event.target.value)}
@@ -504,8 +499,8 @@ export default function OrganizationIdentityPage() {
                                 <div className="flex items-center gap-3">
                                     <OrganizationLogo organization={preview} src={logoSrc} className="h-12 w-12" />
                                     <div className="min-w-0">
-                                        <p className="truncate text-lg font-semibold text-zinc-100">{preview.name}</p>
-                                        <p className="truncate text-xs text-zinc-500">{preview.description || 'Sem descrição cadastrada.'}</p>
+                                        <p className="truncate text-lg font-semibold text-zinc-100">{preview.short_name}</p>
+                                        <p className="truncate text-xs text-zinc-500">{preview.name}</p>
                                     </div>
                                 </div>
                                 <p className="mt-3 text-[11px] text-zinc-500">Card na lista de entidades</p>
