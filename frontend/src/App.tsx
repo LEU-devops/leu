@@ -12,11 +12,14 @@ import SchedulePage from './pages/SchedulePage'
 import StandingsPage from './pages/StandingsPage'
 import AtleticasPage from './pages/site/atleticas/AtleticasPage'
 import PaginaConta from './pages/site/conta/PaginaConta'
+import EntidadePage from './pages/site/entidade/EntidadePage'
+import EntidadesPage from './pages/site/entidade/EntidadesPage'
+import GestaoEntidadePage from './pages/site/gestao/GestaoEntidadePage'
+import GestaoPage from './pages/site/gestao/GestaoPage'
 import LeuPage from './pages/site/leu/LeuPage'
 import {
     CarteirinhaPage,
     EventoPage,
-    GestaoPage,
     MinhaAreaPage,
     NaoEncontradaPage,
 } from './pages/site/paginas'
@@ -49,7 +52,10 @@ export default function App() {
                 <Route path="/criar-conta" element={<PaginaConta key="criar" modo="criar" />} />
                 <Route path="/minha-area" element={<RotaProtegida><MinhaAreaPage /></RotaProtegida>} />
                 <Route path="/minha-area/carteirinha" element={<RotaProtegida><CarteirinhaPage /></RotaProtegida>} />
-                <Route path="/gestao/*" element={<RotaProtegida exige="gestor"><GestaoPage /></RotaProtegida>} />
+                <Route path="/gestao" element={<RotaProtegida exige="gestao"><GestaoPage /></RotaProtegida>} />
+                <Route path="/gestao/:id" element={<RotaProtegida exige="gestao"><GestaoEntidadePage /></RotaProtegida>} />
+                <Route path="/entidade" element={<RotaProtegida exige="entidade"><EntidadesPage /></RotaProtegida>} />
+                <Route path="/entidade/:id" element={<RotaProtegida exige="entidade"><EntidadePage /></RotaProtegida>} />
 
                 <Route path="*" element={<NaoEncontradaPage />} />
             </Route>

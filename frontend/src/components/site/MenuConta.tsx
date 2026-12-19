@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/useAuth'
 import { iniciais } from '../../auth/permissoes'
 import { rotasConta } from '../../config/navegacao'
 import { cx } from '../../lib/cx'
+import type { Usuario } from '../../types/site'
 import { Button, IconeSeta, IconeUsuario } from '../ui'
 import { avatar as classeAvatar, avatarCompacto, iconeBotao } from './estilosHeader'
 import { usePopover } from './usePopover'
@@ -19,9 +20,9 @@ const painel = 'absolute top-[calc(100%+12px)] right-0 z-60 m-0 box-border flex 
 const menuItem = 'box-border flex min-h-(--tap-min) w-full cursor-pointer items-center rounded-[10px] border-0 bg-transparent px-3 text-left text-[15px] font-medium text-leu-black hover:bg-leu-gray-100 focus-visible:bg-leu-gray-100'
 
 export default function MenuConta({ compacto = false }: { compacto?: boolean }) {
-    const { usuario, estado, carregando } = useAuth()
+    const { usuario, carregando } = useAuth()
     if (carregando) return <span className={cx('inline-block h-(--tap-min) w-[110px] rounded-full bg-leu-graphite', compacto && 'w-(--tap-min)')} aria-hidden="true" />
-    return usuario ? <MenuUsuario compacto={compacto} apelido={usuario.apelido} gestor={estado === 'gestor'} /> : <PainelVisitante compacto={compacto} />
+    return usuario ? <MenuUsuario compacto={compacto} usuario={usuario} /> : <PainelVisitante compacto={compacto} />
 }
 
 function PainelVisitante({ compacto }: { compacto: boolean }) {
@@ -51,7 +52,7 @@ function PainelVisitante({ compacto }: { compacto: boolean }) {
     )
 }
 
-function MenuUsuario({ compacto, apelido, gestor }: { compacto: boolean; apelido: string; gestor: boolean }) {
+function MenuUsuario({ compacto, usuario: { apelido, gerenciaGestao, gerenciaEntidade } }: { compacto: boolean; usuario: Usuario }) {
     const { aberto, abrir, alternar, fechar, gatilhoRef, painelRef, painelId } = usePopover<HTMLUListElement>()
     const { sair } = useAuth()
 
@@ -106,7 +107,8 @@ function MenuUsuario({ compacto, apelido, gestor }: { compacto: boolean; apelido
                 <ul ref={painelRef} id={painelId} role="menu" aria-label="Sua conta" className={cx(painel, 'gap-0 p-2')} onKeyDown={aoTeclarMenu}>
                     <li role="none"><Link role="menuitem" to={rotasConta.minhaArea} className={menuItem}>Minha área</Link></li>
                     <li role="none"><Link role="menuitem" to={rotasConta.carteirinha} className={menuItem}>Carteirinha Club LEU</Link></li>
-                    {gestor && <li role="none"><Link role="menuitem" to={rotasConta.gestao} className={menuItem}>Painel de gestão</Link></li>}
+                    {gerenciaGestao && <li role="none"><Link role="menuitem" to={rotasConta.gestao} className={menuItem}>Gerenciar gestão</Link></li>}
+                    {gerenciaEntidade && <li role="none"><Link role="menuitem" to={rotasConta.entidade} className={menuItem}>Gerenciar entidade</Link></li>}
                     <li role="none" className="mt-1.5 border-t border-leu-gray-200 pt-1.5">
                         <button role="menuitem" type="button" className={menuItem} onClick={() => { sair(); fechar(true) }}>Sair</button>
                     </li>

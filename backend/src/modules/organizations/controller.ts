@@ -5,6 +5,7 @@ import type { Organization, OrganizationRole } from "../../types/organizations";
 import { MAX_COURSE_LENGTH, normalizeCourse } from "../../utils/courses";
 import { isIsoDate, today } from "../../utils/dates";
 import { siteCode } from "../site/view";
+import { isDirectorOf, managesIdentityOf, managesMembersOf, type HeldPosition, type Position } from "./permissions";
 
 export type { OrganizationRole };
 
@@ -48,43 +49,25 @@ export const ORGANIZATION_ROLES: OrganizationRole[] = [
   "aluno",
 ];
 
-type Position = { role: string; director_area: string | null };
-
-function isDirectorOf(position: Position, area: string): boolean {
-  return (
-    position.role === "diretor" &&
-    (position.director_area ?? "").trim().toLowerCase() === area
-  );
-}
-
-/** Presidents and secretaries (diretores da Secretaria) manage members. */
-function isMemberManager(position: Position): boolean {
-  return position.role === "presidente" || isDirectorOf(position, "secretaria");
-}
-
-/** Presidents and marketing directors manage the visual identity. */
-function isIdentityManager(position: Position): boolean {
-  return position.role === "presidente" || isDirectorOf(position, "marketing");
-}
-
 /** Presidents and sports directors manage teams, DMs and awards. */
 function isSportsManager(position: Position): boolean {
   return position.role === "presidente" || isDirectorOf(position, "esportes");
 }
 
-/** Positions of `email` in organization `organizationId` and in the LEU (which manages all). */
-async function relevantPositions(
-  email: string,
-  organizationId: number,
-): Promise<Position[]> {
+/** Every position `email` holds now. */
+async function currentPositions(email: string): Promise<HeldPosition[]> {
   return db
-    .select({ role: organization_positions.role, director_area: organization_positions.director_area })
+    .select({
+      organization_id: organization_positions.organization_id,
+      kind: organizations.kind,
+      role: organization_positions.role,
+      director_area: organization_positions.director_area,
+    })
     .from(organization_positions)
     .innerJoin(organizations, eq(organizations.id, organization_positions.organization_id))
     .where(and(
       eq(organization_positions.user_email, email),
       isNull(organization_positions.ended_on),
-      or(eq(organizations.id, organizationId), eq(organizations.kind, "leu")),
     ));
 }
 
@@ -99,10 +82,12 @@ export async function getOrganizationPermissions(
   email: string,
   organizationId: number,
 ): Promise<OrganizationPermissions> {
-  const positions = await relevantPositions(email, organizationId);
+  const held = await currentPositions(email);
+  // Positions in the organization itself and in the LEU (which manages all).
+  const positions = held.filter((position) => position.organization_id === organizationId || position.kind === "leu");
   return {
-    canManageMembers: positions.some(isMemberManager),
-    canManageIdentity: positions.some(isIdentityManager),
+    canManageMembers: held.some((position) => managesMembersOf(position, organizationId)),
+    canManageIdentity: held.some((position) => managesIdentityOf(position, organizationId)),
     canManageSports: positions.some(isSportsManager),
   };
 }
@@ -141,7 +126,7 @@ export async function assertCanManageMembers(
 ): Promise<void> {
   await assertOrganizationExists(organizationId);
   if (!(await getOrganizationPermissions(email, organizationId)).canManageMembers)
-    throw new ForbiddenError("Only presidents and secretaries can manage members");
+    throw new ForbiddenError("Only the presidency and the secretaries of the organization or of the LEU can manage members");
 }
 
 export async function assertCanManageIdentity(
@@ -150,7 +135,7 @@ export async function assertCanManageIdentity(
 ): Promise<void> {
   await assertOrganizationExists(organizationId);
   if (!(await getOrganizationPermissions(email, organizationId)).canManageIdentity)
-    throw new ForbiddenError("Only presidents and marketing directors can manage the visual identity");
+    throw new ForbiddenError("Only the presidency and the marketing directors of the organization or of the LEU can edit it");
 }
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
@@ -544,6 +529,21 @@ export async function listOrganizationsHierarchy(): Promise<
     ...organization,
     members: grouped.get(organization.id) ?? [],
   }));
+}
+
+/** The organizations whose members `email` manages, with their members. */
+export async function listManagedOrganizations(email: string): Promise<OrganizationHierarchy[]> {
+  const positions = await currentPositions(email);
+  return (await listOrganizationsHierarchy())
+    .filter((organization) => positions.some((position) => managesMembersOf(position, organization.id)));
+}
+
+/** The organizations `email` can edit (name, visual identity, site texts), the LEU first. */
+export async function listEditableOrganizations(email: string): Promise<OrganizationIdentity[]> {
+  const positions = await currentPositions(email);
+  const rows = await db.select().from(organizations)
+    .orderBy(sql`case when ${organizations.kind} = 'leu' then 0 else 1 end`, asc(organizations.short_name));
+  return rows.filter((organization) => positions.some((position) => managesIdentityOf(position, organization.id)));
 }
 
 /** Public hierarchy of one organization by id. */

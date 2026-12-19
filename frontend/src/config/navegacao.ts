@@ -29,4 +29,5 @@ export const rotasConta = {
     minhaArea: '/minha-area',
     carteirinha: '/minha-area/carteirinha',
     gestao: '/gestao',
+    entidade: '/entidade',
 } as const

@@ -6,6 +6,8 @@ import {
     assertCanManageIdentity,
     createOrganizationPosition,
     deleteOrganizationPosition,
+    listEditableOrganizations,
+    listManagedOrganizations,
     listOrganizationPositions,
     updateOrganizationPosition,
     assertCanManageMembers,
@@ -40,6 +42,16 @@ function visibleTo(req: Request, organization: OrganizationHierarchy): Organizat
 /** Public list of organizations; the members hierarchy is only for logged-in users. */
 router.get("/", optionalAuthMiddleware, async (req: Request, res: Response) => {
     res.json((await listOrganizationsHierarchy()).map((organization) => visibleTo(req, organization)));
+});
+
+/** Organizations whose members the logged-in user manages, with their members. */
+router.get("/managed", authMiddleware, async (req: Request, res: Response) => {
+    res.json(await listManagedOrganizations(req.user!.email));
+});
+
+/** Organizations whose name, visual identity and site texts the logged-in user edits (without members). */
+router.get("/editable", authMiddleware, async (req: Request, res: Response) => {
+    res.json(await listEditableOrganizations(req.user!.email));
 });
 
 router.get("/:id", optionalAuthMiddleware, async (req: Request, res: Response) => {

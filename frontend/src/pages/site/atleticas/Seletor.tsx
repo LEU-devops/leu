@@ -4,10 +4,11 @@ import { Esqueleto, EstadoAsync } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import type { EstadoAsync as Estado } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
+import { temaAtletica } from '../../../lib/tema'
 import type { Atletica } from '../../../types/site'
 
 const grade = 'm-0 grid list-none grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2.5 p-0 leu-md:grid-cols-[repeat(auto-fit,minmax(104px,1fr))] leu-md:gap-3'
-const opcao = 'box-border flex h-full min-h-[124px] flex-col items-center justify-center gap-2.5 rounded-card-sm border-2 border-leu-gray-200 bg-white px-2 py-3.5 transition-colors duration-160 ease-leu hover:border-leu-black'
+const opcao = 'box-border flex h-full min-h-[124px] flex-col items-center justify-center gap-2.5 rounded-card-sm [background:var(--atl-gradiente,var(--black))] px-2 py-3.5 text-(--atl-texto,var(--white)) transition-transform duration-160 ease-leu hover:-translate-y-1'
 
 interface Props {
     estado: Estado<Atletica[]> & { recarregar: () => void }
@@ -25,7 +26,7 @@ function rolarParaFicha(idFicha: string) {
     })
 }
 
-/** One compact card per atlética. Choosing one changes the URL to /atleticas/:sigla. */
+/** One compact card per atlética, in its own colours. Choosing one changes the URL to /atleticas/:sigla. */
 export default function Seletor({ estado, sigla, idFicha }: Props) {
     const esqueleto = (
         <ul className={grade} aria-hidden="true">
@@ -47,13 +48,14 @@ export default function Seletor({ estado, sigla, idFicha }: Props) {
                                     <li key={a.sigla}>
                                         <Link
                                             to={ativa ? '/atleticas' : `/atleticas/${a.sigla.toLowerCase()}`}
-                                            className={cx(opcao, ativa && 'border-leu-red bg-leu-red-soft hover:border-leu-red')}
+                                            className={cx(opcao, ativa && 'outline-3 outline-offset-2 outline-leu-red')}
+                                            style={temaAtletica(a)}
                                             aria-expanded={ativa}
                                             aria-controls={idFicha}
                                             aria-label={`${a.sigla}${ativa ? ': fechar ficha' : ': ver ficha'}`}
                                             onClick={() => !ativa && rolarParaFicha(idFicha)}
                                         >
-                                            <EscudoAtletica atletica={a} tamanho={56} decorativo />
+                                            <EscudoAtletica atletica={a} tamanho={56} decorativo className="border-0" />
                                             <span className="text-sm font-bold tracking-[0.5px]" aria-hidden="true">{a.sigla}</span>
                                         </Link>
                                     </li>

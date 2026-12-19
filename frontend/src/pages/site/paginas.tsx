@@ -29,10 +29,6 @@ export function CarteirinhaPage() {
     return <PaginaPlaceholder titulo={p.carteirinha.titulo} descricao={p.carteirinha.descricao} rotulo="Club LEU" />
 }
 
-export function GestaoPage() {
-    return <PaginaPlaceholder titulo={p.gestao.titulo} descricao={p.gestao.descricao} rotulo="Gestão" />
-}
-
 export function NaoEncontradaPage() {
     return (
         <PaginaPlaceholder titulo={p.naoEncontrada.titulo} descricao={p.naoEncontrada.descricao} rotulo="Erro 404">

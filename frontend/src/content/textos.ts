@@ -30,6 +30,9 @@ export const textos = {
             atleticas: 'atléticas associadas',
             cursos: 'cursos de engenharia',
             modalidades: 'modalidades',
+            /** Fixed by the LEU, not counted from the data. */
+            totalAtleticas: 9,
+            totalCursos: 14,
         },
         historia: {
             rotulo: 'Nossa história',
@@ -95,8 +98,6 @@ export const textos = {
             numeros: {
                 copaEngenharia: 'títulos na Copa Engenharia',
                 copaBixo: 'títulos na Copa Bixo',
-                fundacao: 'ano de fundação',
-                modalidades: 'modalidades com time',
             },
             diretoria: (ano: number | null) => `Diretoria ${ano ?? '[ANO]'}`,
             modalidades: 'Modalidades',
@@ -338,7 +339,8 @@ export const textos = {
         criarConta: { titulo: 'Criar conta', descricao: 'Crie sua conta na LEU.' },
         minhaArea: { titulo: 'Minha área', descricao: 'Sua área na LEU.' },
         carteirinha: { titulo: 'Carteirinha Club LEU', descricao: 'Sua carteirinha Club LEU.' },
-        gestao: { titulo: 'Painel de gestão', descricao: 'Painel de gestão da LEU.' },
+        gestao: { titulo: 'Gerenciar gestão', descricao: 'Cargos e histórico de gestões da LEU e das atléticas.' },
+        entidade: { titulo: 'Gerenciar entidade', descricao: 'Nome, identidade visual e textos da LEU e das atléticas.' },
         naoEncontrada: { titulo: 'Página não encontrada', descricao: 'Esta página não existe.' },
     },
 } as const

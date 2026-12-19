@@ -1,5 +1,5 @@
 import { textos } from '../content/textos'
-import type { Atletica, Time } from '../types/site'
+import type { Time } from '../types/site'
 
 /** Full years since the league was founded (28/01/2005), as of `hoje`. */
 export function anosDeHistoria(hoje = new Date()): number {
@@ -10,16 +10,9 @@ export function anosDeHistoria(hoje = new Date()): number {
     return anos
 }
 
-/** Numbers shown on the site. Always derived from the data, never typed in. */
-export function calcularNumeros(atleticas: Atletica[], times: Time[], hoje = new Date()) {
-    const cursos = new Set(atleticas.flatMap((a) => a.cursos.map((c) => c.trim().toLowerCase())))
-    const modalidades = new Set(times.map((t) => t.modalidade.trim().toLowerCase()))
-    return {
-        anosDeHistoria: anosDeHistoria(hoje),
-        atleticas: atleticas.length,
-        cursos: cursos.size,
-        modalidades: modalidades.size,
-    }
+/** Distinct modalities among the teams (futsal masculino and feminino count as one). */
+export function contarModalidades(times: Time[]): number {
+    return new Set(times.map((t) => t.modalidade.trim().toLowerCase())).size
 }
 
 export function formatarNumero(valor: number): string {

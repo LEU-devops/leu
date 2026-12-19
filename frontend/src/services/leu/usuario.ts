@@ -11,6 +11,8 @@ function paraUsuario(perfil: UserProfile): Usuario {
         curso: perfil.course ?? undefined,
         perfis: ['socio', ...(atleticaSigla ? (['diretor_atletica'] as const) : []), ...(perfil.leu_board ? (['diretoria_leu'] as const) : [])],
         atleticaSigla,
+        gerenciaGestao: perfil.manages_members,
+        gerenciaEntidade: perfil.manages_identity,
     }
 }
 

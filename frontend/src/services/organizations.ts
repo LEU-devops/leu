@@ -1,5 +1,5 @@
 import type { Period, PositionPeriod } from '../types/sports'
-import type { IdentityChange, IdentityImage, MembersChange, OrganizationHierarchy, OrganizationRole, OrganizationPermissions, UserSearchResult } from '../types/organizations'
+import type { IdentityChange, IdentityImage, MembersChange, OrganizationHierarchy, OrganizationIdentity, OrganizationRole, OrganizationPermissions, UserSearchResult } from '../types/organizations'
 import { request } from './api'
 import { getToken } from './auth'
 
@@ -10,6 +10,16 @@ export async function getOrganizationPermissions(id: number): Promise<Organizati
     if (!getToken())
         return NO_PERMISSIONS
     return request(`/organizations/${id}/permissions`)
+}
+
+/** Organizations whose members the logged-in user manages, with their members. */
+export function getManagedOrganizations(): Promise<OrganizationHierarchy[]> {
+    return request('/organizations/managed')
+}
+
+/** Organizations whose name, visual identity and site texts the logged-in user edits. */
+export function getEditableOrganizations(): Promise<OrganizationIdentity[]> {
+    return request('/organizations/editable')
 }
 
 /** Any user by name, nickname or e-mail (logged-in only). */

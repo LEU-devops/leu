@@ -201,12 +201,12 @@ export default function OrganizationDetailPage() {
                         actions={(
                             <>
                                 {permissions.canManageIdentity ? (
-                                    <Link to={`/entidades/${organization.id}/identidade`} className={MANAGE_BUTTON}>
+                                    <Link to={`/entidade/${organization.id}`} className={MANAGE_BUTTON}>
                                         Identidade visual
                                     </Link>
                                 ) : null}
                                 {permissions.canManageMembers ? (
-                                    <Link to={`/entidades/${organization.id}/membros`} className={MANAGE_BUTTON}>
+                                    <Link to={`/gestao/${organization.id}`} className={MANAGE_BUTTON}>
                                         Gerenciar membros
                                     </Link>
                                 ) : null}

@@ -299,4 +299,8 @@ export interface Usuario {
     /** Set for 'diretor_atletica': the atlética this person manages. */
     atleticaSigla?: string
     socioClubLeu?: boolean
+    /** Edits the gestão of some entity: its presidency and secretaries, or the LEU's. */
+    gerenciaGestao?: boolean
+    /** Edits some entity itself (name, visual identity, site texts): its presidency and Marketing, or the LEU's. */
+    gerenciaEntidade?: boolean
 }

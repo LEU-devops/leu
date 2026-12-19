@@ -16,6 +16,10 @@ export interface UserProfile extends AuthUser {
   leu_board: boolean;
   /** AAAs whose board the user is in now, by site code ("FEEC"). */
   board_of: string[];
+  /** Manages the members of some organization (presidency or Secretaria). */
+  manages_members: boolean;
+  /** Edits some organization itself (presidency or Marketing). */
+  manages_identity: boolean;
 }
 
 /** Fired on `window` when someone logs in (the token changed), so the site reloads the user. */

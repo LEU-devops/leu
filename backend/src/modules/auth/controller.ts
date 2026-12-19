@@ -4,6 +4,7 @@ import { db, first, isUniqueViolation } from "../../services/db";
 import { User, UserPayload } from "../../types/users";
 import { MAX_COURSE_LENGTH, normalizeCourse } from "../../utils/courses";
 import { hashPassword, verifyPassword } from "../../utils/passwords";
+import { managesIdentityOf, managesMembersOf } from "../organizations/permissions";
 import { siteCode } from "../site/view";
 
 export interface RegisterUserInput extends UpdateProfileInput {
@@ -159,12 +160,23 @@ export interface Profile extends UserPayload {
   leu_board: boolean;
   /** AAAs whose board the user is in now, by site code ("FEEC"). */
   board_of: string[];
+  /** Whether the user manages the members of some organization (presidency or Secretaria). */
+  manages_members: boolean;
+  /** Whether the user edits some organization itself (presidency or Marketing). */
+  manages_identity: boolean;
 }
 
 /** Boards the user is in now. Only guides the interface: each write checks its own permission. */
-async function getBoards(email: string): Promise<Pick<Profile, "leu_board" | "board_of">> {
+async function getBoards(email: string): Promise<Pick<Profile, "leu_board" | "board_of" | "manages_members" | "manages_identity">> {
   const rows = await db
-    .select({ kind: organizations.kind, short_name: organizations.short_name, site_code: organizations.site_code })
+    .select({
+      kind: organizations.kind,
+      short_name: organizations.short_name,
+      site_code: organizations.site_code,
+      organization_id: organization_positions.organization_id,
+      role: organization_positions.role,
+      director_area: organization_positions.director_area,
+    })
     .from(organization_positions)
     .innerJoin(organizations, eq(organizations.id, organization_positions.organization_id))
     .where(and(
@@ -176,6 +188,8 @@ async function getBoards(email: string): Promise<Pick<Profile, "leu_board" | "bo
   return {
     leu_board: rows.some((row) => row.kind === "leu"),
     board_of: rows.filter((row) => row.kind === "atletica").map(siteCode),
+    manages_members: rows.some((row) => managesMembersOf(row, row.organization_id)),
+    manages_identity: rows.some((row) => managesIdentityOf(row, row.organization_id)),
   };
 }
 

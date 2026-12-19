@@ -42,13 +42,13 @@ function isDirectorOf(member: OrganizationMember, area: string): boolean {
     return member.role === 'diretor' && (member.director_area ?? '').trim().toLowerCase() === area
 }
 
-/** Mirrors the backend rules: presidents and secretaries manage members; presidents and marketing manage the identity. */
+/** Mirrors the backend rules: the presidency manages members and the identity; so do secretaries (members) and marketing (identity). */
 function canManageMembers(member: OrganizationMember): boolean {
-    return member.role === 'presidente' || isDirectorOf(member, 'secretaria')
+    return member.role === 'presidente' || member.role === 'vice' || isDirectorOf(member, 'secretaria')
 }
 
 function canManageIdentity(member: OrganizationMember): boolean {
-    return member.role === 'presidente' || isDirectorOf(member, 'marketing')
+    return member.role === 'presidente' || member.role === 'vice' || isDirectorOf(member, 'marketing')
 }
 
 /** Presidents and sports directors manage teams, DMs and awards. */
@@ -232,7 +232,7 @@ export default function AppLayout() {
                                     organization.members ? (
                                         <Link
                                             key={`${organization.id}-members`}
-                                            to={`/entidades/${organization.id}/membros`}
+                                            to={`/gestao/${organization.id}`}
                                             className="block rounded-xl px-3 py-2 text-sm text-zinc-200 transition hover:bg-white/10"
                                         >
                                             {organization.short_name}: Gerenciar Membros
@@ -241,7 +241,7 @@ export default function AppLayout() {
                                     organization.identity ? (
                                         <Link
                                             key={`${organization.id}-identity`}
-                                            to={`/entidades/${organization.id}/identidade`}
+                                            to={`/entidade/${organization.id}`}
                                             className="block rounded-xl px-3 py-2 text-sm text-zinc-200 transition hover:bg-white/10"
                                         >
                                             {organization.short_name}: Gerenciar IV
