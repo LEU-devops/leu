@@ -211,7 +211,7 @@ export default function OrganizationMembersPage() {
                     setLoadError('Entidade não encontrada.')
                     return
                 }
-                const leu = all.find((row) => row.short_name === 'LEU')
+                const leu = all.find((row) => row.kind === 'leu')
                 setOrganization(current)
                 setPositions(history)
                 setCanManage(allowed)
@@ -292,7 +292,7 @@ export default function OrganizationMembersPage() {
 
     const areaSuggestions = useMemo(() => {
         const areas = new Set<string>(['Secretaria'])
-        if (organization?.short_name === 'LEU')
+        if (organization?.kind === 'leu')
             LEU_AREAS.forEach((area) => areas.add(area))
         members.forEach((member) => member.director_area && areas.add(member.director_area))
         return [...areas].sort((a, b) => a.localeCompare(b, 'pt-BR'))

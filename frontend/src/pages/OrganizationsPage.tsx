@@ -8,8 +8,8 @@ import type { OrganizationHierarchy } from '../types/organizations'
 
 function sortOrganizations(input: OrganizationHierarchy[]): OrganizationHierarchy[] {
     return [...input].sort((a, b) => {
-        if (a.short_name === 'LEU' && b.short_name !== 'LEU') return -1
-        if (b.short_name === 'LEU' && a.short_name !== 'LEU') return 1
+        if (a.kind === 'leu' && b.kind !== 'leu') return -1
+        if (b.kind === 'leu' && a.kind !== 'leu') return 1
         return a.short_name.localeCompare(b.short_name, 'pt-BR')
     })
 }

@@ -1,3 +1,6 @@
+/** The LEU itself, an AAA of the LEU, or an atlética or league from outside. */
+export type OrganizationKind = "leu" | "atletica" | "externa";
+
 export type OrganizationRole =
   | "aluno"
   | "membro"
@@ -16,6 +19,7 @@ export interface OrganizationMember {
 
 export interface OrganizationIdentity {
   id: number;
+  kind: OrganizationKind;
   /** Sigla, the label used across the app ("AAAFEA"). */
   short_name: string;
   /** Full name ("Associação Atlética Acadêmica..."). */
@@ -49,7 +53,7 @@ export interface OrganizationPermissions {
 }
 
 /** Editable text fields of the identity (images are uploaded separately). */
-export type IdentityChange = Partial<Omit<OrganizationIdentity, "id" | "logo_url" | "banner_url">>;
+export type IdentityChange = Partial<Omit<OrganizationIdentity, "id" | "kind" | "logo_url" | "banner_url">>;
 
 export type IdentityImage = "logo" | "banner";
 

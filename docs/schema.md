@@ -109,6 +109,7 @@ erDiagram
     }
     organizations {
         serial id PK
+        varchar kind
         varchar short_name UK
         varchar name UK
         text gradient

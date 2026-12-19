@@ -271,6 +271,45 @@ export const textos = {
     ],
 
     /** SEO title and description per page. */
+    conta: {
+        rotulo: 'Sua conta',
+        entrar: {
+            subtitulo: 'Acesse sua conta da LEU.',
+            botao: 'Entrar',
+            enviando: 'Entrando…',
+            outraPergunta: 'Ainda não tem conta?',
+            outraAcao: 'Criar conta',
+        },
+        criar: {
+            subtitulo: 'Leva menos de um minuto. O resto do perfil você completa depois.',
+            botao: 'Criar conta',
+            enviando: 'Criando conta…',
+            outraPergunta: 'Já tem conta?',
+            outraAcao: 'Entrar',
+        },
+        campos: {
+            apelido: 'Apelido',
+            apelidoDica: 'É o nome que aparece no site.',
+            email: 'E-mail',
+            senha: 'Senha',
+            senhaDica: 'Use pelo menos 8 caracteres.',
+            mostrar: 'Mostrar',
+            ocultar: 'Ocultar',
+            mostrarSenha: 'Mostrar senha',
+            ocultarSenha: 'Ocultar senha',
+        },
+        erros: {
+            apelidoVazio: 'Informe seu apelido.',
+            apelidoLongo: 'Use no máximo 60 caracteres.',
+            email: 'Informe um e-mail válido, como nome@exemplo.com.',
+            senhaVazia: 'Informe sua senha.',
+            senhaCurta: 'A senha precisa ter pelo menos 8 caracteres.',
+            senhaLonga: 'Essa senha é longa demais.',
+            credenciais: 'E-mail ou senha incorretos.',
+            emailEmUso: 'Já existe uma conta com este e-mail.',
+            indisponivel: 'Não foi possível concluir agora. Tente de novo em instantes.',
+        },
+    },
     paginas: {
         leu: {
             titulo: 'LEU - Liga das Engenharias da Unicamp',

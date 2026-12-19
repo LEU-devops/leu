@@ -133,7 +133,7 @@ function NewAwardForm({ organization, teams, onCreated }: { organization: Organi
         <div className="space-y-4">
             <p className="text-xs text-zinc-500">
                 Medalha para uma ou mais pessoas, fora de um campeonato (ex.: Atleta Revelação nos Melhores do Ano). Resultados de equipe e premiações dentro de um campeonato
-                (MVP, destaque) ficam na participação, na página do time{organization.short_name !== 'LEU' ? ' ou em Copas' : ''}.
+                (MVP, destaque) ficam na participação, na página do time{organization.kind !== 'leu' ? ' ou em Copas' : ''}.
             </p>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -293,7 +293,7 @@ export default function OrganizationSportsPage() {
                         <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Gerenciar esportes</h1>
                         <p className="text-sm text-zinc-400">
                             Times, DMs e premiações avulsas (ex.: Melhores do Ano). O elenco e os campeonatos de cada time ficam na página do time e podem ser editados também pelos DMs.
-                            {organization.short_name !== 'LEU' ? <> Atletas e premiações nas Copas da LEU ficam em <Link to={`/entidades/${organization.id}/copas`} className="underline hover:text-zinc-200">Copas</Link>.</> : null}
+                            {organization.kind !== 'leu' ? <> Atletas e premiações nas Copas da LEU ficam em <Link to={`/entidades/${organization.id}/copas`} className="underline hover:text-zinc-200">Copas</Link>.</> : null}
                         </p>
                     </header>
 

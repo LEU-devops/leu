@@ -149,7 +149,7 @@ export default function AppLayout() {
 
     const redirectTarget = useMemo(() => {
         const current = `${location.pathname}${location.search}${location.hash}`
-        return `/login?redirect=${encodeURIComponent(current)}`
+        return `/entrar?redirect=${encodeURIComponent(current)}`
     }, [location.pathname, location.search, location.hash])
 
     function onProfileClick() {

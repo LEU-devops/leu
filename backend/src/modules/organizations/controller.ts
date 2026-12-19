@@ -48,9 +48,6 @@ export const ORGANIZATION_ROLES: OrganizationRole[] = [
   "aluno",
 ];
 
-/** `short_name` of the LEU, whose board manages every organization. */
-export const LEU = "LEU";
-
 type Position = { role: string; director_area: string | null };
 
 function isDirectorOf(position: Position, area: string): boolean {
@@ -87,7 +84,7 @@ async function relevantPositions(
     .where(and(
       eq(organization_positions.user_email, email),
       isNull(organization_positions.ended_on),
-      or(eq(organizations.id, organizationId), eq(organizations.short_name, LEU)),
+      or(eq(organizations.id, organizationId), eq(organizations.kind, "leu")),
     ));
 }
 
@@ -119,7 +116,7 @@ export async function canManageCopas(email: string): Promise<boolean> {
     .where(and(
       eq(organization_positions.user_email, email),
       isNull(organization_positions.ended_on),
-      eq(organizations.short_name, LEU),
+      eq(organizations.kind, "leu"),
     ));
   return positions.some(isSportsManager);
 }
@@ -239,7 +236,7 @@ export async function updateOrganizationIdentity(
   if (input.short_name !== undefined) {
     const shortName = optionalText(input.short_name, "short_name", 20)?.toUpperCase();
     if (!shortName) throw new ValidationError("short_name is required");
-    if (shortName !== current.short_name && current.short_name === LEU)
+    if (shortName !== current.short_name && current.kind === "leu")
       throw new ValidationError("The LEU short_name cannot be changed");
     changes.short_name = shortName;
   }
@@ -273,7 +270,7 @@ export async function updateOrganizationIdentity(
   if (input.courses !== undefined) changes.courses = parseCourses(input.courses);
   if (input.founded_year !== undefined) changes.founded_year = parseFoundedYear(input.founded_year);
   if (input.site_code !== undefined) {
-    if (current.short_name === LEU) throw new ValidationError("The LEU has no site_code");
+    if (current.kind === "leu") throw new ValidationError("The LEU has no site_code");
     const code = optionalText(input.site_code, "site_code", 12)?.toUpperCase() ?? null;
     if (code !== null && !SITE_CODE.test(code))
       throw new ValidationError("site_code must have 2 to 12 letters or digits");
@@ -292,9 +289,11 @@ export async function updateOrganizationIdentity(
   }
 
   // The code may come from site_code or from short_name, so compare the resulting ones.
-  if (changes.site_code !== undefined || changes.short_name !== undefined) {
+  // External organizations are not in the site, so their codes do not matter.
+  if (current.kind !== "externa" && (changes.site_code !== undefined || changes.short_name !== undefined)) {
     const code = siteCode({ ...current, ...changes });
-    const others = await db.select().from(organizations).where(ne(organizations.id, organizationId));
+    const others = await db.select().from(organizations)
+      .where(and(ne(organizations.id, organizationId), ne(organizations.kind, "externa")));
     if (others.some((other) => siteCode(other) === code))
       throw new ConflictError("Another organization already uses this site_code");
   }
@@ -498,7 +497,7 @@ export async function listOrganizationsHierarchy(): Promise<
   OrganizationHierarchy[]
 > {
   const rows = await db.select().from(organizations)
-    .orderBy(sql`case when ${organizations.short_name} = ${LEU} then 0 else 1 end`, asc(organizations.short_name));
+    .orderBy(sql`case when ${organizations.kind} = 'leu' then 0 else 1 end`, asc(organizations.short_name));
 
   const members = await db
     .select({
@@ -558,13 +557,14 @@ export async function getOrganizationHierarchy(
 }
 
 /** Just enough of an organization to show its name, logo and colors next to a team. */
-export type OrganizationSummary = Pick<Organization, "id" | "short_name" | "name" | "logo_url" | "gradient" | "accent_color">;
+export type OrganizationSummary = Pick<Organization, "id" | "kind" | "short_name" | "name" | "logo_url" | "gradient" | "accent_color">;
 
 export async function organizationSummaries(ids: number[]): Promise<Map<number, OrganizationSummary>> {
   if (ids.length === 0) return new Map();
   const rows = await db
     .select({
       id: organizations.id,
+      kind: organizations.kind,
       short_name: organizations.short_name,
       name: organizations.name,
       logo_url: organizations.logo_url,

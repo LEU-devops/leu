@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router-dom'
 
-/** Dark shell of the competition app (chaveamentos, tabela, pontuação, admin, /login, /register). */
+/** Dark shell of the competition app (chaveamentos, tabela, pontuação, admin). */
 export default function LegacyLayout() {
     return (
         <div className="legacy-app">

@@ -44,7 +44,7 @@ type ProfileStint = PublicProfile['team_stints'][number]
 
 const isManagement = (position: ProfilePosition) => position.role !== 'aluno'
 const isInternalBoard = (position: ProfilePosition) =>
-    position.organization.short_name !== 'LEU' && (position.role === 'presidente' || position.role === 'vice')
+    position.organization.kind === 'atletica' && (position.role === 'presidente' || position.role === 'vice')
 
 function groupBy<T>(items: T[], key: (item: T) => string | number): Map<string | number, T[]> {
     const groups = new Map<string | number, T[]>()

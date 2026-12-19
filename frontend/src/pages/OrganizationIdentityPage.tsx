@@ -319,7 +319,7 @@ export default function OrganizationIdentityPage() {
         }
     }
 
-    const isLeu = organization?.short_name === 'LEU'
+    const isLeu = organization?.kind === 'leu'
 
     return (
         <main className="flex-1 space-y-6 p-4 md:p-8">

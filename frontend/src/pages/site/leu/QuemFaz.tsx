@@ -27,7 +27,7 @@ export default function QuemFaz() {
     return (
         <section id="quem-faz" className="py-(--section-y)" aria-labelledby="quem-faz-titulo">
             <div className="container-site">
-                <SectionTitle id="quem-faz-titulo" rotulo={`Gestão ${ano ?? '[ANO]'}`}>{textos.home.quemFaz.titulo}</SectionTitle>
+                <SectionTitle id="quem-faz-titulo" rotulo={`Gestão ${ano ?? new Date().getFullYear()}`}>{textos.home.quemFaz.titulo}</SectionTitle>
                 <EstadoAsync estado={diretorias} esqueleto={<EsqueletoCards quantidade={7} colunas={[2, 4, 7]} proporcao={1} />}>
                     {() => (
                         <>

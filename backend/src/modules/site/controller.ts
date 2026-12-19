@@ -2,7 +2,7 @@ import { asc, eq, isNull, ne } from "drizzle-orm";
 import { organization_positions, organizations, sports_teams, users } from "../../db/schema";
 import { db } from "../../services/db";
 import type { Organization } from "../../types/organizations";
-import { LEU, NotFoundError } from "../organizations/controller";
+import { NotFoundError } from "../organizations/controller";
 import { internalBoards, organizationBoards, palette, siteCode, slug, type BoardPosition, type Diretoria, type Imagem, type Paleta } from "./view";
 
 /** Public data of the institutional site, in the shapes of frontend/src/types/site.ts. */
@@ -44,10 +44,10 @@ function toAtletica(organization: Organization, teamNames: string[]): Atletica {
     };
 }
 
-/** Every AAA (all organizations but the LEU). */
+/** Every AAA of the LEU. */
 export async function listAtleticas(): Promise<Atletica[]> {
     const [rows, teams] = await Promise.all([
-        db.select().from(organizations).where(ne(organizations.short_name, LEU)).orderBy(asc(organizations.short_name)),
+        db.select().from(organizations).where(eq(organizations.kind, "atletica")).orderBy(asc(organizations.short_name)),
         db.select().from(sports_teams).orderBy(asc(sports_teams.name)),
     ]);
     return rows.map((organization) =>
@@ -63,7 +63,7 @@ export async function getAtletica(code: string): Promise<Atletica> {
 /** Current boards of "LEU" (with the Diretoria Interna) or of an AAA, by its site code. */
 export async function listDiretorias(entity: string): Promise<Diretoria[]> {
     const code = entity.toUpperCase();
-    const all = await db.select().from(organizations).orderBy(asc(organizations.short_name));
+    const all = await db.select().from(organizations).where(ne(organizations.kind, "externa")).orderBy(asc(organizations.short_name));
     const organization = all.find((item) => siteCode(item) === code);
     if (!organization) throw new NotFoundError(`Organization ${entity} not found`);
 
@@ -84,10 +84,10 @@ export async function listDiretorias(entity: string): Promise<Diretoria[]> {
     const positionsOf = (id: number): BoardPosition[] => rows.filter((row) => row.organization_id === id);
 
     const boards = organizationBoards(code, positionsOf(organization.id));
-    if (organization.short_name !== LEU) return boards;
+    if (organization.kind !== "leu") return boards;
     return [
         ...boards,
-        ...internalBoards(all.filter((item) => item.id !== organization.id)
+        ...internalBoards(all.filter((item) => item.kind === "atletica")
             .map((item) => ({ short_name: item.short_name, positions: positionsOf(item.id) }))),
     ];
 }

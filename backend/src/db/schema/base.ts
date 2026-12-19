@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, pgTable, serial, text, unique, uniqueIndex, varchar } from "drizzle-orm/pg-core";
-import type { OrganizationRole } from "../../types/organizations";
+import type { OrganizationKind, OrganizationRole } from "../../types/organizations";
 import type { StintRole } from "../../types/sports";
 
 /** People, organizations and their sports teams. */
@@ -17,9 +17,10 @@ export const users = pgTable("users", {
     course: text(),
 });
 
-/** The LEU and the AAAs. */
+/** The LEU, its AAAs and external atléticas and leagues. Sponsors and other partners do not go here. */
 export const organizations = pgTable("organizations", {
     id: serial().primaryKey(),
+    kind: varchar({ length: 255 }).$type<OrganizationKind>().notNull(),
     short_name: varchar({ length: 255 }).notNull().unique(),
     name: varchar({ length: 255 }).notNull().unique(),
     
@@ -42,7 +43,10 @@ export const organizations = pgTable("organizations", {
     /** Courses the AAA represents, without "Engenharia". */
     courses: text().array().notNull().default(sql`'{}'::text[]`),
     founded_year: integer(),
-});
+}, (table) => [
+    // There is only one LEU.
+    uniqueIndex("organizations_one_leu").on(table.kind).where(sql`${table.kind} = 'leu'`),
+]);
 
 /**
  * Who held each position in an organization, as periods: `ended_on = null` means current.

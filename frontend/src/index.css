@@ -3,7 +3,7 @@
 @import "./styles/base.css";
 
 /*
- * Legacy competition app (chaveamentos, tabela, pontuação, admin, login antigo).
+ * Legacy competition app (chaveamentos, tabela, pontuação, admin).
  * Its dark look used to live on :root/body; it is now scoped to .legacy-app so the
  * institutional site can use the LEU design system.
  */

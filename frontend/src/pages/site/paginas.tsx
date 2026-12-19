@@ -1,9 +1,8 @@
 /**
- * Placeholder routes: event pages, account area and 404.
+ * Placeholder routes: event pages, logged-in area and 404.
  * The 5 institutional pages live in their own folders (leu/, atleticas/, times/, parceiros/, social/).
  */
 import { Button } from '../../components/ui'
-import { rotasConta } from '../../config/navegacao'
 import { textos } from '../../content/textos'
 import { useAuth } from '../../auth/useAuth'
 import type { SlugEvento } from '../../types/site'
@@ -15,24 +14,6 @@ const nomesEvento: Record<SlugEvento, string> = { jubileu: 'JubiLEU', copas: 'Co
 
 export function EventoPage({ slug }: { slug: SlugEvento }) {
     return <PaginaPlaceholder titulo={nomesEvento[slug]} descricao={p[slug].descricao} rotulo="Eventos" />
-}
-
-export function EntrarPage() {
-    return (
-        <PaginaPlaceholder titulo={p.entrar.titulo} descricao={p.entrar.descricao} rotulo="Sua conta">
-            <p>Em breve você poderá entrar na sua conta por aqui.</p>
-            <Button to={rotasConta.criarConta} variante="contorno">Criar conta</Button>
-        </PaginaPlaceholder>
-    )
-}
-
-export function CriarContaPage() {
-    return (
-        <PaginaPlaceholder titulo={p.criarConta.titulo} descricao={p.criarConta.descricao} rotulo="Sua conta">
-            <p>Em breve você poderá criar sua conta por aqui.</p>
-            <Button to={rotasConta.entrar} variante="contorno">Já tenho conta</Button>
-        </PaginaPlaceholder>
-    )
 }
 
 export function MinhaAreaPage() {

@@ -1,5 +1,6 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import RotaProtegida from './auth/RotaProtegida'
+import { rotasConta } from './config/navegacao'
 import AppLayout from './layouts/AppLayout'
 import LegacyLayout from './layouts/LegacyLayout'
 import SiteLayout from './layouts/SiteLayout'
@@ -7,16 +8,13 @@ import AdminPage from './pages/AdminPage'
 import BracketsPage from './pages/BracketsPage'
 import EventsPage from './pages/EventsPage'
 import HomePage from './pages/HomePage'
-import LoginPage from './pages/LoginPage'
-import RegisterPage from './pages/RegisterPage'
 import SchedulePage from './pages/SchedulePage'
 import StandingsPage from './pages/StandingsPage'
 import AtleticasPage from './pages/site/atleticas/AtleticasPage'
+import PaginaConta from './pages/site/conta/PaginaConta'
 import LeuPage from './pages/site/leu/LeuPage'
 import {
     CarteirinhaPage,
-    CriarContaPage,
-    EntrarPage,
     EventoPage,
     GestaoPage,
     MinhaAreaPage,
@@ -25,6 +23,12 @@ import {
 import ParceirosPage from './pages/site/parceiros/ParceirosPage'
 import SocialPage from './pages/site/social/SocialPage'
 import TimesPage from './pages/site/times/TimesPage'
+
+/** Old addresses of the account pages; keeps `?redirect=`. */
+function RedirecionaConta({ para }: { para: string }) {
+    const { search } = useLocation()
+    return <Navigate to={{ pathname: para, search }} replace />
+}
 
 export default function App() {
     return (
@@ -41,8 +45,8 @@ export default function App() {
                 <Route path="/copas" element={<EventoPage key="copas" slug="copas" />} />
                 <Route path="/tusca" element={<EventoPage key="tusca" slug="tusca" />} />
 
-                <Route path="/entrar" element={<EntrarPage />} />
-                <Route path="/criar-conta" element={<CriarContaPage />} />
+                <Route path="/entrar" element={<PaginaConta key="entrar" modo="entrar" />} />
+                <Route path="/criar-conta" element={<PaginaConta key="criar" modo="criar" />} />
                 <Route path="/minha-area" element={<RotaProtegida><MinhaAreaPage /></RotaProtegida>} />
                 <Route path="/minha-area/carteirinha" element={<RotaProtegida><CarteirinhaPage /></RotaProtegida>} />
                 <Route path="/gestao/*" element={<RotaProtegida exige="gestor"><GestaoPage /></RotaProtegida>} />
@@ -50,10 +54,11 @@ export default function App() {
                 <Route path="*" element={<NaoEncontradaPage />} />
             </Route>
 
+            <Route path="/login" element={<RedirecionaConta para={rotasConta.entrar} />} />
+            <Route path="/register" element={<RedirecionaConta para={rotasConta.criarConta} />} />
+
             {/* Competition app (unchanged pages, dark shell) */}
             <Route element={<LegacyLayout />}>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
                 <Route element={<AppLayout />}>
                     <Route path="/home" element={<HomePage />} />
                     <Route path="/chaveamentos/:code?" element={<BracketsPage />} />

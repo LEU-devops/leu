@@ -1,5 +1,6 @@
 import { organization_positions, organizations } from "../../src/db/schema";
 import { db } from "../../src/services/db";
+import type { OrganizationKind } from "../../src/types/organizations";
 import { email, ORG, type PersonKey, syncSequences } from "../seed-utils";
 
 /**
@@ -10,6 +11,7 @@ import { email, ORG, type PersonKey, syncSequences } from "../seed-utils";
 
 interface Identity {
     id: number;
+    kind: OrganizationKind;
     short_name: string;
     name: string;
     gradient: string;
@@ -27,6 +29,7 @@ function identity(id: number, shortName: string, name: string, gradient: string,
     const handle = shortName.toLowerCase();
     return {
         id,
+        kind: "atletica",
         short_name: shortName,
         name,
         gradient,
@@ -45,7 +48,7 @@ function identity(id: number, shortName: string, name: string, gradient: string,
 const ORGANIZATIONS: Identity[] = [
     identity(ORG.LEU, "LEU", "Liga das Engenharias da UNICAMP", "linear-gradient(135deg, #7f1d1d 0%, #111827 100%)", "#ef4444",
         "A LEU reúne as atléticas das engenharias da UNICAMP e organiza a Copa Eng, a Copa Bixo e o InterGestões.\n\nTambém representa as engenharias nos campeonatos universitários.",
-        { website: "https://leu.example.com", store_url: "https://loja.leu.example.com" }),
+        { kind: "leu", website: "https://leu.example.com", store_url: "https://loja.leu.example.com" }),
     identity(ORG.KI, "AAAKI", "Associação Atlética Acadêmica Kamal Ismail", "linear-gradient(135deg, #14532d 0%, #052e16 100%)", "#22c55e",
         "Atlética das Engenharias de Produção e de Manufatura.", { site_code: "AKI", courses: ["Produção", "Manufatura"] }),
     identity(ORG.ECA, "AAAECA", "Associação Atlética Acadêmica da Engenharia de Controle e Automação", "linear-gradient(135deg, #1e3a8a 0%, #172554 100%)", "#3b82f6", null, { courses: ["Controle e Automação"] }),

@@ -167,7 +167,7 @@ export default function BracketBuilder({ modality, teams, onCreated }: Props) {
 
             {!isLoggedIn ? (
                 <p className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">
-                    <Link to="/login" className="font-medium text-red-300 hover:text-red-200">Faça login</Link> para criar o chaveamento.
+                    <Link to="/entrar" className="font-medium text-red-300 hover:text-red-200">Faça login</Link> para criar o chaveamento.
                 </p>
             ) : null}
             {teams.length === 0 ? (

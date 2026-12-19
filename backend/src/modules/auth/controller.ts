@@ -4,7 +4,6 @@ import { db, first, isUniqueViolation } from "../../services/db";
 import { User, UserPayload } from "../../types/users";
 import { MAX_COURSE_LENGTH, normalizeCourse } from "../../utils/courses";
 import { hashPassword, verifyPassword } from "../../utils/passwords";
-import { LEU } from "../organizations/controller";
 import { siteCode } from "../site/view";
 
 export interface RegisterUserInput extends UpdateProfileInput {
@@ -165,7 +164,7 @@ export interface Profile extends UserPayload {
 /** Boards the user is in now. Only guides the interface: each write checks its own permission. */
 async function getBoards(email: string): Promise<Pick<Profile, "leu_board" | "board_of">> {
   const rows = await db
-    .select({ short_name: organizations.short_name, site_code: organizations.site_code })
+    .select({ kind: organizations.kind, short_name: organizations.short_name, site_code: organizations.site_code })
     .from(organization_positions)
     .innerJoin(organizations, eq(organizations.id, organization_positions.organization_id))
     .where(and(
@@ -175,8 +174,8 @@ async function getBoards(email: string): Promise<Pick<Profile, "leu_board" | "bo
     ))
     .orderBy(organizations.short_name);
   return {
-    leu_board: rows.some((row) => row.short_name === LEU),
-    board_of: rows.filter((row) => row.short_name !== LEU).map(siteCode),
+    leu_board: rows.some((row) => row.kind === "leu"),
+    board_of: rows.filter((row) => row.kind === "atletica").map(siteCode),
   };
 }
 

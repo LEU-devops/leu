@@ -22,7 +22,7 @@ export function request(url: string, options: RequestInit = {}): Promise<any> {
       if (!response.ok) {
         if (response.status === 401) {
           clearToken();
-          window.location.href = "/login";
+          window.location.href = "/entrar";
         }
         const errorText = await response.text();
         throw new Error(

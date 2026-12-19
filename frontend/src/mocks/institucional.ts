@@ -7,12 +7,12 @@ export const eventosMock: Evento[] = [
 ]
 
 export const timelineMock: MarcoTimeline[] = [
-    { id: 'm1', ano: 2005, titulo: 'Fundação da LEU', descricao: '[Descrição curta.]', destaque: true },
-    { id: 'm2', ano: 2008, titulo: 'Primeira Copa Eng', descricao: '[Descrição curta.]', destaque: true },
-    { id: 'm3', ano: 2010, titulo: 'Primeira Copa Bixo', descricao: '[Descrição curta.]', destaque: false },
-    { id: 'm4', ano: 2014, titulo: '[Marco]', descricao: '[Descrição curta.]', destaque: true },
-    { id: 'm5', ano: 2019, titulo: 'Criação do JubiLEU', descricao: '[Descrição curta.]', destaque: true },
-    { id: 'm6', ano: 2027, titulo: 'App LEU', descricao: '[Descrição curta.]', destaque: true },
+    { id: 'm0', ano: 1987, titulo: 'LEU na TUSCA', descricao: 'Antes mesmo da fundação oficial, as engenharias da Unicamp já disputavam a TUSCA juntas.', destaque: true },
+    { id: 'm1', ano: 2005, titulo: 'Fundação da LEU', descricao: 'Depois de anos de estrada, a liga é oficialmente fundada em 28 de janeiro.', destaque: true },
+    { id: 'm2', ano: 2008, titulo: 'Primeira Copa Eng', descricao: 'As atléticas passam a se enfrentar em um campeonato próprio, aberto a todos os alunos.', destaque: true },
+    { id: 'm3', ano: 2010, titulo: 'Primeira Copa Bixo', descricao: 'Os calouros ganham uma copa só deles para estrear com a camisa da atlética.', destaque: true },
+    { id: 'm4', ano: 2019, titulo: 'Criação do JubiLEU', descricao: 'Dinâmicas, provas e o caça passam a receber os calouros e integrar as atléticas.', destaque: true },
+    { id: 'm5', ano: 2027, titulo: 'App LEU', descricao: 'Atléticas, times, eventos e Club LEU reunidos em um só lugar.', destaque: true },
 ]
 
 export const documentosMock: Documento[] = [

@@ -132,7 +132,7 @@ export default function OrganizationDetailPage() {
                     return
                 }
                 setOrganization(current)
-                setAssociations(current.short_name === 'LEU' ? data.filter((row) => row.id !== id) : [])
+                setAssociations(current.kind === 'leu' ? data.filter((row) => row.kind === 'atletica') : [])
             })
             .catch(() => {
                 if (!cancelled)
@@ -215,7 +215,7 @@ export default function OrganizationDetailPage() {
                                         Gerenciar esportes
                                     </Link>
                                 ) : null}
-                                {organization.short_name !== 'LEU' ? (
+                                {organization.kind !== 'leu' ? (
                                     <Link to={`/entidades/${organization.id}/copas`} className={MANAGE_BUTTON}>
                                         Copas
                                     </Link>
