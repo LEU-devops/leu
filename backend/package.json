@@ -7,10 +7,15 @@
     "start": "node dist/src/index.js",
     "build:tsc": "npx tsc",
     "dev": "nodemon --exec ts-node src/index.ts",
-    "migrate": "knex migrate:latest",
-    "migrate:rollback": "knex migrate:rollback",
-    "migrate:make": "knex migrate:make",
-    "test": "node --require ts-node/register --test \"src/**/*.test.ts\""
+    "test": "node --require ts-node/register --test \"src/**/*.test.ts\"",
+    "migrate": "ts-node scripts/migrate.ts",
+    "migrate:generate": "drizzle-kit generate",
+    "seed": "ts-node scripts/seed.ts",
+    "seed:production": "ts-node scripts/seed-production.ts",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:studio": "drizzle-kit studio",
+    "schema:diagram": "ts-node scripts/schema-diagram.ts"
   },
   "keywords": [],
   "author": "Rafael Setton",
@@ -18,11 +23,12 @@
   "devDependencies": {
     "@eslint/js": "^9.39.2",
     "@types/bcrypt": "^6.0.0",
-    "@types/better-sqlite3": "^9.6.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^24.11.0",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.2",
     "nodemon": "^3.1.11",
     "ts-node": "^10.9.2",
@@ -35,12 +41,9 @@
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^17.2.3",
+    "drizzle-orm": "^0.45.4",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
-    "knex": "^3.3.0",
     "pg": "^8.23.1"
-  },
-  "optionalDependencies": {
-    "better-sqlite3": "^13.0.3"
   }
 }

@@ -6,6 +6,7 @@
   "author": "Rafael Setton",
   "scripts": {
     "dev": "vite",
+    "serve": "vite --host",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
@@ -14,7 +15,8 @@
     "@tailwindcss/vite": "^4.2.4",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
-    "react-router-dom": "^7.18.1"
+    "react-router-dom": "^7.18.1",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

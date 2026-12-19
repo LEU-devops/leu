@@ -1,11 +1,11 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { authMiddleware } from "../../middlewares/auth.middleware";
-import { requirePermission } from "../../middlewares/permission.middleware";
+import { requireCopasManager } from "../../middlewares/permission.middleware";
 import { ConflictError, createVenue, deleteVenue, listVenues, NotFoundError, updateVenue, ValidationError } from "./controller";
 
 const router = Router();
 
-const canManage = [authMiddleware, requirePermission("criar-chaveamento")];
+const canManage = [authMiddleware, requireCopasManager];
 
 /** Public list of venues with their full path ("FEF > Complexo de Vôlei > Q1"). */
 router.get("/", async (_req: Request, res: Response) => {

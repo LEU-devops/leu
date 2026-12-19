@@ -1,0 +1,164 @@
+import { useId, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../../auth/useAuth'
+import { Button, Card, SectionLabel } from '../../../components/ui'
+import { rotasConta } from '../../../config/navegacao'
+import { textos } from '../../../content/textos'
+import { usePageMeta } from '../../../hooks/usePageMeta'
+import { cx } from '../../../lib/cx'
+import { AuthError, login, register } from '../../../services/auth'
+import { destinoAposEntrar } from './destino'
+import { CAMPOS, validarConta, type Campo, type Erros, type Modo } from './validacao'
+
+const t = textos.conta
+
+/** What to show when the API refuses: next to a field when it is about one, otherwise above the button. */
+function erroDoEnvio(erro: unknown, modo: Modo): { campos?: Erros; geral?: string } {
+    if (erro instanceof AuthError) {
+        if (modo === 'entrar' && erro.status === 401) return { geral: t.erros.credenciais }
+        if (modo === 'criar' && erro.status === 409) return { campos: { email: t.erros.emailEmUso } }
+    }
+    return { geral: t.erros.indisponivel }
+}
+
+/** Login and sign-up: the same card, where sign-up also asks for a nickname. */
+export default function PaginaConta({ modo }: { modo: Modo }) {
+    const criando = modo === 'criar'
+    const pagina = criando ? textos.paginas.criarConta : textos.paginas.entrar
+    const texto = t[modo]
+    usePageMeta(pagina.titulo, pagina.descricao)
+
+    const { usuario } = useAuth()
+    const navigate = useNavigate()
+    const destino = destinoAposEntrar(useLocation())
+
+    const [valores, setValores] = useState({ apelido: '', email: '', senha: '' })
+    const [erros, setErros] = useState<Erros>({})
+    const [erroGeral, setErroGeral] = useState<string | null>(null)
+    const [enviando, setEnviando] = useState(false)
+    const [senhaVisivel, setSenhaVisivel] = useState(false)
+
+    if (usuario) return <Navigate to={destino} replace />
+
+    /** Shows the errors and moves the focus to the first field with one. */
+    function mostrarErros(form: HTMLFormElement, novos: Erros) {
+        setErros(novos)
+        const primeiro = CAMPOS.find((campo) => novos[campo])
+        if (primeiro) form.querySelector<HTMLInputElement>(`[name="${primeiro}"]`)?.focus()
+    }
+
+    async function enviar(evento: FormEvent<HTMLFormElement>) {
+        evento.preventDefault()
+        const form = evento.currentTarget
+        if (enviando) return
+        setErroGeral(null)
+        const invalidos = validarConta(modo, valores)
+        mostrarErros(form, invalidos)
+        if (Object.keys(invalidos).length > 0) return
+
+        setEnviando(true)
+        try {
+            const email = valores.email.trim()
+            if (criando) await register({ email, password: valores.senha, nickname: valores.apelido.trim() })
+            else await login(email, valores.senha)
+            navigate(destino, { replace: true })
+        } catch (erro) {
+            const { campos = {}, geral = null } = erroDoEnvio(erro, modo)
+            mostrarErros(form, campos)
+            setErroGeral(geral)
+            setEnviando(false)
+        }
+    }
+
+    const propsDe = (campo: Campo) => ({
+        name: campo,
+        value: valores[campo],
+        erro: erros[campo],
+        onChange: (e: ChangeEvent<HTMLInputElement>) => {
+            setValores((atual) => ({ ...atual, [campo]: e.target.value }))
+            setErros((atual) => ({ ...atual, [campo]: undefined }))
+        },
+    })
+
+    return (
+        <section className="bg-leu-gray-100 py-(--section-y)">
+            <div className="container-site">
+                <Card como="div" className="mx-auto max-w-[460px] sm:p-9">
+                    <SectionLabel>{t.rotulo}</SectionLabel>
+                    <h1 className="text-(length:--text-h2)">{pagina.titulo}</h1>
+                    <p className="mt-3 mb-7 text-leu-gray-700">{texto.subtitulo}</p>
+
+                    <form className="flex flex-col gap-5" onSubmit={enviar} noValidate>
+                        {criando && <CampoTexto rotulo={t.campos.apelido} dica={t.campos.apelidoDica} autoComplete="nickname" {...propsDe('apelido')} />}
+                        <CampoTexto rotulo={t.campos.email} type="email" autoComplete={criando ? 'email' : 'username'} autoCapitalize="none" spellCheck={false} {...propsDe('email')} />
+                        <CampoTexto
+                            rotulo={t.campos.senha}
+                            dica={criando ? t.campos.senhaDica : undefined}
+                            type={senhaVisivel ? 'text' : 'password'}
+                            autoComplete={criando ? 'new-password' : 'current-password'}
+                            autoCapitalize="none"
+                            spellCheck={false}
+                            {...propsDe('senha')}
+                            acao={(
+                                <button
+                                    type="button"
+                                    className="absolute inset-y-0 right-0 cursor-pointer border-0 bg-transparent px-4 text-sm font-bold text-leu-gray-700 hover:text-leu-black"
+                                    aria-label={senhaVisivel ? t.campos.ocultarSenha : t.campos.mostrarSenha}
+                                    onClick={() => setSenhaVisivel((visivel) => !visivel)}
+                                >
+                                    {senhaVisivel ? t.campos.ocultar : t.campos.mostrar}
+                                </button>
+                            )}
+                        />
+                        <p role="alert" className="m-0 rounded-xl bg-leu-red-soft px-4 py-3 text-sm font-semibold text-leu-red-hover empty:hidden">{erroGeral}</p>
+                        <Button type="submit" larguraTotal disabled={enviando}>{enviando ? texto.enviando : texto.botao}</Button>
+                    </form>
+
+                    <p className="mt-6 mb-0 text-center text-[15px] text-leu-gray-700">
+                        {texto.outraPergunta}{' '}
+                        <Link
+                            to={criando ? rotasConta.entrar : rotasConta.criarConta}
+                            state={{ de: destino }}
+                            className="font-bold text-leu-red underline underline-offset-4 hover:text-leu-red-hover"
+                        >
+                            {texto.outraAcao}
+                        </Link>
+                    </p>
+                </Card>
+            </div>
+        </section>
+    )
+}
+
+interface CampoTextoProps extends InputHTMLAttributes<HTMLInputElement> {
+    rotulo: string
+    dica?: string
+    erro?: string
+    /** Button over the right end of the input. */
+    acao?: ReactNode
+}
+
+function CampoTexto({ rotulo, dica, erro, acao, ...input }: CampoTextoProps) {
+    const id = useId()
+    return (
+        <div className="flex flex-col gap-2">
+            <label htmlFor={id} className="text-sm font-bold">{rotulo}</label>
+            <div className="relative">
+                <input
+                    id={id}
+                    required
+                    aria-invalid={!!erro}
+                    aria-describedby={erro || dica ? `${id}-ajuda` : undefined}
+                    className={cx(
+                        'box-border min-h-12 w-full rounded-xl border bg-white px-4 text-base text-leu-black',
+                        erro ? 'border-leu-red' : 'border-leu-gray-700',
+                        !!acao && 'pr-24',
+                    )}
+                    {...input}
+                />
+                {acao}
+            </div>
+            {(erro || dica) && <p id={`${id}-ajuda`} className={cx('m-0 text-sm', erro ? 'font-semibold text-leu-red' : 'text-leu-gray-700')}>{erro ?? dica}</p>}
+        </div>
+    )
+}

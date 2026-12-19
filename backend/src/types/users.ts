@@ -1,21 +1,6 @@
-/** Row shape of the `users` table. */
-export interface User {
-    email: string;
-    password: string;
-    name: string;
-}
+import type { users } from "../db/schema";
 
-export interface UserPayload {
-    email: string;
-    name: string;
-}
+/** Row of `users`. */
+export type User = typeof users.$inferSelect;
 
-declare module "knex/types/tables" {
-    interface Tables {
-        users: User;
-        permissions: {
-            email: User['email'];
-            permission: string;
-        }
-    }
-}
+export type UserPayload = Pick<User, "email" | "nickname" | "full_name" | "profile_photo_url">;

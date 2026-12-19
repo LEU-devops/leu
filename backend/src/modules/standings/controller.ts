@@ -1,5 +1,9 @@
+import { and, eq, inArray } from "drizzle-orm";
+import * as schema from "../../db/schema";
 import { db } from "../../services/db";
 import { isEventsModality, type Modality, type ModalityType } from "../../types/competition";
+import { listModalities } from "../modalities/controller";
+import { listTeams } from "../teams/controller";
 import { loadEvents, scoreOrError, type EventWithResults } from "../events/controller";
 import { BONUS_TORCIDA_POINTS, scoreBracket, StandingsError, type BracketInput, type PlacementStatus, type Range } from "./placement";
 
@@ -90,15 +94,19 @@ function scoreEventsModality(modality: Modality, teamIds: number[], events: Even
     return { column, cells };
 }
 
-/** The whole standings table: every team against every modality, with bonus, penalty and totals. */
-export async function getStandings(): Promise<Standings> {
-    const [modalities, teams, matches, registrations] = await Promise.all([
-        db("modalities").select("*").orderBy("name"),
-        db("teams").select("*").orderBy("name"),
-        db("matches").select("id", "modality_code", "round", "team_a_id", "team_b_id", "winner_id", "walkover"),
-        db("registrations").select("*"),
+/**
+ * The live standings table of one edition: every team of the edition against every modality,
+ * with bonus, penalty and totals. Closing the edition saves it as the final results.
+ */
+export async function getStandings(editionId: number): Promise<Standings> {
+    const modalities = await listModalities(editionId);
+    const codes = modalities.map((modality) => modality.code);
+    const [matches, registrations, teams] = await Promise.all([
+        db.select().from(schema.matches).where(and(eq(schema.matches.edition_id, editionId), inArray(schema.matches.modality_code, codes))),
+        db.select().from(schema.registrations).where(and(eq(schema.registrations.edition_id, editionId), inArray(schema.registrations.modality_code, codes))),
+        listTeams(editionId),
     ]);
-    const eventsByModality = await loadEvents(db, modalities.filter((m) => isEventsModality(m.type)).map((m) => m.code));
+    const eventsByModality = await loadEvents(db, editionId, modalities.filter((m) => isEventsModality(m.type)).map((m) => m.code));
 
     const scored = modalities.map((modality) =>
         isEventsModality(modality.type)
@@ -109,7 +117,7 @@ export async function getStandings(): Promise<Standings> {
               )
             : scoreBracketModality(
                   modality,
-                  matches.filter((m) => m.modality_code === modality.code).map((m) => ({ ...m, walkover: Boolean(m.walkover) })),
+                  matches.filter((m) => m.modality_code === modality.code),
               ),
     );
 
@@ -127,17 +135,18 @@ export async function getStandings(): Promise<Standings> {
                 }
             }
 
-            const earned = Boolean(team.bonus_torcida);
+            const earned = team.bonus_torcida;
+            const penalty = team.penalty_points;
             const bonus = earned ? BONUS_TORCIDA_POINTS : 0;
-            total.min += bonus - team.penalty_points;
-            total.max += bonus - team.penalty_points;
+            total.min += bonus - penalty;
+            total.max += bonus - penalty;
 
             return {
                 id: team.id,
                 name: team.name,
                 modalities: cells,
                 bonus_torcida: { earned, points: bonus },
-                penalty_points: team.penalty_points,
+                penalty_points: penalty,
                 total,
             };
         }),

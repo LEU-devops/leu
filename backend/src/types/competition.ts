@@ -1,3 +1,5 @@
+import type { cups, event_results, events, matches, modalities, time_slots, venues } from "../db/schema";
+
 export const MODALITY_TYPES = ["chaveamento", "fase_unica", "atletismo", "natacao"] as const;
 export type ModalityType = (typeof MODALITY_TYPES)[number];
 
@@ -13,66 +15,58 @@ export function isEventsModality(type: ModalityType): type is EventsModalityType
     return (EVENTS_MODALITY_TYPES as readonly ModalityType[]).includes(type);
 }
 
-/** Row shape of the `modalities` table. */
-export interface Modality {
-    code: string;
+export type Cup = typeof cups.$inferSelect;
+
+/** An edition as the API returns it. */
+export interface CopaEdition {
+    id: number;
+    cup_id: Cup["id"];
+    cup_name: string;
+    year: number;
+    /** What people see: the custom name, else the cup's name. */
     name: string;
-    type: ModalityType;
+    custom_name: string | null;
+    is_current: boolean;
+    finished: boolean;
 }
 
-/** Row shape of the `teams` table. */
+export type Modality = typeof modalities.$inferSelect;
+
+/** A modality as played in one edition: what brackets, events and standings work with. */
+export interface ModalityInEdition extends Modality {
+    edition_id: CopaEdition["id"];
+}
+
+/** Catalog view: a modality with the editions that have it. */
+export interface CatalogModality extends Modality {
+    edition_ids: CopaEdition["id"][];
+}
+
+/** Identifies a modality in an edition; brackets, events and registrations belong to one. */
+export interface ModalityRef {
+    editionId: CopaEdition["id"];
+    code: Modality["code"];
+}
+
+/** A team of an edition as the API returns it: `id` is the organization id, `name` its name in the edition. */
 export interface Team {
     id: number;
     name: string;
-    bonus_torcida: boolean;      // supporters ("torcida") bonus earned
-    penalty_points: number;  // points subtracted from the team's total (0 = none)
+    organization_name: string;
+    bonus_torcida: boolean;
+    penalty_points: number;
 }
 
-/** Row shape of the `venues` table. */
-export interface Venue {
-    id: number;
-    name: string;
-    parent_id: number | null;
-}
+export type Venue = typeof venues.$inferSelect;
 
-/** Row shape of the `time_slots` table: a reference start time of the event. */
-export interface TimeSlot {
-    id: number;
-    starts_at: string; // ISO 8601
-}
+export type TimeSlot = typeof time_slots.$inferSelect;
 
 export const STAGES = ["r16", "qf", "sf", "final"] as const;
 export type Stage = (typeof STAGES)[number];
 
 export type MatchStatus = "scheduled" | "live" | "finished" | "walkover";
 
-/** Row shape of the `matches` table. */
-export interface Match {
-    id: number;
-    modality_code: string;
-    stage: Stage;
-    round: number;
-    position: number;
-    team_a_id: number | null;
-    team_b_id: number | null;
-    score_a: string | null;
-    score_b: string | null;
-    winner_id: number | null;
-    next_match_id: number | null;
-    next_slot: "a" | "b" | null;
-    status: MatchStatus;
-    scheduled_at: string | null;   // ISO 8601
-    walkover: boolean;             // decided by WO: winner_id won without the match being played
-    venue_id: number | null;
-    redator_team_id: number | null; // neutral team writing the match report (súmula)
-    mesario_team_id: number | null; // neutral team running the table/scoreboard
-}
-
-/** Row shape of the `registrations` table: a team taking part in an events modality (atletismo, natação). */
-export interface Registration {
-    modality_code: string;
-    team_id: number;
-}
+export type Match = typeof matches.$inferSelect;
 
 /** The flags that say how an event scores; independent, so a relay can also be a demonstration. */
 export interface EventFlags {
@@ -82,36 +76,10 @@ export interface EventFlags {
     revezamento: boolean;
 }
 
-/** Row shape of the `events` table: an internal event ("prova") of an events modality, e.g. "100m rasos". */
-export interface Event extends EventFlags {
-    id: number;
-    modality_code: string;
-    name: string;
-    /** Closed by the organizers: the results are final and the event scores. */
-    finished: boolean;
-    /** Display order within the modality. */
-    sort_order: number;
-}
+export type Event = typeof events.$inferSelect;
 
-/** Row shape of the `event_results` table: the team of the athlete that finished an event in a position (1 = first). */
-export interface EventResult {
-    event_id: number;
-    team_id: number;
-    position: number;
-}
+/** The team of the athlete that finished an event in a position (1 = first). */
+export type EventResult = typeof event_results.$inferSelect;
 
 /** Maximum number of teams in a bracket (oitavas de final). */
 export const MAX_BRACKET_TEAMS = 16;
-
-declare module "knex/types/tables" {
-    interface Tables {
-        modalities: Modality;
-        teams: Team;
-        venues: Venue;
-        matches: Match;
-        time_slots: TimeSlot;
-        registrations: Registration;
-        events: Event;
-        event_results: EventResult;
-    }
-}
