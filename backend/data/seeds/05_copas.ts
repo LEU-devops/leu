@@ -5,7 +5,8 @@ import { addParticipationAward, setCopaAthletes } from "../../src/modules/partic
 import { closeEdition, setResults } from "../../src/modules/results/controller";
 import { updateTeam } from "../../src/modules/teams/controller";
 import { db } from "../../src/services/db";
-import type { Modality, ModalityRef } from "../../src/types/competition";
+import type { ModalityRef } from "../../src/types/competition";
+import { CUP, CUPS, MODALITIES, VENUES } from "../catalog";
 import { AAAS, DEV_EMAIL, email, ORG, type PersonKey, syncSequences } from "../seed-utils";
 
 /**
@@ -19,55 +20,12 @@ import { AAAS, DEV_EMAIL, email, ORG, type PersonKey, syncSequences } from "../s
  * Brackets, events, results and Copa participations go through the app's controllers.
  */
 
-const CUP = { ENG: 1, BIXO: 2, INTER: 3 } as const;
 const ED = { ENG_2026: 1, BIXO_2026: 2, INTER_2026: 3, ENG_2025: 4, ENG_2024: 5, ENG_2023: 6, BIXO_2025: 7 } as const;
 
-const MODALITIES = [
-    { code: "BM", name: "Basquete Masculino", type: "chaveamento" },
-    { code: "BF", name: "Basquete Feminino", type: "chaveamento" },
-    { code: "FM", name: "Futsal Masculino", type: "chaveamento" },
-    { code: "FF", name: "Futsal Feminino", type: "chaveamento" },
-    { code: "VM", name: "Vôlei Masculino", type: "chaveamento" },
-    { code: "VF", name: "Vôlei Feminino", type: "chaveamento" },
-    { code: "HM", name: "Handebol Masculino", type: "chaveamento" },
-    { code: "HF", name: "Handebol Feminino", type: "chaveamento" },
-    { code: "TMM", name: "Tênis de Mesa Masculino", type: "chaveamento" },
-    { code: "TMF", name: "Tênis de Mesa Feminino", type: "chaveamento" },
-    { code: "TM", name: "Tênis Campo Masculino", type: "chaveamento" },
-    { code: "TF", name: "Tênis Campo Feminino", type: "chaveamento" },
-    { code: "XA", name: "Xadrez Absoluto", type: "chaveamento" },
-    { code: "ATM", name: "Atletismo Masculino", type: "atletismo" },
-    { code: "ATF", name: "Atletismo Feminino", type: "atletismo" },
-    { code: "NTA", name: "Natação Absoluto", type: "natacao" },
-    { code: "NTF", name: "Natação Feminino", type: "natacao" },
-    { code: "NTM", name: "Natação Masculino", type: "natacao" },
-] satisfies Modality[];
 const ALL_CODES = MODALITIES.map((m) => m.code);
 const BIXO_CODES = ["FM", "FF", "VM", "VF", "BM", "BF", "HM", "HF", "ATM", "ATF"];
 
 const VENUE = { VOLEI_Q1: 6, VOLEI_Q2: 7, BASQUETE_Q1: 9, BASQUETE_Q2: 10, FUT_Q1: 12, FUT_Q2: 13, PISTA: 18, PISCINA: 20 } as const;
-const VENUES = [
-    { id: 1, name: "FEF", parent_id: null },
-    { id: 2, name: "Ginásio Multidisciplinar", parent_id: null },
-    { id: 3, name: "Vôlei", parent_id: 1 },
-    { id: 4, name: "Basquete", parent_id: 1 },
-    { id: 5, name: "Fut/Hand", parent_id: 1 },
-    { id: 6, name: "Q1", parent_id: 3 },
-    { id: 7, name: "Q2", parent_id: 3 },
-    { id: 8, name: "Q3", parent_id: 3 },
-    { id: 9, name: "Q1", parent_id: 4 },
-    { id: 10, name: "Q2", parent_id: 4 },
-    { id: 11, name: "Q3", parent_id: 4 },
-    { id: 12, name: "Q1", parent_id: 5 },
-    { id: 13, name: "Q2", parent_id: 5 },
-    { id: 14, name: "Q3", parent_id: 5 },
-    { id: 17, name: "Aquário", parent_id: 1 },
-    { id: 18, name: "Pista", parent_id: 1 },
-    { id: 19, name: "Tênis", parent_id: 1 },
-    { id: 20, name: "Piscina", parent_id: 1 },
-    { id: 21, name: "Q1", parent_id: 19 },
-    { id: 22, name: "Q2", parent_id: 19 },
-];
 
 /** Copa Eng 2026 runs Nov 7–9; times in Brasília (UTC-3). */
 const DAYS_2026 = ["2026-11-07", "2026-11-08", "2026-11-09"];
@@ -147,11 +105,7 @@ export async function seedCopas(): Promise<void> {
     // --- Catalog, venues, cups, editions ---
     await db.insert(modalities).values(MODALITIES);
     await db.insert(venues).values(VENUES);
-    await db.insert(cups).values([
-        { id: CUP.ENG, name: "Copa Eng" },
-        { id: CUP.BIXO, name: "Copa Bixo" },
-        { id: CUP.INTER, name: "InterGestões" },
-    ]);
+    await db.insert(cups).values(CUPS);
     await db.insert(copa_editions).values([
         { id: ED.ENG_2026, cup_id: CUP.ENG, year: 2026, name: null, is_current: true, finished: false },
         { id: ED.BIXO_2026, cup_id: CUP.BIXO, year: 2026, name: null, is_current: false, finished: false },

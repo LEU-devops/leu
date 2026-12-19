@@ -1,6 +1,9 @@
 import { getTableName, sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { db } from "../src/services/db";
+import { ORG } from "./catalog";
+
+export { ORG };
 
 /**
  * Helpers shared by the seeds (kept out of data/seeds, where every file must be a seed).
@@ -10,9 +13,6 @@ import { db } from "../src/services/db";
 export const SEED_PASSWORD = "123456";
 
 export const DEV_EMAIL = "dev@test.com";
-
-/** Organization ids used across the seeds. */
-export const ORG = { LEU: 1, KI: 2, ECA: 3, ETA: 4, FEA: 5, FEAGRI: 6, FEE: 7, FEQ: 8, MEC: 9, XD: 10 } as const;
 
 /** Sports team ids (03_sports). */
 export const TEAM = {
