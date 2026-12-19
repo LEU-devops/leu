@@ -5,7 +5,7 @@
 Gerado rodando todas as migrations em um SQLite em memória. Os tipos são os registrados pelo SQLite;
 tabelas, colunas e relações são as mesmas do Postgres de produção.
 
-30 tabelas. Legenda: PK chave primária, FK chave estrangeira, UK única.
+34 tabelas. Legenda: PK chave primária, FK chave estrangeira, UK única.
 
 ```mermaid
 erDiagram
@@ -208,6 +208,45 @@ erDiagram
         varchar email FK "→ users"
         varchar permission
     }
+    product_images {
+        integer id PK
+        integer product_id FK "→ products"
+        integer position
+        varchar url
+    }
+    product_items {
+        integer id PK
+        integer product_id FK "→ products"
+        integer position
+        varchar description
+    }
+    product_sizes {
+        integer id PK
+        integer product_id FK "→ products"
+        integer position
+        varchar label
+        integer price_cents "nullable"
+        integer member_price_cents "nullable"
+    }
+    products {
+        integer id PK
+        integer organization_id FK "nullable, → organizations"
+        integer sports_team_id FK "nullable, → sports_teams"
+        varchar name
+        text description "nullable"
+        varchar category
+        integer price_cents
+        integer member_price_cents "nullable"
+        varchar purchase_url "nullable"
+        varchar status
+        boolean sold_out
+        integer sales_opens_event_id FK "nullable, → calendar_events"
+        integer sales_closes_event_id FK "nullable, → calendar_events"
+        varchar created_by FK "nullable, → users"
+        varchar updated_by FK "nullable, → users"
+        varchar created_at
+        varchar updated_at
+    }
     registrations {
         integer edition_id PK, FK "→ copa_editions"
         varchar modality_code PK, FK "→ modalities"
@@ -299,6 +338,15 @@ erDiagram
     sports_teams |o--o{ participations : "sports_team_id"
     organizations ||--o{ participations : "organization_id"
     users ||--o{ permissions : "email"
+    products ||--o{ product_images : "product_id"
+    products ||--o{ product_items : "product_id"
+    products ||--o{ product_sizes : "product_id"
+    users |o--o{ products : "updated_by"
+    users |o--o{ products : "created_by"
+    calendar_events |o--o{ products : "sales_closes_event_id"
+    calendar_events |o--o{ products : "sales_opens_event_id"
+    sports_teams |o--o{ products : "sports_team_id"
+    organizations |o--o{ products : "organization_id"
     organizations ||--o{ registrations : "team_id"
     modalities ||--o{ registrations : "modality_code"
     copa_editions ||--o{ registrations : "edition_id"

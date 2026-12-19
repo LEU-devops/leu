@@ -89,11 +89,12 @@
 
 Etapa 1 (vitrine):
 
-- [ ] Catálogo de produtos e kits (Kit Inverno, Kit Treino, Kit Festa...)
-- [ ] Fotos, tamanhos e preços
-- [ ] Link para a plataforma externa de venda
-- [ ] Preço com desconto ClubLEU
-- [ ] Aviso de abertura e fechamento de vendas
+- [x] Catálogo de produtos e kits (Kit Inverno, Kit Treino, Kit Festa...) da LEU, das AAAs e dos times
+- [x] Fotos, tamanhos e preços
+- [x] Link para a plataforma externa de venda
+- [x] Preço com desconto ClubLEU (só exibição; a validação de sócio vem com o ClubLEU)
+- [x] Janela de vendas ligada ao calendário ("abre em", "aberta até", "encerrada")
+- [ ] Aviso (notificação) de abertura e fechamento de vendas
 
 Etapa 2 (venda no site):
 

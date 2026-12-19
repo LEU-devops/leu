@@ -13,6 +13,7 @@ import type { CalendarEvent, CalendarOwnerOption } from '../../types/calendar'
 import { AUDIENCE_LABELS, eventToInput, googleCalendarUrl, isCancelled, recurrenceLabel, TYPE_LABELS, whenLabel } from '../../utils/calendar'
 import ConfirmDialog from '../ConfirmDialog'
 import ConnectedSection from './ConnectedSection'
+import ProductsSection from '../products/ProductsSection'
 import PartnersSection from './PartnersSection'
 import Sheet from './Sheet'
 
@@ -148,6 +149,12 @@ export default function EventDetail({ event, onClose, onChanged, onEdit, onEditO
                 {event.description ? <p className="whitespace-pre-line text-zinc-300">{event.description}</p> : null}
 
                 <ConnectedSection event={event} onChanged={afterSeriesChange} onOpen={onOpen} />
+
+                <ProductsSection
+                    filters={{ eventId: event.id }}
+                    compact
+                    heading={<p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-zinc-500">Produtos</p>}
+                />
 
                 {event.can_manage ? (
                     <>

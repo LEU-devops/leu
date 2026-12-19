@@ -2,6 +2,10 @@ import type { Knex } from "knex";
 
 /** Empties every table (children first), so the seeds always start from a clean database. */
 const TABLES = [
+    "product_images",
+    "product_items",
+    "product_sizes",
+    "products",
     "calendar_feed_tokens",
     "calendar_event_links",
     "calendar_event_exceptions",

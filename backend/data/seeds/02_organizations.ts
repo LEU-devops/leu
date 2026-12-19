@@ -84,7 +84,7 @@ export async function seed(knex: Knex): Promise<void> {
         position(ORG.LEU, "beatriz", "diretor", "Secretaria"),
         position(ORG.LEU, "lucas", "diretor", "Marketing"),
         position(ORG.LEU, "camila", "diretor", "Financeiro"),
-        position(ORG.LEU, "pedro", "membro"),
+        position(ORG.LEU, "pedro", "diretor", "Produtos"),
         position(ORG.LEU, "gabriel", "conselheiro"),
         // --- LEU, earlier ---
         position(ORG.LEU, "mariana", "presidente", null, "2025-01-01", "2025-12-31"),
@@ -100,7 +100,7 @@ export async function seed(knex: Knex): Promise<void> {
         position(ORG.FEE, "joao", "diretor", "Esportes"),
         position(ORG.FEE, "fernanda", "diretor", "Marketing"),
         position(ORG.FEE, "bruno", "diretor", "Secretaria"),
-        position(ORG.FEE, "juliana", "membro"),
+        position(ORG.FEE, "juliana", "diretor", "Produtos"),
         position(ORG.FEE, "dev", "aluno", null, "2025-01-01"),
         ...students(ORG.FEE, ["arthur", "leonardo", "gabriela", "anaclara", "victor", "marcelo", "paula", "renata"]),
         position(ORG.FEE, "larissa", "presidente", null, "2025-01-01", "2025-12-31"),

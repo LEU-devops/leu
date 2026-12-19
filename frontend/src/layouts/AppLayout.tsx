@@ -5,6 +5,7 @@ import { getOrganizations } from '../services/competition'
 import type { OrganizationHierarchy, OrganizationMember } from '../types/organizations'
 import type { SportsTeam } from '../types/sports'
 import { getSportsTeams } from '../services/sports'
+import { getProductOwners } from '../services/products'
 import EditionProvider from '../components/EditionProvider'
 import { isPresidency } from '../utils/roles'
 
@@ -12,6 +13,7 @@ import { isPresidency } from '../utils/roles'
 const links = [
     { to: '/home', label: 'Home' },
     { to: '/calendario', label: 'Calendário' },
+    { to: '/produtos', label: 'Produtos' },
     { to: '/copa', label: 'Copa' },
     { to: '/entidades', label: 'Entidades' },
 ]
@@ -78,6 +80,8 @@ export default function AppLayout() {
     const [manageOrgs, setManageOrgs] = useState<ManageOrganizationItem[]>([])
     /** Teams the user is a DM of, to edit their rosters. */
     const [dmTeams, setDmTeams] = useState<SportsTeam[]>([])
+    /** Whether the user manages any products (presidency or Produtos of an entity, DM of a team). */
+    const [managesProducts, setManagesProducts] = useState(false)
     const menuRef = useRef<HTMLDivElement | null>(null)
 
     useEffect(() => {
@@ -97,6 +101,15 @@ export default function AppLayout() {
             .catch(() => {
                 if (!cancelled)
                     setManageOrgs([])
+            })
+        getProductOwners()
+            .then((owners) => {
+                if (!cancelled)
+                    setManagesProducts(owners.length > 0)
+            })
+            .catch(() => {
+                if (!cancelled)
+                    setManagesProducts(false)
             })
         getSportsTeams()
             .then((teams) => {
@@ -221,6 +234,15 @@ export default function AppLayout() {
                                 >
                                     Ver Perfil Público
                                 </Link>
+
+                                {managesProducts ? (
+                                    <Link
+                                        to="/produtos/gerenciar"
+                                        className="block rounded-xl px-3 py-2 text-sm text-zinc-200 transition hover:bg-white/10"
+                                    >
+                                        Gerenciar Produtos
+                                    </Link>
+                                ) : null}
 
                                 {manageOrgs.flatMap((organization) => [
                                     organization.members ? (

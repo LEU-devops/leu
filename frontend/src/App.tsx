@@ -3,6 +3,10 @@ import AppLayout from './layouts/AppLayout'
 import CopaLayout from './layouts/CopaLayout'
 import HomePage from './pages/HomePage'
 import CalendarPage from './pages/calendario/CalendarPage'
+import ManageProductsPage from './pages/produtos/ManageProductsPage'
+import ProductFormPage from './pages/produtos/ProductFormPage'
+import ProductPage from './pages/produtos/ProductPage'
+import ProductsPage from './pages/produtos/ProductsPage'
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import BracketsPage from './pages/copa/BracketsPage'
@@ -49,6 +53,11 @@ export default function App() {
       <Route element={<AppLayout />}>
         <Route path="/home" element={<HomePage />} />
         <Route path="/calendario" element={<CalendarPage />} />
+        <Route path="/produtos" element={<ProductsPage />} />
+        <Route path="/produtos/gerenciar" element={<ManageProductsPage />} />
+        <Route path="/produtos/novo" element={<ProductFormPage />} />
+        <Route path="/produtos/:id" element={<ProductPage />} />
+        <Route path="/produtos/:id/editar" element={<ProductFormPage />} />
 
         <Route path="/copa" element={<CopaLayout />}>
           <Route index element={<LegacyRedirect to="/copa/tabela" />} />

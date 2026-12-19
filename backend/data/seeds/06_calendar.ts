@@ -7,7 +7,8 @@ import { DEV_EMAIL, email, ORG, syncSequences, TEAM } from "../seed-utils";
  * of audiences: public, students only, roster only, board only, another AAA's presidency.
  * The trainings repeat weekly, with one occurrence cancelled and one moved. Partnerships: a
  * party of two AAAs, and an invitation the AAAKI has not answered yet. The FODEU's sales
- * opening is connected to the party.
+ * opening is connected to the party, and the AAAKI's Kit Inverno sales have an opening and a
+ * closing (both linked to a product in 07_products).
  */
 
 /** "YYYY-MM-DD" `offset` days from today in Brazil. */
@@ -110,6 +111,11 @@ const EVENTS: SeedEvent[] = [
         audiences: ["filiados", "gestao_aaas"], timing: { starts_at: at(-3, "10:00") },
         created_by: email("matheus"),
     },
+    {
+        id: 13, title: "Fechamento das vendas: Kit Inverno", type: "vendas", owner: { organization_id: ORG.KI },
+        audiences: ["filiados", "gestao_aaas"], timing: { starts_at: at(5, "23:59") },
+        created_by: email("matheus"),
+    },
 ];
 
 export async function seed(knex: Knex): Promise<void> {
@@ -152,7 +158,10 @@ export async function seed(knex: Knex): Promise<void> {
         ownerRow(5, { organization_id: ORG.KI }, email("fernanda"), "pendente"),
     ]);
 
-    await knex("calendar_event_links").insert({ event_a_id: 1, event_b_id: 2, created_by: email("lucas"), created_at: createdAt });
+    await knex("calendar_event_links").insert([
+        { event_a_id: 1, event_b_id: 2, created_by: email("lucas"), created_at: createdAt },
+        { event_a_id: 11, event_b_id: 13, created_by: email("matheus"), created_at: createdAt },
+    ]);
 
     const audiences = EVENTS.flatMap((event) => event.audiences.map((audience) => ({ event_id: event.id, audience })));
     await knex("calendar_event_audiences").insert(audiences);

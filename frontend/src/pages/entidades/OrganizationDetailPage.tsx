@@ -6,6 +6,7 @@ import { getOrganizationPermissions } from '../../services/organizations'
 import { getSportsTeams } from '../../services/sports'
 import type { SportsTeam } from '../../types/sports'
 import OrganizationHeader from '../../components/OrganizationHeader'
+import ProductsSection from '../../components/products/ProductsSection'
 import { organizationBackground } from '../../utils/gradient'
 import type { OrganizationPermissions } from '../../types/organizations'
 import type { OrganizationHierarchy, OrganizationMember } from '../../types/organizations'
@@ -370,6 +371,11 @@ export default function OrganizationDetailPage() {
                             <EmptyState text="Nenhum time cadastrado." />
                         )}
                     </section>
+
+                    <ProductsSection
+                        filters={{ organizationId: organization.id }}
+                        heading={<SectionHeading accent={organization.accent_color} title="Produtos" />}
+                    />
                 </div>
             ) : null}
         </main>

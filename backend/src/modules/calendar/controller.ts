@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import type { Knex } from "knex";
 import { db } from "../../services/db";
 import {
     CALENDAR_AUDIENCES,
@@ -156,7 +157,11 @@ export type CalendarOwnerOption = Omit<CalendarOwnerView, "status" | "managed">;
  */
 export async function listOwnerOptions(email: string, all = false): Promise<CalendarOwnerOption[]> {
     const viewer = await loadViewer(email);
-    const offer = (owner: EventOwnerRef) => all || canManageOwner(viewer, owner);
+    return listOwners((owner) => all || canManageOwner(viewer, owner), viewer.leuId);
+}
+
+/** Organizations and teams for which `offer` holds, LEU first, each organization followed by its teams. */
+export async function listOwners(offer: (owner: EventOwnerRef) => boolean, leu: number | null): Promise<CalendarOwnerOption[]> {
     const organizations = await db("organizations")
         .select("id", "name")
         .orderByRaw("CASE WHEN name = ? THEN 0 ELSE 1 END", [LEU_NAME])
@@ -167,7 +172,7 @@ export async function listOwnerOptions(email: string, all = false): Promise<Cale
     const options: CalendarOwnerOption[] = [];
     for (const organization of organizations) {
         if (offer({ organizationId: organization.id }))
-            options.push({ kind: "organization", id: organization.id, name: organization.name, organization: summaries.get(organization.id)!, is_leu: organization.id === viewer.leuId });
+            options.push({ kind: "organization", id: organization.id, name: organization.name, organization: summaries.get(organization.id)!, is_leu: organization.id === leu });
         for (const team of teams.filter((team) => team.organization_id === organization.id))
             if (offer({ teamId: team.id, teamOrganizationId: team.organization_id }))
                 options.push({ kind: "team", id: team.id, name: team.name, organization: summaries.get(organization.id)!, is_leu: false });
@@ -468,6 +473,14 @@ async function connectedEvents(email: string | undefined, id: number, viewer: Vi
     const visible = rows.filter((row) => canView(context, row.id));
     visible.sort((a, b) => startKey(a).localeCompare(startKey(b)));
     return Promise.all(visible.map((row) => toView(context, row)));
+}
+
+/** Of `ids`, the events the viewer can see (other modules link to calendar events). */
+export async function visibleEventIds(email: string | undefined, ids: number[]): Promise<Set<number>> {
+    const unique = [...new Set(ids)];
+    if (unique.length === 0) return new Set();
+    const context = await viewContext(email, unique);
+    return new Set(unique.filter((id) => canView(context, id)));
 }
 
 // --- WRITE ---
@@ -933,6 +946,78 @@ export interface SalesInput {
 
 const SALES_TITLES = { opens: "Abertura das vendas: ", closes: "Fechamento das vendas: " };
 
+export interface SalesEventsInput {
+    /** What is on sale (the events are titled "Abertura das vendas: <title>"). */
+    title: string;
+    owners: { organization_id: number | null; sports_team_id: number | null }[];
+    audiences: CalendarAudience[];
+    opensAt: string;
+    closesAt: string | null;
+    linkUrl: string | null;
+}
+
+/** Parses the instants of a sales window: `opens_at` required, `closes_at` optional and after it. */
+export function parseSalesWindow(input: { opens_at?: unknown; closes_at?: unknown }): { opensAt: string; closesAt: string | null } {
+    const opensAt = parseTiming({ starts_at: input.opens_at }).starts_at!;
+    const closesAt = input.closes_at === undefined || input.closes_at === null || input.closes_at === ""
+        ? null
+        : parseTiming({ starts_at: input.closes_at }).starts_at!;
+    if (closesAt !== null && closesAt <= opensAt) throw new ValidationError("closes_at must be after opens_at");
+    return { opensAt, closesAt };
+}
+
+/**
+ * Inserts the sales opening (and closing) as "vendas" events at a fixed time, with these owners
+ * (accepted) and audiences, connected to each other. Runs inside the caller's transaction.
+ */
+export async function insertSalesEvents(
+    trx: Knex.Transaction,
+    email: string,
+    input: SalesEventsInput,
+): Promise<{ opensId: number; closesId: number | null }> {
+    const moments = input.closesAt === null
+        ? [["opens", input.opensAt]] as const
+        : [["opens", input.opensAt], ["closes", input.closesAt]] as const;
+    const created: number[] = [];
+    for (const [moment, startsAt] of moments) {
+        const [row] = await trx("calendar_events")
+            .insert({
+                title: `${SALES_TITLES[moment]}${input.title}`.slice(0, 120),
+                description: null,
+                type: "vendas",
+                starts_at: startsAt,
+                ends_at: null,
+                start_date: null,
+                end_date: null,
+                location: null,
+                link_url: input.linkUrl,
+                status: "publicado",
+                ...recurrenceColumns(null),
+                created_by: email,
+                updated_by: email,
+                created_at: now(),
+                updated_at: now(),
+            })
+            .returning("id");
+        const saleId = (typeof row === "object" ? row.id : row) as number;
+        created.push(saleId);
+        await trx("calendar_event_owners").insert(input.owners.map((owner) => ({
+            event_id: saleId,
+            organization_id: owner.organization_id,
+            sports_team_id: owner.sports_team_id,
+            status: "aceito" as const,
+            invited_by: email,
+            responded_by: email,
+            responded_at: now(),
+        })));
+        if (input.audiences.length > 0)
+            await trx("calendar_event_audiences").insert(input.audiences.map((audience) => ({ event_id: saleId, audience })));
+    }
+    if (created.length === 2)
+        await trx("calendar_event_links").insert({ ...linkKey(created[0], created[1]), created_by: email, created_at: now() });
+    return { opensId: created[0], closesId: created[1] ?? null };
+}
+
 /**
  * Managers of an event create its sales opening (and closing): "vendas" events at a fixed time,
  * with the event's accepted owners and audiences, connected to the event and to each other.
@@ -943,55 +1028,22 @@ export async function createSalesEvents(email: string, id: number, input: SalesI
     const event = await eventRow(id);
     if (event.type === "vendas") throw new ValidationError("Sales events have no sales of their own");
 
-    const opensAt = parseTiming({ starts_at: input.opens_at }).starts_at!;
-    const closesAt = input.closes_at === undefined || input.closes_at === null || input.closes_at === ""
-        ? null
-        : parseTiming({ starts_at: input.closes_at }).starts_at!;
-    if (closesAt !== null && closesAt <= opensAt) throw new ValidationError("closes_at must be after opens_at");
+    const { opensAt, closesAt } = parseSalesWindow(input);
     const linkUrl = optionalUrl(input.link_url, "link_url") ?? event.link_url;
     const audiences = (await audiencesOf([id])).get(id) ?? [];
 
     await db.transaction(async (trx) => {
-        const created: number[] = [];
-        const moments = closesAt === null ? [["opens", opensAt]] as const : [["opens", opensAt], ["closes", closesAt]] as const;
-        for (const [moment, startsAt] of moments) {
-            const prefix = SALES_TITLES[moment];
-            const [row] = await trx("calendar_events")
-                .insert({
-                    title: `${prefix}${event.title}`.slice(0, 120),
-                    description: null,
-                    type: "vendas",
-                    starts_at: startsAt,
-                    ends_at: null,
-                    start_date: null,
-                    end_date: null,
-                    location: null,
-                    link_url: linkUrl,
-                    status: "publicado",
-                    ...recurrenceColumns(null),
-                    created_by: email,
-                    updated_by: email,
-                    created_at: now(),
-                    updated_at: now(),
-                })
-                .returning("id");
-            const saleId = (typeof row === "object" ? row.id : row) as number;
-            created.push(saleId);
-            await trx("calendar_event_owners").insert(owners.map((owner) => ({
-                event_id: saleId,
-                organization_id: owner.organization_id,
-                sports_team_id: owner.sports_team_id,
-                status: "aceito" as const,
-                invited_by: email,
-                responded_by: email,
-                responded_at: now(),
-            })));
-            if (audiences.length > 0)
-                await trx("calendar_event_audiences").insert(audiences.map((audience) => ({ event_id: saleId, audience })));
-            await trx("calendar_event_links").insert({ ...linkKey(id, saleId), created_by: email, created_at: now() });
-        }
-        if (created.length === 2)
-            await trx("calendar_event_links").insert({ ...linkKey(created[0], created[1]), created_by: email, created_at: now() });
+        const created = await insertSalesEvents(trx, email, {
+            title: event.title,
+            owners: owners.map((owner) => ({ organization_id: owner.organization_id, sports_team_id: owner.sports_team_id })),
+            audiences,
+            opensAt,
+            closesAt,
+            linkUrl,
+        });
+        for (const saleId of [created.opensId, created.closesId])
+            if (saleId !== null)
+                await trx("calendar_event_links").insert({ ...linkKey(id, saleId), created_by: email, created_at: now() });
     });
     return getCalendarEvent(email, id);
 }

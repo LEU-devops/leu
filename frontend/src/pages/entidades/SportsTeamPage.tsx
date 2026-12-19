@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import Loading from '../../components/Loading'
+import ProductsSection from '../../components/products/ProductsSection'
 import OrganizationLogo from '../../components/OrganizationLogo'
 import { UserAvatar, UserSearch } from '../../components/UserSearch'
 import AwardRow from '../../components/AwardRow'
@@ -342,6 +343,8 @@ export default function SportsTeamPage() {
                             </section>
                         </>
                     )}
+
+                    <ProductsSection filters={{ teamId: team.id }} heading={<SectionHeading title="Produtos" accent={accent} />} />
 
                     <section className="space-y-4">
                         <SectionHeading title="Participações" count={participations.length} accent={accent} />
