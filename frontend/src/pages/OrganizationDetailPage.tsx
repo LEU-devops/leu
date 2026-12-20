@@ -1,3 +1,4 @@
+import { rotasCopa } from '../config/navegacao'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Loading from '../components/Loading'
@@ -216,7 +217,7 @@ export default function OrganizationDetailPage() {
                                     </Link>
                                 ) : null}
                                 {organization.kind !== 'leu' ? (
-                                    <Link to={`/entidades/${organization.id}/copas`} className={MANAGE_BUTTON}>
+                                    <Link to={`${rotasCopa.entidades}/${organization.id}`} className={MANAGE_BUTTON}>
                                         Copas
                                     </Link>
                                 ) : null}

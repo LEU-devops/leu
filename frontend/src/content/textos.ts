@@ -334,6 +334,7 @@ export const textos = {
         },
         jubileu: { titulo: 'JubiLEU', descricao: 'JubiLEU, evento da Liga das Engenharias da Unicamp.' },
         copas: { titulo: 'Copas', descricao: 'Copas da Liga das Engenharias da Unicamp.' },
+        copaAoVivo: { titulo: 'Copas ao vivo', descricao: 'Tabela de jogos, chaveamentos, provas e pontuação das copas da LEU.' },
         tusca: { titulo: 'TUSCA', descricao: 'A participação das engenharias da Unicamp na TUSCA.' },
         entrar: { titulo: 'Entrar', descricao: 'Acesse sua conta da LEU.' },
         criarConta: { titulo: 'Criar conta', descricao: 'Crie sua conta na LEU.' },

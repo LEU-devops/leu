@@ -1,15 +1,11 @@
 import { useEffect, useState } from 'react'
+import { EYEBROW, ERROR_BOX, FIELD_LABEL, INPUT_CLASS, PANEL, PRIMARY_BUTTON, SMALL_BUTTON, SMALL_DANGER, SMALL_PRIMARY } from '../copas/estilos'
 import ConfirmDialog from '../ConfirmDialog'
 import Select from '../Select'
 import { editionLabel, useEdition } from '../../contexts/edition'
 import { createCup, createEdition, deleteCup, deleteEdition, getCups, renameCup, updateEdition } from '../../services/competition'
 import type { CopaEdition, Cup } from '../../types/competition'
 
-const INPUT_CLASS =
-    'rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-zinc-50 outline-none transition placeholder:text-zinc-600 focus:border-red-600 [color-scheme:dark]'
-const PRIMARY_BUTTON =
-    'rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50'
-const SMALL_BUTTON = 'rounded-lg px-3 py-1 text-xs font-medium transition disabled:opacity-40'
 
 const ERRORS: [RegExp, string][] = [
     [/Cup .* already exists/, 'Já existe uma copa com esse nome.'],
@@ -103,19 +99,19 @@ export default function EditionsSection() {
     }
 
     return (
-        <section className="rounded-3xl border border-white/10 bg-black/65 p-6 backdrop-blur">
+        <section className={PANEL}>
             <div className="mb-4">
-                <h2 className="text-lg font-semibold tracking-tight text-zinc-50">Copas e edições</h2>
-                <p className="text-sm text-zinc-400">
+                <h3>Copas e edições</h3>
+                <p className="mt-1.5 max-w-[80ch] text-[15px] text-leu-gray-700">
                     Cada copa tem uma edição por ano. Uma edição nova começa com as modalidades e os times da última edição da mesma copa. A edição atual é a que todos veem por padrão.
                 </p>
             </div>
 
             <div className="space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">Copas</h3>
+                <h4 className={EYEBROW}>Copas</h4>
                 <ul className="flex flex-wrap items-center gap-2">
                     {cups.map((cup) => (
-                        <li key={cup.id} className="flex items-center overflow-hidden rounded-xl border border-white/10 bg-white/5 text-sm">
+                        <li key={cup.id} className="flex items-center min-h-(--tap-min) overflow-hidden rounded-full border border-leu-gray-200 bg-white text-sm font-semibold">
                             {renamingCup?.id === cup.id ? (
                                 <form
                                     className="flex"
@@ -128,17 +124,17 @@ export default function EditionsSection() {
                                         })
                                     }}
                                 >
-                                    <input autoFocus value={renamingCup.name} onChange={(e) => setRenamingCup({ ...renamingCup, name: e.target.value })} className="w-40 bg-transparent px-3 py-1.5 text-zinc-50 outline-none" />
-                                    <button type="submit" className="px-2 text-xs text-red-300">OK</button>
+                                    <input autoFocus value={renamingCup.name} onChange={(e) => setRenamingCup({ ...renamingCup, name: e.target.value })} className="w-40 bg-transparent px-3 py-1.5 text-leu-black" />
+                                    <button type="submit" className="px-2 font-bold text-leu-red">OK</button>
                                 </form>
                             ) : (
-                                <button type="button" onClick={() => setRenamingCup(cup)} title="Renomear" className="px-3 py-1.5 text-zinc-100 hover:bg-white/5">{cup.name}</button>
+                                <button type="button" onClick={() => setRenamingCup(cup)} title="Renomear" className="self-stretch pr-3 pl-4 hover:bg-leu-gray-100">{cup.name}</button>
                             )}
                             <button
                                 type="button"
                                 onClick={() => setConfirm({ kind: 'cup', cup })}
                                 aria-label={`Excluir ${cup.name}`}
-                                className="border-l border-white/10 px-2 py-1.5 text-zinc-500 transition hover:bg-red-950/60 hover:text-red-200"
+                                className="self-stretch border-l border-leu-gray-200 pr-3.5 pl-2.5 text-leu-gray-700 transition hover:bg-leu-red-soft hover:text-leu-red-hover"
                             >
                                 ×
                             </button>
@@ -156,43 +152,43 @@ export default function EditionsSection() {
                                 })
                             }}
                         >
-                            <input value={newCup} onChange={(e) => setNewCup(e.target.value)} placeholder="Nova copa" maxLength={60} className={`${INPUT_CLASS} w-40 py-1.5`} />
-                            <button type="submit" disabled={busy || !newCup.trim()} className={`${SMALL_BUTTON} bg-white/10 text-zinc-100 hover:bg-white/15`}>Adicionar</button>
+                            <input value={newCup} onChange={(e) => setNewCup(e.target.value)} placeholder="Nova copa" maxLength={60} className={`${INPUT_CLASS} w-40`} />
+                            <button type="submit" disabled={busy || !newCup.trim()} className={SMALL_BUTTON}>Adicionar</button>
                         </form>
                     </li>
                 </ul>
             </div>
 
             <form onSubmit={create} className="mt-6 flex flex-wrap items-end gap-2">
-                <label className="flex w-48 flex-col gap-1 text-xs font-medium text-zinc-400">
+                <label className="flex w-48 flex-col gap-1.5 text-sm font-bold">
                     Copa
                     <Select value={selectedCup ?? ''} options={cupOptions} onChange={setCupId} placeholder="Crie uma copa" />
                 </label>
-                <label className="flex flex-col gap-1 text-xs font-medium text-zinc-400">
+                <label className={FIELD_LABEL}>
                     Ano
                     <input type="number" min={1950} max={2100} value={year} onChange={(e) => setYear(e.target.value)} className={`${INPUT_CLASS} w-24`} required />
                 </label>
-                <label className="flex flex-col gap-1 text-xs font-medium text-zinc-400">
+                <label className={FIELD_LABEL}>
                     Nome de exibição (opcional)
                     <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={cups.find((cup) => cup.id === selectedCup)?.name ?? ''} className={`${INPUT_CLASS} w-56`} />
                 </label>
-                <label className="flex items-center gap-2 pb-2 text-xs text-zinc-300">
-                    <input type="checkbox" checked={makeCurrent} onChange={(e) => setMakeCurrent(e.target.checked)} className="accent-red-600" />
+                <label className="flex min-h-(--tap-min) items-center gap-2 text-sm">
+                    <input type="checkbox" checked={makeCurrent} onChange={(e) => setMakeCurrent(e.target.checked)} className="accent-leu-red" />
                     Tornar atual
                 </label>
                 <button type="submit" disabled={busy || selectedCup === null} className={PRIMARY_BUTTON}>Criar edição</button>
             </form>
             {selectedCup !== null ? (
-                <p className="mt-2 text-xs text-zinc-500">
+                <p className="mt-2 text-xs text-leu-gray-700">
                     {lastOfCup ? `Copia modalidades e times da ${editionLabel(lastOfCup)}.` : editions.length > 0 ? `Primeira edição desta copa: copia da ${editionLabel(editions[0])}.` : 'Começa com todas as modalidades e sem times.'}
                 </p>
             ) : null}
 
-            {error ? <p className="mt-4 rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</p> : null}
+            {error ? <p className={`mt-4 ${ERROR_BOX}`}>{error}</p> : null}
 
             <ul className="mt-5 space-y-2">
                 {editions.map((edition) => (
-                    <li key={edition.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-2">
+                    <li key={edition.id} className="flex flex-wrap items-center gap-3 rounded-card-sm border border-leu-gray-200 bg-white px-4 py-2">
                         {editing?.id === edition.id ? (
                             <form
                                 className="flex flex-1 flex-wrap items-center gap-2"
@@ -205,28 +201,28 @@ export default function EditionsSection() {
                                 <div className="w-44"><Select value={editing.cupId} options={cupOptions} onChange={(value) => setEditing({ ...editing, cupId: value })} /></div>
                                 <input type="number" value={editing.year} onChange={(e) => setEditing({ ...editing, year: e.target.value })} className={`${INPUT_CLASS} w-24`} />
                                 <input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} placeholder="Nome de exibição" maxLength={60} className={`${INPUT_CLASS} w-48`} />
-                                <button type="submit" disabled={busy} className={`${SMALL_BUTTON} bg-red-600 text-white hover:bg-red-500`}>Salvar</button>
-                                <button type="button" onClick={() => setEditing(null)} className={`${SMALL_BUTTON} text-zinc-300 hover:bg-white/5`}>Cancelar</button>
+                                <button type="submit" disabled={busy} className={SMALL_PRIMARY}>Salvar</button>
+                                <button type="button" onClick={() => setEditing(null)} className={SMALL_BUTTON}>Cancelar</button>
                             </form>
                         ) : (
                             <>
-                                <span className="flex flex-1 flex-wrap items-center gap-2 text-sm text-zinc-100">
+                                <span className="flex flex-1 flex-wrap items-center gap-2 font-semibold">
                                     {editionLabel(edition)}
-                                    {edition.custom_name ? <span className="text-xs text-zinc-500">({edition.cup_name})</span> : null}
-                                    {edition.is_current ? <span className="rounded-full bg-emerald-900/50 px-2 py-0.5 text-[11px] text-emerald-300">atual</span> : null}
-                                    {edition.finished ? <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-zinc-300">encerrada</span> : null}
+                                    {edition.custom_name ? <span className="text-xs text-leu-gray-700">({edition.cup_name})</span> : null}
+                                    {edition.is_current ? <span className="rounded-full bg-leu-red px-2.5 py-0.5 text-xs font-bold text-white">atual</span> : null}
+                                    {edition.finished ? <span className="rounded-full bg-leu-gray-100 px-2.5 py-0.5 text-xs font-bold text-leu-gray-700">encerrada</span> : null}
                                 </span>
                                 <button
                                     type="button"
                                     onClick={() => setEditing({ id: edition.id, cupId: edition.cup_id, year: String(edition.year), name: edition.custom_name ?? '' })}
-                                    className={`${SMALL_BUTTON} text-zinc-300 hover:bg-white/5`}
+                                    className={SMALL_BUTTON}
                                 >
                                     Editar
                                 </button>
                                 {!edition.is_current ? (
                                     <>
-                                        <button type="button" onClick={() => setConfirm({ kind: 'current', edition })} className={`${SMALL_BUTTON} text-zinc-300 hover:bg-white/5`}>Tornar atual</button>
-                                        <button type="button" onClick={() => setConfirm({ kind: 'delete', edition })} className={`${SMALL_BUTTON} text-red-300 hover:bg-red-950/50`}>Excluir</button>
+                                        <button type="button" onClick={() => setConfirm({ kind: 'current', edition })} className={SMALL_BUTTON}>Tornar atual</button>
+                                        <button type="button" onClick={() => setConfirm({ kind: 'delete', edition })} className={SMALL_DANGER}>Excluir</button>
                                     </>
                                 ) : null}
                             </>
@@ -245,12 +241,12 @@ export default function EditionsSection() {
                     onConfirm={confirmAction}
                 >
                     {confirm.kind === 'current' ? (
-                        <p>A <strong className="text-zinc-100">{editionLabel(confirm.edition)}</strong> passa a ser a edição mostrada por padrão em chaveamentos, tabela, provas e pontuação para todos.</p>
+                        <p>A <strong className="text-leu-black">{editionLabel(confirm.edition)}</strong> passa a ser a edição mostrada por padrão em chaveamentos, tabela, provas e pontuação para todos.</p>
                     ) : confirm.kind === 'cup' ? (
-                        <p>A copa <strong className="text-zinc-100">{confirm.cup.name}</strong> será excluída. Só é possível se ela não tiver nenhuma edição.</p>
+                        <p>A copa <strong className="text-leu-black">{confirm.cup.name}</strong> será excluída. Só é possível se ela não tiver nenhuma edição.</p>
                     ) : (
                         <p>
-                            A <strong className="text-zinc-100">{editionLabel(confirm.edition)}</strong> será excluída com seus times, modalidades e horários. Só é possível se nada foi disputado
+                            A <strong className="text-leu-black">{editionLabel(confirm.edition)}</strong> será excluída com seus times, modalidades e horários. Só é possível se nada foi disputado
                             nem registrado nela (chaves, inscrições, provas, participações ou resultados).
                         </p>
                     )}

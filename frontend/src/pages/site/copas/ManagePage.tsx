@@ -1,21 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
-import Loading from '../components/Loading'
-import VenuesSection from '../components/admin/VenuesSection'
-import EditionsSection from '../components/admin/EditionsSection'
-import ModalitiesSection from '../components/admin/ModalitiesSection'
-import EditionTeamsSection from '../components/admin/EditionTeamsSection'
-import ResultsSection from '../components/admin/ResultsSection'
-import EditionSelect from '../components/EditionSelect'
-import { editionLabel, useEdition } from '../contexts/edition'
-import { createTimeSlot, deleteTimeSlot, getTimeSlots } from '../services/competition'
-import type { TimeSlot } from '../types/competition'
+import { ERROR_BOX, FIELD_LABEL, INPUT_CLASS, PANEL, PRIMARY_BUTTON } from '../../../components/copas/estilos'
+import { Carregando } from '../../../components/ui'
+import VenuesSection from '../../../components/admin/VenuesSection'
+import EditionsSection from '../../../components/admin/EditionsSection'
+import ModalitiesSection from '../../../components/admin/ModalitiesSection'
+import EditionTeamsSection from '../../../components/admin/EditionTeamsSection'
+import ResultsSection from '../../../components/admin/ResultsSection'
+import CabecalhoPagina from '../../../components/copas/CabecalhoPagina'
+import { editionLabel, useEdition } from '../../../contexts/edition'
+import { createTimeSlot, deleteTimeSlot, getTimeSlots } from '../../../services/competition'
+import type { TimeSlot } from '../../../types/competition'
 
 const SLOT_MINUTES = 90
 
-const INPUT_CLASS =
-    'rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-zinc-50 outline-none transition placeholder:text-zinc-600 focus:border-red-600 disabled:opacity-50 [color-scheme:dark]'
-const PRIMARY_BUTTON =
-    'rounded-xl bg-red-600 px-4 py-2 font-semibold text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50'
 
 const dayFormat = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })
 const timeFormat = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
@@ -107,20 +104,20 @@ function TimeSlotsSection({ editionId }: { editionId: number }) {
     }
 
     return (
-        <section className="rounded-3xl border border-white/10 bg-black/65 p-6 backdrop-blur">
+        <section className={PANEL}>
             <div className="mb-4">
-                <h2 className="text-lg font-semibold tracking-tight text-zinc-50">Horários base</h2>
-                <p className="text-sm text-zinc-400">
+                <h3>Horários base</h3>
+                <p className="mt-1.5 max-w-[80ch] text-[15px] text-leu-gray-700">
                     Horários de referência do evento. Eles aparecem como opções ao agendar uma partida e como linhas na tabela de jogos.
                 </p>
             </div>
 
             <form className="flex flex-wrap items-end gap-2" onSubmit={add}>
-                <label className="flex flex-col gap-1 text-xs font-medium text-zinc-400">
+                <label className={FIELD_LABEL}>
                     Dia
                     <input type="date" className={INPUT_CLASS} value={date} required onChange={(e) => setDate(e.target.value)} />
                 </label>
-                <label className="flex flex-col gap-1 text-xs font-medium text-zinc-400">
+                <label className={FIELD_LABEL}>
                     Hora
                     <input type="time" className={`${INPUT_CLASS} w-28`} value={time} required onChange={(e) => setTime(e.target.value)} />
                 </label>
@@ -129,25 +126,25 @@ function TimeSlotsSection({ editionId }: { editionId: number }) {
                 </button>
             </form>
 
-            {error ? <p className="mt-4 rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</p> : null}
+            {error ? <p className={`mt-4 ${ERROR_BOX}`}>{error}</p> : null}
 
             <div className="mt-6 space-y-4">
-                {slots === null && !error ? <Loading /> : null}
-                {slots?.length === 0 ? <p className="text-sm text-zinc-500">Nenhum horário cadastrado.</p> : null}
+                {slots === null && !error ? <Carregando /> : null}
+                {slots?.length === 0 ? <p className="text-sm text-leu-gray-700">Nenhum horário cadastrado.</p> : null}
 
                 {days.map((day) => (
                     <div key={day.key}>
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">{day.label}</p>
+                        <p className="mb-2 text-label font-bold uppercase tracking-label text-leu-gray-700">{day.label}</p>
                         <ul className="flex flex-wrap gap-2">
                             {day.slots.map((slot) => (
-                                <li key={slot.id} className="flex items-center overflow-hidden rounded-xl border border-white/10 bg-white/5 text-sm">
-                                    <span className="px-3 py-1.5 tabular-nums text-zinc-100">{timeFormat.format(new Date(slot.starts_at))}</span>
+                                <li key={slot.id} className="flex min-h-10 items-stretch overflow-hidden rounded-full border border-leu-gray-200 bg-white text-sm font-semibold">
+                                    <span className="self-center pr-3 pl-4 tabular-nums">{timeFormat.format(new Date(slot.starts_at))}</span>
                                     <button
                                         type="button"
                                         onClick={() => remove(slot)}
                                         disabled={deletingId === slot.id}
                                         aria-label={`Remover ${timeFormat.format(new Date(slot.starts_at))}`}
-                                        className="border-l border-white/10 px-2 py-1.5 text-zinc-500 transition hover:bg-red-950/60 hover:text-red-200 disabled:opacity-50"
+                                        className="border-l border-leu-gray-200 pr-3.5 pl-2.5 text-leu-gray-700 transition hover:bg-leu-red-soft hover:text-leu-red-hover disabled:opacity-50"
                                     >
                                         ×
                                     </button>
@@ -161,28 +158,27 @@ function TimeSlotsSection({ editionId }: { editionId: number }) {
     )
 }
 
-export default function AdminPage() {
+export default function ManagePage() {
     const { edition } = useEdition()
     return (
-        <main className="flex-1 space-y-6 p-4 md:p-8">
-            <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">Administração</p>
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Admin</h1>
-            </div>
+        <div className="space-y-6">
+            <CabecalhoPagina rotulo="Administração" titulo="Gerenciar copas">
+                Só a presidência e a diretoria de Esportes da LEU podem salvar alterações.
+            </CabecalhoPagina>
 
             <EditionsSection />
 
-            <div className="flex flex-wrap items-center gap-3 rounded-3xl border border-white/10 bg-white/[0.03] px-5 py-3">
-                <span className="text-sm text-zinc-300">Editando a edição</span>
-                <EditionSelect />
-                {edition ? <span className="text-xs text-zinc-500">Times, modalidades, horários e resultados abaixo são da {editionLabel(edition)}.</span> : null}
-            </div>
+            {edition ? (
+                <p className="rounded-card-sm bg-leu-gray-100 px-5 py-4 text-[15px] text-leu-gray-700">
+                    Times, modalidades, horários e resultados abaixo são da <strong className="text-leu-black">{editionLabel(edition)}</strong>. Troque a edição no topo da página.
+                </p>
+            ) : null}
 
             {edition ? <EditionTeamsSection key={`p-${edition.id}`} editionId={edition.id} /> : null}
             {edition ? <ModalitiesSection key={`m-${edition.id}`} editionId={edition.id} /> : null}
             {edition ? <TimeSlotsSection key={`t-${edition.id}`} editionId={edition.id} /> : null}
             {edition ? <ResultsSection key={`r-${edition.id}`} editionId={edition.id} /> : null}
             <VenuesSection />
-        </main>
+        </div>
     )
 }

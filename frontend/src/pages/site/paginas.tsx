@@ -3,6 +3,7 @@
  * The 5 institutional pages live in their own folders (leu/, atleticas/, times/, parceiros/, social/).
  */
 import { Button } from '../../components/ui'
+import { rotasCopa } from '../../config/navegacao'
 import { textos } from '../../content/textos'
 import { useAuth } from '../../auth/useAuth'
 import type { SlugEvento } from '../../types/site'
@@ -13,7 +14,16 @@ const p = textos.paginas
 const nomesEvento: Record<SlugEvento, string> = { jubileu: 'JubiLEU', copas: 'Copas', tusca: 'TUSCA' }
 
 export function EventoPage({ slug }: { slug: SlugEvento }) {
-    return <PaginaPlaceholder titulo={nomesEvento[slug]} descricao={p[slug].descricao} rotulo="Eventos" />
+    return (
+        <PaginaPlaceholder titulo={nomesEvento[slug]} descricao={p[slug].descricao} rotulo="Eventos">
+            {slug === 'copas' ? (
+                <>
+                    <p>Acompanhe a tabela de jogos, os chaveamentos, as provas e a pontuação de cada edição.</p>
+                    <Button to={rotasCopa.live}>Acompanhar ao vivo</Button>
+                </>
+            ) : undefined}
+        </PaginaPlaceholder>
+    )
 }
 
 export function MinhaAreaPage() {

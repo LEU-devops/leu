@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { cx } from '../lib/cx'
 
 export interface SelectOption<T extends string | number> {
     value: T
@@ -119,13 +120,15 @@ export default function Select<T extends string | number>({ value, options, onCh
                 aria-controls={listId}
                 onClick={() => (isOpen ? setIsOpen(false) : open())}
                 onKeyDown={onKeyDown}
-                className={`flex w-full min-w-0 items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm outline-none transition ${
-                    isOpen ? 'border-red-600 bg-white/10' : 'border-white/10 bg-white/5 hover:bg-white/8'
-                } focus-visible:border-red-600 ${className}`}
+                className={cx(
+                    'flex min-h-(--tap-min) w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-leu-gray-700 bg-white px-3 py-1.5 text-left text-[15px] font-medium transition-colors duration-160 ease-leu hover:border-leu-black',
+                    isOpen && 'border-leu-red',
+                    className,
+                )}
             >
                 {selected?.icon}
-                <span className={`flex-1 truncate ${selected ? 'text-zinc-50' : 'text-zinc-500'}`}>{selected?.label ?? placeholder}</span>
-                <svg className={`h-4 w-4 shrink-0 text-zinc-400 transition ${isOpen ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <span className={`flex-1 truncate ${selected ? 'text-leu-black' : 'text-leu-gray-700'}`}>{selected?.label ?? placeholder}</span>
+                <svg className={`h-4 w-4 shrink-0 text-leu-gray-700 transition ${isOpen ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="none" aria-hidden="true">
                     <path d="M6 8l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
             </button>
@@ -137,9 +140,9 @@ export default function Select<T extends string | number>({ value, options, onCh
                           id={listId}
                           role="listbox"
                           style={{ position: 'fixed', top: position.top, left: position.left, minWidth: position.width }}
-                          className="z-50 max-h-72 overflow-y-auto rounded-xl border border-white/10 bg-zinc-950/95 p-1 shadow-2xl shadow-black/60 backdrop-blur"
+                          className="z-110 max-h-72 overflow-y-auto rounded-xl border border-leu-gray-200 bg-white p-1 shadow-2xl"
                       >
-                          {options.length === 0 ? <li className="px-3 py-2 text-sm text-zinc-500">Nenhuma opção</li> : null}
+                          {options.length === 0 ? <li className="px-3 py-2 text-sm text-leu-gray-700">Nenhuma opção</li> : null}
                           {options.map((option, index) => {
                               const isSelected = option.value === value
                               return (
@@ -150,17 +153,17 @@ export default function Select<T extends string | number>({ value, options, onCh
                                       aria-disabled={option.disabled}
                                       onMouseEnter={() => !option.disabled && setHighlighted(index)}
                                       onClick={() => choose(option)}
-                                      className={`flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition ${
+                                      className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-[15px] transition ${
                                           option.disabled
-                                              ? 'cursor-not-allowed text-zinc-600'
+                                              ? 'cursor-not-allowed text-leu-gray-700/80'
                                               : index === highlighted
-                                                ? 'bg-red-950/60 text-zinc-50'
-                                                : 'text-zinc-200'
+                                                ? 'bg-leu-red-soft text-leu-black'
+                                                : 'text-leu-black'
                                       } ${isSelected && !option.disabled ? 'font-semibold' : ''}`}
                                   >
                                       <span className={option.disabled ? 'opacity-40' : ''}>{option.icon}</span>
                                       <span className="flex-1 truncate">{option.label}</span>
-                                      {isSelected ? <span className="text-red-400">✓</span> : null}
+                                      {isSelected ? <span className="text-leu-red">✓</span> : null}
                                   </li>
                               )
                           })}

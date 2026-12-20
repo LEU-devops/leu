@@ -1,13 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import Loading from '../Loading'
+import { ERROR_BOX, FIELD_LABEL, INPUT_CLASS, PANEL, PRIMARY_BUTTON, SMALL_BUTTON, SMALL_DANGER } from '../copas/estilos'
+import { Carregando } from '../ui'
 import { createVenue, deleteVenue, getMatches, getVenues, updateVenue } from '../../services/competition'
 import type { ScheduledMatch, Venue } from '../../types/competition'
 
-const INPUT_CLASS =
-    'rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-zinc-50 outline-none transition placeholder:text-zinc-600 focus:border-red-600 disabled:opacity-50 [color-scheme:dark]'
-const PRIMARY_BUTTON =
-    'rounded-xl bg-red-600 px-4 py-2 font-semibold text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50'
-const GHOST_BUTTON = 'rounded-lg px-2 py-1 text-xs text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100 disabled:opacity-50'
 
 function errorMessage(error: unknown, fallback: string): string {
     const text = error instanceof Error ? error.message : ''
@@ -90,7 +86,7 @@ function VenueRow({ node, depth, venues, matchCount, busyId, onAddChild, onSave,
 
     return (
         <>
-            <li className={`flex flex-wrap items-center gap-2 rounded-xl px-2 py-1.5 transition hover:bg-white/5 ${isBusy ? 'opacity-60' : ''}`} style={{ marginLeft: `${depth * 1.5}rem` }}>
+            <li className={`flex flex-wrap items-center gap-2 rounded-xl px-2 py-1.5 transition hover:bg-leu-gray-100 ${isBusy ? 'opacity-60' : ''}`} style={{ marginLeft: `${depth * 1.5}rem` }}>
                 {isEditing ? (
                     <form className="flex flex-wrap items-center gap-2" onSubmit={save}>
                         <input className={`${INPUT_CLASS} w-44`} value={name} required autoFocus disabled={isBusy} aria-label="Nome do local" onChange={(e) => setName(e.target.value)} />
@@ -98,25 +94,25 @@ function VenueRow({ node, depth, venues, matchCount, busyId, onAddChild, onSave,
                         <button type="submit" className={PRIMARY_BUTTON} disabled={isBusy || !name.trim()}>
                             {isBusy ? 'Salvando...' : 'Salvar'}
                         </button>
-                        <button type="button" className={GHOST_BUTTON} disabled={isBusy} onClick={() => setIsEditing(false)}>
+                        <button type="button" className={SMALL_BUTTON} disabled={isBusy} onClick={() => setIsEditing(false)}>
                             Cancelar
                         </button>
                     </form>
                 ) : (
                     <>
-                        <span className={`text-zinc-600 ${depth === 0 ? 'hidden' : ''}`} aria-hidden="true">└</span>
-                        <span className={`${depth === 0 ? 'font-semibold text-zinc-50' : 'text-zinc-200'}`}>{node.name}</span>
-                        <span className="text-xs text-zinc-600">
+                        <span className={`text-leu-gray-700/80 ${depth === 0 ? 'hidden' : ''}`} aria-hidden="true">└</span>
+                        <span className={`${depth === 0 ? 'font-semibold text-leu-black' : 'text-leu-black'}`}>{node.name}</span>
+                        <span className="text-xs text-leu-gray-700/80">
                             {[nested > 0 ? `${nested} ${nested === 1 ? 'sub-local' : 'sub-locais'}` : null, matches > 0 ? `${matches} ${matches === 1 ? 'jogo' : 'jogos'}` : null].filter(Boolean).join(' · ')}
                         </span>
                         <span className="ml-auto flex items-center gap-1">
-                            <button type="button" className={GHOST_BUTTON} disabled={isBusy} onClick={() => onAddChild(node)} title={`Adicionar um local dentro de ${node.name}`}>
+                            <button type="button" className={SMALL_BUTTON} disabled={isBusy} onClick={() => onAddChild(node)} title={`Adicionar um local dentro de ${node.name}`}>
                                 + sub-local
                             </button>
-                            <button type="button" className={GHOST_BUTTON} disabled={isBusy} onClick={startEditing}>
+                            <button type="button" className={SMALL_BUTTON} disabled={isBusy} onClick={startEditing}>
                                 Editar
                             </button>
-                            <button type="button" className={`${GHOST_BUTTON} hover:bg-red-950/60 hover:text-red-200`} disabled={isBusy} onClick={() => onRemove(node)}>
+                            <button type="button" className={SMALL_DANGER} disabled={isBusy} onClick={() => onRemove(node)}>
                                 Remover
                             </button>
                         </span>
@@ -226,20 +222,20 @@ export default function VenuesSection() {
     }
 
     return (
-        <section className="rounded-3xl border border-white/10 bg-black/65 p-6 backdrop-blur">
+        <section className={PANEL}>
             <div className="mb-4">
-                <h2 className="text-lg font-semibold tracking-tight text-zinc-50">Locais</h2>
-                <p className="text-sm text-zinc-400">
+                <h3>Locais</h3>
+                <p className="mt-1.5 max-w-[80ch] text-[15px] text-leu-gray-700">
                     Onde os jogos acontecem. Um local pode ficar dentro de outro, por exemplo "FEF" › "Vôlei" › "Q1"; os jogos são marcados no local mais específico.
                 </p>
             </div>
 
             <form className="flex flex-wrap items-end gap-2" onSubmit={add}>
-                <label className="flex flex-col gap-1 text-xs font-medium text-zinc-400">
+                <label className={FIELD_LABEL}>
                     Nome
                     <input ref={nameInput} className={`${INPUT_CLASS} w-44`} value={newName} required placeholder="Ex.: Q1" onChange={(e) => setNewName(e.target.value)} />
                 </label>
-                <label className="flex flex-col gap-1 text-xs font-medium text-zinc-400">
+                <label className={FIELD_LABEL}>
                     Dentro de
                     <ParentSelect value={newParent} venues={venues ?? []} onChange={setNewParent} />
                 </label>
@@ -248,11 +244,11 @@ export default function VenuesSection() {
                 </button>
             </form>
 
-            {error ? <p className="mt-4 rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</p> : null}
+            {error ? <p className={`mt-4 ${ERROR_BOX}`}>{error}</p> : null}
 
             <div className="mt-6">
-                {venues === null && !error ? <Loading /> : null}
-                {venues?.length === 0 ? <p className="text-sm text-zinc-500">Nenhum local cadastrado.</p> : null}
+                {venues === null && !error ? <Carregando /> : null}
+                {venues?.length === 0 ? <p className="text-sm text-leu-gray-700">Nenhum local cadastrado.</p> : null}
                 {venues && venues.length > 0 ? (
                     <ul className="space-y-0.5 text-sm">
                         {tree.map((node) => (

@@ -23,6 +23,28 @@ export const menuEventos: ItemMenu[] = [
 /** "Seja Club LEU" points to the Club LEU band of the Parceiros page. */
 export const linkClubLeu: ItemMenu = { rotulo: 'Seja Club LEU', para: '/parceiros#club-leu' }
 
+/** Competition pages, all inside CopaLayout. */
+export const rotasCopa = {
+    live: '/copas/live',
+    tabela: '/copas/live/tabela',
+    chaveamentos: '/copas/live/chaveamentos',
+    atletismo: '/copas/live/atletismo',
+    natacao: '/copas/live/natacao',
+    pontuacao: '/copas/live/pontuacao',
+    campeoes: '/copas/live/campeoes',
+    entidades: '/copas/live/entidades',
+    gerenciar: '/copas/live/gerenciar',
+} as const
+
+export const menuCopa: ItemMenu[] = [
+    { rotulo: 'Tabela', para: rotasCopa.tabela },
+    { rotulo: 'Chaveamentos', para: rotasCopa.chaveamentos },
+    { rotulo: 'Atletismo', para: rotasCopa.atletismo },
+    { rotulo: 'Natação', para: rotasCopa.natacao },
+    { rotulo: 'Máx e Mín', para: rotasCopa.pontuacao },
+    { rotulo: 'Campeões', para: rotasCopa.campeoes },
+]
+
 export const rotasConta = {
     entrar: '/entrar',
     criarConta: '/criar-conta',

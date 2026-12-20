@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { EMPTY_BOX, ERROR_BOX, PRIMARY_BUTTON } from '../copas/estilos'
 import { createBracket } from '../../services/competition'
 import type { ModalityRef } from '../../types/competition'
-import { getToken } from '../../services/auth'
+import { useGerenciaCopas } from '../../auth/useAuth'
 import {
     bracketSize,
     byeMatchIndices,
@@ -27,15 +27,15 @@ function TeamSelect({ value, teams, taken, onChange }: { value: string; teams: T
 
     return (
         <div className="p-1.5">
-            <Select value={value} options={options} onChange={onChange} className="border-transparent bg-transparent py-1.5 hover:bg-white/5" />
+            <Select value={value} options={options} onChange={onChange} className="border-transparent bg-transparent py-1.5 hover:bg-leu-gray-100" />
         </div>
     )
 }
 
 function PlaceholderRow() {
     return (
-        <div className="flex items-center gap-2 px-3 py-2 text-sm italic text-zinc-500">
-            <span className="h-7 w-7 shrink-0 rounded-full border border-dashed border-white/15" />
+        <div className="flex items-center gap-2 px-3 py-2 text-sm italic text-leu-gray-700">
+            <span className="h-7 w-7 shrink-0 rounded-full border border-dashed border-leu-gray-400" />
             A definir
         </div>
     )
@@ -44,9 +44,9 @@ function PlaceholderRow() {
 /** A match card: each row is either the first-round slot index to select, or null for "A definir". */
 function BuilderCard({ rows, editable }: { rows: ReactNode[]; editable: boolean }) {
     return (
-        <div className={`w-56 overflow-hidden rounded-xl border ${editable ? 'border-red-950/60 bg-black/65' : 'border-white/10 bg-black/40'}`}>
+        <div className={`w-56 overflow-hidden rounded-xl border ${editable ? 'border-leu-gray-400 bg-white' : 'border-leu-gray-200 bg-white'}`}>
             {rows.map((row, index) => (
-                <div key={index} className={index > 0 ? 'border-t border-white/10' : ''}>
+                <div key={index} className={index > 0 ? 'border-t border-leu-gray-200' : ''}>
                     {row}
                 </div>
             ))}
@@ -75,7 +75,10 @@ export default function BracketBuilder({ modality, teams, onCreated }: Props) {
     const [slots, setSlots] = useState<string[]>(() => Array(8).fill(''))
     const [error, setError] = useState<string | null>(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const isLoggedIn = Boolean(getToken())
+    const canEdit = useGerenciaCopas()
+
+    if (!canEdit)
+        return <p className={EMPTY_BOX}>O chaveamento desta modalidade ainda não foi definido.</p>
 
     const size = bracketSize(teamCount)
     const byes = size - teamCount
@@ -138,7 +141,7 @@ export default function BracketBuilder({ modality, teams, onCreated }: Props) {
         <div className="space-y-5">
             <div className="flex flex-wrap items-end gap-4">
                 <div className="w-44 space-y-1">
-                    <span className="block text-sm font-medium text-zinc-200">Quantidade de times</span>
+                    <span className="block text-sm font-medium text-leu-black">Quantidade de times</span>
                     <Select
                         value={teamCount}
                         onChange={changeTeamCount}
@@ -151,29 +154,24 @@ export default function BracketBuilder({ modality, teams, onCreated }: Props) {
 
                 <button
                     type="button"
-                    className="rounded-xl bg-red-600 px-4 py-2 font-semibold text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
-                    disabled={!isComplete || !isLoggedIn || isSubmitting}
+                    className={PRIMARY_BUTTON}
+                    disabled={!isComplete || isSubmitting}
                     onClick={handleSubmit}
                 >
                     {isSubmitting ? 'Criando...' : 'Criar chaveamento'}
                 </button>
 
-                <p className="text-sm text-zinc-400">
+                <p className="text-sm text-leu-gray-700">
                     {byes > 0
                         ? `${byes} ${byes === 1 ? 'time entra' : 'times entram'} direto em ${stageLabel(roundSizes.length - 2)}.`
                         : 'Todos os times jogam a primeira fase.'}
                 </p>
             </div>
 
-            {!isLoggedIn ? (
-                <p className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">
-                    <Link to="/entrar" className="font-medium text-red-300 hover:text-red-200">Faça login</Link> para criar o chaveamento.
-                </p>
-            ) : null}
             {teams.length === 0 ? (
-                <p className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">Esta edição ainda não tem times. Adicione as entidades participantes em Admin → Times da edição.</p>
+                <p className="rounded-card-sm border border-leu-gray-200 bg-leu-gray-100 px-4 py-3 text-sm text-leu-gray-700">Esta edição ainda não tem times. Adicione as entidades participantes em Gerenciar → Times da edição.</p>
             ) : null}
-            {error ? <p className="rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</p> : null}
+            {error ? <p className={ERROR_BOX}>{error}</p> : null}
 
             <BracketLayout rounds={rounds} />
         </div>

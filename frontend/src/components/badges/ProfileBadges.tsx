@@ -1,3 +1,4 @@
+import { rotasCopa } from '../../config/navegacao'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Award, Period, PublicProfile } from '../../types/sports'
@@ -182,7 +183,7 @@ function computeBadges(profile: PublicProfile): Badge[] {
             background: DARK_TILE,
             ring: color,
             to: participation.kind === 'copa'
-                ? `/entidades/${participation.organization.id}/copas`
+                ? `${rotasCopa.entidades}/${participation.organization.id}`
                 : participation.team ? `/times/${participation.team.id}` : undefined,
         })
     }

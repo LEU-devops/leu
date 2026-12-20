@@ -21,7 +21,7 @@ export default function OrganizationLogo({ organization, src, className = 'h-14 
 
     if (!candidate || failedSrc === candidate) {
         return (
-            <span className={`${className} inline-flex shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-xs font-semibold text-zinc-300`}>
+            <span className={`${className} inline-flex shrink-0 items-center justify-center rounded-card-sm border border-leu-gray-400 bg-leu-gray-100 text-xs font-semibold text-leu-gray-700`}>
                 {organization.short_name.slice(0, 3).toUpperCase()}
             </span>
         )
@@ -31,7 +31,7 @@ export default function OrganizationLogo({ organization, src, className = 'h-14 
         <img
             src={candidate}
             alt={`Logo ${organization.short_name}`}
-            className={`${className} shrink-0 rounded-2xl border border-white/10 bg-black/20 object-contain p-1`}
+            className={`${className} shrink-0 rounded-card-sm border border-leu-gray-200 bg-leu-gray-100 object-contain p-1`}
             onError={() => setFailedSrc(candidate)}
         />
     )

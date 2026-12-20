@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { ERROR_BOX, INPUT_CLASS, SMALL_BUTTON, SMALL_DANGER, SMALL_PRIMARY } from '../copas/estilos'
 import ConfirmDialog from '../ConfirmDialog'
 import { UserAvatar } from '../UserSearch'
 import { MedalIcon, TrophyIcon } from '../badges/BadgeIcons'
@@ -16,9 +16,6 @@ import {
 import type { Athlete, Award, Participation } from '../../types/sports'
 import { participationResult, placementColor } from '../../utils/awards'
 
-const INPUT_CLASS =
-    'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-zinc-50 outline-none transition placeholder:text-zinc-600 focus:border-red-600'
-const SMALL_BUTTON = 'rounded-lg px-3 py-1 text-xs font-medium transition disabled:opacity-40'
 const AWARD_SUGGESTIONS = ['MVP da Partida', 'MVP da Final', 'Destaque do Campeonato', 'Revelação do Campeonato', 'Artilheiro(a)', 'Melhor Goleiro(a)', 'Seleção do Campeonato']
 
 interface Props {
@@ -31,14 +28,17 @@ interface Props {
     onDeleted?: () => void
 }
 
+/** A Copa card sits in the page of one edition, so what tells it apart is the modality. */
 function title(participation: Participation): string {
+    if (participation.kind === 'copa' && participation.modality)
+        return participation.modality.name
     return `${participation.competition} ${participation.year}`
 }
 
-/** What the participation is about: the modality (Copa) or the team, with its organization. */
+/** The edition (Copa), or the team with its organization. */
 function subtitle(participation: Participation): string {
     if (participation.kind === 'copa')
-        return [participation.modality?.name, participation.organization.short_name].filter(Boolean).join(' · ')
+        return `${participation.competition} ${participation.year}`
     return [participation.team?.name, participation.organization.short_name].filter(Boolean).join(' · ')
 }
 
@@ -109,48 +109,48 @@ export default function ParticipationCard({ participation, canEdit, suggestions,
     }
 
     return (
-        <article className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+        <article className="space-y-3 rounded-card border border-leu-gray-200 bg-white p-5">
             <header className="flex flex-wrap items-center gap-3">
                 <TrophyIcon color={color} className={`h-9 w-9 shrink-0 ${podium ? '' : 'opacity-60'}`} />
                 <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-zinc-100">{title(participation)}</p>
-                    <p className="truncate text-xs text-zinc-400">{subtitle(participation)}</p>
+                    <p className="truncate font-semibold text-leu-black">{title(participation)}</p>
+                    <p className="truncate text-xs text-leu-gray-700">{subtitle(participation)}</p>
                 </div>
-                <span className="rounded-full border px-3 py-1 text-xs font-semibold" style={{ color, borderColor: `${color}66` }}>
+                <span className="rounded-full border px-3 py-1 text-xs font-semibold" style={{ borderColor: color }}>
                     {participationResult(participation)}
                 </span>
                 {canEdit && mode === 'view' ? (
                     <span className="flex gap-1">
-                        <button type="button" onClick={startEdit} className={`${SMALL_BUTTON} text-zinc-300 hover:bg-white/5`}>
+                        <button type="button" onClick={startEdit} className={SMALL_BUTTON}>
                             {isCopa ? 'Atletas' : 'Editar'}
                         </button>
                         {participation.id !== null && participation.athletes.length > 0 ? (
-                            <button type="button" onClick={() => { setAwardTitle(''); setAwardees([]); setError(null); setMode('award') }} className={`${SMALL_BUTTON} text-zinc-300 hover:bg-white/5`}>
+                            <button type="button" onClick={() => { setAwardTitle(''); setAwardees([]); setError(null); setMode('award') }} className={SMALL_BUTTON}>
                                 + Premiação
                             </button>
                         ) : null}
                         {participation.id !== null && !isCopa ? (
-                            <button type="button" onClick={() => setConfirm({ kind: 'delete' })} className={`${SMALL_BUTTON} text-red-300 hover:bg-red-950/50`}>Excluir</button>
+                            <button type="button" onClick={() => setConfirm({ kind: 'delete' })} className={SMALL_DANGER}>Excluir</button>
                         ) : null}
                     </span>
                 ) : null}
             </header>
 
-            {error ? <p className="rounded-xl border border-red-900/60 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p> : null}
+            {error ? <p className={ERROR_BOX}>{error}</p> : null}
 
             {mode === 'edit' ? (
-                <div className="space-y-4 rounded-xl border border-white/10 bg-black/20 p-3">
+                <div className="space-y-4 rounded-xl border border-leu-gray-200 bg-leu-gray-100 p-3">
                     {isCopa
-                        ? <p className="text-xs text-zinc-500">O resultado vem direto da Copa ({participation.competition} {participation.year}). Aqui você escolhe quem jogou.</p>
+                        ? <p className="text-xs text-leu-gray-700">O resultado vem direto da Copa ({participation.competition} {participation.year}). Aqui você escolhe quem jogou.</p>
                         : <ExternalDetailsFields value={details} onChange={setDetails} />}
                     <AthletesPicker selected={athletes} suggestions={suggestions} onChange={setAthletes} />
                     <div className="flex justify-end gap-2">
-                        <button type="button" onClick={() => setMode('view')} className={`${SMALL_BUTTON} text-zinc-300 hover:bg-white/5`}>Cancelar</button>
+                        <button type="button" onClick={() => setMode('view')} className={SMALL_BUTTON}>Cancelar</button>
                         <button
                             type="button"
                             disabled={busy || (!isCopa && !isValidDetails(details))}
                             onClick={() => void saveEdit()}
-                            className={`${SMALL_BUTTON} bg-red-600 text-white hover:bg-red-500`}
+                            className={SMALL_PRIMARY}
                         >
                             Salvar
                         </button>
@@ -159,23 +159,23 @@ export default function ParticipationCard({ participation, canEdit, suggestions,
             ) : null}
 
             {mode === 'award' ? (
-                <div className="space-y-3 rounded-xl border border-white/10 bg-black/20 p-3">
+                <div className="space-y-3 rounded-xl border border-leu-gray-200 bg-leu-gray-100 p-3">
                     <label className="block space-y-1">
-                        <span className="text-xs text-zinc-400">Premiação</span>
-                        <input list="participation-awards" value={awardTitle} onChange={(event) => setAwardTitle(event.target.value)} maxLength={80} placeholder="Ex.: MVP da Final" className={INPUT_CLASS} />
+                        <span className="text-xs text-leu-gray-700">Premiação</span>
+                        <input list="participation-awards" value={awardTitle} onChange={(event) => setAwardTitle(event.target.value)} maxLength={80} placeholder="Ex.: MVP da Final" className={`${INPUT_CLASS} w-full`} />
                         <datalist id="participation-awards">{AWARD_SUGGESTIONS.map((item) => <option key={item} value={item} />)}</datalist>
                     </label>
                     <div className="space-y-1">
-                        <span className="text-xs text-zinc-400">Para quem</span>
+                        <span className="text-xs text-leu-gray-700">Para quem</span>
                         <ul className="grid gap-1 sm:grid-cols-2">
                             {participation.athletes.map((athlete) => (
                                 <li key={athlete.email}>
-                                    <label className="flex cursor-pointer items-center gap-2 rounded-xl px-2 py-1 text-sm text-zinc-200 hover:bg-white/5">
+                                    <label className="flex cursor-pointer items-center gap-2 rounded-xl px-2 py-1 text-sm text-leu-black hover:bg-leu-gray-100">
                                         <input
                                             type="checkbox"
                                             checked={awardees.includes(athlete.email)}
                                             onChange={() => setAwardees(awardees.includes(athlete.email) ? awardees.filter((email) => email !== athlete.email) : [...awardees, athlete.email])}
-                                            className="accent-red-600"
+                                            className="accent-leu-red"
                                         />
                                         {athlete.name}
                                     </label>
@@ -184,12 +184,12 @@ export default function ParticipationCard({ participation, canEdit, suggestions,
                         </ul>
                     </div>
                     <div className="flex justify-end gap-2">
-                        <button type="button" onClick={() => setMode('view')} className={`${SMALL_BUTTON} text-zinc-300 hover:bg-white/5`}>Cancelar</button>
+                        <button type="button" onClick={() => setMode('view')} className={SMALL_BUTTON}>Cancelar</button>
                         <button
                             type="button"
                             disabled={busy || !awardTitle.trim() || awardees.length === 0}
                             onClick={() => void run(() => addParticipationAward(participation.id!, awardTitle.trim(), awardees))}
-                            className={`${SMALL_BUTTON} bg-red-600 text-white hover:bg-red-500`}
+                            className={SMALL_PRIMARY}
                         >
                             Premiar
                         </button>
@@ -202,28 +202,25 @@ export default function ParticipationCard({ participation, canEdit, suggestions,
                     <ul className="flex flex-wrap gap-2">
                         {participation.athletes.map((athlete) => (
                             <li key={athlete.email}>
-                                <Link
-                                    to={`/pessoas/${encodeURIComponent(athlete.email)}`}
-                                    className="flex items-center gap-2 rounded-full border border-white/10 bg-black/30 py-1 pl-1 pr-3 text-xs text-zinc-200 transition hover:border-white/25"
-                                >
-                                    <span className="[&>*]:h-6 [&>*]:w-6 [&>*]:text-[9px]"><UserAvatar name={athlete.name} photo={athlete.profile_photo_url} /></span>
+                                <span className="flex items-center gap-2 rounded-full border border-leu-gray-200 bg-white py-1 pl-1 pr-3 text-xs text-leu-black">
+                                    <span className="[&>*]:h-6 [&>*]:w-6 [&>*]:text-[11px]"><UserAvatar name={athlete.name} photo={athlete.profile_photo_url} /></span>
                                     {athlete.name}
-                                </Link>
+                                </span>
                             </li>
                         ))}
                     </ul>
-                ) : <p className="text-xs text-zinc-500">{isCopa ? 'Atletas ainda não informados.' : 'Nenhum atleta informado.'}</p>
+                ) : <p className="text-xs text-leu-gray-700">{isCopa ? 'Atletas ainda não informados.' : 'Nenhum atleta informado.'}</p>
             ) : null}
 
             {participation.awards.length > 0 ? (
-                <ul className="space-y-1 border-t border-white/10 pt-3">
+                <ul className="space-y-1 border-t border-leu-gray-200 pt-3">
                     {participation.awards.map((award) => (
                         <li key={award.id} className="flex items-center gap-2 text-sm">
                             <MedalIcon className="h-5 w-5 shrink-0" />
-                            <span className="font-medium text-zinc-100">{award.title}</span>
-                            <span className="min-w-0 flex-1 truncate text-zinc-400">{award.recipients.map((recipient) => recipient.name).join(', ')}</span>
+                            <span className="font-medium text-leu-black">{award.title}</span>
+                            <span className="min-w-0 flex-1 truncate text-leu-gray-700">{award.recipients.map((recipient) => recipient.name).join(', ')}</span>
                             {canEdit && mode === 'view' ? (
-                                <button type="button" onClick={() => setConfirm({ kind: 'award', award })} className="text-zinc-500 hover:text-red-300" aria-label={`Excluir ${award.title}`}>×</button>
+                                <button type="button" onClick={() => setConfirm({ kind: 'award', award })} className="text-leu-gray-700 hover:text-leu-red" aria-label={`Excluir ${award.title}`}>×</button>
                             ) : null}
                         </li>
                     ))}
@@ -233,7 +230,7 @@ export default function ParticipationCard({ participation, canEdit, suggestions,
             {confirm?.kind === 'delete' ? (
                 <ConfirmDialog title="Excluir participação" confirmLabel="Excluir" danger busy={busy} onCancel={() => !busy && setConfirm(null)} onConfirm={() => void remove()}>
                     <p>
-                        A participação em <strong className="text-zinc-100">{title(participation)}</strong> sai do histórico do time e do perfil de {participation.athletes.length}{' '}
+                        A participação em <strong className="text-leu-black">{title(participation)}</strong> sai do histórico do time e do perfil de {participation.athletes.length}{' '}
                         {participation.athletes.length === 1 ? 'atleta' : 'atletas'}, junto com as premiações dadas nela.
                     </p>
                 </ConfirmDialog>
@@ -247,7 +244,7 @@ export default function ParticipationCard({ participation, canEdit, suggestions,
                     onCancel={() => !busy && setConfirm(null)}
                     onConfirm={() => void run(() => deleteParticipationAward(participation.id!, confirm.award.id)).then(() => setConfirm(null))}
                 >
-                    <p>A premiação <strong className="text-zinc-100">{confirm.award.title}</strong> sai do perfil de {confirm.award.recipients.map((recipient) => recipient.name).join(', ')}.</p>
+                    <p>A premiação <strong className="text-leu-black">{confirm.award.title}</strong> sai do perfil de {confirm.award.recipients.map((recipient) => recipient.name).join(', ')}.</p>
                 </ConfirmDialog>
             ) : null}
         </article>

@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import EditionSelect from '../components/EditionSelect'
-import Loading from '../components/Loading'
-import ParticipationCard from '../components/participations/ParticipationCard'
-import { editionLabel, useEdition } from '../contexts/edition'
-import { getOrganization } from '../services/competition'
-import { getOrganizationPermissions } from '../services/organizations'
-import { getCopaEntries, getSportsTeams } from '../services/sports'
-import type { OrganizationHierarchy } from '../types/organizations'
-import type { Athlete, Participation, SportsTeam } from '../types/sports'
+import { EMPTY_BOX, ERROR_BOX } from '../../../components/copas/estilos'
+import { useParams } from 'react-router-dom'
+import CabecalhoPagina from '../../../components/copas/CabecalhoPagina'
+import { Carregando } from '../../../components/ui'
+import ParticipationCard from '../../../components/participations/ParticipationCard'
+import { editionLabel, useEdition } from '../../../contexts/edition'
+import { getOrganization } from '../../../services/competition'
+import { getOrganizationPermissions } from '../../../services/organizations'
+import { getCopaEntries, getSportsTeams } from '../../../services/sports'
+import type { OrganizationHierarchy } from '../../../types/organizations'
+import type { Athlete, Participation, SportsTeam } from '../../../types/sports'
 
 function entryKey(entry: Participation): string {
     return `${entry.modality?.code}|${entry.copa_team?.id}`
@@ -86,31 +87,19 @@ export default function OrganizationCopasPage() {
     }
 
     return (
-        <main className="flex-1 space-y-6 p-4 md:p-8">
-            <Link to={`/entidades/${id}`} className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-zinc-200">
-                <span aria-hidden>←</span>
-                Voltar para a entidade
-            </Link>
-
-            {error ? <p className="rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</p> : null}
+        <div className="space-y-6">
+            {error ? <p className={ERROR_BOX}>{error}</p> : null}
 
             {organization ? (
-                <div className="mx-auto max-w-4xl space-y-6">
-                    <header className="space-y-3">
-                        <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">{organization.short_name}</p>
-                            <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Copas da LEU</h1>
-                            <p className="text-sm text-zinc-400">
-                                Modalidades em que a {organization.short_name} joga em cada edição. O resultado vem direto da Copa (chaveamento ou provas)
-                                {canManage ? '; aqui a diretoria de Esportes informa quem jogou e dá premiações individuais.' : '.'}
-                            </p>
-                        </div>
-                        <EditionSelect />
-                    </header>
+                <div className="space-y-8">
+                    <CabecalhoPagina rotulo={organization.short_name} titulo={organization.name}>
+                        Modalidades que a {organization.short_name} joga nesta edição, com o resultado direto do chaveamento ou das provas.
+                        {canManage ? ' Aqui a diretoria de Esportes informa quem jogou e dá premiações individuais.' : ''}
+                    </CabecalhoPagina>
 
-                    {entries === null && !error ? <Loading /> : null}
+                    {entries === null && !error ? <Carregando /> : null}
                     {entries?.length === 0 ? (
-                        <p className="rounded-2xl border border-dashed border-white/10 px-4 py-6 text-center text-sm text-zinc-500">
+                        <p className={EMPTY_BOX}>
                             A {organization.short_name} não está em nenhuma chave ou inscrição {edition ? `da ${editionLabel(edition)}` : 'desta edição'}.
                             {canManage ? ' Se deveria estar, confira com a administração da Copa se ela está entre os times da edição.' : ''}
                         </p>
@@ -128,7 +117,7 @@ export default function OrganizationCopasPage() {
                         ))}
                     </div>
                 </div>
-            ) : !error ? <Loading /> : null}
-        </main>
+            ) : !error ? <Carregando /> : null}
+        </div>
     )
 }

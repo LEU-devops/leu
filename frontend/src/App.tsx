@@ -1,17 +1,17 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import RotaProtegida from './auth/RotaProtegida'
-import { rotasConta } from './config/navegacao'
-import AppLayout from './layouts/AppLayout'
-import LegacyLayout from './layouts/LegacyLayout'
+import { rotasConta, rotasCopa } from './config/navegacao'
+import CopaLayout from './layouts/CopaLayout'
 import SiteLayout from './layouts/SiteLayout'
-import AdminPage from './pages/AdminPage'
-import BracketsPage from './pages/BracketsPage'
-import EventsPage from './pages/EventsPage'
-import HomePage from './pages/HomePage'
-import SchedulePage from './pages/SchedulePage'
-import StandingsPage from './pages/StandingsPage'
 import AtleticasPage from './pages/site/atleticas/AtleticasPage'
 import PaginaConta from './pages/site/conta/PaginaConta'
+import BracketsPage from './pages/site/copas/BracketsPage'
+import ChampionsPage from './pages/site/copas/ChampionsPage'
+import EventsPage from './pages/site/copas/EventsPage'
+import ManagePage from './pages/site/copas/ManagePage'
+import OrganizationCopasPage from './pages/site/copas/OrganizationCopasPage'
+import SchedulePage from './pages/site/copas/SchedulePage'
+import StandingsPage from './pages/site/copas/StandingsPage'
 import EntidadePage from './pages/site/entidade/EntidadePage'
 import EntidadesPage from './pages/site/entidade/EntidadesPage'
 import GestaoEntidadePage from './pages/site/gestao/GestaoEntidadePage'
@@ -33,6 +33,25 @@ function RedirecionaConta({ para }: { para: string }) {
     return <Navigate to={{ pathname: para, search }} replace />
 }
 
+/** Old addresses of the Copa pages, from before they moved to /copas/live. */
+const enderecosAntigos: [string, string][] = [
+    ['/home', rotasCopa.live],
+    ['/tabela', rotasCopa.tabela],
+    ['/chaveamentos', rotasCopa.chaveamentos],
+    ['/atletismo', rotasCopa.atletismo],
+    ['/natacao', rotasCopa.natacao],
+    ['/pontuacao', rotasCopa.pontuacao],
+    ['/campeoes', rotasCopa.campeoes],
+    ['/admin', rotasCopa.gerenciar],
+]
+
+/** Keeps the rest of the path (the modality) and the query. */
+function RedirecionaCopa({ para }: { para: string }) {
+    const resto = useParams()['*']
+    const { search } = useLocation()
+    return <Navigate to={{ pathname: resto ? `${para}/${resto}` : para, search }} replace />
+}
+
 export default function App() {
     return (
         <Routes>
@@ -46,6 +65,17 @@ export default function App() {
 
                 <Route path="/jubileu" element={<EventoPage key="jubileu" slug="jubileu" />} />
                 <Route path="/copas" element={<EventoPage key="copas" slug="copas" />} />
+                <Route path={rotasCopa.live} element={<CopaLayout />}>
+                    <Route index element={<Navigate to={rotasCopa.tabela} replace />} />
+                    <Route path="tabela" element={<SchedulePage />} />
+                    <Route path="chaveamentos/:code?" element={<BracketsPage />} />
+                    <Route path="atletismo/:code?" element={<EventsPage key="atletismo" type="atletismo" />} />
+                    <Route path="natacao/:code?" element={<EventsPage key="natacao" type="natacao" />} />
+                    <Route path="pontuacao" element={<StandingsPage />} />
+                    <Route path="campeoes" element={<ChampionsPage />} />
+                    <Route path="entidades/:id" element={<OrganizationCopasPage />} />
+                    <Route path="gerenciar" element={<RotaProtegida exige="copas"><ManagePage /></RotaProtegida>} />
+                </Route>
                 <Route path="/tusca" element={<EventoPage key="tusca" slug="tusca" />} />
 
                 <Route path="/entrar" element={<PaginaConta key="entrar" modo="entrar" />} />
@@ -63,18 +93,9 @@ export default function App() {
             <Route path="/login" element={<RedirecionaConta para={rotasConta.entrar} />} />
             <Route path="/register" element={<RedirecionaConta para={rotasConta.criarConta} />} />
 
-            {/* Competition app (unchanged pages, dark shell) */}
-            <Route element={<LegacyLayout />}>
-                <Route element={<AppLayout />}>
-                    <Route path="/home" element={<HomePage />} />
-                    <Route path="/chaveamentos/:code?" element={<BracketsPage />} />
-                    <Route path="/tabela" element={<SchedulePage />} />
-                    <Route path="/pontuacao" element={<StandingsPage />} />
-                    <Route path="/atletismo/:code?" element={<EventsPage type="atletismo" />} />
-                    <Route path="/natacao/:code?" element={<EventsPage type="natacao" />} />
-                    <Route path="/admin" element={<AdminPage />} />
-                </Route>
-            </Route>
+            {enderecosAntigos.map(([de, para]) => (
+                <Route key={de} path={`${de}/*`} element={<RedirecionaCopa para={para} />} />
+            ))}
         </Routes>
     )
 }

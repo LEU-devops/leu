@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
+import { EMPTY_BOX, ERROR_BOX } from '../../../components/copas/estilos'
 import { useSearchParams } from 'react-router-dom'
-import Loading from '../components/Loading'
-import Select from '../components/Select'
-import Podium from '../components/results/Podium'
-import { editionLabel } from '../contexts/edition'
-import { getChampions, getCups, getModalityCatalog } from '../services/competition'
-import type { CatalogModality, ChampionsRow, Cup } from '../types/competition'
+import { Carregando, Chip, GrupoChips } from '../../../components/ui'
+import CabecalhoPagina from '../../../components/copas/CabecalhoPagina'
+import Select from '../../../components/Select'
+import Podium from '../../../components/results/Podium'
+import { editionLabel } from '../../../contexts/edition'
+import { getChampions, getCups, getModalityCatalog } from '../../../services/competition'
+import type { CatalogModality, ChampionsRow, Cup } from '../../../types/competition'
 
 /** History of champions: the podium of every edition with saved results, by cup and by modality. */
 export default function ChampionsPage() {
@@ -55,22 +57,21 @@ export default function ChampionsPage() {
         }
     }
     const ranking = [...titles.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR'))
-    const chip = (active: boolean) => `rounded-full px-4 py-1.5 text-sm transition ${active ? 'bg-red-600 text-white' : 'bg-white/5 text-zinc-300 hover:bg-white/10'}`
 
     return (
-        <main className="flex-1 space-y-6 p-4 md:p-8">
-            <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">Histórico</p>
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Campeões</h1>
-                <p className="mt-1 text-sm text-zinc-400">Pódio de cada edição encerrada ou registrada, geral ou por modalidade.</p>
-            </div>
+        <div className="space-y-8">
+            <CabecalhoPagina rotulo="Histórico" titulo="Campeões">
+                Pódio de cada edição encerrada ou registrada, geral ou por modalidade.
+            </CabecalhoPagina>
 
-            <div className="flex flex-wrap items-center gap-2">
-                <button type="button" onClick={() => filter({ copa: undefined })} className={chip(cupId === undefined)}>Todas as copas</button>
-                {cups.map((cup) => (
-                    <button key={cup.id} type="button" onClick={() => filter({ copa: cup.id })} className={chip(cupId === cup.id)}>{cup.name}</button>
-                ))}
-                <div className="w-64 sm:ml-auto">
+            <div className="flex flex-col gap-4 leu-md:flex-row leu-md:items-center leu-md:justify-between">
+                <GrupoChips rotulo="Filtrar por copa">
+                    <Chip selecionado={cupId === undefined} onClick={() => filter({ copa: undefined })}>Todas as copas</Chip>
+                    {cups.map((cup) => (
+                        <Chip key={cup.id} selecionado={cupId === cup.id} onClick={() => filter({ copa: cup.id })}>{cup.name}</Chip>
+                    ))}
+                </GrupoChips>
+                <div className="w-full shrink-0 sm:w-72">
                     <Select
                         value={modality || 'geral'}
                         options={[{ value: 'geral', label: 'Classificação geral' }, ...catalog.map((m) => ({ value: m.code, label: `${m.code} · ${m.name}` }))]}
@@ -79,15 +80,15 @@ export default function ChampionsPage() {
                 </div>
             </div>
 
-            {error ? <p className="rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</p> : null}
-            {rows === null && !error ? <Loading /> : null}
-            {rows?.length === 0 ? <p className="rounded-2xl border border-dashed border-white/10 px-4 py-6 text-center text-sm text-zinc-500">Nenhum resultado registrado para este filtro.</p> : null}
+            {error ? <p className={ERROR_BOX}>{error}</p> : null}
+            {rows === null && !error ? <Carregando /> : null}
+            {rows?.length === 0 ? <p className={EMPTY_BOX}>Nenhum resultado registrado para este filtro.</p> : null}
 
             {ranking.length > 0 ? (
-                <section className="flex flex-wrap gap-2 text-sm">
-                    <span className="text-zinc-500">Títulos:</span>
+                <section className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="text-leu-gray-700">Títulos:</span>
                     {ranking.map((item) => (
-                        <span key={item.name} className="rounded-full border border-amber-400/30 bg-amber-950/20 px-3 py-0.5 text-amber-200">
+                        <span key={item.name} className="rounded-full border border-amber-300 bg-amber-50 px-3 py-0.5 text-amber-900">
                             {item.name} <span className="font-semibold">{item.count}×</span>
                         </span>
                     ))}
@@ -96,15 +97,15 @@ export default function ChampionsPage() {
 
             <ul className="space-y-3">
                 {rows?.map((row) => (
-                    <li key={row.edition.id} className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-black/40 p-4 sm:flex-row sm:items-center">
+                    <li key={row.edition.id} className="flex flex-col gap-3 rounded-card-sm border border-leu-gray-200 bg-white p-4 sm:flex-row sm:items-center">
                         <div className="sm:w-56">
-                            <p className="font-semibold text-zinc-100">{editionLabel(row.edition)}</p>
-                            {row.edition.custom_name ? <p className="text-xs text-zinc-500">{row.edition.cup_name}</p> : null}
+                            <p className="font-semibold text-leu-black">{editionLabel(row.edition)}</p>
+                            {row.edition.custom_name ? <p className="text-xs text-leu-gray-700">{row.edition.cup_name}</p> : null}
                         </div>
                         <Podium entries={row.podium} />
                     </li>
                 ))}
             </ul>
-        </main>
+        </div>
     )
 }

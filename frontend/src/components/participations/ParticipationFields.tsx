@@ -1,10 +1,9 @@
 import Select from '../Select'
+import { INPUT_CLASS } from '../copas/estilos'
 import { UserAvatar, UserSearch } from '../UserSearch'
 import type { Athlete } from '../../types/sports'
 import type { ExternalDetails } from '../../utils/participations'
 
-const INPUT_CLASS =
-    'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-zinc-50 outline-none transition placeholder:text-zinc-600 focus:border-red-600'
 
 const COMPETITION_SUGGESTIONS = ['TUSCA', 'InterLEU', 'Liga Universitária', 'JUCA', 'Copa Unicamp', 'Engenharíadas']
 
@@ -24,23 +23,23 @@ export function ExternalDetailsFields({ value, onChange }: { value: ExternalDeta
     return (
         <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1.5fr]">
             <label className="block space-y-1">
-                <span className="text-xs text-zinc-400">Campeonato</span>
+                <span className="text-xs text-leu-gray-700">Campeonato</span>
                 <input
                     list="participation-competitions"
                     value={value.competition}
                     onChange={(event) => onChange({ ...value, competition: event.target.value })}
                     maxLength={80}
                     placeholder="Ex.: TUSCA"
-                    className={INPUT_CLASS}
+                    className={`${INPUT_CLASS} w-full`}
                 />
                 <datalist id="participation-competitions">{COMPETITION_SUGGESTIONS.map((item) => <option key={item} value={item} />)}</datalist>
             </label>
             <label className="block space-y-1">
-                <span className="text-xs text-zinc-400">Ano</span>
-                <input type="number" min={1950} max={2100} value={value.year} onChange={(event) => onChange({ ...value, year: event.target.value })} className={INPUT_CLASS} />
+                <span className="text-xs text-leu-gray-700">Ano</span>
+                <input type="number" min={1950} max={2100} value={value.year} onChange={(event) => onChange({ ...value, year: event.target.value })} className={`${INPUT_CLASS} w-full`} />
             </label>
             <div className="space-y-1">
-                <span className="text-xs text-zinc-400">Resultado</span>
+                <span className="text-xs text-leu-gray-700">Resultado</span>
                 <div className="flex gap-2">
                     <div className="min-w-0 flex-1">
                         <Select
@@ -76,17 +75,17 @@ export function AthletesPicker({ selected, suggestions, onChange }: { selected: 
 
     return (
         <div className="space-y-2">
-            <span className="text-xs text-zinc-400">Atletas que jogaram ({selected.length})</span>
+            <span className="text-xs text-leu-gray-700">Atletas que jogaram ({selected.length})</span>
             {suggestions.length > 0 ? (
                 <ul className="grid gap-1 sm:grid-cols-2">
                     {suggestions.map((athlete) => (
                         <li key={athlete.email}>
-                            <label className="flex cursor-pointer items-center gap-2 rounded-xl px-2 py-1 text-sm text-zinc-200 hover:bg-white/5">
+                            <label className="flex cursor-pointer items-center gap-2 rounded-xl px-2 py-1 text-sm text-leu-black hover:bg-leu-gray-100">
                                 <input
                                     type="checkbox"
                                     checked={isSelected(athlete.email)}
                                     onChange={() => onChange(isSelected(athlete.email) ? selected.filter((item) => item.email !== athlete.email) : [...selected, athlete])}
-                                    className="accent-red-600"
+                                    className="accent-leu-red"
                                 />
                                 {athlete.name}
                             </label>
@@ -97,10 +96,10 @@ export function AthletesPicker({ selected, suggestions, onChange }: { selected: 
             {others.length > 0 ? (
                 <ul className="flex flex-wrap gap-2">
                     {others.map((athlete) => (
-                        <li key={athlete.email} className="flex items-center gap-2 rounded-full border border-white/10 bg-black/30 py-1 pl-1 pr-3 text-sm text-zinc-200">
-                            <span className="[&>*]:h-6 [&>*]:w-6 [&>*]:text-[9px]"><UserAvatar name={athlete.name} photo={athlete.profile_photo_url} /></span>
+                        <li key={athlete.email} className="flex items-center gap-2 rounded-full border border-leu-gray-200 bg-white py-1 pl-1 pr-3 text-sm text-leu-black">
+                            <span className="[&>*]:h-6 [&>*]:w-6 [&>*]:text-[11px]"><UserAvatar name={athlete.name} photo={athlete.profile_photo_url} /></span>
                             {athlete.name}
-                            <button type="button" onClick={() => onChange(selected.filter((item) => item.email !== athlete.email))} className="text-zinc-500 hover:text-zinc-200" aria-label={`Remover ${athlete.name}`}>
+                            <button type="button" onClick={() => onChange(selected.filter((item) => item.email !== athlete.email))} className="text-leu-gray-700 hover:text-leu-black" aria-label={`Remover ${athlete.name}`}>
                                 ×
                             </button>
                         </li>

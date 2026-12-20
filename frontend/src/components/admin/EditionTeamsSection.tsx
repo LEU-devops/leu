@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
-import Loading from '../Loading'
+import { ERROR_BOX, INPUT_CLASS, PANEL, SMALL_BUTTON, SMALL_DANGER, SMALL_PRIMARY } from '../copas/estilos'
+import { Carregando } from '../ui'
 import OrganizationLogo from '../OrganizationLogo'
 import Select from '../Select'
 import { addTeam, getOrganizations, getTeams, removeTeam, renameTeam } from '../../services/competition'
 import type { Team } from '../../types/competition'
 import type { OrganizationHierarchy } from '../../types/organizations'
 
-const INPUT_CLASS =
-    'rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-zinc-50 outline-none transition placeholder:text-zinc-600 focus:border-red-600'
-const SMALL_BUTTON = 'rounded-lg px-3 py-1 text-xs font-medium transition disabled:opacity-40'
 
 function errorMessage(error: unknown): string {
     const text = error instanceof Error ? error.message : ''
@@ -60,10 +58,10 @@ export default function EditionTeamsSection({ editionId }: { editionId: number }
     const sortByName = (list: Team[]) => [...list].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
 
     return (
-        <section className="rounded-3xl border border-white/10 bg-black/65 p-6 backdrop-blur">
+        <section className={PANEL}>
             <div className="mb-4">
-                <h2 className="text-lg font-semibold tracking-tight text-zinc-50">Times da edição</h2>
-                <p className="text-sm text-zinc-400">
+                <h3>Times da edição</h3>
+                <p className="mt-1.5 max-w-[80ch] text-[15px] text-leu-gray-700">
                     Entidades que disputam esta edição e o nome com que aparecem nela (chaveamentos, provas e pontuação). Só sai da edição o time que ainda não jogou nem tem resultado nela.
                 </p>
             </div>
@@ -82,16 +80,16 @@ export default function EditionTeamsSection({ editionId }: { editionId: number }
                 </div>
             ) : null}
 
-            {error ? <p className="mt-4 rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</p> : null}
+            {error ? <p className={`mt-4 ${ERROR_BOX}`}>{error}</p> : null}
 
             <div className="mt-5">
-                {teams === null && !error ? <Loading /> : null}
-                {teams?.length === 0 ? <p className="text-sm text-zinc-500">Nenhum time nesta edição.</p> : null}
-                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {teams === null && !error ? <Carregando /> : null}
+                {teams?.length === 0 ? <p className="text-sm text-leu-gray-700">Nenhum time nesta edição.</p> : null}
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 leu-md:grid-cols-3">
                     {teams?.map((team) => {
                         const organization = organizationOf.get(team.id)
                         return (
-                            <li key={team.id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-2">
+                            <li key={team.id} className="flex items-center gap-3 rounded-card-sm border border-leu-gray-200 bg-white px-3 py-2">
                                 {organization ? <OrganizationLogo organization={organization} className="h-9 w-9" /> : null}
                                 {renaming?.id === team.id ? (
                                     <form
@@ -106,16 +104,16 @@ export default function EditionTeamsSection({ editionId }: { editionId: number }
                                         }}
                                     >
                                         <input autoFocus value={renaming.name} onChange={(e) => setRenaming({ ...renaming, name: e.target.value })} maxLength={40} className={`${INPUT_CLASS} min-w-0 flex-1`} />
-                                        <button type="submit" disabled={busy || !renaming.name.trim()} className={`${SMALL_BUTTON} bg-red-600 text-white hover:bg-red-500`}>OK</button>
-                                        <button type="button" onClick={() => setRenaming(null)} className={`${SMALL_BUTTON} text-zinc-300 hover:bg-white/5`}>×</button>
+                                        <button type="submit" disabled={busy || !renaming.name.trim()} className={SMALL_PRIMARY}>OK</button>
+                                        <button type="button" onClick={() => setRenaming(null)} className={SMALL_BUTTON}>×</button>
                                     </form>
                                 ) : (
                                     <>
                                         <span className="min-w-0 flex-1">
-                                            <span className="block truncate text-sm font-semibold text-zinc-100">{team.name}</span>
-                                            <span className="block truncate text-xs text-zinc-500">{team.organization_name}</span>
+                                            <span className="block truncate text-sm font-semibold text-leu-black">{team.name}</span>
+                                            <span className="block truncate text-xs text-leu-gray-700">{team.organization_name}</span>
                                         </span>
-                                        <button type="button" onClick={() => setRenaming({ id: team.id, name: team.name })} className={`${SMALL_BUTTON} text-zinc-300 hover:bg-white/5`}>
+                                        <button type="button" onClick={() => setRenaming({ id: team.id, name: team.name })} className={SMALL_BUTTON}>
                                             Renomear
                                         </button>
                                         <button
@@ -126,7 +124,7 @@ export default function EditionTeamsSection({ editionId }: { editionId: number }
                                                 setTeams((list) => (list ?? []).filter((row) => row.id !== team.id))
                                             })}
                                             aria-label={`Tirar ${team.name} da edição`}
-                                            className={`${SMALL_BUTTON} text-zinc-500 hover:bg-red-950/50 hover:text-red-200`}
+                                            className={SMALL_DANGER}
                                         >
                                             ×
                                         </button>

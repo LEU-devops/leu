@@ -13,18 +13,18 @@ interface CardProps {
 function Card({ label, value, total, detail }: CardProps) {
     const ratio = total ? Math.min(1, value / total) : null
     return (
-        <div className="rounded-2xl border border-white/10 bg-black/65 px-5 py-4 shadow-lg shadow-black/30">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-zinc-500">{label}</p>
+        <div className="rounded-card border border-leu-gray-200 bg-white px-5 py-4">
+            <p className="text-label font-bold text-leu-gray-700">{label}</p>
             <p className="mt-1 flex items-baseline gap-1.5">
-                <span className="text-3xl font-semibold tabular-nums tracking-tight text-zinc-50">{value}</span>
-                {total !== undefined ? <span className="text-sm tabular-nums text-zinc-500">de {total}</span> : null}
+                <span className="font-display text-4xl tabular-nums">{value}</span>
+                {total !== undefined ? <span className="text-sm tabular-nums text-leu-gray-700">de {total}</span> : null}
             </p>
             {ratio !== null ? (
-                <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-                    <div className="h-full rounded-full bg-red-600 transition-[width]" style={{ width: `${ratio * 100}%` }} />
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-leu-gray-200" aria-hidden="true">
+                    <div className="h-full rounded-full bg-leu-red transition-[width]" style={{ width: `${ratio * 100}%` }} />
                 </div>
             ) : null}
-            <p className="mt-2 text-xs text-zinc-400">{detail}</p>
+            <p className="mt-2 text-sm text-leu-gray-700">{detail}</p>
         </div>
     )
 }

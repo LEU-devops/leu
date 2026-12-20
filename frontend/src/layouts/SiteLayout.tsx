@@ -12,7 +12,9 @@ import Header from '../components/site/Header'
  */
 function useRolagemNaNavegacao(mainRef: React.RefObject<HTMLElement | null>) {
     const { pathname: caminho, hash } = useLocation()
-    const pathname = '/' + (caminho.split('/')[1] ?? '')
+    const partes = caminho.split('/')
+    // Under /copas each section (/copas/live/tabela) is a page of its own; elsewhere the first segment is.
+    const pathname = partes.slice(0, partes[1] === 'copas' ? 4 : 2).join('/')
     const primeira = useRef(true)
 
     useEffect(() => {

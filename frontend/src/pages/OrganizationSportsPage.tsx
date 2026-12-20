@@ -293,7 +293,7 @@ export default function OrganizationSportsPage() {
                         <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Gerenciar esportes</h1>
                         <p className="text-sm text-zinc-400">
                             Times, DMs e premiações avulsas (ex.: Melhores do Ano). O elenco e os campeonatos de cada time ficam na página do time e podem ser editados também pelos DMs.
-                            {organization.kind !== 'leu' ? <> Atletas e premiações nas Copas da LEU ficam em <Link to={`/entidades/${organization.id}/copas`} className="underline hover:text-zinc-200">Copas</Link>.</> : null}
+                            {organization.kind !== 'leu' ? <> Atletas e premiações nas Copas da LEU ficam em <Link to={`/copas/live/entidades/${organization.id}`} className="underline hover:text-zinc-200">Copas</Link>.</> : null}
                         </p>
                     </header>
 

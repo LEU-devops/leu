@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from 'react'
+import { ERROR_BOX, INPUT_CLASS, PRIMARY_BUTTON, SMALL_BUTTON, SMALL_DANGER } from '../copas/estilos'
 import { deleteEvent, setEventResults, updateEvent, type EventsView } from '../../services/competition'
 import type { ModalityRef } from '../../types/competition'
 import { athletesPerTeam, EVENT_FLAGS, type EventEntry, type EventFlags, type ModalityEvent, type Team } from '../../types/competition'
 import TeamLogo from '../bracket/TeamLogo'
 import Select from '../Select'
 import EventFlagsFields from './EventFlagsFields'
-import { ERROR_BOX, errorMessage, GHOST_BUTTON, INPUT_CLASS, PRIMARY_BUTTON } from './shared'
+import { errorMessage } from './shared'
 
 const FLAG_BADGE: Record<keyof EventFlags, string> = {
-    demonstrativa: 'border-zinc-600/60 bg-zinc-800/60 text-zinc-300',
-    revezamento: 'border-amber-700/60 bg-amber-950/40 text-amber-200',
+    demonstrativa: 'border-leu-gray-200 bg-leu-gray-100 text-leu-gray-700',
+    revezamento: 'border-amber-300 bg-amber-50 text-amber-900',
 }
 
 interface Props {
@@ -111,8 +112,8 @@ export default function EventCard({ modality, event, teams, canEdit, onChange }:
     }
 
     return (
-        <article className={`flex flex-col rounded-2xl border bg-black/65 shadow-lg shadow-black/30 transition ${event.finished ? 'border-white/10' : 'border-red-950/60'} ${isBusy ? 'opacity-60' : ''}`}>
-            <header className="flex flex-wrap items-start gap-2 border-b border-white/10 px-4 py-3">
+        <article className={`flex flex-col overflow-hidden rounded-card border bg-white transition ${event.finished ? 'border-leu-gray-200' : 'border-leu-gray-400'} ${isBusy ? 'opacity-60' : ''}`}>
+            <header className="flex flex-wrap items-start gap-2 border-b border-leu-gray-200 px-4 py-3">
                 {isEditing ? (
                     <form className="flex flex-1 flex-wrap items-center gap-2" onSubmit={save}>
                         <input className={`${INPUT_CLASS} min-w-0 flex-1 basis-40`} value={name} required autoFocus disabled={isBusy} aria-label="Nome da prova" onChange={(e) => setName(e.target.value)} />
@@ -120,35 +121,35 @@ export default function EventCard({ modality, event, teams, canEdit, onChange }:
                         <button type="submit" className={PRIMARY_BUTTON} disabled={isBusy || !name.trim()}>
                             Salvar
                         </button>
-                        <button type="button" className={GHOST_BUTTON} disabled={isBusy} onClick={() => setIsEditing(false)}>
+                        <button type="button" className={SMALL_BUTTON} disabled={isBusy} onClick={() => setIsEditing(false)}>
                             Cancelar
                         </button>
                     </form>
                 ) : (
                     <>
                         <div className="min-w-0 flex-1 basis-56">
-                            <h4 className="flex flex-wrap items-center gap-2 font-semibold text-zinc-50">
+                            <h5 className="m-0 flex flex-wrap items-center gap-2 text-base font-bold">
                                 <span className="truncate">{event.name}</span>
                                 {activeFlags.map((flag) => (
-                                    <span key={flag.key} className={`rounded-md border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${FLAG_BADGE[flag.key]}`} title={flag.hint}>
+                                    <span key={flag.key} className={`rounded-md border px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${FLAG_BADGE[flag.key]}`} title={flag.hint}>
                                         {flag.label}
                                     </span>
                                 ))}
-                            </h4>
-                            <p className="text-xs text-zinc-500">
+                            </h5>
+                            <p className="text-xs text-leu-gray-700">
                                 {event.finished ? 'Encerrada' : 'Em andamento'} · {athletes} {athletes === 1 ? 'atleta' : 'atletas'} de {teamsIn} {teamsIn === 1 ? 'time' : 'times'} · até {perTeam} por time
                                 {activeFlags.map((flag) => ` · ${flag.hint.toLowerCase()}`).join('')}
                             </p>
                         </div>
                         {canEdit ? (
                             <span className="ml-auto flex items-center gap-1">
-                                <button type="button" className={`${GHOST_BUTTON} ${event.finished ? '' : 'text-emerald-300 hover:text-emerald-200'}`} disabled={isBusy} onClick={toggleFinished}>
+                                <button type="button" className={`${SMALL_BUTTON} ${event.finished ? '' : 'text-emerald-700 hover:text-emerald-800'}`} disabled={isBusy} onClick={toggleFinished}>
                                     {event.finished ? 'Reabrir' : 'Encerrar'}
                                 </button>
-                                <button type="button" className={GHOST_BUTTON} disabled={isBusy} onClick={startEditing}>
+                                <button type="button" className={SMALL_BUTTON} disabled={isBusy} onClick={startEditing}>
                                     Editar
                                 </button>
-                                <button type="button" className={`${GHOST_BUTTON} hover:bg-red-950/60 hover:text-red-200`} disabled={isBusy} onClick={remove}>
+                                <button type="button" className={SMALL_DANGER} disabled={isBusy} onClick={remove}>
                                     Remover
                                 </button>
                             </span>
@@ -160,13 +161,13 @@ export default function EventCard({ modality, event, teams, canEdit, onChange }:
             {error ? <p className={`${ERROR_BOX} m-3`}>{error}</p> : null}
 
             {teams.length === 0 ? (
-                <p className="px-4 py-3 text-sm text-zinc-500">Inscreva times para preencher as colocações.</p>
+                <p className="px-4 py-3 text-sm text-leu-gray-700">Inscreva times para preencher as colocações.</p>
             ) : positions.length === 0 ? (
-                <p className="px-4 py-3 text-sm text-zinc-500">Nenhuma colocação registrada.</p>
+                <p className="px-4 py-3 text-sm text-leu-gray-700">Nenhuma colocação registrada.</p>
             ) : (
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                        <tr className="text-xs font-semibold uppercase tracking-[1px] text-leu-gray-700">
                             <th scope="col" className="w-10 whitespace-nowrap px-3 py-2 text-right">#</th>
                             <th scope="col" className="w-full px-2 py-2 text-left">Time</th>
                             <th scope="col" className="w-14 whitespace-nowrap px-3 py-2 text-right" title="Pontos pela tabela do número de times na prova, ao encerrar">Pts</th>
@@ -182,31 +183,31 @@ export default function EventCard({ modality, event, teams, canEdit, onChange }:
                                 .filter((t) => t.id === entry?.team_id || event.results.filter((r) => r.team_id === t.id).length < perTeam)
                                 .map((t) => ({ value: t.id, label: t.name, icon: <TeamLogo name={t.name} className="h-5 w-5" /> }))
                             return (
-                                <tr key={position} className="border-t border-white/5">
-                                    <td className="px-3 py-1.5 text-right text-xs tabular-nums text-zinc-500">{position}º</td>
+                                <tr key={position} className="border-t border-leu-gray-200">
+                                    <td className="px-3 py-1.5 text-right text-xs tabular-nums text-leu-gray-700">{position}º</td>
                                     <td className="px-2 py-1.5">
                                         <span className="flex items-center gap-1">
                                             {canFill ? (
                                                 <>
                                                     <Select value={entry?.team_id ?? ''} options={options} onChange={(id) => place(position, id)} placeholder="—" className="py-1.5" />
                                                     {entry ? (
-                                                        <button type="button" className={`${GHOST_BUTTON} shrink-0`} disabled={isBusy} aria-label={`Limpar ${position}º lugar`} title="Limpar" onClick={() => place(position, null)}>
+                                                        <button type="button" className={`${SMALL_BUTTON} shrink-0`} disabled={isBusy} aria-label={`Limpar ${position}º lugar`} title="Limpar" onClick={() => place(position, null)}>
                                                             ×
                                                         </button>
                                                     ) : null}
                                                 </>
                                             ) : team ? (
-                                                <span className="flex min-w-0 items-center gap-2 text-zinc-100">
+                                                <span className="flex min-w-0 items-center gap-2 text-leu-black">
                                                     <TeamLogo name={team.name} className="h-5 w-5" />
                                                     <span className="truncate">{team.name}</span>
                                                 </span>
                                             ) : (
-                                                <span className="text-zinc-600">—</span>
+                                                <span className="text-leu-gray-700/80">—</span>
                                             )}
-                                            {note ? <span className="shrink-0 text-[10px] text-zinc-500">{note}</span> : null}
+                                            {note ? <span className="shrink-0 text-[11px] text-leu-gray-700">{note}</span> : null}
                                         </span>
                                     </td>
-                                    <td className={`px-3 py-1.5 text-right tabular-nums ${points.muted ? 'text-zinc-600' : 'font-semibold text-zinc-50'}`} title={points.title}>
+                                    <td className={`px-3 py-1.5 text-right tabular-nums ${points.muted ? 'text-leu-gray-700/80' : 'font-semibold text-leu-black'}`} title={points.title}>
                                         {points.text}
                                     </td>
                                 </tr>

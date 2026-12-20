@@ -40,7 +40,7 @@
 - [ ] Tabela de competições, linkar a copa eng 26.
 - [ ] Locais terem a lista de modalidades que podem ser disputadas la para facilitar a seleção
 - [ ] Página de Regulamento da Copa
-- [ ] Histórico de campeões das copas anteriores
+- [x] Histórico de campeões das copas anteriores
 - [ ] Inscrição de atletas por AAA (com validação de calouro na Copa Bixo)
 - [ ] Súmula digital dos jogos
 - [ ] Resultados em tempo real

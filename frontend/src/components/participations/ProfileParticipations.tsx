@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { MedalIcon, TrophyIcon } from '../badges/BadgeIcons'
 import type { PublicProfile } from '../../types/sports'
+import { rotasCopa } from '../../config/navegacao'
 import { participationResult, placementColor } from '../../utils/awards'
 
 /** The championships a person played, most recent first, with the awards they got in each. */
@@ -14,7 +15,7 @@ export default function ProfileParticipations({ profile }: { profile: PublicProf
                 const color = placementColor(participation.placement)
                 const what = participation.kind === 'copa' ? participation.modality?.name : participation.team?.name
                 const to = participation.kind === 'copa'
-                    ? `/entidades/${participation.organization.id}/copas`
+                    ? `${rotasCopa.entidades}/${participation.organization.id}`
                     : participation.team ? `/times/${participation.team.id}` : `/entidades/${participation.organization.id}`
                 const mine = participation.awards.filter((award) => award.recipients.some((recipient) => recipient.email === profile.email))
                 return (

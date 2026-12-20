@@ -11,10 +11,10 @@ function Connector({ top, bottom }: { top: boolean; bottom: boolean }) {
     return (
         <div className="flex flex-1 items-center">
             <div className="flex h-1/2 w-5 flex-col">
-                <div className={`flex-1 border-white/20 ${top ? 'rounded-tr-lg border-t border-r' : ''}`} />
-                <div className={`flex-1 border-white/20 ${bottom ? 'rounded-br-lg border-b border-r' : ''}`} />
+                <div className={`flex-1 border-leu-gray-400 ${top ? 'rounded-tr-lg border-t border-r' : ''}`} />
+                <div className={`flex-1 border-leu-gray-400 ${bottom ? 'rounded-br-lg border-b border-r' : ''}`} />
             </div>
-            <div className="w-5 border-t border-white/20" />
+            <div className="w-5 border-t border-leu-gray-400" />
         </div>
     )
 }
@@ -34,10 +34,10 @@ export default function BracketLayout({ rounds }: { rounds: BracketRound[] }) {
                 {rounds.map((round, roundIndex) => (
                     <div key={round.label} className="flex items-stretch">
                         <div className="flex flex-col">
-                            <p className="mb-3 text-center text-xs font-semibold uppercase tracking-[0.25em] text-red-400">{round.label}</p>
+                            <p className="mb-3 text-center text-label font-bold uppercase tracking-label text-leu-red">{round.label}</p>
                             <div className="flex flex-1 flex-col">
                                 {round.cells.map((cell, cellIndex) => (
-                                    <div key={cellIndex} className="flex flex-1 items-center">
+                                    <div key={cellIndex} className="flex flex-1 items-center py-1.5">
                                         {cell}
                                     </div>
                                 ))}

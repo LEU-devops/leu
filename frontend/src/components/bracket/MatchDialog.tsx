@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ERROR_BOX, INPUT_CLASS, PRIMARY_BUTTON, SECONDARY_BUTTON, SMALL_BUTTON } from '../copas/estilos'
 import { clearMatchResult, setMatchResult, setMatchSchedule } from '../../services/competition'
 import type { BracketMatch as MatchRow, ModalityRef } from '../../types/competition'
 
@@ -59,11 +60,7 @@ function slotsByDay(slots: TimeSlot[]): Map<string, { label: string; times: stri
     return days
 }
 
-const INPUT_CLASS =
-    'rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-zinc-50 outline-none transition placeholder:text-zinc-600 focus:border-red-600 disabled:opacity-50 [color-scheme:dark]'
-const PRIMARY_BUTTON =
-    'rounded-xl bg-red-600 px-4 py-2 font-semibold text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50'
-const SECTION_TITLE = 'mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500'
+const SECTION_TITLE = 'mb-2 text-label font-bold uppercase tracking-label text-leu-gray-700'
 
 interface Props {
     match: BracketMatch
@@ -185,18 +182,18 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
     ]
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={onClose}>
+        <div className="fixed inset-0 z-100 flex items-center justify-center bg-leu-black/60 p-4" onClick={onClose}>
             <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="match-dialog-title"
-                className="max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border border-red-950/50 bg-zinc-950 p-6 shadow-2xl shadow-black/60"
+                className="max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-card border border-leu-gray-200 bg-white p-6 shadow-2xl"
                 onClick={(event) => event.stopPropagation()}
             >
-                <p className="text-xs font-semibold uppercase tracking-[0.35em] text-red-400">{stage}</p>
-                <h2 id="match-dialog-title" className="mb-5 flex items-center gap-2 text-xl font-semibold tracking-tight text-zinc-50">
+                <p className="text-label font-bold uppercase tracking-label text-leu-red">{stage}</p>
+                <h2 id="match-dialog-title" className="mt-1 mb-5 flex items-center gap-2 text-2xl">
                     <span className="truncate">{teams[0].name}</span>
-                    <span className="text-zinc-500">x</span>
+                    <span className="text-leu-gray-700">x</span>
                     <span className="truncate">{teams[1].name}</span>
                 </h2>
 
@@ -221,7 +218,7 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
                     {baseDays.size > 0 ? (
                         <button
                             type="button"
-                            className="mt-1.5 text-xs font-medium text-red-300 transition hover:text-red-200"
+                            className="mt-1.5 text-xs font-medium text-leu-red transition hover:text-leu-red-hover"
                             onClick={() => (isFreeTime ? switchToBaseTimes() : setIsFreeTime(true))}
                         >
                             {isFreeTime ? 'Usar horários base' : 'Outro horário'}
@@ -245,12 +242,12 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
 
                 {/* --- Result --- */}
                 {hasTeams ? (
-                    <section className="mt-6 border-t border-white/10 pt-5">
+                    <section className="mt-6 border-t border-leu-gray-200 pt-5">
                         <p className={SECTION_TITLE}>{isFinished ? 'Alterar resultado' : 'Resultado'}</p>
-                        <label className="mb-3 flex cursor-pointer items-center gap-2 text-sm text-zinc-200">
+                        <label className="mb-3 flex cursor-pointer items-center gap-2 text-sm text-leu-black">
                             <input
                                 type="checkbox"
-                                className="h-4 w-4 accent-red-600"
+                                className="h-4 w-4 accent-leu-red"
                                 checked={isWalkover}
                                 disabled={isLocked}
                                 onChange={(event) => setIsWalkover(event.target.checked)}
@@ -262,9 +259,9 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
                                 const score = side === 'a' ? scoreA : scoreB
                                 const isWinner = winner === side
                                 return (
-                                    <div key={side} className={`flex items-center gap-3 rounded-2xl border px-3 py-2 transition ${isWinner ? 'border-red-800/70 bg-red-950/30' : 'border-white/10 bg-white/5'}`}>
+                                    <div key={side} className={`flex items-center gap-3 rounded-card-sm border px-3 py-2 transition ${isWinner ? 'border-leu-red bg-leu-red-soft' : 'border-leu-gray-200 bg-leu-gray-100'}`}>
                                         <TeamLogo name={name} className="h-9 w-9" />
-                                        <span className={`flex-1 truncate ${isWinner ? 'font-semibold text-zinc-50' : 'text-zinc-200'}`}>{name}</span>
+                                        <span className={`flex-1 truncate ${isWinner ? 'font-semibold text-leu-black' : 'text-leu-black'}`}>{name}</span>
                                         <input
                                             className={`${INPUT_CLASS} w-24 text-center`}
                                             value={score}
@@ -278,8 +275,8 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
                             })}
                         </div>
 
-                        <p className="mt-4 mb-2 text-sm font-medium text-zinc-200">Vencedor</p>
-                        <div className="grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-white/5 p-1" role="radiogroup" aria-label="Vencedor">
+                        <p className="mt-4 mb-2 text-sm font-medium text-leu-black">Vencedor</p>
+                        <div className="grid grid-cols-2 gap-1 rounded-card-sm border border-leu-gray-200 bg-leu-gray-100 p-1" role="radiogroup" aria-label="Vencedor">
                             {teams.map(({ side, name }) => (
                                 <button
                                     key={side}
@@ -289,7 +286,7 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
                                     disabled={isLocked}
                                     onClick={() => pickWinner(side)}
                                     className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed ${
-                                        winner === side ? 'bg-red-600 text-white' : 'text-zinc-300 hover:bg-white/5'
+                                        winner === side ? 'bg-leu-red text-white' : 'text-leu-gray-700 hover:bg-white'
                                     }`}
                                 >
                                     <TeamLogo name={name} className="h-5 w-5" />
@@ -298,11 +295,11 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
                             ))}
                         </div>
                         {!isOverridden && winner === null ? (
-                            <p className="mt-2 text-xs text-zinc-500">{isWalkover ? 'Escolha quem venceu por W.O.' : 'Preencha os placares ou escolha o vencedor.'}</p>
+                            <p className="mt-2 text-xs text-leu-gray-700">{isWalkover ? 'Escolha quem venceu por W.O.' : 'Preencha os placares ou escolha o vencedor.'}</p>
                         ) : null}
 
                         {isLocked ? (
-                            <p className="mt-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">
+                            <p className="mt-4 rounded-card-sm border border-leu-gray-200 bg-leu-gray-100 px-4 py-3 text-sm text-leu-gray-700">
                                 A próxima partida já foi resolvida. Desfaça o resultado dela antes de alterar esta.
                             </p>
                         ) : null}
@@ -319,7 +316,7 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
                             {isFinished ? (
                                 <button
                                     type="button"
-                                    className="rounded-xl border border-red-900/60 px-4 py-2 font-medium text-red-300 transition hover:bg-red-950/40 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className={SECONDARY_BUTTON}
                                     disabled={isLocked || isSaving}
                                     onClick={() => run(() => clearMatchResult(modalityOf(match), match.id))}
                                 >
@@ -330,10 +327,10 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
                     </section>
                 ) : null}
 
-                {error ? <p className="mt-4 rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</p> : null}
+                {error ? <p className={`mt-4 ${ERROR_BOX}`}>{error}</p> : null}
 
                 <div className="mt-5 flex justify-end">
-                    <button type="button" className="rounded-xl px-4 py-2 text-zinc-400 transition hover:text-zinc-200" onClick={onClose}>
+                    <button type="button" className={SMALL_BUTTON} onClick={onClose}>
                         Fechar
                     </button>
                 </div>
