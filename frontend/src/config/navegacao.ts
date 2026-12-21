@@ -10,24 +10,36 @@ export const menuInstitucional: ItemMenu[] = [
     { rotulo: 'LEU', para: '/' },
     { rotulo: 'Atléticas', para: '/atleticas' },
     { rotulo: 'Times', para: '/times' },
+    { rotulo: 'Eventos', para: '/eventos' },
     { rotulo: 'Parceiros', para: '/parceiros' },
     { rotulo: 'Social', para: '/social' },
+    { rotulo: 'Contato', para: '/contato' },
 ]
 
-export const menuEventos: ItemMenu[] = [
+/**
+ * Event pages that have real content. While a page only says "Em breve" it stays false: the event
+ * leaves the menus (desktop and phone), the footer and the home cards. The routes stay registered.
+ * Turn one to true when its page is ready.
+ */
+export const eventosPublicados: Record<'jubileu' | 'copas' | 'tusca', boolean> = {
+    jubileu: false,
+    copas: false,
+    tusca: false,
+}
+
+const todosEventos: ItemMenu[] = [
     { rotulo: 'JubiLEU', para: '/jubileu' },
     { rotulo: 'Copas', para: '/copas' },
     { rotulo: 'TUSCA', para: '/tusca' },
 ]
 
-/** "Seja Club LEU" points to the Club LEU band of the Parceiros page. */
-export const linkClubLeu: ItemMenu = { rotulo: 'Seja Club LEU', para: '/parceiros#club-leu' }
+export const menuEventos: ItemMenu[] = todosEventos.filter((i) => eventosPublicados[i.para.slice(1) as keyof typeof eventosPublicados])
 
 export const rotasConta = {
     entrar: '/entrar',
     criarConta: '/criar-conta',
     minhaArea: '/minha-area',
-    carteirinha: '/minha-area/carteirinha',
     gestao: '/gestao',
     entidade: '/entidade',
+    contatos: '/contatos-recebidos',
 } as const

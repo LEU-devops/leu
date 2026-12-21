@@ -2,7 +2,6 @@ import Janela from '../../../components/site/Janela'
 import { textos } from '../../../content/textos'
 import { usePageMeta } from '../../../hooks/usePageMeta'
 import AcoesAno from './AcoesAno'
-import Comissao from './Comissao'
 import Contribui from './Contribui'
 import CtaTorcida from './CtaTorcida'
 import Galeria from './Galeria'
@@ -18,7 +17,6 @@ export default function SocialPage() {
                 <Torcida />
                 <Contribui />
                 <AcoesAno />
-                <Comissao />
                 <Galeria />
                 <CtaTorcida />
             </Janela>

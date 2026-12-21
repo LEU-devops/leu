@@ -12,7 +12,9 @@ import Header from '../components/site/Header'
  */
 function useRolagemNaNavegacao(mainRef: React.RefObject<HTMLElement | null>) {
     const { pathname: caminho, hash } = useLocation()
-    const pathname = '/' + (caminho.split('/')[1] ?? '')
+    const [, raiz = '', detalhe] = caminho.split('/')
+    // The list and the detail page of /times and /atleticas are different pages (scroll to the top between them).
+    const pathname = `/${raiz}${detalhe && (raiz === 'times' || raiz === 'atleticas') ? '/detalhe' : ''}`
     const primeira = useRef(true)
 
     useEffect(() => {
@@ -41,7 +43,7 @@ export default function SiteLayout() {
 
     return (
         <div className="site flex min-h-screen flex-col">
-            <a href="#conteudo" className="absolute -top-[100px] left-4 z-100 rounded-full bg-leu-red px-5 py-3 font-bold text-white focus:top-3">Pular para o conteúdo</a>
+            <a href="#conteudo" className="absolute -top-[100px] left-4 z-100 rounded-full bg-leu-red px-5 py-3 font-bold text-leu-paper focus:top-3">Pular para o conteúdo</a>
             <Header />
             <main id="conteudo" ref={mainRef} tabIndex={-1} className="flex-1 focus:outline-none">
                 <Outlet />

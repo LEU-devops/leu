@@ -1,90 +1,58 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Chip, EstadoAsync, EsqueletoCards, GrupoChips, Vazio } from '../../../components/ui'
-import { textos } from '../../../content/textos'
+import { useMemo } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
+import { Button, EstadoAsync, EsqueletoCards, Vazio } from '../../../components/ui'
 import type { EstadoAsync as Estado } from '../../../hooks/useAsync'
-import { useColunas } from '../../../hooks/useColunas'
 import type { Time } from '../../../types/site'
-import CardTime from './CardTime'
-import PainelTime from './PainelTime'
-import { opcoesNaipe, type FiltroNaipe } from './naipes'
-
-const ID_PAINEL = 'painel-time'
-
-// Column count comes from JS (useColunas) through --colunas, so the panel position always matches the layout.
+import BarraBusca from './BarraBusca'
+import CartaoEsporte from './CartaoEsporte'
+import { agruparPorEsporte, passaNaBusca, passaNoNaipe, timeInicial, type FiltroNaipes } from './esportes'
 
 interface Props {
     estado: Estado<Time[]> & { recarregar: () => void }
-    idAberto?: string
 }
 
-/**
- * Teams grid with in-place expansion: the open card's panel spans the full width right
- * after the last card of that card's row, pushing the next rows down. The row end is
- * computed from the current number of columns (2 / 3 / 4).
- */
-export default function GradeTimes({ estado, idAberto }: Props) {
-    const navigate = useNavigate()
-    const [naipe, setNaipe] = useState<FiltroNaipe>('todos')
-    const colunas = useColunas(2, [[640, 3], [960, 4]])
-    const cardsRef = useRef(new Map<string, HTMLButtonElement>())
-    const painelRef = useRef<HTMLDivElement>(null)
-    // Set when the user opens a card, so focus moves into the panel (not on a shared link).
-    const focarPainel = useRef(false)
+/** One card per sport, with a sticky search + naipe bar. Search and naipe live in the URL (?q=&naipe=) and travel to the team page. */
+export default function GradeTimes({ estado }: Props) {
+    const { search } = useLocation()
+    const [params, setParams] = useSearchParams()
 
-    const todos = estado.dados ?? []
-    const visiveis = naipe === 'todos' ? todos : todos.filter((t) => t.naipe === naipe)
-    const indiceAberto = visiveis.findIndex((t) => t.id === idAberto)
-    const aberto = indiceAberto >= 0 ? visiveis[indiceAberto] : undefined
-    const fimDaLinha = indiceAberto < 0 ? -1 : Math.min(Math.floor(indiceAberto / colunas) * colunas + colunas - 1, visiveis.length - 1)
-    const naoEncontrado = estado.status === 'ok' && idAberto && !todos.some((t) => t.id === idAberto)
+    const q = params.get('q') ?? ''
+    const naipesUrl = (params.get('naipe') ?? '').split(',')
+    const filtro: FiltroNaipes = { masculino: naipesUrl.includes('masculino'), feminino: naipesUrl.includes('feminino') }
+    const filtrandoNaipe = filtro.masculino !== filtro.feminino
 
-    function abrir(id: string) {
-        focarPainel.current = true
-        navigate(`/times/${id}`)
+    function atualizar(mudancas: { q?: string; filtro?: FiltroNaipes }) {
+        const novo = new URLSearchParams(params)
+        if (mudancas.q !== undefined) {
+            if (mudancas.q) novo.set('q', mudancas.q)
+            else novo.delete('q')
+        }
+        if (mudancas.filtro) {
+            const marcados = [mudancas.filtro.masculino && 'masculino', mudancas.filtro.feminino && 'feminino'].filter(Boolean)
+            if (marcados.length) novo.set('naipe', marcados.join(','))
+            else novo.delete('naipe')
+        }
+        setParams(novo, { replace: true })
     }
 
-    function fechar(devolverFoco = true) {
-        const id = idAberto
-        navigate('/times')
-        if (devolverFoco && id) requestAnimationFrame(() => cardsRef.current.get(id)?.focus())
-    }
-
-    // Esc closes the open team from anywhere on the page.
-    useEffect(() => {
-        if (!aberto) return
-        function aoTeclar(e: KeyboardEvent) {
-            if (e.key !== 'Escape' || document.querySelector('[aria-modal="true"]')) return
-            const id = aberto!.id
-            navigate('/times')
-            requestAnimationFrame(() => cardsRef.current.get(id)?.focus())
-        }
-        document.addEventListener('keydown', aoTeclar)
-        return () => document.removeEventListener('keydown', aoTeclar)
-    }, [aberto, navigate])
-
-    // Bring the panel into view; move focus into it when the user opened it.
-    useEffect(() => {
-        if (!aberto || !painelRef.current) return
-        painelRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-        if (focarPainel.current) {
-            painelRef.current.focus({ preventScroll: true })
-            focarPainel.current = false
-        }
-    }, [aberto])
+    const todos = useMemo(() => agruparPorEsporte(estado.dados ?? []), [estado.dados])
+    const visiveis = todos.filter((e) => passaNoNaipe(e, filtro) && passaNaBusca(e, q))
+    const filtrando = Boolean(q.trim())
+    const unidade = visiveis.length === 1 ? 'modalidade' : 'modalidades'
+    const resumo = filtrando ? `${visiveis.length} ${unidade} para "${q.trim()}"` : `${visiveis.length} ${unidade}`
 
     return (
         <section className="py-(--section-y)" aria-label="Times">
             <div className="container-site">
-                <GrupoChips rotulo={textos.times.filtroRotulo} className="mb-8">
-                    {opcoesNaipe.map((o) => (
-                        <Chip key={o.id} selecionado={naipe === o.id} aria-controls="grade-times" onClick={() => setNaipe(o.id)}>
-                            {o.rotulo}
-                        </Chip>
-                    ))}
-                </GrupoChips>
-
-                {naoEncontrado && <p className="m-0 mb-6 rounded-card-sm bg-leu-red-soft px-[18px] py-3.5 font-semibold text-leu-red-hover" role="status">Não encontramos esse time. Escolha um dos times abaixo.</p>}
+                <div className="sticky top-(--header-h) z-20 -mt-2 bg-leu-paper pt-2 pb-3">
+                    <BarraBusca
+                        valor={q}
+                        onMudar={(valor) => atualizar({ q: valor })}
+                        filtro={filtro}
+                        onAlternar={(naipe) => atualizar({ filtro: { ...filtro, [naipe]: !filtro[naipe] } })}
+                    />
+                </div>
+                <p className="m-0 mb-6 text-sm font-semibold text-leu-gray-700" aria-live="polite">{estado.status === 'ok' ? resumo : '\u00a0'}</p>
 
                 <EstadoAsync
                     estado={estado}
@@ -93,29 +61,23 @@ export default function GradeTimes({ estado, idAberto }: Props) {
                 >
                     {() =>
                         visiveis.length === 0 ? (
-                            <Vazio mensagem="Nenhum time neste naipe." />
+                            filtrando || filtrandoNaipe ? (
+                                <div className="grid justify-items-start gap-4 py-6">
+                                    <p className="m-0 text-lg font-semibold">{filtrando ? `Nenhum time encontrado para "${q.trim()}"` : 'Nenhuma modalidade com esse naipe'}</p>
+                                    <div className="flex flex-wrap gap-3">
+                                        {filtrando && <Button variante="contorno" onClick={() => atualizar({ q: '' })}>Limpar busca</Button>}
+                                        {filtrandoNaipe && <Button variante="contorno" onClick={() => atualizar({ filtro: { masculino: false, feminino: false } })}>Buscar em todos os naipes</Button>}
+                                    </div>
+                                </div>
+                            ) : (
+                                <Vazio mensagem="Nenhum time cadastrado ainda." />
+                            )
                         ) : (
-                            <ul id="grade-times" className="m-0 grid list-none grid-cols-[repeat(var(--colunas,2),minmax(0,1fr))] gap-3 p-0 sm:gap-5" style={{ '--colunas': colunas } as CSSProperties}>
-                                {visiveis.map((t, i) => (
-                                    <Fragment key={t.id}>
-                                        <li>
-                                            <CardTime
-                                                time={t}
-                                                aberto={t.id === aberto?.id}
-                                                idPainel={ID_PAINEL}
-                                                onAlternar={() => (t.id === aberto?.id ? fechar(false) : abrir(t.id))}
-                                                ref={(el) => {
-                                                    if (el) cardsRef.current.set(t.id, el)
-                                                    else cardsRef.current.delete(t.id)
-                                                }}
-                                            />
-                                        </li>
-                                        {i === fimDaLinha && aberto && (
-                                            <li className="col-span-full">
-                                                <PainelTime ref={painelRef} id={ID_PAINEL} time={aberto} onFechar={() => fechar()} />
-                                            </li>
-                                        )}
-                                    </Fragment>
+                            <ul id="grade-times" className="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 leu-md:grid-cols-4">
+                                {visiveis.map((esporte) => (
+                                    <li key={esporte.chave}>
+                                        <CartaoEsporte esporte={esporte} para={`/times/${timeInicial(esporte, filtro).id}${search}`} />
+                                    </li>
                                 ))}
                             </ul>
                         )

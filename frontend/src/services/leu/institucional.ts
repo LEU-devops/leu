@@ -1,5 +1,5 @@
-import { contatosMock, documentosMock, eventosMock, imagensSiteMock, numerosAlcanceMock, timelineMock } from '../../mocks/institucional'
-import type { ContatosLeu, Documento, Evento, ImagensSite, MarcoTimeline, NumerosAlcance, SlugEvento } from '../../types/site'
+import { contatosMock, eventosMock, imagensSiteMock, numerosAlcanceMock, timelineMock } from '../../mocks/institucional'
+import type { ContatosLeu, Evento, ImagensSite, MarcoTimeline, NumerosAlcance, SlugEvento } from '../../types/site'
 import { buscar } from './fonte'
 
 export function listarEventos(): Promise<Evento[]> {
@@ -15,10 +15,6 @@ export function listarTimeline({ soDestaques = false } = {}): Promise<MarcoTimel
     return buscar(`/timeline${soDestaques ? '?destaque=true' : ''}`, () =>
         timelineMock.filter((m) => !soDestaques || m.destaque).sort((a, b) => a.ano - b.ano),
     )
-}
-
-export function listarDocumentos(): Promise<Documento[]> {
-    return buscar('/documentos', () => documentosMock)
 }
 
 export function obterNumerosAlcance(): Promise<NumerosAlcance> {

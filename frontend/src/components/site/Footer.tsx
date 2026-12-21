@@ -1,62 +1,97 @@
 import { Link } from 'react-router-dom'
 import { menuEventos, menuInstitucional } from '../../config/navegacao'
 import { textos } from '../../content/textos'
-import { useAsync } from '../../hooks/useAsync'
-import { obterContatos } from '../../services/leu'
 import { cx } from '../../lib/cx'
-import { IconeInstagram } from '../ui'
+import { IconeCheers, IconeInstagram, IconeLinkedin, IconeMapa } from '../ui'
 
-const titulo = 'm-0 mb-4 font-body text-label font-bold tracking-label text-leu-gray-400 uppercase'
-const texto = 'm-0 text-sm leading-[1.6] not-italic text-leu-gray-400'
-const lista = 'm-0 list-none p-0'
-const link = 'inline-flex min-h-(--tap-min) items-center gap-2 text-[15px] text-white underline-offset-4 hover:underline'
+const titulo = 'm-0 mb-3 font-body text-[15px] leading-[1.3] font-bold text-[#B8B2A7]'
+const texto = 'm-0 text-base leading-[1.6] not-italic text-leu-gray-400'
+const link = 'inline-flex min-h-(--tap-min) items-center gap-2 text-base text-leu-paper underline-offset-4 hover:underline'
 
-/** Black footer, 4 columns: LEU + address, Institucional, Eventos, Contato. */
+/** Social links: big line icons with no frame, lifting and turning red on hover. */
+function Redes() {
+    const { redes } = textos.liga
+    const itens = [
+        { nome: 'Instagram', href: redes.instagram, icone: <IconeInstagram tamanho={34} /> },
+        { nome: 'LinkedIn', href: redes.linkedin, icone: <IconeLinkedin tamanho={34} /> },
+        { nome: 'Cheers', href: redes.cheers, icone: <IconeCheers tamanho={34} /> },
+    ]
+    return (
+        <ul className="m-0 flex list-none items-center gap-7 p-0" aria-label="Redes da LEU">
+            {itens.map((r) => (
+                <li key={r.nome}>
+                    <a
+                        href={r.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={r.nome}
+                        className="inline-flex size-12 items-center justify-center text-leu-paper transition-[color,transform] duration-300 ease-elastico hover:-translate-y-1 hover:text-leu-red-on-dark"
+                    >
+                        {r.icone}
+                        <span className="sr-only">{r.nome} da LEU (abre em nova aba)</span>
+                    </a>
+                </li>
+            ))}
+        </ul>
+    )
+}
+
+/** Black footer: brand and social row, then address, navigation and league data, and a copyright line. */
 export default function Footer() {
-    const contatos = useAsync(obterContatos, [])
-    // Address and Instagram come from the backend; while loading, the fixed copy is shown.
-    const endereco = contatos.dados?.endereco ?? textos.liga.endereco
-    const instagram = contatos.dados?.instagram ?? textos.liga.instagram
+    const { razaoSocial, cnpj, endereco, enderecoBusca } = textos.liga
+    // Google Maps URL (api=1 is required): opens the place search in the app on phones.
+    const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoBusca)}`
 
     return (
-        <footer className={'on-dark bg-leu-black pt-16 text-white'}>
-            <div className={'container-site grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 leu-md:grid-cols-[1.4fr_1fr_1fr_1.2fr]'}>
-                <div>
-                    <p className="m-0 mb-3 font-display text-[28px] leading-none">{textos.liga.nome}</p>
-                    <p className={texto}>{textos.liga.nomeCompleto}</p>
-                    <address className={texto}>{endereco}</address>
+        <footer className={'on-dark border-t border-leu-graphite bg-leu-black pt-16 text-leu-paper'}>
+            <div className="container-site flex flex-col gap-8 pb-10 leu-md:flex-row leu-md:items-center leu-md:justify-between">
+                <div className="flex items-center gap-5">
+                    <img src="/LEU/branco_transparente.webp" alt="" width={72} height={72} className="size-[72px] shrink-0" />
+                    <div>
+                        <p className="m-0 font-display text-[28px] leading-none">{textos.liga.nome}</p>
+                        <p className={cx(texto, 'mt-2 max-w-[38ch]')}>{razaoSocial}</p>
+                    </div>
                 </div>
-
-                <nav aria-labelledby="rodape-institucional">
-                    <h2 id="rodape-institucional" className={titulo}>Institucional</h2>
-                    <ul className={lista}>
-                        {menuInstitucional.map((i) => <li key={i.para}><Link to={i.para} className={link}>{i.rotulo}</Link></li>)}
-                    </ul>
-                </nav>
-
-                <nav aria-labelledby="rodape-eventos">
-                    <h2 id="rodape-eventos" className={titulo}>Eventos</h2>
-                    <ul className={lista}>
-                        {menuEventos.map((i) => <li key={i.para}><Link to={i.para} className={link}>{i.rotulo}</Link></li>)}
-                    </ul>
-                </nav>
-
                 <div>
-                    <h2 className={titulo}>Contato</h2>
-                    <ul className={lista}>
-                        <li>
-                            <a href={`https://www.instagram.com/${instagram}/`} className={link} target="_blank" rel="noopener noreferrer">
-                                <IconeInstagram />@{instagram}
-                                <span className="sr-only"> (abre em nova aba)</span>
-                            </a>
-                        </li>
-                        <li><Link to="/#quem-faz" className={link}>Fale com cada diretoria</Link></li>
-                        <li><Link to="/social#comissao" className={cx(link, 'font-bold text-leu-red-on-dark')}>Comissão Acolhedora</Link></li>
-                    </ul>
+                    <p className={cx(titulo, 'leu-md:text-right')}>Siga a LEU</p>
+                    <Redes />
                 </div>
             </div>
-            <div className={'container-site border-t border-leu-graphite py-6 text-caption text-leu-gray-400 [&_p]:m-0'}>
-                <p>{textos.liga.lema} · {textos.liga.estatuto}</p>
+
+            <div className="container-site">
+                <div className="grid grid-cols-2 gap-x-8 gap-y-8 border-t border-white/10 pt-10 pb-8 leu-md:grid-cols-3">
+                    <div className="col-span-2 leu-md:col-span-1">
+                        <h2 className={titulo}>Endereço</h2>
+                        <address className={texto}>
+                            <a href={mapa} target="_blank" rel="noopener noreferrer" className="group inline-flex items-start gap-3 text-leu-paper underline-offset-4 hover:underline" title="Ver no Google Maps">
+                                <span className="mt-0.5 shrink-0 text-leu-red-on-dark"><IconeMapa /></span>
+                                <span className="text-base leading-[1.6]">
+                                    {endereco.map((linha) => <span key={linha} className="block">{linha}</span>)}
+                                    <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-leu-red-on-dark">Ver no Google Maps</span>
+                                    <span className="sr-only"> (abre em nova aba)</span>
+                                </span>
+                            </a>
+                        </address>
+                    </div>
+
+                    <nav aria-labelledby="rodape-navegacao">
+                        <h2 id="rodape-navegacao" className={titulo}>Navegação</h2>
+                        <ul className="m-0 grid list-none grid-flow-col grid-rows-4 gap-x-6 gap-y-3 p-0 [&_a]:min-h-0">
+                            {[...menuInstitucional, ...menuEventos].map((i) => <li key={i.para}><Link to={i.para} className={link}>{i.rotulo}</Link></li>)}
+                        </ul>
+                    </nav>
+
+                    <div>
+                        <h2 className={titulo}>Dados da liga</h2>
+                        <p className={cx(texto, 'num')}>CNPJ</p>
+                        <p className="num m-0 text-lg font-bold">{cnpj}</p>
+                        <a href="https://cheers.com.br/pagina/leu-liga-das-engenharias-da-unicamp~101" target="_blank" rel="noopener noreferrer" className={cx(link, 'mt-3 inline-flex')}>
+                            LEU na Cheers<span className="sr-only"> (abre em nova aba)</span>
+                        </a>
+                    </div>
+                </div>
+
+                <p className="m-0 border-t border-white/10 pt-6 pb-8 text-sm text-[#B8B2A7]">© {new Date().getFullYear()} LEU – Liga das Engenharias da Unicamp</p>
             </div>
         </footer>
     )

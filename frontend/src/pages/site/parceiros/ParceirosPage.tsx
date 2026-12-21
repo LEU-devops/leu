@@ -2,8 +2,6 @@ import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
 import { usePageMeta } from '../../../hooks/usePageMeta'
 import { listarParceiros, obterPropostaParceria } from '../../../services/leu'
-import Beneficios from './Beneficios'
-import FaixaClubLeu from './FaixaClubLeu'
 import HeroParceiros from './HeroParceiros'
 import OutrosParceiros from './OutrosParceiros'
 import Patrocinadores from './Patrocinadores'
@@ -17,11 +15,9 @@ export default function ParceirosPage() {
     return (
         <>
             <HeroParceiros parceiros={parceiros} />
-            <Patrocinadores parceiros={parceiros} ano={proposta.dados?.ano ?? null} />
-            <Beneficios parceiros={parceiros} />
+            <Patrocinadores parceiros={parceiros} />
             <OutrosParceiros parceiros={parceiros} />
             <SejaParceiro proposta={proposta} />
-            <FaixaClubLeu />
         </>
     )
 }

@@ -11,7 +11,7 @@ export const ORG = { LEU: 1, KI: 2, ECA: 3, ETA: 4, FEA: 5, FEAGRI: 6, FEE: 7, F
 
 /**
  * The LEU and its AAAs. The app cannot create them, only edit them. The logos are the bundled
- * frontend/public/logos/{short_name}.png until one is uploaded.
+ * frontend/public/logos/{short_name}.webp until one is uploaded.
  */
 export const ORGANIZATIONS = [
     {

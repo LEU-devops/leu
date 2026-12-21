@@ -1,13 +1,13 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, NavLink } from 'react-router-dom'
-import { linkClubLeu, menuEventos, menuInstitucional } from '../../config/navegacao'
+import { NavLink } from 'react-router-dom'
+import { menuEventos, menuInstitucional } from '../../config/navegacao'
 import { cx } from '../../lib/cx'
 import { IconeFechar } from '../ui'
 import Logo from './Logo'
 import { iconeBotao } from './estilosHeader'
 
-const grupo = 'm-0 mb-2 text-label font-bold tracking-label text-leu-gray-400 uppercase'
+const grupo = 'm-0 mb-2 text-label font-semibold text-leu-gray-700'
 
 interface Props {
     id: string
@@ -44,14 +44,14 @@ export default function MenuCelular({ id, aberto, onFechar }: Props) {
 
     const item = (para: string, rotulo: string, evento = false) => (
         <li key={para}>
-            <NavLink to={para} end={para === '/'} onClick={onFechar} className={({ isActive }) => cx('-ml-[15px] flex min-h-[52px] items-center border-l-3 pl-3 font-display text-[26px]', evento ? 'text-leu-red-on-dark' : 'text-white', isActive ? 'border-leu-red' : 'border-transparent')}>
+            <NavLink to={para} end={para === '/'} onClick={onFechar} className={({ isActive }) => cx('-ml-[15px] flex min-h-[52px] items-center border-l-3 pl-3 font-display text-[34px] font-extrabold', rotulo === 'JubiLEU' ? 'normal-case' : 'uppercase', evento ? 'text-leu-red' : 'text-leu-black', isActive ? 'border-leu-black' : 'border-transparent')}>
                 {rotulo}
             </NavLink>
         </li>
     )
 
     return createPortal(
-        <div ref={painelRef} id={id} className={'site on-dark fixed inset-0 z-100 flex flex-col overflow-y-auto bg-leu-black text-white'} role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={aoTeclar}>
+        <div ref={painelRef} id={id} className={'site fixed inset-0 z-100 flex flex-col overflow-y-auto bg-leu-paper text-leu-black'} role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={aoTeclar}>
             <div className="flex h-(--header-h) shrink-0 items-center justify-between px-(--gutter)">
                 <Logo onClick={onFechar} />
                 <button type="button" className={iconeBotao} aria-label="Fechar menu" onClick={onFechar}>
@@ -61,9 +61,12 @@ export default function MenuCelular({ id, aberto, onFechar }: Props) {
             <nav aria-label="Principal" className="px-(--gutter) pt-4 pb-10 [&_ul]:m-0 [&_ul]:mb-6 [&_ul]:list-none [&_ul]:p-0">
                 <p className={grupo}>Institucional</p>
                 <ul>{menuInstitucional.map((i) => item(i.para, i.rotulo))}</ul>
-                <p className={grupo}>Eventos</p>
-                <ul>{menuEventos.map((i) => item(i.para, i.rotulo, true))}</ul>
-                <Link to={linkClubLeu.para} className="inline-flex min-h-(--tap-min) items-center font-bold text-white underline underline-offset-4" onClick={onFechar}>{linkClubLeu.rotulo}</Link>
+                {menuEventos.length > 0 && (
+                    <>
+                        <p className={grupo}>Eventos</p>
+                        <ul>{menuEventos.map((i) => item(i.para, i.rotulo, true))}</ul>
+                    </>
+                )}
             </nav>
         </div>,
         document.body,

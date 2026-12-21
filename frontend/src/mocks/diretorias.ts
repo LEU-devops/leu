@@ -23,27 +23,6 @@ function diretorias(entidade: string, grupo: GrupoDiretoria, areas: [string, str
 const anonimos = (n: number) => Array.from({ length: n }, () => '[Apelido]')
 
 export const diretoriasMock: Diretoria[] = [
-    ...diretorias('LEU', 'diretoria', [
-        ['Presidência', ['Loic', 'Setton']],
-        ['Esportes', ['Shaq', 'Queixada', 'Fraco']],
-        ['Patrimônio', ['Mafe']],
-        ['Marketing', ['Carol']],
-        ['Parcerias', ['Bebê Tunado']],
-        ['Produtos', ['Helo']],
-    ]),
-    // Invented nicknames (mock only).
-    ...diretorias('LEU', 'diretoria_interna', [
-        ['AAAECA', ['Pedro', 'Gui']],
-        ['AAAETA', ['Jabuti', 'Farofa']],
-        ['AAAFEA', ['Luana', 'Namba']],
-        ['AAAFEAGRI', ['Pinokio', 'Parafuso']],
-        ['AAAFEE', ['Tavin', 'Miri']],
-        ['AAAFEQ', ['Enzo', 'Carol']],
-        ['AAAKI', ['Frent', 'Kit']],
-        ['AAAMEC', ['Cupim', 'Bia']],
-        ['AAAXD', ['Nakao']],
-    ]),
-    ...diretorias('LEU', 'conselho', [['Conselho', ['Tadala', 'Renatinho', 'Bollinha']]]),
     ...atleticasMock.flatMap((a) =>
         diretorias(a.sigla, 'diretoria', [
             ['Presidência', anonimos(2)],

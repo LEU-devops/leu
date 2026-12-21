@@ -12,6 +12,8 @@ export interface Imagem {
     alt: string
     /** Width / height, used to reserve space before the image loads. */
     proporcao?: number
+    /** Lighter WebP copy of `url`; browsers that support it download this one and `url` stays as the fallback. */
+    webp?: string
     /**
      * Other crops of the same photo for smaller screens (art direction). The browser picks the
      * first one whose larguraMax fits the screen; `url` is used above all of them.
@@ -59,11 +61,13 @@ export interface FichaEditavelAtletica {
     escudo: Imagem | null
     paleta: PaletaAtletica
     instagram?: string | null
+    /** Cheers page (store and events); the link only shows when there is one. */
+    cheers?: string | null
     cursos: string[]
 }
 
 export interface Atletica extends FichaEditavelAtletica {
-    /** Short code, used in the URL: /atleticas/:sigla (e.g. "FEEC"). */
+    /** Short code (e.g. "FEEC"); the URL uses siglaCompleta (/atleticas/AAAFEE), the short one still redirects. */
     sigla: string
     /** Full sigla, e.g. "AAAFEE". */
     siglaCompleta: string
@@ -121,11 +125,26 @@ export interface ResultadoCompeticao {
     ano: number
 }
 
+/** A team's result: year, competition and placing (e.g. "Campeã"). */
+export interface ConquistaTime {
+    /** null = year unknown (listed last, without a year). */
+    ano: number | null
+    competicao: string
+    colocacao: string
+}
+
 export interface Time {
     id: string
     modalidade: string
     naipe: Naipe
     foto?: Imagem | null
+    /** Text about the team; empty = the page writes a default one. */
+    sobre?: string
+    conquistas?: ConquistaTime[]
+    /** Cover image (4:1) of the team page; without one, a solid red. */
+    capa?: string
+    /** Instagram handle without the @ (the team link only shows when it is filled in). */
+    instagram?: string
     diretorModalidade?: { apelido: string; curso: string } | null
     tecnico?: string | null
     treinos: Treino[]
@@ -158,7 +177,7 @@ export interface Patrocinador extends ParceiroBase {
 export interface ParceiroBeneficio extends ParceiroBase {
     tipo: 'beneficio'
     categoria: CategoriaBeneficio
-    /** Discount for Club LEU members, in %. */
+    /** Discount for members, in %. */
     descontoPercentual: number | null
     endereco?: string
     site?: string
@@ -175,7 +194,7 @@ export type Parceiro = Patrocinador | ParceiroBeneficio | OutroParceiro
 
 /** Sponsorship tiers offered to companies, with what each one gives back. */
 export interface CotaOferta {
-    id: CotaPatrocinio | 'club'
+    id: CotaPatrocinio
     nome: string
     contrapartidas: string[]
 }
@@ -184,12 +203,6 @@ export interface PropostaParceria {
     ano: number
     cotas: CotaOferta[]
     midiaKitUrl?: string
-}
-
-export interface InteresseParceria {
-    empresa: string
-    email: string
-    cota: CotaOferta['id']
 }
 
 /* -------------------------------------------------------------------- Social */
@@ -240,16 +253,6 @@ export interface MarcoTimeline {
     destaque: boolean
 }
 
-export type TipoDocumento = 'estatuto' | 'regulamento' | 'ata' | 'relatorio' | 'outro'
-
-export interface Documento {
-    id: string
-    titulo: string
-    tipo: TipoDocumento
-    url: string
-    publicadoEm: DataISO
-}
-
 /** Reach numbers shown to partners. Atléticas count is computed from the data. */
 export interface NumerosAlcance {
     alunos: number | null
@@ -263,7 +266,6 @@ export interface ContatosLeu {
     endereco: string
     /** Contact of the Esportes board ("Falar com Esportes"). */
     esportes?: string
-    comissaoAcolhedora: { email?: string; instagram?: string }
     /** Invite link of the supporters' group ("Entrar no grupo da torcida"). */
     grupoTorcida?: string
 }
@@ -273,13 +275,6 @@ export interface ImagensSite {
     heroLeu: Imagem | null
     heroSocial: Imagem | null
     torcida: Imagem | null
-}
-
-export interface ClubLeuOferta {
-    /** Price in BRL. */
-    preco: number | null
-    /** "por semestre", "por ano"… */
-    periodo?: string
 }
 
 /* ---------------------------------------------------------------- Usuários */
@@ -298,7 +293,6 @@ export interface Usuario {
     perfis: PerfilUsuario[]
     /** Set for 'diretor_atletica': the atlética this person manages. */
     atleticaSigla?: string
-    socioClubLeu?: boolean
     /** Edits the gestão of some entity: its presidency and secretaries, or the LEU's. */
     gerenciaGestao?: boolean
     /** Edits some entity itself (name, visual identity, site texts): its presidency and Marketing, or the LEU's. */

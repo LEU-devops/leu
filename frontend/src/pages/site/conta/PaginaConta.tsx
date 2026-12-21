@@ -1,7 +1,7 @@
 import { useId, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../auth/useAuth'
-import { Button, Card, SectionLabel } from '../../../components/ui'
+import { Button, Card } from '../../../components/ui'
 import { rotasConta } from '../../../config/navegacao'
 import { textos } from '../../../content/textos'
 import { usePageMeta } from '../../../hooks/usePageMeta'
@@ -84,7 +84,6 @@ export default function PaginaConta({ modo }: { modo: Modo }) {
         <section className="bg-leu-gray-100 py-(--section-y)">
             <div className="container-site">
                 <Card como="div" className="mx-auto max-w-[460px] sm:p-9">
-                    <SectionLabel>{t.rotulo}</SectionLabel>
                     <h1 className="text-(length:--text-h2)">{pagina.titulo}</h1>
                     <p className="mt-3 mb-7 text-leu-gray-700">{texto.subtitulo}</p>
 
@@ -150,7 +149,7 @@ function CampoTexto({ rotulo, dica, erro, acao, ...input }: CampoTextoProps) {
                     aria-invalid={!!erro}
                     aria-describedby={erro || dica ? `${id}-ajuda` : undefined}
                     className={cx(
-                        'box-border min-h-12 w-full rounded-xl border bg-white px-4 text-base text-leu-black',
+                        'box-border min-h-12 w-full rounded-xl border bg-leu-paper px-4 text-base text-leu-black',
                         erro ? 'border-leu-red' : 'border-leu-gray-700',
                         !!acao && 'pr-24',
                     )}

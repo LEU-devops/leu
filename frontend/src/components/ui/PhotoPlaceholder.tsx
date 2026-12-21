@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { cx } from '../../lib/cx'
+import { temDado } from '../../lib/temDado'
 import type { Imagem as TipoImagem } from '../../types/site'
 import FonteImagem from './FonteImagem'
 
@@ -36,18 +37,19 @@ interface ImagemProps extends PlaceholderProps {
 }
 
 /**
- * Image with fixed aspect ratio and lazy loading. Falls back to the placeholder
+ * Image with fixed aspect ratio and lazy loading. Renders nothing
  * when there is no image yet or it fails to load.
  */
-export function Imagem({ imagem, legenda, proporcao, sobreEscuro, decorativa, className, ajuste = 'cover', prioritaria }: ImagemProps) {
+export function Imagem({ imagem, proporcao, sobreEscuro, decorativa, className, ajuste = 'cover', prioritaria }: ImagemProps) {
     const [falhou, setFalhou] = useState(false)
     const razao = proporcao ?? imagem?.proporcao ?? 4 / 3
-    if (!imagem || falhou) return <PhotoPlaceholder legenda={legenda ?? imagem?.alt} proporcao={razao} sobreEscuro={sobreEscuro} decorativa={decorativa} className={className} />
+    // No photo yet (or it failed): nothing is drawn, not even a gray box.
+    if (!temDado(imagem?.url) || falhou) return null
     return (
         <div className={cx(caixa, sobreEscuro && caixaEscura, className)} style={{ aspectRatio: razao }}>
             <FonteImagem
-                imagem={imagem}
-                alt={decorativa ? '' : imagem.alt}
+                imagem={imagem!}
+                alt={decorativa ? '' : imagem?.alt}
                 loading={prioritaria ? 'eager' : 'lazy'}
                 decoding="async"
                 className={cx('absolute inset-0 size-full object-cover', ajuste === 'contain' && 'box-border object-contain p-[8%]')}

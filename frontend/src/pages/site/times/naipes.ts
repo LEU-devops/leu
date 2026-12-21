@@ -14,3 +14,8 @@ export const opcoesNaipe: { id: FiltroNaipe; rotulo: string }[] = [
     { id: 'feminino', rotulo: 'Feminino' },
     { id: 'misto', rotulo: 'Misto' },
 ]
+
+/** Subtitle of a team: its naipe, except the e-sports team, which is shown as "E-Sports". */
+export function subtituloDoTime(time: { modalidade: string; naipe: Naipe }): string {
+    return time.modalidade.trim().toLowerCase() === 'cybears' ? 'E-Sports' : rotuloNaipe[time.naipe]
+}
