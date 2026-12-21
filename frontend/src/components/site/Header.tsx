@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
-import { linkClubLeu, menuEventos, menuInstitucional, type ItemMenu } from '../../config/navegacao'
+import { NavLink, useLocation } from 'react-router-dom'
+import { menuEventos, menuInstitucional, type ItemMenu } from '../../config/navegacao'
 import { cx } from '../../lib/cx'
 import { IconeMenu } from '../ui'
 import Logo from './Logo'
@@ -48,7 +48,6 @@ export default function Header() {
                 </nav>
 
                 <div className="hidden items-center gap-5 leu-lg:flex">
-                    <Link to={linkClubLeu.para} className="inline-flex min-h-(--tap-min) items-center text-sm font-semibold whitespace-nowrap text-white underline-offset-4 hover:underline">{linkClubLeu.rotulo}</Link>
                     <MenuConta />
                 </div>
 

@@ -8,7 +8,6 @@ import Historia from './Historia'
 import IdentidadeDocumentos from './IdentidadeDocumentos'
 import Missao from './Missao'
 import Numeros from './Numeros'
-import QuemFaz from './QuemFaz'
 
 /** Home: the league itself. */
 export default function LeuPage() {
@@ -20,7 +19,6 @@ export default function LeuPage() {
                 <Numeros />
                 <Missao />
                 <Historia />
-                <QuemFaz />
                 <IdentidadeDocumentos />
                 <Eventos />
                 <FazerParte />

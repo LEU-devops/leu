@@ -1,4 +1,4 @@
-import type { ClubLeuOferta, Parceiro, PropostaParceria } from '../types/site'
+import type { Parceiro, PropostaParceria } from '../types/site'
 
 export const parceirosMock: Parceiro[] = [
     { id: 'master-1', tipo: 'patrocinador', cota: 'master', nome: '[Patrocinador Master]', logo: null, frase: '[Frase sobre a empresa.]', site: '#' },
@@ -29,9 +29,6 @@ export const propostaParceriaMock: PropostaParceria = {
     cotas: [
         { id: 'master', nome: 'Master', contrapartidas: ['[Contrapartida]', '[Contrapartida]', '[Contrapartida]'] },
         { id: 'apoio', nome: 'Apoio', contrapartidas: ['[Contrapartida]', '[Contrapartida]'] },
-        { id: 'club', nome: 'Club LEU', contrapartidas: ['[Contrapartida]', '[Contrapartida]'] },
     ],
     midiaKitUrl: '#',
 }
-
-export const clubLeuMock: ClubLeuOferta = { preco: null, periodo: '[período]' }

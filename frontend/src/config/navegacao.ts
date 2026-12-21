@@ -20,14 +20,10 @@ export const menuEventos: ItemMenu[] = [
     { rotulo: 'TUSCA', para: '/tusca' },
 ]
 
-/** "Seja Club LEU" points to the Club LEU band of the Parceiros page. */
-export const linkClubLeu: ItemMenu = { rotulo: 'Seja Club LEU', para: '/parceiros#club-leu' }
-
 export const rotasConta = {
     entrar: '/entrar',
     criarConta: '/criar-conta',
     minhaArea: '/minha-area',
-    carteirinha: '/minha-area/carteirinha',
     gestao: '/gestao',
     entidade: '/entidade',
 } as const

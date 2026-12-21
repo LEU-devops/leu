@@ -106,7 +106,6 @@ function MenuUsuario({ compacto, usuario: { apelido, gerenciaGestao, gerenciaEnt
             {aberto && (
                 <ul ref={painelRef} id={painelId} role="menu" aria-label="Sua conta" className={cx(painel, 'gap-0 p-2')} onKeyDown={aoTeclarMenu}>
                     <li role="none"><Link role="menuitem" to={rotasConta.minhaArea} className={menuItem}>Minha área</Link></li>
-                    <li role="none"><Link role="menuitem" to={rotasConta.carteirinha} className={menuItem}>Carteirinha Club LEU</Link></li>
                     {gerenciaGestao && <li role="none"><Link role="menuitem" to={rotasConta.gestao} className={menuItem}>Gerenciar gestão</Link></li>}
                     {gerenciaEntidade && <li role="none"><Link role="menuitem" to={rotasConta.entidade} className={menuItem}>Gerenciar entidade</Link></li>}
                     <li role="none" className="mt-1.5 border-t border-leu-gray-200 pt-1.5">

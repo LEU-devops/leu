@@ -38,9 +38,6 @@ export const textos = {
             rotulo: 'Nossa história',
             titulo: 'Uma história construída em equipe',
         },
-        quemFaz: {
-            titulo: 'Quem faz a LEU',
-        },
         eventos: {
             rotulo: 'Nossos eventos',
             titulo: 'Onde a engenharia se encontra',
@@ -139,7 +136,7 @@ export const textos = {
         hero: {
             rotulo: 'Parceiros',
             titulo: 'Quem joga junto com a Engenharia Unicamp',
-            texto: 'Empresas que apoiam o esporte das engenharias da Unicamp e dão vantagens aos sócios do Club LEU.',
+            texto: 'Empresas que apoiam o esporte das engenharias da Unicamp.',
             botaoSejaParceiro: 'Seja parceiro da LEU',
             botaoVer: 'Ver parceiros',
         },
@@ -147,10 +144,6 @@ export const textos = {
             rotulo: (ano: number | null) => `Patrocinadores ${ano ?? '[ANO]'}`,
             titulo: 'Quem faz a LEU acontecer',
             linkEmpresa: 'Conhecer a empresa',
-        },
-        beneficios: {
-            rotulo: 'Parceiros de benefícios',
-            titulo: 'Desconto para sócios do Club LEU',
         },
         outros: {
             rotulo: 'Outros parceiros',
@@ -173,11 +166,6 @@ export const textos = {
                 erro: 'Não foi possível enviar agora. Tente de novo em instantes.',
             },
             midiaKit: 'Baixar mídia kit (PDF)',
-        },
-        clubLeu: {
-            titulo: 'Ainda não é sócio do Club LEU?',
-            texto: 'Sócios têm desconto nos produtos da LEU e benefícios exclusivos nos nossos parceiros. Assine e aproveite.',
-            botao: (preco: string) => `Quero ser sócio · ${preco}`,
         },
     },
 
@@ -326,7 +314,7 @@ export const textos = {
         },
         parceiros: {
             titulo: 'Parceiros',
-            descricao: 'Empresas e marcas que apoiam o esporte das engenharias da Unicamp e dão descontos aos sócios do Club LEU.',
+            descricao: 'Empresas e marcas que apoiam o esporte das engenharias da Unicamp.',
         },
         social: {
             titulo: 'Social',
@@ -338,7 +326,6 @@ export const textos = {
         entrar: { titulo: 'Entrar', descricao: 'Acesse sua conta da LEU.' },
         criarConta: { titulo: 'Criar conta', descricao: 'Crie sua conta na LEU.' },
         minhaArea: { titulo: 'Minha área', descricao: 'Sua área na LEU.' },
-        carteirinha: { titulo: 'Carteirinha Club LEU', descricao: 'Sua carteirinha Club LEU.' },
         gestao: { titulo: 'Gerenciar gestão', descricao: 'Cargos e histórico de gestões da LEU e das atléticas.' },
         entidade: { titulo: 'Gerenciar entidade', descricao: 'Nome, identidade visual e textos da LEU e das atléticas.' },
         naoEncontrada: { titulo: 'Página não encontrada', descricao: 'Esta página não existe.' },

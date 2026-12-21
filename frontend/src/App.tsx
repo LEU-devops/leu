@@ -18,7 +18,6 @@ import GestaoEntidadePage from './pages/site/gestao/GestaoEntidadePage'
 import GestaoPage from './pages/site/gestao/GestaoPage'
 import LeuPage from './pages/site/leu/LeuPage'
 import {
-    CarteirinhaPage,
     EventoPage,
     MinhaAreaPage,
     NaoEncontradaPage,
@@ -51,7 +50,6 @@ export default function App() {
                 <Route path="/entrar" element={<PaginaConta key="entrar" modo="entrar" />} />
                 <Route path="/criar-conta" element={<PaginaConta key="criar" modo="criar" />} />
                 <Route path="/minha-area" element={<RotaProtegida><MinhaAreaPage /></RotaProtegida>} />
-                <Route path="/minha-area/carteirinha" element={<RotaProtegida><CarteirinhaPage /></RotaProtegida>} />
                 <Route path="/gestao" element={<RotaProtegida exige="gestao"><GestaoPage /></RotaProtegida>} />
                 <Route path="/gestao/:id" element={<RotaProtegida exige="gestao"><GestaoEntidadePage /></RotaProtegida>} />
                 <Route path="/entidade" element={<RotaProtegida exige="entidade"><EntidadesPage /></RotaProtegida>} />

@@ -158,7 +158,7 @@ export interface Patrocinador extends ParceiroBase {
 export interface ParceiroBeneficio extends ParceiroBase {
     tipo: 'beneficio'
     categoria: CategoriaBeneficio
-    /** Discount for Club LEU members, in %. */
+    /** Discount for members, in %. */
     descontoPercentual: number | null
     endereco?: string
     site?: string
@@ -175,7 +175,7 @@ export type Parceiro = Patrocinador | ParceiroBeneficio | OutroParceiro
 
 /** Sponsorship tiers offered to companies, with what each one gives back. */
 export interface CotaOferta {
-    id: CotaPatrocinio | 'club'
+    id: CotaPatrocinio
     nome: string
     contrapartidas: string[]
 }
@@ -275,13 +275,6 @@ export interface ImagensSite {
     torcida: Imagem | null
 }
 
-export interface ClubLeuOferta {
-    /** Price in BRL. */
-    preco: number | null
-    /** "por semestre", "por ano"… */
-    periodo?: string
-}
-
 /* ---------------------------------------------------------------- Usuários */
 
 /**
@@ -298,7 +291,6 @@ export interface Usuario {
     perfis: PerfilUsuario[]
     /** Set for 'diretor_atletica': the atlética this person manages. */
     atleticaSigla?: string
-    socioClubLeu?: boolean
     /** Edits the gestão of some entity: its presidency and secretaries, or the LEU's. */
     gerenciaGestao?: boolean
     /** Edits some entity itself (name, visual identity, site texts): its presidency and Marketing, or the LEU's. */

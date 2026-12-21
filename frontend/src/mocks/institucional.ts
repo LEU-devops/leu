@@ -12,7 +12,7 @@ export const timelineMock: MarcoTimeline[] = [
     { id: 'm2', ano: 2008, titulo: 'Primeira Copa Eng', descricao: 'As atléticas passam a se enfrentar em um campeonato próprio, aberto a todos os alunos.', destaque: true },
     { id: 'm3', ano: 2010, titulo: 'Primeira Copa Bixo', descricao: 'Os calouros ganham uma copa só deles para estrear com a camisa da atlética.', destaque: true },
     { id: 'm4', ano: 2019, titulo: 'Criação do JubiLEU', descricao: 'Dinâmicas, provas e o caça passam a receber os calouros e integrar as atléticas.', destaque: true },
-    { id: 'm5', ano: 2027, titulo: 'App LEU', descricao: 'Atléticas, times, eventos e Club LEU reunidos em um só lugar.', destaque: true },
+    { id: 'm5', ano: 2027, titulo: 'App LEU', descricao: 'Atléticas, times e eventos reunidos em um só lugar.', destaque: true },
 ]
 
 export const documentosMock: Documento[] = [

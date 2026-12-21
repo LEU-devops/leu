@@ -1,7 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, NavLink } from 'react-router-dom'
-import { linkClubLeu, menuEventos, menuInstitucional } from '../../config/navegacao'
+import { NavLink } from 'react-router-dom'
+import { menuEventos, menuInstitucional } from '../../config/navegacao'
 import { cx } from '../../lib/cx'
 import { IconeFechar } from '../ui'
 import Logo from './Logo'
@@ -63,7 +63,6 @@ export default function MenuCelular({ id, aberto, onFechar }: Props) {
                 <ul>{menuInstitucional.map((i) => item(i.para, i.rotulo))}</ul>
                 <p className={grupo}>Eventos</p>
                 <ul>{menuEventos.map((i) => item(i.para, i.rotulo, true))}</ul>
-                <Link to={linkClubLeu.para} className="inline-flex min-h-(--tap-min) items-center font-bold text-white underline underline-offset-4" onClick={onFechar}>{linkClubLeu.rotulo}</Link>
             </nav>
         </div>,
         document.body,

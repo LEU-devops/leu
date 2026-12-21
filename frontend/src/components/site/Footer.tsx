@@ -50,7 +50,6 @@ export default function Footer() {
                                 <span className="sr-only"> (abre em nova aba)</span>
                             </a>
                         </li>
-                        <li><Link to="/#quem-faz" className={link}>Fale com cada diretoria</Link></li>
                         <li><Link to="/social#comissao" className={cx(link, 'font-bold text-leu-red-on-dark')}>Comissão Acolhedora</Link></li>
                     </ul>
                 </div>
