@@ -29,25 +29,27 @@ interface Props {
      * the photo layer is position: fixed, and clip-path on the section limits it to the section's box.
      */
     fixo?: boolean
-    /** CSS object-position of the photo (centred by default). */
-    posicaoFoto?: string
+    /** Extra classes for the photo, e.g. an object-position per screen size (centred by default). */
+    classeFoto?: string
+    /** Text in a left column (about half the width) and the photo's subject free on the right. */
+    colunaTexto?: boolean
 }
 
 /** Page opening: label, h1, text, actions; optional background photo and side content. */
-export default function Hero({ tom, rotulo, titulo, texto, acoes, lateral, foto, legendaFoto = '[Foto]', idTitulo, telaCheia, fixo, posicaoFoto }: Props) {
+export default function Hero({ tom, rotulo, titulo, texto, acoes, lateral, foto, legendaFoto = '[Foto]', idTitulo, telaCheia, fixo, classeFoto, colunaTexto }: Props) {
     return (
         <section
-            className={cx('on-dark relative overflow-hidden pt-[calc(var(--section-y)+var(--header-h))] pb-[calc(var(--section-y)+8px)] text-leu-paper', fundos[tom], telaCheia && 'flex min-h-svh items-end pb-14 leu-md:pb-20', fixo && '[clip-path:inset(0)]')}
+            className={cx('on-dark relative overflow-hidden pt-[calc(var(--section-y)+var(--header-h))] pb-[calc(var(--section-y)+8px)] text-leu-paper', fundos[tom], telaCheia && 'flex min-h-svh items-end pb-14 leu-md:pb-20', telaCheia && colunaTexto && 'leu-md:items-center', fixo && '[clip-path:inset(0)]')}
             aria-labelledby={idTitulo}
         >
             {foto !== undefined && (
-                <div className={cx('absolute inset-0 after:absolute after:inset-0 after:bg-[linear-gradient(180deg,rgb(14_14_14/0.55)_0%,transparent_22%),linear-gradient(0deg,rgb(14_14_14/0.82)_0%,rgb(14_14_14/0.3)_45%,rgb(14_14_14/0.05)_100%)]', fixo && 'fixed inset-x-0 top-0 bottom-auto h-svh')} aria-hidden={foto ? undefined : true}>
-                    {foto ? <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className="size-full object-cover" style={posicaoFoto ? { objectPosition: posicaoFoto } : undefined} /> : <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_22px,rgb(255_255_255/0.025)_22px_44px)]" />}
+                <div className={cx('absolute inset-0 after:absolute after:inset-0 after:bg-[linear-gradient(180deg,rgb(14_14_14/0.55)_0%,transparent_22%),linear-gradient(0deg,rgb(14_14_14/0.82)_0%,rgb(14_14_14/0.3)_45%,rgb(14_14_14/0.05)_100%)]', colunaTexto && 'leu-md:after:bg-[linear-gradient(180deg,rgb(14_14_14/0.55)_0%,transparent_22%),linear-gradient(90deg,rgb(14_14_14/0.62)_0%,rgb(14_14_14/0.3)_42%,transparent_62%)]', fixo && 'fixed inset-x-0 top-0 bottom-auto h-svh')} aria-hidden={foto ? undefined : true}>
+                    {foto ? <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className={cx('size-full object-cover', classeFoto)} /> : <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_22px,rgb(255_255_255/0.025)_22px_44px)]" />}
                 </div>
             )}
             {foto === null && <span className="absolute right-(--gutter) bottom-4 z-1 text-caption font-semibold text-leu-gray-400" aria-hidden="true">{legendaFoto}</span>}
             <div className={cx('container-site relative z-1 grid items-center gap-10', lateral ? 'leu-md:grid-cols-[1.15fr_1fr] leu-md:gap-14' : undefined)}>
-                <div className="max-w-[1040px]">
+                <div className={cx(colunaTexto ? 'max-w-[1040px] leu-md:max-w-[56%]' : 'max-w-[1040px]')}>
                     <h1 id={idTitulo} className="m-0">{titulo}</h1>
                     {(rotulo || texto) && (
                         <p className="mt-5 mb-0 max-w-[60ch] leading-[1.5] font-medium text-leu-paper">

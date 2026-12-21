@@ -98,9 +98,6 @@ export default function Footer() {
                 </div>
             </div>
 
-            <div className={'container-site border-t border-leu-graphite py-6 text-caption text-leu-gray-400 [&_p]:m-0'}>
-                <p>{textos.liga.lema} · {textos.liga.estatuto}</p>
-            </div>
         </footer>
     )
 }
