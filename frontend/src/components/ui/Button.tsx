@@ -2,7 +2,7 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'reac
 import { Link } from 'react-router-dom'
 import { cx } from '../../lib/cx'
 
-const base = 'inline-flex min-h-(--tap-min) cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-transparent px-6 py-3 font-body text-base leading-[1.2] font-semibold whitespace-nowrap no-underline transition-colors duration-160 ease-leu disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50'
+const base = 'inline-flex min-h-(--tap-min) cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-transparent px-6 py-3 font-body text-base leading-[1.2] font-semibold whitespace-nowrap no-underline transition-[background-color,border-color,color,transform] duration-300 ease-elastico enabled:hover:scale-[1.05] enabled:active:scale-95 aria-[disabled=true]:hover:scale-100 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50'
 
 const variantes: Record<VarianteBotao, string> = {
     /** Vermelho */

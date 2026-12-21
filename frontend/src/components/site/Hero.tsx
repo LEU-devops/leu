@@ -7,7 +7,7 @@ const fundos = { preto: 'bg-leu-black', grafite: 'bg-leu-graphite', vermelho: 'b
 
 interface Props {
     tom: 'preto' | 'grafite' | 'vermelho'
-    rotulo: ReactNode
+    rotulo?: ReactNode
     titulo: ReactNode
     texto?: ReactNode
     /** Buttons under the text. */
@@ -35,11 +35,11 @@ interface Props {
 export default function Hero({ tom, rotulo, titulo, texto, acoes, lateral, foto, legendaFoto = '[Foto]', idTitulo, telaCheia, fixo }: Props) {
     return (
         <section
-            className={cx('on-dark relative overflow-hidden py-[calc(var(--section-y)+8px)] text-white', fundos[tom], telaCheia && 'flex min-h-[calc(100svh-var(--header-h))] items-end pb-14 leu-md:pb-20', fixo && '[clip-path:inset(0)]')}
+            className={cx('on-dark relative overflow-hidden pt-[calc(var(--section-y)+var(--header-h))] pb-[calc(var(--section-y)+8px)] text-white', fundos[tom], telaCheia && 'flex min-h-svh items-end pb-14 leu-md:pb-20', fixo && '[clip-path:inset(0)]')}
             aria-labelledby={idTitulo}
         >
             {foto !== undefined && (
-                <div className={cx('absolute inset-0 after:absolute after:inset-0 after:bg-[linear-gradient(0deg,rgb(14_14_14/0.82)_0%,rgb(14_14_14/0.35)_45%,rgb(14_14_14/0.1)_100%)]', fixo && 'fixed inset-x-0 top-(--header-h) bottom-auto h-[calc(100svh-var(--header-h))]')} aria-hidden={foto ? undefined : true}>
+                <div className={cx('absolute inset-0 after:absolute after:inset-0 after:bg-[linear-gradient(180deg,rgb(14_14_14/0.55)_0%,transparent_22%),linear-gradient(0deg,rgb(14_14_14/0.82)_0%,rgb(14_14_14/0.3)_45%,rgb(14_14_14/0.05)_100%)]', fixo && 'fixed inset-x-0 top-0 bottom-auto h-svh')} aria-hidden={foto ? undefined : true}>
                     {foto ? <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className="size-full object-cover" /> : <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_22px,rgb(255_255_255/0.025)_22px_44px)]" />}
                 </div>
             )}
@@ -47,10 +47,12 @@ export default function Hero({ tom, rotulo, titulo, texto, acoes, lateral, foto,
             <div className={cx('container-site relative z-1 grid items-center gap-10', lateral ? 'leu-md:grid-cols-[1.15fr_1fr] leu-md:gap-14' : undefined)}>
                 <div className="max-w-[1040px]">
                     <h1 id={idTitulo} className="m-0">{titulo}</h1>
-                    <p className="mt-5 mb-0 max-w-[60ch] text-lg leading-[1.5] font-medium text-white">
-                        {rotulo}
-                        {texto && <span className="block font-normal text-white/85">{texto}</span>}
-                    </p>
+                    {(rotulo || texto) && (
+                        <p className="mt-5 mb-0 max-w-[60ch] leading-[1.5] font-medium text-white">
+                            {rotulo}
+                            {texto && <span className="block font-normal text-white/85">{texto}</span>}
+                        </p>
+                    )}
                     {acoes && <div className="mt-8 flex flex-wrap gap-3">{acoes}</div>}
                 </div>
                 {lateral}

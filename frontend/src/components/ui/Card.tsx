@@ -19,7 +19,7 @@ export default function Card({ tom = 'claro', comPadding = true, interativo, com
                 tom === 'escuro' && 'border-transparent bg-leu-graphite text-white',
                 tom === 'cinza' && 'bg-white border-leu-gray-200',
                 comPadding && 'p-6',
-                interativo && 'cursor-pointer transition-[border-color,transform] duration-160 ease-leu hover:-translate-y-0.5',
+                interativo && 'cursor-pointer transition-[border-color,transform] duration-500 ease-elastico hover:-translate-y-1.5',
                 interativo && (tom === 'escuro' ? 'hover:border-leu-gray-700' : 'hover:border-leu-black'),
                 className,
             )}

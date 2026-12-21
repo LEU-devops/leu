@@ -24,7 +24,7 @@
 
 	/* Typography */
 	--font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue Condensed", system-ui, sans-serif;
-	--font-body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+	--font-body: Barlow, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 	--text-caption: 13px;
 	--text-label: 13px;
 	--tracking-label: 2px;
@@ -39,6 +39,7 @@
 
 	/* Motion */
 	--ease-leu: cubic-bezier(0.2, 0, 0, 1);
+	--ease-elastico: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoots the target a little, then settles */
 	--animate-brilho: brilho 1.4s ease-in-out infinite;
 	--animate-abrir: abrir 180ms cubic-bezier(0.2, 0, 0, 1);
 
@@ -60,10 +61,14 @@
 	--gray-200: var(--color-leu-gray-200);
 
 	/* Responsive sizes */
-	--text-h1: 56px;
-	--text-h2: 40px;
-	--text-h3: 26px;
-	--text-stat: 64px;
+	/* Type scale: three sizes. Display (cover, big numbers), Título (sections, cards), Texto (everything read). */
+	--text-display: 56px;
+	--text-title: 34px;
+	--text-body: 17px;
+	--text-h1: var(--text-display);
+	--text-h2: var(--text-title);
+	--text-h3: var(--text-title);
+	--text-stat: var(--text-display);
 	--tap-min: 44px;
 	--content-max: 1200px;
 	--gutter: 20px;
@@ -78,8 +83,8 @@
 @media (min-width: 640px) {
 	:root {
 		--gutter: 24px;
-		--text-h1: 72px;
-		--text-h2: 48px;
+		--text-display: 72px;
+		--text-title: 40px;
 	}
 }
 
@@ -87,10 +92,9 @@
 	:root {
 		--gutter: 32px;
 		--section-y: 72px;
-		--text-h1: 88px;
-		--text-h2: 56px;
-		--text-h3: 30px;
-		--text-stat: 80px;
+		--text-display: 88px;
+		--text-title: 44px;
+		--text-body: 18px;
 		--header-h: 72px;
 	}
 }
@@ -98,8 +102,7 @@
 @media (min-width: 1200px) {
 	:root {
 		--section-y: 88px;
-		--text-h1: 96px;
-		--text-h2: 64px;
-		--text-stat: 96px;
+		--text-display: 96px;
+		--text-title: 48px;
 	}
 }

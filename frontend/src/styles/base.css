@@ -24,8 +24,8 @@
 		background: var(--white);
 		color: var(--black);
 		font-family: var(--font-body);
-		font-size: 16px;
-		line-height: 1.55;
+		font-size: var(--text-body);
+		line-height: 1.5;
 		font-synthesis: none;
 		text-rendering: optimizeLegibility;
 		-webkit-font-smoothing: antialiased;
@@ -81,4 +81,18 @@
 	max-width: calc(var(--content-max) + 2 * var(--gutter));
 	margin-inline: auto;
 	padding-inline: var(--gutter);
+}
+
+/* Elastic entrance of the sections (see SiteLayout). Visible by default; only JS adds .revelar. */
+.revelar {
+	opacity: 0;
+	transform: translateY(72px) scale(0.96);
+	transition: opacity 0.5s ease-out, transform 1s var(--ease-elastico);
+}
+.revelar-ok {
+	opacity: 1;
+	transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.revelar { opacity: 1; transform: none; transition: none; }
 }
