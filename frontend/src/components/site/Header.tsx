@@ -128,7 +128,7 @@ export default function Header() {
                 'sticky top-0 z-50 transition-[background-color,color,border-color] duration-300',
                 // The cover starts at the very top: the header takes no space of its own there.
                 comCapa && '-mb-(--header-h)',
-                sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-leu-paper' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',
+                sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-leu-paper before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[calc(100%+48px)] before:bg-[linear-gradient(180deg,rgb(14_14_14/0.94)_0%,rgb(14_14_14/0.82)_55%,rgb(14_14_14/0)_100%)]' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',
             )}
         >
             <div className={'container-site flex h-(--header-h) items-center justify-between gap-6'}>

@@ -11,28 +11,13 @@ const textoEscuro = 'm-0 mb-4 max-w-[56ch] text-leu-gray-400'
 const linhaDocumento = 'flex min-h-14 items-center justify-between gap-4 border-b border-leu-graphite py-1.5'
 const linkVermelho = 'inline-flex min-h-(--tap-min) items-center gap-1.5 font-bold text-leu-red-on-dark underline-offset-4 hover:underline'
 
-/** Black, two columns: identity (shield + colours) and documents. */
+/** Black band with the documents. */
 export default function IdentidadeDocumentos() {
     const documentos = useAsync(listarDocumentos, [])
     return (
-        <section className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-label="Identidade e documentos">
-            <div className="container-site grid gap-14 leu-md:grid-cols-2 leu-md:gap-20">
-                <div>
-                    <h2 id="identidade-titulo" className="mb-5">{t.titulo}</h2>
-                    <p className={textoEscuro}>{t.texto}</p>
-                    <p className={textoEscuro}>{t.cores}</p>
-                    <ul className="m-0 mt-7 flex list-none flex-wrap gap-5 p-0" aria-label="Cores oficiais">
-                        {t.paleta.map((c) => (
-                            <li key={c.token} className="flex flex-col gap-1.5 text-caption">
-                                <span className="box-border size-[72px] rounded-card-sm border border-leu-gray-700" style={{ background: `var(${c.token})` }} aria-hidden="true" />
-                                <span className="font-bold">{c.nome}</span>
-                                <span className="text-leu-gray-400">{c.valor}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-
-                <div>
+        <section className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-labelledby="documentos-titulo">
+            <div className="container-site max-w-[calc(var(--content-max)+2*var(--gutter))]">
+                <div className="max-w-[720px]">
                     <h2 id="documentos-titulo" className="mb-5">{t.documentos}</h2>
                     <ul className="m-0 list-none p-0" aria-labelledby="documentos-titulo">
                         {documentos.status === 'carregando' &&

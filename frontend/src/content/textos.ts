@@ -60,15 +60,6 @@ export const textos = {
     },
 
     identidade: {
-        titulo: 'Nossa identidade',
-        texto: 'O brasão da LEU é a pata de um urso com os dizeres “Engenharia Unicamp”. O urso representa a força e a garra de quem joga e torce pela liga, e a pata é a marca que deixamos por onde passamos.',
-        cores: 'Vermelho, preto e branco são as cores oficiais da LEU. Elas estão nos uniformes, nas bandeiras e na arquibancada, e unem as atléticas quando todas jogam do mesmo lado.',
-        /** The three official colours (values come from the design tokens). */
-        paleta: [
-            { nome: 'Vermelho', token: '--red', valor: '#C10000' },
-            { nome: 'Preto', token: '--black', valor: '#0E0E0E' },
-            { nome: 'Branco', token: '--white', valor: '#FFFFFF' },
-        ],
         documentos: 'Documentos',
         comissaoLink: 'Comissão Acolhedora: como acionar',
     },

@@ -31,7 +31,7 @@ export default function Eventos() {
                     <li className={cx(poster, 'bg-leu-black')}>
                         <img src="/fotos/hero-leu-16x9.jpg" alt="" className={cx(foto, 'object-left')} loading="lazy" />
                         <span className={veu} aria-hidden="true" />
-                        <h3 className="m-0 text-(length:--text-display)">JubiLEU</h3>
+                        <h3 className="m-0">JubiLEU</h3>
                         <p className="m-0 max-w-[36ch] text-leu-paper/90">{t.jubileu.descricao}</p>
                         <p className="m-0 flex flex-wrap items-center gap-1.5 font-semibold">Próxima edição: {info(dataOuMarcador(jubileu?.proximaEdicao))}</p>
                         <Button to="/jubileu" variante="branco" className="mt-3 self-start">{t.jubileu.botao}</Button>
@@ -39,7 +39,7 @@ export default function Eventos() {
                     <li className={cx(poster, 'bg-leu-black')}>
                         <img src="/fotos/hero-leu-16x9.jpg" alt="" className={cx(foto, 'object-center')} loading="lazy" />
                         <span className={veu} aria-hidden="true" />
-                        <h3 className="m-0 text-(length:--text-display)">Copas</h3>
+                        <h3 className="m-0">Copas</h3>
                         <p className="m-0 max-w-[36ch] text-leu-paper/90">{t.copas.descricao}</p>
                         <p className="m-0 flex flex-wrap items-center gap-1.5 font-semibold">Atual campeã: {info(copas?.campeaAtual ?? '[ATLÉTICA]')}</p>
                         <Button to="/copas" variante="branco" className="mt-3 self-start">{t.copas.botao}</Button>
@@ -47,7 +47,7 @@ export default function Eventos() {
                     <li className={cx(poster, 'bg-leu-red')}>
                         <img src="/fotos/hero-leu-16x9.jpg" alt="" className={cx(foto, 'object-right mix-blend-multiply opacity-60')} loading="lazy" />
                         <span className={veu} aria-hidden="true" />
-                        <h3 className="m-0 text-(length:--text-display)">TUSCA</h3>
+                        <h3 className="m-0">TUSCA</h3>
                         <p className="m-0 max-w-[36ch] text-leu-paper">{t.tusca.descricao}</p>
                         <p className="m-0 flex flex-wrap items-center gap-1.5 font-semibold">{info(`${dataOuMarcador(tusca?.proximaEdicao)} · ${tusca?.cidade ?? '[CIDADE]'}`)}</p>
                         <Button to="/tusca" variante="branco" className="mt-3 self-start">{t.tusca.botao}</Button>
