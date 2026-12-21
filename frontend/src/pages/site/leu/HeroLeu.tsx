@@ -1,13 +1,12 @@
 import Hero from '../../../components/site/Hero'
 import { textos } from '../../../content/textos'
-import { useAsync } from '../../../hooks/useAsync'
-import { obterImagensSite } from '../../../services/leu'
 
 const t = textos.home.hero
 
-/** Cover: the photo fills the screen, the header floats over it, and only the league's name is written. */
+/** The cover photo is a fixed file (public/capa.jpg), anchored to the right so the athlete stays in view on phones. */
+const capa = { url: '/capa.jpg', alt: 'Atleta de basquete da Engenharia Unicamp girando a bola no dedo' }
+
 export default function HeroLeu() {
-    const imagens = useAsync(obterImagensSite, [])
     return (
         <Hero
             tom="grafite"
@@ -15,8 +14,8 @@ export default function HeroLeu() {
             telaCheia
             fixo
             titulo={t.titulo}
-            foto={imagens.dados?.heroLeu ?? null}
-            legendaFoto="[Foto da torcida ou de um time]"
+            foto={capa}
+            posicaoFoto="right center"
         />
     )
 }
