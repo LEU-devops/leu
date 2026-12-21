@@ -18,7 +18,7 @@ export default function CardTime({ time, aberto, idPainel, onAlternar, ref }: Pr
         <button
             ref={ref}
             type="button"
-            className={cx('relative box-border flex size-full cursor-pointer flex-col overflow-hidden rounded-card border-2 border-leu-gray-200 bg-white p-0 text-left text-leu-black transition-colors duration-160 ease-leu hover:border-leu-black', aberto && 'border-leu-red hover:border-leu-red')}
+            className={cx('relative box-border flex size-full cursor-pointer flex-col overflow-hidden rounded-card border-2 border-leu-gray-200 bg-leu-paper p-0 text-left text-leu-black transition-colors duration-160 ease-leu hover:border-leu-black', aberto && 'border-leu-red hover:border-leu-red')}
             aria-expanded={aberto}
             aria-controls={aberto ? idPainel : undefined}
             onClick={onAlternar}
@@ -28,7 +28,7 @@ export default function CardTime({ time, aberto, idPainel, onAlternar, ref }: Pr
                 <span className="font-display text-lg leading-[1.15] sm:text-xl">{time.modalidade}</span>
                 <span className="text-sm font-semibold text-leu-gray-700">{rotuloNaipe[time.naipe]}</span>
             </span>
-            <span className={cx('absolute right-3 bottom-3.5 inline-flex size-8 items-center justify-center rounded-full text-white', aberto ? 'bg-leu-red' : 'bg-leu-black')} aria-hidden="true">{aberto ? <IconeMenos /> : <IconeMais />}</span>
+            <span className={cx('absolute right-3 bottom-3.5 inline-flex size-8 items-center justify-center rounded-full text-leu-paper', aberto ? 'bg-leu-red' : 'bg-leu-black')} aria-hidden="true">{aberto ? <IconeMenos /> : <IconeMais />}</span>
         </button>
     )
 }

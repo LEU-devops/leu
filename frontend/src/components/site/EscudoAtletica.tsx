@@ -17,7 +17,7 @@ export default function EscudoAtletica({ atletica, tamanho, decorativo, classNam
     const estilo = tamanho ? ({ '--tamanho': `${tamanho}px` } as CSSProperties) : undefined
     const temImagem = atletica.escudo && !falhou
     return (
-        <span className={cx('box-border inline-flex size-[var(--tamanho,64px)] shrink-0 items-center justify-center overflow-hidden rounded-full border border-leu-gray-200 bg-white', className)} style={estilo}>
+        <span className={cx('box-border inline-flex size-[var(--tamanho,64px)] shrink-0 items-center justify-center overflow-hidden rounded-full border border-leu-gray-200 bg-leu-paper', className)} style={estilo}>
             {temImagem ? (
                 <img
                     src={atletica.escudo!.url}

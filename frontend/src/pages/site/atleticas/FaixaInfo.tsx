@@ -5,7 +5,7 @@ import { textos } from '../../../content/textos'
 /** Black informative band in 3 columns. */
 export default function FaixaInfo() {
     return (
-        <section className="on-dark bg-leu-black py-(--section-y) text-white" aria-label="Sobre as atléticas na LEU">
+        <section className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-label="Sobre as atléticas na LEU">
             <ul className="container-site mx-auto grid list-none gap-10 leu-md:grid-cols-3 leu-md:gap-12">
                 {textos.atleticas.faixa.map((item) => (
                     <li key={item.titulo}>

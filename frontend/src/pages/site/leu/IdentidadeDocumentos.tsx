@@ -15,7 +15,7 @@ const linkVermelho = 'inline-flex min-h-(--tap-min) items-center gap-1.5 font-bo
 export default function IdentidadeDocumentos() {
     const documentos = useAsync(listarDocumentos, [])
     return (
-        <section className="on-dark bg-leu-black py-(--section-y) text-white" aria-label="Identidade e documentos">
+        <section className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-label="Identidade e documentos">
             <div className="container-site grid gap-14 leu-md:grid-cols-2 leu-md:gap-20">
                 <div>
                     <h2 id="identidade-titulo" className="mb-5">{t.titulo}</h2>

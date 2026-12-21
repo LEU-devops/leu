@@ -17,7 +17,7 @@ export default function Numeros() {
         { rotulo: t.modalidades, valor: times.status === 'ok' ? contarModalidades(times.dados) : null, carregando },
     ]
     return (
-        <section className="on-dark bg-leu-black py-14 text-white leu-md:py-20" aria-label="A LEU em números" aria-busy={carregando}>
+        <section className="on-dark bg-leu-black py-14 text-leu-paper leu-md:py-20" aria-label="A LEU em números" aria-busy={carregando}>
             <ul className="container-site mx-auto grid list-none grid-cols-2 gap-x-6 gap-y-8 leu-md:grid-cols-4">
                 {itens.map((i) => (
                     <li key={i.rotulo}>

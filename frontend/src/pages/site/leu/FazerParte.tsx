@@ -11,7 +11,7 @@ const t = textos.home.fazerParte
 export default function FazerParte() {
     const atleticas = useAsync(listarAtleticas, [])
     return (
-        <section className="on-dark bg-leu-black py-(--section-y) text-white" aria-labelledby="fazer-parte-titulo">
+        <section className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-labelledby="fazer-parte-titulo">
             <div className="container-site flex flex-col items-center text-center">
                 <h2 id="fazer-parte-titulo" className="text-(length:--text-display)">{t.titulo}</h2>
                 <p className="mt-5 mb-10 max-w-[52ch] text-lg text-leu-gray-400">{t.texto}</p>

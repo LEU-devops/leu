@@ -92,7 +92,7 @@ function Abas({ sobreCapa }: { sobreCapa: boolean }) {
                 className={cx(
                     'pointer-events-none absolute top-1/2 left-0 z-0 h-10 rounded-full',
                     pilula.pronta && 'transition-[transform,width,opacity,background-color] duration-500 ease-elastico',
-                    sobreCapa ? 'bg-white/20 backdrop-blur-sm' : 'bg-leu-gray-100',
+                    sobreCapa ? 'bg-leu-paper/20 backdrop-blur-sm' : 'bg-leu-gray-100',
                     visivel ? 'opacity-100' : 'opacity-0',
                 )}
                 style={{ transform: `translate(${pilula.x}px, -50%)`, width: pilula.w }}
@@ -128,7 +128,7 @@ export default function Header() {
                 'sticky top-0 z-50 transition-[background-color,color,border-color] duration-300',
                 // The cover starts at the very top: the header takes no space of its own there.
                 comCapa && '-mb-(--header-h)',
-                sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-white' : 'border-b border-leu-gray-200 bg-white text-leu-black',
+                sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-leu-paper' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',
             )}
         >
             <div className={'container-site flex h-(--header-h) items-center justify-between gap-6'}>

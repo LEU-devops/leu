@@ -6,10 +6,10 @@ import { obterContatos } from '../../services/leu'
 import { cx } from '../../lib/cx'
 import { IconeInstagram } from '../ui'
 
-const titulo = 'm-0 mb-4 font-body text-label font-bold tracking-label text-leu-gray-400 uppercase'
+const titulo = 'num m-0 mb-4 font-body text-label font-bold tracking-label text-leu-gray-400 uppercase'
 const texto = 'm-0 text-sm leading-[1.6] not-italic text-leu-gray-400'
 const lista = 'm-0 list-none p-0'
-const link = 'inline-flex min-h-(--tap-min) items-center gap-2 text-[15px] text-white underline-offset-4 hover:underline'
+const link = 'inline-flex min-h-(--tap-min) items-center gap-2 text-[15px] text-leu-paper underline-offset-4 hover:underline'
 
 /** Black footer, 4 columns: LEU + address, Institucional, Eventos, Contato. */
 export default function Footer() {
@@ -19,7 +19,7 @@ export default function Footer() {
     const instagram = contatos.dados?.instagram ?? textos.liga.instagram
 
     return (
-        <footer className={'on-dark border-t border-leu-graphite bg-leu-black pt-16 text-white'}>
+        <footer className={'on-dark border-t border-leu-graphite bg-leu-black pt-16 text-leu-paper'}>
             <div className={'container-site grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 leu-md:grid-cols-[1.4fr_1fr_1fr_1.2fr]'}>
                 <div>
                     <p className="m-0 mb-3 font-display text-[28px] leading-none">{textos.liga.nome}</p>

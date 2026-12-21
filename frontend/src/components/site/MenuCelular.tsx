@@ -51,7 +51,7 @@ export default function MenuCelular({ id, aberto, onFechar }: Props) {
     )
 
     return createPortal(
-        <div ref={painelRef} id={id} className={'site fixed inset-0 z-100 flex flex-col overflow-y-auto bg-white text-leu-black'} role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={aoTeclar}>
+        <div ref={painelRef} id={id} className={'site fixed inset-0 z-100 flex flex-col overflow-y-auto bg-leu-paper text-leu-black'} role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={aoTeclar}>
             <div className="flex h-(--header-h) shrink-0 items-center justify-between px-(--gutter)">
                 <Logo onClick={onFechar} />
                 <button type="button" className={iconeBotao} aria-label="Fechar menu" onClick={onFechar}>

@@ -58,7 +58,7 @@ export function CampoCor({ rotulo, valor, onMudar }: { rotulo: string; valor: st
                 <input
                     type="color"
                     aria-label={`${rotulo}: escolher`}
-                    className="box-border h-(--tap-min) w-14 shrink-0 cursor-pointer rounded-xl border border-leu-gray-700 bg-white p-1"
+                    className="box-border h-(--tap-min) w-14 shrink-0 cursor-pointer rounded-xl border border-leu-gray-700 bg-leu-paper p-1"
                     value={valor}
                     onChange={(e) => { setTexto(null); onMudar(e.target.value) }}
                 />
@@ -89,7 +89,7 @@ export function CampoAngulo({ rotulo, valor, onMudar }: { rotulo: string; valor:
         <div className="flex flex-col items-center gap-1.5">
             <span className="text-sm font-bold" aria-hidden="true">{rotulo}</span>
             <div
-                className="relative flex size-28 cursor-pointer touch-none items-center justify-center rounded-full border-2 border-leu-gray-700 bg-white select-none has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-leu-red has-disabled:cursor-not-allowed has-disabled:opacity-50"
+                className="relative flex size-28 cursor-pointer touch-none items-center justify-center rounded-full border-2 border-leu-gray-700 bg-leu-paper select-none has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-leu-red has-disabled:cursor-not-allowed has-disabled:opacity-50"
                 onPointerDown={(e) => {
                     if (e.button !== 0) return
                     e.preventDefault() // keeps the focus on the range input

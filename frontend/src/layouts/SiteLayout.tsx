@@ -83,7 +83,7 @@ export default function SiteLayout() {
 
     return (
         <div className="site flex min-h-screen flex-col">
-            <a href="#conteudo" className="absolute -top-[100px] left-4 z-100 rounded-full bg-leu-red px-5 py-3 font-bold text-white focus:top-3">Pular para o conteúdo</a>
+            <a href="#conteudo" className="absolute -top-[100px] left-4 z-100 rounded-full bg-leu-red px-5 py-3 font-bold text-leu-paper focus:top-3">Pular para o conteúdo</a>
             <Header />
             <main id="conteudo" ref={mainRef} tabIndex={-1} className="flex-1 focus:outline-none">
                 <Outlet />

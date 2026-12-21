@@ -28,7 +28,7 @@ export function Avatar({ nome, foto, className }: { nome: string; foto: string |
     const [falhou, setFalhou] = useState(false)
     const forma = cx('size-11 shrink-0 rounded-full text-sm', className)
     if (foto && !falhou) return <img src={uploadUrl(foto)} alt="" className={cx(forma, 'object-cover')} onError={() => setFalhou(true)} />
-    return <span aria-hidden="true" className={cx(forma, 'flex items-center justify-center bg-leu-black font-bold text-white')}>{iniciais(nome)}</span>
+    return <span aria-hidden="true" className={cx(forma, 'flex items-center justify-center bg-leu-black font-bold text-leu-paper')}>{iniciais(nome)}</span>
 }
 
 function SelectArea({ cargo, areas, rotulo, className, onMudar }: { cargo: Cargo; areas: string[]; rotulo: string; className: string; onMudar: (cargo: Cargo) => void }) {
@@ -212,7 +212,7 @@ export function Dialogo({ titulo, confirmar, ocupado, erro, onConfirmar, onFecha
                 e.preventDefault()
                 if (!ocupado) onFechar()
             }}
-            className="m-auto box-border max-h-[90dvh] w-[calc(100%-32px)] max-w-lg overflow-y-auto rounded-card border-0 bg-white p-6 text-leu-black backdrop:bg-black/60"
+            className="m-auto box-border max-h-[90dvh] w-[calc(100%-32px)] max-w-lg overflow-y-auto rounded-card border-0 bg-leu-paper p-6 text-leu-black backdrop:bg-black/60"
         >
             <h2 id={tituloId} className="text-(length:--text-h3)">{titulo}</h2>
             <div className="my-5 flex flex-col gap-4">{children}</div>
@@ -239,7 +239,7 @@ export function Aviso({ tom = 'neutro', children }: { tom?: 'neutro' | 'erro'; c
 /** Floating bar with the pending changes: a message, "Descartar" and the action that saves (children). */
 export function BarraPendente({ texto, ocupado, onDescartar, children }: { texto: ReactNode; ocupado?: boolean; onDescartar: () => void; children: ReactNode }) {
     return (
-        <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-card bg-leu-black p-4 text-white shadow-[0_12px_32px_rgb(0_0_0/0.3)]">
+        <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-card bg-leu-black p-4 text-leu-paper shadow-[0_12px_32px_rgb(0_0_0/0.3)]">
             <p className="m-0 text-sm font-semibold" role="status">{texto}</p>
             <div className="on-dark flex flex-wrap gap-3">
                 <Button variante="contornoClaro" tamanho="sm" disabled={ocupado} onClick={onDescartar}>Descartar</Button>

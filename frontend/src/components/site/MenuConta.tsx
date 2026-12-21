@@ -16,7 +16,7 @@ import { usePopover } from './usePopover'
  * `compacto` (mobile): icon-only trigger.
  */
 /** Floating panel under the account button. */
-const painel = 'absolute top-[calc(100%+12px)] right-0 z-60 m-0 box-border flex w-[260px] list-none flex-col gap-2.5 rounded-card border border-leu-gray-200 bg-white p-5 text-leu-black shadow-[0_12px_32px_rgb(0_0_0/0.18)]'
+const painel = 'absolute top-[calc(100%+12px)] right-0 z-60 m-0 box-border flex w-[260px] list-none flex-col gap-2.5 rounded-card border border-leu-gray-200 bg-leu-paper p-5 text-leu-black shadow-[0_12px_32px_rgb(0_0_0/0.18)]'
 const menuItem = 'box-border flex min-h-(--tap-min) w-full cursor-pointer items-center rounded-[10px] border-0 bg-transparent px-3 text-left text-[15px] font-medium text-leu-black hover:bg-leu-gray-100 focus-visible:bg-leu-gray-100'
 
 export default function MenuConta({ compacto = false }: { compacto?: boolean }) {
@@ -36,7 +36,7 @@ function PainelVisitante({ compacto }: { compacto: boolean }) {
                     <IconeUsuario />
                 </button>
             ) : (
-                <button {...gatilho} className="inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2 rounded-full border-0 bg-leu-black pr-5 pl-4 text-[15px] font-semibold text-white transition-colors duration-160 ease-leu hover:bg-leu-gray-700 aria-expanded:bg-leu-gray-700">
+                <button {...gatilho} className="inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2 rounded-full border-0 bg-leu-black pr-5 pl-4 text-[15px] font-semibold text-leu-paper transition-colors duration-160 ease-leu hover:bg-leu-gray-700 aria-expanded:bg-leu-gray-700">
                     <IconeUsuario />
                     Entrar
                 </button>
@@ -87,7 +87,7 @@ function MenuUsuario({ compacto, usuario: { apelido, gerenciaGestao, gerenciaEnt
             <button
                 ref={gatilhoRef}
                 type="button"
-                className={compacto ? iconeBotao : 'inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2.5 rounded-full border border-leu-gray-200 bg-white py-1 pr-3.5 pl-1 text-sm font-semibold text-leu-black hover:border-leu-black aria-expanded:border-leu-black'}
+                className={compacto ? iconeBotao : 'inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2.5 rounded-full border border-leu-gray-200 bg-leu-paper py-1 pr-3.5 pl-1 text-sm font-semibold text-leu-black hover:border-leu-black aria-expanded:border-leu-black'}
                 aria-haspopup="menu"
                 aria-expanded={aberto}
                 aria-controls={painelId}

@@ -35,7 +35,7 @@ interface Props {
 export default function Hero({ tom, rotulo, titulo, texto, acoes, lateral, foto, legendaFoto = '[Foto]', idTitulo, telaCheia, fixo }: Props) {
     return (
         <section
-            className={cx('on-dark relative overflow-hidden pt-[calc(var(--section-y)+var(--header-h))] pb-[calc(var(--section-y)+8px)] text-white', fundos[tom], telaCheia && 'flex min-h-svh items-end pb-14 leu-md:pb-20', fixo && '[clip-path:inset(0)]')}
+            className={cx('on-dark relative overflow-hidden pt-[calc(var(--section-y)+var(--header-h))] pb-[calc(var(--section-y)+8px)] text-leu-paper', fundos[tom], telaCheia && 'flex min-h-svh items-end pb-14 leu-md:pb-20', fixo && '[clip-path:inset(0)]')}
             aria-labelledby={idTitulo}
         >
             {foto !== undefined && (
@@ -48,9 +48,9 @@ export default function Hero({ tom, rotulo, titulo, texto, acoes, lateral, foto,
                 <div className="max-w-[1040px]">
                     <h1 id={idTitulo} className="m-0">{titulo}</h1>
                     {(rotulo || texto) && (
-                        <p className="mt-5 mb-0 max-w-[60ch] leading-[1.5] font-medium text-white">
+                        <p className="mt-5 mb-0 max-w-[60ch] leading-[1.5] font-medium text-leu-paper">
                             {rotulo}
-                            {texto && <span className="block font-normal text-white/85">{texto}</span>}
+                            {texto && <span className="block font-normal text-leu-paper/85">{texto}</span>}
                         </p>
                     )}
                     {acoes && <div className="mt-8 flex flex-wrap gap-3">{acoes}</div>}

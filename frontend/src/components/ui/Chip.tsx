@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { cx } from '../../lib/cx'
 
-const chip = 'box-border inline-flex min-h-(--tap-min) cursor-pointer items-center gap-1.5 rounded-full border border-leu-gray-200 bg-white px-[18px] py-2 text-sm font-semibold whitespace-nowrap text-leu-black no-underline transition-colors duration-160 ease-leu hover:border-leu-black aria-pressed:border-leu-black aria-pressed:bg-leu-black aria-pressed:text-white'
+const chip = 'box-border inline-flex min-h-(--tap-min) cursor-pointer items-center gap-1.5 rounded-full border border-leu-gray-200 bg-leu-paper px-[18px] py-2 text-sm font-semibold whitespace-nowrap text-leu-black no-underline transition-colors duration-160 ease-leu hover:border-leu-black aria-pressed:border-leu-black aria-pressed:bg-leu-black aria-pressed:text-leu-paper'
 
 interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
     selecionado?: boolean
@@ -15,7 +15,7 @@ export default function Chip({ selecionado = false, contagem, children, classNam
     return (
         <button type="button" aria-pressed={selecionado} className={cx(chip, className)} {...resto}>
             {children}
-            {contagem !== undefined && <span className="font-medium opacity-70">{contagem}</span>}
+            {contagem !== undefined && <span className="num font-medium opacity-70">{contagem}</span>}
         </button>
     )
 }

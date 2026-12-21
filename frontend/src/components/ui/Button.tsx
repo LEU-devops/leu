@@ -6,15 +6,15 @@ const base = 'inline-flex min-h-(--tap-min) cursor-pointer items-center justify-
 
 const variantes: Record<VarianteBotao, string> = {
     /** Vermelho */
-    primario: 'bg-leu-red text-white hover:bg-leu-red-hover active:bg-leu-red-hover',
+    primario: 'bg-leu-red text-leu-paper hover:bg-leu-red-hover active:bg-leu-red-hover',
     /** Sobre fundo claro */
     contorno: 'border-leu-gray-400 bg-transparent text-leu-black hover:border-leu-black hover:bg-transparent active:border-leu-black',
     /** Sobre fundo preto */
-    contornoClaro: 'border-white bg-transparent text-white hover:bg-white hover:text-leu-black active:bg-white active:text-leu-black',
+    contornoClaro: 'border-leu-paper bg-transparent text-leu-paper hover:bg-leu-paper hover:text-leu-black active:bg-leu-paper active:text-leu-black',
     /** CTAs sobre fundo cinza */
-    preto: 'bg-leu-black text-white hover:bg-leu-graphite active:bg-leu-graphite',
+    preto: 'bg-leu-black text-leu-paper hover:bg-leu-graphite active:bg-leu-graphite',
     /** Sobre seções e faixas vermelhas */
-    branco: 'bg-white text-leu-black hover:bg-leu-gray-200 active:bg-leu-gray-200',
+    branco: 'bg-leu-paper text-leu-black hover:bg-leu-gray-200 active:bg-leu-gray-200',
 }
 
 export type VarianteBotao = 'primario' | 'contorno' | 'contornoClaro' | 'branco' | 'preto'

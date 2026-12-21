@@ -14,17 +14,21 @@
 	--color-leu-red: #c10000; /* marca, botões primários, rótulos. 6,4:1 sobre branco */
 	--color-leu-red-hover: #8a0000; /* hover e pressionado */
 	--color-leu-red-on-dark: #ff6b6b; /* texto e links sobre preto */
-	--color-leu-red-soft: #fbe6e6; /* fundo de selos e destaques claros */
+	--color-leu-red-soft: #f3dcd3; /* fundo de selos e destaques claros */
+	--color-leu-paper: #f5f1e8; /* o "branco" da interface */
 	--color-leu-black: #0e0e0e; /* cabeçalho, rodapé, seções escuras */
 	--color-leu-graphite: #1c1c1c; /* cards sobre preto */
-	--color-leu-gray-700: #4a4a4a; /* texto secundário */
-	--color-leu-gray-400: #bdbdbd; /* texto secundário sobre preto */
-	--color-leu-gray-200: #e5e5e5; /* bordas */
-	--color-leu-gray-100: #f5f5f5; /* fundos de seção, placeholders de foto */
+	--color-leu-gray-700: #4d483f; /* texto secundário */
+	--color-leu-gray-400: #b8b2a7; /* cinza secundário quente, texto sobre preto */
+	--color-leu-gray-200: #d9d2c4; /* bordas */
+	--color-leu-gray-100: #ece6da; /* superfície alternativa */
 
 	/* Typography */
-	--font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue Condensed", system-ui, sans-serif;
-	--font-body: Barlow, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+	--font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
+	--font-body: Archivo, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; /* width axis 100 for text; 75 via the .num utility */
+	/* Condensed voice for scores, tables, numbers and labels: same Archivo, width axis at 75. */
+	--font-condensada: Archivo, ui-sans-serif, system-ui, sans-serif;
+	--largura-condensada: 75%;
 	--text-caption: 13px;
 	--text-label: 13px;
 	--tracking-label: 2px;
@@ -57,13 +61,13 @@
 	--red: var(--color-leu-red);
 	--red-on-dark: var(--color-leu-red-on-dark);
 	--black: var(--color-leu-black);
-	--white: #ffffff;
+	--white: #f5f1e8; /* off-white; o brasão e o logo seguem em #ffffff (são imagens) */
 	--gray-200: var(--color-leu-gray-200);
 
 	/* Responsive sizes */
 	/* Type scale: three sizes. Display (cover, big numbers), Título (sections, cards), Texto (everything read). */
-	--text-display: 56px;
-	--text-title: 34px;
+	--text-display: 40px;
+	--text-title: 24px;
 	--text-body: 17px;
 	--text-h1: var(--text-display);
 	--text-h2: var(--text-title);
@@ -83,8 +87,8 @@
 @media (min-width: 640px) {
 	:root {
 		--gutter: 24px;
-		--text-display: 72px;
-		--text-title: 40px;
+		--text-display: 52px;
+		--text-title: 28px;
 	}
 }
 
@@ -92,8 +96,8 @@
 	:root {
 		--gutter: 32px;
 		--section-y: 72px;
-		--text-display: 88px;
-		--text-title: 44px;
+		--text-display: 64px;
+		--text-title: 32px;
 		--text-body: 18px;
 		--header-h: 72px;
 	}
@@ -102,7 +106,7 @@
 @media (min-width: 1200px) {
 	:root {
 		--section-y: 88px;
-		--text-display: 96px;
-		--text-title: 48px;
+		--text-display: 76px;
+		--text-title: 38px;
 	}
 }

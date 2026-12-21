@@ -22,13 +22,13 @@ export default function StatNumber({ valor, rotulo, sufixo, fundo = 'claro', des
     const { ref, atual } = useContagem<HTMLParagraphElement>(valor ?? 0, contar)
     const texto = conhecido ? formatarNumero(valor) : '[X]'
     // On red only white passes AA, so no highlight there
-    const corValor = fundo === 'vermelho' ? 'text-white'
+    const corValor = fundo === 'vermelho' ? 'text-leu-paper'
         : destaque ? (fundo === 'escuro' ? 'text-leu-red-on-dark' : 'text-leu-red')
-        : fundo === 'escuro' ? 'text-white' : 'text-leu-black'
-    const corRotulo = fundo === 'vermelho' ? 'text-white' : fundo === 'escuro' ? 'text-leu-gray-400' : 'text-leu-gray-700'
+        : fundo === 'escuro' ? 'text-leu-paper' : 'text-leu-black'
+    const corRotulo = fundo === 'vermelho' ? 'text-leu-paper' : fundo === 'escuro' ? 'text-leu-gray-400' : 'text-leu-gray-700'
     return (
         <div className={cx('m-0 flex flex-col gap-1.5', className)}>
-            <p ref={ref} className={cx('m-0 font-display text-(length:--text-stat) leading-[0.9] font-extrabold', corValor)}>
+            <p ref={ref} className={cx('m-0 num text-(length:--text-stat) leading-[0.9] font-extrabold', corValor)}>
                 {contar && conhecido ? (
                     <>
                         {/* Screen readers get the final number, not the count. */}
@@ -37,7 +37,7 @@ export default function StatNumber({ valor, rotulo, sufixo, fundo = 'claro', des
                     </>
                 ) : <>{texto}{sufixo}</>}
             </p>
-            <p className={cx('m-0 text-base font-medium', corRotulo)}>{rotulo}</p>
+            <p className={cx('m-0 num text-lg font-semibold', corRotulo)}>{rotulo}</p>
         </div>
     )
 }

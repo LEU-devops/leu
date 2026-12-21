@@ -9,11 +9,11 @@ const t = textos.parceiros.sejaParceiro.formulario
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 /** Dark card on the red section. */
-const form = 'flex flex-col gap-[18px] rounded-card bg-leu-black p-7 text-white'
+const form = 'flex flex-col gap-[18px] rounded-card bg-leu-black p-7 text-leu-paper'
 const titulo = 'm-0 text-(length:--text-h3)'
 const campo = 'm-0 flex min-w-0 flex-col gap-2 border-0 p-0'
 const rotulo = 'p-0 text-sm font-bold'
-const input = 'box-border min-h-12 w-full rounded-xl border border-leu-gray-700 bg-leu-graphite px-4 text-base text-white focus-visible:border-white focus-visible:shadow-(--focus-ring-dark) focus-visible:outline-none'
+const input = 'box-border min-h-12 w-full rounded-xl border border-leu-gray-700 bg-leu-graphite px-4 text-base text-leu-paper focus-visible:border-leu-paper focus-visible:shadow-(--focus-ring-dark) focus-visible:outline-none'
 const erro = 'm-0 text-sm font-semibold text-leu-red-on-dark empty:hidden'
 
 type Campos = { empresa: string; email: string; cota: InteresseParceria['cota'] | '' }
@@ -121,7 +121,7 @@ export default function FormularioParceria({ cotas }: { cotas: CotaOferta[] }) {
                 <legend className={cx(rotulo, 'mb-2')}>{t.interesse}</legend>
                 <div className="flex flex-wrap gap-2">
                     {cotas.map((c, i) => (
-                        <label key={c.id} className={cx('relative inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2 rounded-full border border-leu-gray-700 px-4 font-semibold has-[input:focus-visible]:shadow-(--focus-ring-dark)', campos.cota === c.id && 'border-white bg-leu-graphite')}>
+                        <label key={c.id} className={cx('relative inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2 rounded-full border border-leu-gray-700 px-4 font-semibold has-[input:focus-visible]:shadow-(--focus-ring-dark)', campos.cota === c.id && 'border-leu-paper bg-leu-graphite')}>
                             <input
                                 ref={i === 0 ? cotaRef : undefined}
                                 type="radio"

@@ -150,7 +150,7 @@ function CampoTexto({ rotulo, dica, erro, acao, ...input }: CampoTextoProps) {
                     aria-invalid={!!erro}
                     aria-describedby={erro || dica ? `${id}-ajuda` : undefined}
                     className={cx(
-                        'box-border min-h-12 w-full rounded-xl border bg-white px-4 text-base text-leu-black',
+                        'box-border min-h-12 w-full rounded-xl border bg-leu-paper px-4 text-base text-leu-black',
                         erro ? 'border-leu-red' : 'border-leu-gray-700',
                         !!acao && 'pr-24',
                     )}
