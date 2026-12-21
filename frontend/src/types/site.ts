@@ -65,7 +65,7 @@ export interface FichaEditavelAtletica {
 }
 
 export interface Atletica extends FichaEditavelAtletica {
-    /** Short code, used in the URL: /atleticas/:sigla (e.g. "FEEC"). */
+    /** Short code (e.g. "FEEC"); the URL uses siglaCompleta (/atleticas/AAAFEE), the short one still redirects. */
     sigla: string
     /** Full sigla, e.g. "AAAFEE". */
     siglaCompleta: string
@@ -123,11 +123,24 @@ export interface ResultadoCompeticao {
     ano: number
 }
 
+/** A team's result: year, competition and placing (e.g. "Campeã"). */
+export interface ConquistaTime {
+    /** null = year unknown (listed last, without a year). */
+    ano: number | null
+    competicao: string
+    colocacao: string
+}
+
 export interface Time {
     id: string
     modalidade: string
     naipe: Naipe
     foto?: Imagem | null
+    /** Text about the team; empty = the page writes a default one. */
+    sobre?: string
+    conquistas?: ConquistaTime[]
+    /** Cover image (4:1) of the team page; without one, a solid red. */
+    capa?: string
     /** Instagram handle without the @ (the team link only shows when it is filled in). */
     instagram?: string
     diretorModalidade?: { apelido: string; curso: string } | null
@@ -188,12 +201,6 @@ export interface PropostaParceria {
     ano: number
     cotas: CotaOferta[]
     midiaKitUrl?: string
-}
-
-export interface InteresseParceria {
-    empresa: string
-    email: string
-    cota: CotaOferta['id']
 }
 
 /* -------------------------------------------------------------------- Social */

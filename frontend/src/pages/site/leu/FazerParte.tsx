@@ -21,7 +21,7 @@ export default function FazerParte() {
                             ? Array.from({ length: 9 }, (_, i) => <li key={i}><Esqueleto largura={72} altura={72} redondo /></li>)
                             : atleticas.dados?.map((a) => (
                                   <li key={a.sigla}>
-                                      <Link to={`/atleticas/${a.sigla.toLowerCase()}`} className="inline-flex rounded-full transition-transform duration-160 ease-leu hover:-translate-y-[3px]" aria-label={`${a.sigla}: ver ficha da atlética`}>
+                                      <Link to={`/atleticas/${a.siglaCompleta}`} className="inline-flex rounded-full transition-transform duration-160 ease-leu hover:-translate-y-[3px]" aria-label={`${a.sigla}: ver ficha da atlética`}>
                                           <EscudoAtletica atletica={a} tamanho={72} decorativo />
                                       </Link>
                                   </li>

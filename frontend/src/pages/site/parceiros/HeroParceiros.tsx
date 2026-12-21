@@ -42,7 +42,7 @@ export default function HeroParceiros({ parceiros }: { parceiros: EstadoParceiro
             lateral={lateral}
             acoes={
                 <>
-                    <Button href="#seja-parceiro">{t.botaoSejaParceiro}</Button>
+                    <Button href="#formulario-patrocinio">{t.botaoSejaParceiro}</Button>
                     {temPatrocinio && <Button href="#patrocinadores" variante="contornoClaro">{t.botaoVer}</Button>}
                 </>
             }

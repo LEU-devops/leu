@@ -52,7 +52,7 @@ function PainelVisitante({ compacto }: { compacto: boolean }) {
     )
 }
 
-function MenuUsuario({ compacto, usuario: { apelido, gerenciaGestao, gerenciaEntidade } }: { compacto: boolean; usuario: Usuario }) {
+function MenuUsuario({ compacto, usuario: { apelido, gerenciaGestao, gerenciaEntidade, perfis } }: { compacto: boolean; usuario: Usuario }) {
     const { aberto, abrir, alternar, fechar, gatilhoRef, painelRef, painelId } = usePopover<HTMLUListElement>()
     const { sair } = useAuth()
 
@@ -108,6 +108,7 @@ function MenuUsuario({ compacto, usuario: { apelido, gerenciaGestao, gerenciaEnt
                     <li role="none"><Link role="menuitem" to={rotasConta.minhaArea} className={menuItem}>Minha área</Link></li>
                     {gerenciaGestao && <li role="none"><Link role="menuitem" to={rotasConta.gestao} className={menuItem}>Gerenciar gestão</Link></li>}
                     {gerenciaEntidade && <li role="none"><Link role="menuitem" to={rotasConta.entidade} className={menuItem}>Gerenciar entidade</Link></li>}
+                    {perfis.includes('diretoria_leu') && <li role="none"><Link role="menuitem" to={rotasConta.contatos} className={menuItem}>Contatos</Link></li>}
                     <li role="none" className="mt-1.5 border-t border-leu-gray-200 pt-1.5">
                         <button role="menuitem" type="button" className={menuItem} onClick={() => { sair(); fechar(true) }}>Sair</button>
                     </li>

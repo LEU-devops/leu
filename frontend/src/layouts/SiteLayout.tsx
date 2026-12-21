@@ -12,7 +12,9 @@ import Header from '../components/site/Header'
  */
 function useRolagemNaNavegacao(mainRef: React.RefObject<HTMLElement | null>) {
     const { pathname: caminho, hash } = useLocation()
-    const pathname = '/' + (caminho.split('/')[1] ?? '')
+    const [, raiz = '', detalhe] = caminho.split('/')
+    // The list and the detail page of /times and /atleticas are different pages (scroll to the top between them).
+    const pathname = `/${raiz}${detalhe && (raiz === 'times' || raiz === 'atleticas') ? '/detalhe' : ''}`
     const primeira = useRef(true)
 
     useEffect(() => {

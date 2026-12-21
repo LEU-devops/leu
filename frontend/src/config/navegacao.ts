@@ -12,6 +12,7 @@ export const menuInstitucional: ItemMenu[] = [
     { rotulo: 'Times', para: '/times' },
     { rotulo: 'Parceiros', para: '/parceiros' },
     { rotulo: 'Social', para: '/social' },
+    { rotulo: 'Contato', para: '/contato' },
 ]
 
 /**
@@ -39,4 +40,5 @@ export const rotasConta = {
     minhaArea: '/minha-area',
     gestao: '/gestao',
     entidade: '/entidade',
+    contatos: '/contatos-recebidos',
 } as const

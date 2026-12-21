@@ -23,6 +23,9 @@ import {
     NaoEncontradaPage,
 } from './pages/site/paginas'
 import ParceirosPage from './pages/site/parceiros/ParceirosPage'
+import ContatoPage from './pages/site/contato/ContatoPage'
+import ContatosAdminPage from './pages/site/contato/ContatosAdminPage'
+import PrivacidadePage from './pages/site/contato/PrivacidadePage'
 import SocialPage from './pages/site/social/SocialPage'
 import TimesPage from './pages/site/times/TimesPage'
 
@@ -42,6 +45,8 @@ export default function App() {
                 <Route path="/times/:id?" element={<TimesPage />} />
                 <Route path="/parceiros" element={<ParceirosPage />} />
                 <Route path="/social" element={<SocialPage />} />
+                <Route path="/contato" element={<ContatoPage />} />
+                <Route path="/privacidade" element={<PrivacidadePage />} />
 
                 <Route path="/jubileu" element={<EventoPage key="jubileu" slug="jubileu" />} />
                 <Route path="/copas" element={<EventoPage key="copas" slug="copas" />} />
@@ -50,6 +55,7 @@ export default function App() {
                 <Route path="/entrar" element={<PaginaConta key="entrar" modo="entrar" />} />
                 <Route path="/criar-conta" element={<PaginaConta key="criar" modo="criar" />} />
                 <Route path="/minha-area" element={<RotaProtegida><MinhaAreaPage /></RotaProtegida>} />
+                <Route path="/contatos-recebidos" element={<RotaProtegida><ContatosAdminPage /></RotaProtegida>} />
                 <Route path="/gestao" element={<RotaProtegida exige="gestao"><GestaoPage /></RotaProtegida>} />
                 <Route path="/gestao/:id" element={<RotaProtegida exige="gestao"><GestaoEntidadePage /></RotaProtegida>} />
                 <Route path="/entidade" element={<RotaProtegida exige="entidade"><EntidadesPage /></RotaProtegida>} />

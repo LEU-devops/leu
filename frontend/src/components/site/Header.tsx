@@ -12,8 +12,10 @@ import { iconeBotao } from './estilosHeader'
 const ROTAS_COM_CAPA = ['/', '/atleticas', '/times', '/parceiros', '/social']
 
 function temCapa(pathname: string) {
-    const raiz = '/' + (pathname.split('/')[1] ?? '')
-    return ROTAS_COM_CAPA.includes(raiz)
+    const [, raiz = '', detalhe] = pathname.split('/')
+    // /times/:id and /atleticas/:sigla are plain pages (no cover): the header stays solid.
+    if (detalhe && (raiz === 'times' || raiz === 'atleticas')) return false
+    return ROTAS_COM_CAPA.includes('/' + raiz)
 }
 
 function Itens({ itens, evento }: { itens: ItemMenu[]; evento?: boolean }) {

@@ -1,0 +1,20 @@
+import { cursosEscritos } from '../../../data/atleticas'
+import type { Atletica } from '../../../types/site'
+
+const ADJETIVOS = new Set(['elétrica', 'mecânica', 'civil', 'química', 'agrícola', 'ambiental'])
+
+/** "Engenharia Elétrica e Engenharia de Computação": the courses as already stored, written out in full. */
+export function cursosPorExtenso(cursos: string[]): string {
+    const nomes = cursos.map((c) => `Engenharia ${ADJETIVOS.has(c.trim().toLowerCase()) ? '' : 'de '}${c.trim()}`)
+    return nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}` : (nomes[0] ?? '')
+}
+
+/** Courses of an atlética as shown on the site: the hand-written text, if any, else built from the list. */
+export function cursosDaAtletica(atletica: Atletica): string {
+    return cursosEscritos[atletica.sigla] ?? cursosPorExtenso(atletica.cursos)
+}
+
+export function textoSobrePadrao(atletica: Atletica, total: number): string {
+    const cursos = cursosDaAtletica(atletica)
+    return `A ${atletica.siglaCompleta} representa os alunos de ${cursos || 'engenharia'} da Unicamp e é uma das ${total} atléticas associadas à LEU.`
+}

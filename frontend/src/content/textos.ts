@@ -79,7 +79,7 @@ export const textos = {
     atleticas: {
         hero: {
             rotulo: 'Atléticas associadas',
-            titulo: '9 atléticas, uma engenharia',
+            titulo: '9 atléticas, 1 liga',
             texto: 'Cada atlética tem seus cursos, suas cores e sua história. Juntas, elas formam a LEU. Encontre a sua e conheça quem faz parte dela.',
         },
         seletorLegenda: 'Escolha uma atlética para ver a ficha completa.',
@@ -148,19 +148,8 @@ export const textos = {
             link: 'Saiba mais',
         },
         sejaParceiro: {
-            rotulo: 'Seja parceiro',
-            titulo: 'Sua marca na arquibancada, no uniforme e no celular de milhares de engenheiros',
-            numeros: { atleticas: 'atléticas', alunos: 'alunos', seguidores: 'seguidores', tusca: 'pessoas na TUSCA' },
-            formulario: {
-                titulo: 'Fale com a gente',
-                empresa: 'Empresa',
-                email: 'E-mail',
-                interesse: 'Interesse',
-                botao: 'Quero ser parceiro',
-                enviando: 'Enviando…',
-                sucesso: 'Recebemos seu interesse! A diretoria de Parcerias vai entrar em contato pelo e-mail informado.',
-                erro: 'Não foi possível enviar agora. Tente de novo em instantes.',
-            },
+            titulo: 'Quer patrocinar a LEU?',
+            numeros: { atleticas: 'atléticas associadas', seguidores: 'seguidores no Instagram', modalidades: 'modalidades' },
             midiaKit: 'Baixar mídia kit (PDF)',
         },
     },

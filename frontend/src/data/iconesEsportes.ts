@@ -8,7 +8,6 @@ import {
     IconKarate,
     IconPingPong,
     IconRun,
-    IconSpeakerphone,
     IconSwimming,
 } from '@tabler/icons-react'
 import type { ComponentType } from 'react'
@@ -41,8 +40,7 @@ export const esportes: Record<string, Esporte> = {
     atletismo: { icone: IconRun, apelidos: ['corrida', 'correr', 'pista', 'running'] },
     judo: { icone: IconKarate, apelidos: ['luta', 'artes marciais', 'tatame'] },
     fifa: { icone: IconDeviceGamepad2, apelidos: ['games', 'game', 'videogame', 'video game', 'esports', 'jogo'] },
-    cybears: { icone: IconSpeakerphone, apelidos: ['cheer', 'cheerleading', 'torcida', 'cheerleader'] },
-    mermaids: { icone: IconSpeakerphone, apelidos: ['cheer', 'cheerleading', 'torcida', 'cheerleader'] },
+    cybears: { icone: IconDeviceGamepad2, apelidos: ['e-sports', 'esports', 'games', 'jogos', 'videogame'] },
 }
 
 export function chaveEsporte(modalidade: string): string {
