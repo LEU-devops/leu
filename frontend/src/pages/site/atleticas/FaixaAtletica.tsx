@@ -12,7 +12,6 @@ export default function FaixaAtletica({ atletica }: { atletica: Atletica }) {
     const nome = useRef<HTMLSpanElement>(null)
     const para = `/atleticas/${atletica.siglaCompleta}`
     const cursos = cursosDaAtletica(atletica)
-
     function aoClicar(e: React.MouseEvent<HTMLAnchorElement>) {
         if (!cliqueSimples(e.nativeEvent) || !podeTransicionar()) return
         e.preventDefault()

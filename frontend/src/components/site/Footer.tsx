@@ -76,7 +76,7 @@ export default function Footer() {
 
                     <nav aria-labelledby="rodape-navegacao">
                         <h2 id="rodape-navegacao" className={titulo}>Navegação</h2>
-                        <ul className="m-0 grid list-none grid-flow-col grid-rows-3 gap-x-6 gap-y-3 p-0 [&_a]:min-h-0">
+                        <ul className="m-0 grid list-none grid-flow-col grid-rows-4 gap-x-6 gap-y-3 p-0 [&_a]:min-h-0">
                             {[...menuInstitucional, ...menuEventos].map((i) => <li key={i.para}><Link to={i.para} className={link}>{i.rotulo}</Link></li>)}
                         </ul>
                     </nav>
@@ -85,6 +85,9 @@ export default function Footer() {
                         <h2 className={titulo}>Dados da liga</h2>
                         <p className={cx(texto, 'num')}>CNPJ</p>
                         <p className="num m-0 text-lg font-bold">{cnpj}</p>
+                        <a href="https://cheers.com.br/pagina/leu-liga-das-engenharias-da-unicamp~101" target="_blank" rel="noopener noreferrer" className={cx(link, 'mt-3 inline-flex')}>
+                            LEU na Cheers<span className="sr-only"> (abre em nova aba)</span>
+                        </a>
                     </div>
                 </div>
 

@@ -1,10 +1,10 @@
-import { IconArrowLeft, IconBrandInstagram, IconTrophy } from '@tabler/icons-react'
+import { IconArrowLeft, IconBrandInstagram, IconShoppingBag } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
-import { ehTitulo, porAno } from '../../../lib/conquistas'
 import { textoSobre } from '../../../lib/contraste'
 import { urlInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
 import type { Atletica } from '../../../types/site'
+import HistoricoAtletica from './HistoricoAtletica'
 import LogoAtletica from './LogoAtletica'
 import { cursosDaAtletica, textoSobrePadrao } from './textoAtletica'
 
@@ -17,7 +17,6 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
     const cursos = cursosDaAtletica(atletica)
     const instagram = temDado(atletica.instagram) ? atletica.instagram!.replace(/^@/, '') : undefined
     const sobre = temDado(atletica.sobre) ? atletica.sobre : textoSobrePadrao(atletica, total)
-    const conquistas = atletica.conquistas.filter((c) => temDado(c.competicao) && temDado(c.colocacao))
 
     return (
         <article>
@@ -35,18 +34,32 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
                     <div className="min-w-0">
                         <h1 className="m-0 text-[length:clamp(2.25rem,7vw,3.5rem)] leading-none" style={{ viewTransitionName: 'atl-nome' }} data-transicao-destino>{atletica.siglaCompleta}</h1>
                         {cursos && <p className="m-0 mt-3 max-w-[60ch] text-lg font-semibold">{cursos}</p>}
+                        <div className="mt-5 flex flex-wrap gap-3">
                         {instagram && (
                             <a
                                 href={urlInstagram(instagram)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="mt-5 inline-flex min-h-(--tap-min) items-center gap-2 rounded-full border-2 border-current px-5 font-bold text-inherit hover:bg-(--fundo-hover) hover:text-(--texto-hover)"
+                                className="inline-flex min-h-(--tap-min) items-center gap-2 rounded-full border-2 border-current px-5 font-bold text-inherit hover:bg-(--fundo-hover) hover:text-(--texto-hover)"
                                 style={{ '--fundo-hover': texto, '--texto-hover': primaria } as React.CSSProperties}
                             >
                                 <IconBrandInstagram size={20} stroke={1.5} aria-hidden="true" /> Instagram @{instagram}
                                 <span className="sr-only"> (abre em nova aba)</span>
                             </a>
                         )}
+                        {temDado(atletica.cheers) && (
+                            <a
+                                href={atletica.cheers!}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex min-h-(--tap-min) items-center gap-2 rounded-full border-2 border-current px-5 font-bold text-inherit hover:bg-(--fundo-hover) hover:text-(--texto-hover)"
+                                style={{ '--fundo-hover': texto, '--texto-hover': primaria } as React.CSSProperties}
+                            >
+                                <IconShoppingBag size={20} stroke={1.5} aria-hidden="true" /> Loja e eventos na Cheers
+                                <span className="sr-only"> (abre em nova aba)</span>
+                            </a>
+                        )}
+                        </div>
                     </div>
                 </div>
             </header>
@@ -58,26 +71,10 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
                         <p className="m-0 max-w-[62ch] leading-[1.7] whitespace-pre-line text-[#4D483F]">{sobre}</p>
                     </section>
 
-                    {conquistas.length > 0 && (
-                        <section aria-labelledby="conquistas-atletica">
-                            <h2 id="conquistas-atletica" className={subtitulo}>Conquistas</h2>
-                            <div className="grid gap-6">
-                                {porAno(conquistas).map(([ano, itens]) => (
-                                    <div key={ano}>
-                                        <h3 className="m-0 mb-2 num text-label font-semibold text-[#4D483F]">{ano}</h3>
-                                        <ul className="m-0 grid list-none gap-2 p-0">
-                                            {itens.map((c, i) => (
-                                                <li key={i} className="flex items-center gap-3">
-                                                    {ehTitulo(c.colocacao) ? <IconTrophy size={20} stroke={1.5} className="shrink-0 text-[#C9971C]" aria-hidden="true" /> : <span className="size-5 shrink-0" aria-hidden="true" />}
-                                                    <span><strong>{c.competicao}</strong>{c.modalidade ? ` · ${c.modalidade}` : ''} · {c.colocacao}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                ))}
-                            </div>
-                        </section>
-                    )}
+                    <section aria-labelledby="conquistas-atletica">
+                        <h2 id="conquistas-atletica" className={subtitulo}>Conquistas</h2>
+                        <HistoricoAtletica id={atletica.siglaCompleta} />
+                    </section>
                 </div>
             </div>
         </article>

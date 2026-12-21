@@ -1,7 +1,6 @@
 import Janela from '../../../components/site/Janela'
 import { textos } from '../../../content/textos'
 import { usePageMeta } from '../../../hooks/usePageMeta'
-import Eventos from './Eventos'
 import FazerParte from './FazerParte'
 import HeroLeu from './HeroLeu'
 import Historia from './Historia'
@@ -15,7 +14,6 @@ export default function LeuPage() {
         <>
             <HeroLeu />
             <Janela>
-                <Eventos />
                 <FazerParte />
                 <Historia />
                 <Numeros />

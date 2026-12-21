@@ -61,6 +61,8 @@ export interface FichaEditavelAtletica {
     escudo: Imagem | null
     paleta: PaletaAtletica
     instagram?: string | null
+    /** Cheers page (store and events); the link only shows when there is one. */
+    cheers?: string | null
     cursos: string[]
 }
 

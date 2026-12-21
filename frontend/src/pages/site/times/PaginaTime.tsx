@@ -2,7 +2,7 @@ import { IconArrowLeft, IconBrandInstagram, IconTrophy } from '@tabler/icons-rea
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../../../components/ui'
-import { ehTitulo } from '../../../lib/conquistas'
+import { corMedalha, medalhaDaColocacao } from '../../../lib/conquistas'
 import { urlInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
 import type { Time } from '../../../types/site'
@@ -143,16 +143,19 @@ export default function PaginaTime({ time, irmaos, todos }: Props) {
                         {conquistas.length > 0 && (
                             <Secao titulo="Conquistas" id="conquistas-time">
                                 <ul className="m-0 grid list-none gap-4 p-0">
-                                    {conquistas.map((c, i) => (
+                                    {conquistas.map((c, i) => {
+                                        const medalha = medalhaDaColocacao(c.colocacao)
+                                        return (
                                         <li key={i} className="flex items-start gap-3">
-                                            <IconTrophy size={24} stroke={1.5} className={`mt-0.5 shrink-0 ${ehTitulo(c.colocacao) ? 'text-[#C10000]' : 'text-[#B8B2A7]'}`} aria-hidden="true" />
+                                            {medalha ? <IconTrophy size={24} stroke={1.75} className={`mt-0.5 shrink-0 ${corMedalha[medalha]}`} aria-hidden="true" /> : <span className="size-6 shrink-0" aria-hidden="true" />}
                                             <div className="min-w-0 flex-1">
                                                 <strong>{c.competicao}</strong>
                                                 <p className="m-0 text-[#4D483F]">{c.colocacao}</p>
                                             </div>
                                             {c.ano !== null && <span className="num shrink-0 text-[#4D483F]">{c.ano}</span>}
                                         </li>
-                                    ))}
+                                        )
+                                    })}
                                 </ul>
                             </Secao>
                         )}

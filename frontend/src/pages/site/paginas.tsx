@@ -1,20 +1,13 @@
 /**
- * Placeholder routes: event pages, logged-in area and 404.
+ * Placeholder routes: logged-in area and 404.
  * The 5 institutional pages live in their own folders (leu/, atleticas/, times/, parceiros/, social/).
  */
 import { Button } from '../../components/ui'
 import { textos } from '../../content/textos'
 import { useAuth } from '../../auth/useAuth'
-import type { SlugEvento } from '../../types/site'
 import PaginaPlaceholder from './PaginaPlaceholder'
 
 const p = textos.paginas
-
-const nomesEvento: Record<SlugEvento, string> = { jubileu: 'JubiLEU', copas: 'Copas', tusca: 'TUSCA' }
-
-export function EventoPage({ slug }: { slug: SlugEvento }) {
-    return <PaginaPlaceholder titulo={nomesEvento[slug]} descricao={p[slug].descricao} rotulo="Eventos" />
-}
 
 export function MinhaAreaPage() {
     const { usuario } = useAuth()

@@ -1,0 +1,849 @@
+{
+ "_sobre": "Dados levantados no Drive LEU COMPARTILHADA e no Instagram @leu.unicamp em 21/12/2026. Copa Bixe, Copa Eng, Copa E-ngenharia, Cyber Cup, JubiLEU (pódios) e Troféu Torcida ficam em src/data/historicoCampeoes.ts (fonte única, também usada pelas Atléticas).",
+ "jubileu": {
+  "descricao_fonte": "Jogos Universitários Boêmios de Integração da LEU (bio @jubileu.unicamp); gincana entre as atléticas no início do ano, com provas de mídia, presenciais, de objetos e sociais, e entrega do troféu na AAAFesta. 10ª edição em 2025.",
+  "instagram": "jubileu.unicamp",
+  "comoFunciona": "O JubiLEU é a gincana de integração que abre o ano da LEU. Durante algumas semanas, as atléticas das engenharias disputam provas de mídia, provas presenciais, a busca de objetos e provas sociais com arrecadação de doações, sempre com a participação dos calouros. A edição termina na AAAFesta, onde a atlética campeã recebe o troféu. Em 2025, o JubiLEU chegou à sua 10ª edição."
+ },
+ "social2026": {
+  "copa-eng-2026": {
+   "alimentos_kg": 1583.2,
+   "tampinhas_L": 593.6,
+   "criancas_apadrinhadas": 26,
+   "participacoes_sociais": 12,
+   "fonte": "Troféu Torcida Copa Engenharia 2026"
+  },
+  "copa-bixe-2026": {
+   "alimentos_kg": 800.9,
+   "roupas_kg": 315.1,
+   "kits_higiene_itens": 193,
+   "fonte": "Oficial - Troféu Torcida Copa Bixe 2026"
+  }
+ },
+ "tusca": {
+  "slug": "tusca",
+  "nome": "TUSCA",
+  "instagramOficial": "sigatusca",
+  "geral": [
+   {
+    "ano": 2018,
+    "colocacao": "4º lugar geral",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2013,
+    "colocacao": "2º lugar geral",
+    "fonte": "Instagram @leu.unicamp (troféu da diretoria 2013)"
+   }
+  ],
+  "resultados": [
+   {
+    "ano": 2026,
+    "modalidade": "Futebol de Campo Masculino",
+    "colocacao": "Campeão",
+    "fonte": "Instagram do time"
+   },
+   {
+    "ano": 2026,
+    "modalidade": "Handebol Feminino",
+    "colocacao": "Vice-campeã",
+    "fonte": "Instagram do time"
+   },
+   {
+    "ano": 2026,
+    "modalidade": "Vôlei Feminino",
+    "colocacao": "3º lugar",
+    "fonte": "Instagram do time"
+   },
+   {
+    "ano": 2026,
+    "modalidade": "Tênis (masculino e feminino)",
+    "colocacao": "3º lugar",
+    "fonte": "Instagram do time"
+   },
+   {
+    "ano": 2025,
+    "modalidade": "Vôlei Masculino",
+    "colocacao": "3º lugar",
+    "fonte": "Instagram do time"
+   },
+   {
+    "ano": 2024,
+    "modalidade": "Handebol Masculino",
+    "colocacao": "Campeão",
+    "fonte": "Instagram do time"
+   },
+   {
+    "ano": 2024,
+    "modalidade": "Futebol de Campo Feminino",
+    "colocacao": "Campeã",
+    "fonte": "Instagram do time",
+    "obs": "time do futsal feminino"
+   },
+   {
+    "ano": 2024,
+    "modalidade": "Tênis",
+    "colocacao": "Vice-campeã",
+    "fonte": "Instagram do time"
+   },
+   {
+    "ano": 2023,
+    "modalidade": "Handebol Feminino",
+    "colocacao": "Vice-campeã",
+    "fonte": "Instagram do time"
+   },
+   {
+    "ano": 2023,
+    "modalidade": "Xadrez",
+    "colocacao": "Vice-campeã",
+    "fonte": "Instagram do time"
+   },
+   {
+    "ano": 2022,
+    "modalidade": "Futebol de Campo Masculino",
+    "colocacao": "Campeão",
+    "fonte": "Instagram do time"
+   },
+   {
+    "ano": 2022,
+    "modalidade": "Vôlei Masculino",
+    "colocacao": "Vice-campeão",
+    "fonte": "Instagram do time"
+   },
+   {
+    "ano": 2022,
+    "modalidade": "CS:GO",
+    "colocacao": "2º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2022,
+    "modalidade": "LoL Feminino",
+    "colocacao": "2º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2022,
+    "modalidade": "FIFA",
+    "colocacao": "2º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2022,
+    "modalidade": "Xadrez",
+    "colocacao": "4º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2019,
+    "modalidade": "Beisebol e Softbol",
+    "colocacao": "Campeão",
+    "fonte": "Instagram @leu.unicamp",
+    "obs": "equipes @bs_unicamp representando a LEU"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Beisebol",
+    "colocacao": "1º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Handebol Feminino",
+    "colocacao": "1º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Atletismo Masculino",
+    "colocacao": "2º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Futsal Feminino",
+    "colocacao": "2º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Futebol de Campo",
+    "colocacao": "2º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Jiu-Jitsu Masculino",
+    "colocacao": "2º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Polo Aquático Misto",
+    "colocacao": "2º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Tênis Feminino",
+    "colocacao": "2º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Vôlei de Areia Feminino",
+    "colocacao": "2º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Xadrez",
+    "colocacao": "2º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Atletismo Feminino",
+    "colocacao": "3º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Judô Feminino",
+    "colocacao": "3º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Karatê",
+    "colocacao": "3º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Natação Masculino",
+    "colocacao": "3º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "PercUrsão (bateria)",
+    "colocacao": "3º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2018,
+    "modalidade": "Vôlei Feminino",
+    "colocacao": "3º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2015,
+    "modalidade": "Tênis Masculino",
+    "colocacao": "Campeão",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2014,
+    "modalidade": "Vôlei Masculino",
+    "colocacao": "Campeão",
+    "fonte": "Instagram do time"
+   },
+   {
+    "ano": 2014,
+    "modalidade": "Vôlei de Areia",
+    "colocacao": "1º e 2º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2014,
+    "modalidade": "Judô",
+    "colocacao": "3º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   }
+  ],
+  "comoFunciona": "A TUSCA, Taça Universitária de São Carlos, é uma das maiores competições universitárias multiesportivas do país. Todos os anos, a LEU leva seus times e sua torcida para representar as engenharias da Unicamp em diversas modalidades, com pacote de alojamento e transporte organizado pela liga. Além das conquistas por modalidade, a LEU disputa a classificação geral contra as demais delegações."
+ },
+ "roleu": {
+  "slug": "roleu",
+  "nome": "RoLEU",
+  "descricao_fonte": "Atas da LEU: rolê de integração semestral para as gestões das atléticas da LEU e para os times, em república, com dinâmicas entre as equipes (ex.: flip cup, tábua da Feagri, competição entre áreas) e open de sucão; quem leva sucão ganha VIP.",
+  "edicoes_registradas": [
+   {
+    "ano": 2017,
+    "nome": "RoLEU 4.0",
+    "data": "2017-12-02",
+    "fonte": "Relatório de evento RoLEU 4.0"
+   },
+   {
+    "ano": 2019,
+    "fonte": "Planilha RoLEU 2019"
+   },
+   {
+    "ano": 2020,
+    "obs": "versão online durante a quarentena (InterTimes)",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2022,
+    "obs": "1º semestre",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2024,
+    "data": "2024-06-22",
+    "fonte": "Ata RI 06/06/2024 e post de divulgação"
+   },
+   {
+    "ano": 2026,
+    "data": "2026-05-16",
+    "fonte": "Ata RI 8 29/04/2026"
+   }
+  ],
+  "comoFunciona": "O RoLEU é o encontro de integração da LEU, realizado a cada semestre. Reúne as gestões das atléticas, os times da LEU e a diretoria em um dia de confraternização, com dinâmicas e desafios entre as equipes. É o momento de aproximar quem faz o esporte das engenharias acontecer ao longo do ano."
+ },
+ "campeonatos": [
+  {
+   "slug": "ndu",
+   "nome": "NDU",
+   "resultados": [
+    {
+     "time": "Futsal Masculino",
+     "ano": 2024,
+     "serie": "Série F (2024.1)",
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "Futsal Masculino",
+     "ano": 2024,
+     "serie": "Série E (2024.2)",
+     "colocacao": "Vice-campeão"
+    },
+    {
+     "time": "Futsal Masculino",
+     "ano": 2025,
+     "serie": "Série D (2025.1)",
+     "colocacao": "Vice-campeão"
+    },
+    {
+     "time": "Futsal Masculino",
+     "ano": 2025,
+     "serie": "Série C (2025.2)",
+     "colocacao": "Vice-campeão"
+    },
+    {
+     "time": "Futsal Feminino",
+     "ano": 2025,
+     "serie": "Série E (2025.1)",
+     "colocacao": "Campeã"
+    },
+    {
+     "time": "Basquete Masculino",
+     "ano": 2025,
+     "serie": "Série E",
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "Basquete Masculino",
+     "ano": 2026,
+     "serie": "Série D",
+     "colocacao": "3º lugar (acesso à Série C)"
+    },
+    {
+     "time": "Handebol Masculino",
+     "ano": null,
+     "serie": "Série E",
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "Handebol Masculino",
+     "ano": null,
+     "serie": "Série D",
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "Handebol Masculino",
+     "ano": 2025,
+     "serie": "Série C",
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "Handebol Masculino",
+     "ano": 2026,
+     "serie": "Série B (2026.1)",
+     "colocacao": "3º lugar"
+    },
+    {
+     "time": "Handebol Masculino",
+     "ano": 2026,
+     "serie": "Série A (2026.2)",
+     "colocacao": "3º lugar"
+    },
+    {
+     "time": "Handebol Feminino",
+     "ano": 2026,
+     "serie": "Série D (2026.1)",
+     "colocacao": "3º lugar"
+    },
+    {
+     "time": "Handebol Feminino",
+     "ano": 2026,
+     "serie": "Série C (2026.2)",
+     "colocacao": "Campeã"
+    }
+   ],
+   "comoFunciona": "O NDU é disputado em séries, com acesso para a série de cima. Os times da LEU entram nas séries de entrada e sobem conforme os resultados de cada semestre."
+  },
+  {
+   "slug": "cuc",
+   "nome": "CUC",
+   "resultados": [
+    {
+     "time": "Basquete Masculino",
+     "ano": 2025,
+     "serie": "2025.1",
+     "colocacao": "Vice-campeão"
+    },
+    {
+     "time": "Basquete Masculino",
+     "ano": 2026,
+     "serie": "2026.1",
+     "colocacao": "Campeão"
+    }
+   ],
+   "comoFunciona": "Competição de basquete disputada a cada semestre, na qual o time masculino da LEU representa as engenharias da Unicamp."
+  },
+  {
+   "slug": "tuc",
+   "nome": "TUC",
+   "resultados": [
+    {
+     "time": "Vôlei Masculino",
+     "ano": 2019,
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "Vôlei Masculino",
+     "ano": 2022,
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "Vôlei Masculino",
+     "ano": 2025,
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "Vôlei Feminino",
+     "ano": 2019,
+     "colocacao": "Campeã"
+    },
+    {
+     "time": "Vôlei Feminino",
+     "ano": 2022,
+     "colocacao": "Vice-campeã"
+    },
+    {
+     "time": "Vôlei Feminino",
+     "ano": 2026,
+     "colocacao": "Vice-campeã"
+    },
+    {
+     "time": "Handebol Feminino",
+     "ano": 2024,
+     "colocacao": "Campeã"
+    },
+    {
+     "time": "Handebol Feminino",
+     "ano": 2025,
+     "colocacao": "Campeã"
+    },
+    {
+     "time": "Handebol Feminino",
+     "ano": 2026,
+     "colocacao": "Campeã"
+    },
+    {
+     "time": "Tênis",
+     "ano": 2024,
+     "colocacao": "3º lugar"
+    }
+   ],
+   "comoFunciona": "Competição universitária disputada anualmente, na qual os times de vôlei, handebol e tênis da LEU representam as engenharias da Unicamp."
+  },
+  {
+   "slug": "cuv",
+   "nome": "CUV",
+   "resultados": [
+    {
+     "time": "Vôlei Feminino",
+     "ano": 2025,
+     "colocacao": "3º lugar"
+    },
+    {
+     "time": "Vôlei Feminino",
+     "ano": 2026,
+     "colocacao": "Vice-campeã"
+    }
+   ],
+   "comoFunciona": "Competição universitária de vôlei na qual o time feminino da LEU representa as engenharias da Unicamp."
+  },
+  {
+   "slug": "lhi",
+   "nome": "LHI",
+   "resultados": [
+    {
+     "time": "Handebol Feminino",
+     "ano": 2025,
+     "colocacao": "3º lugar"
+    }
+   ],
+   "comoFunciona": "Competição universitária de handebol na qual o time feminino da LEU representa as engenharias da Unicamp."
+  },
+  {
+   "slug": "juc",
+   "nome": "JUC",
+   "resultados": [
+    {
+     "time": "Vôlei Masculino",
+     "ano": 2023,
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "Vôlei Feminino",
+     "ano": 2023,
+     "colocacao": "Vice-campeã"
+    }
+   ],
+   "comoFunciona": "Competição universitária na qual os times de vôlei da LEU representam as engenharias da Unicamp."
+  },
+  {
+   "slug": "integramix",
+   "nome": "Integramix",
+   "resultados": [
+    {
+     "time": "Futsal Feminino",
+     "ano": 2024,
+     "colocacao": "Campeã",
+     "obs": "primeira participação da LEU"
+    }
+   ],
+   "comoFunciona": "Torneio entre universidades do qual a LEU participou pela primeira vez em 2024, com o time de futsal feminino."
+  },
+  {
+   "slug": "copa-barao",
+   "nome": "Copa Barão",
+   "resultados": [
+    {
+     "time": "Futebol de Campo Masculino",
+     "ano": 2024,
+     "colocacao": "Campeão"
+    }
+   ],
+   "comoFunciona": "Torneio de futebol de campo em que o time masculino da LEU representa as engenharias da Unicamp."
+  },
+  {
+   "slug": "tuf",
+   "nome": "TUF",
+   "resultados": [
+    {
+     "time": "Futebol de Campo Masculino",
+     "ano": 2022,
+     "colocacao": "Vice-campeão"
+    }
+   ],
+   "comoFunciona": "Competição universitária de futebol de campo em que o time masculino da LEU representa as engenharias da Unicamp."
+  },
+  {
+   "slug": "olimpiadas-unicamp",
+   "nome": "Olimpíadas da Unicamp",
+   "organizacao": "LAU (Liga das Atléticas da Unicamp)",
+   "geral": [
+    {
+     "ano": 2018,
+     "colocacao": "2º lugar geral"
+    }
+   ],
+   "resultados": [
+    {
+     "time": "Handebol Feminino",
+     "ano": 2015,
+     "colocacao": "Campeã"
+    },
+    {
+     "time": "Handebol Feminino",
+     "ano": 2018,
+     "colocacao": "2º lugar"
+    },
+    {
+     "time": "Handebol Feminino",
+     "ano": 2022,
+     "colocacao": "Vice-campeã"
+    },
+    {
+     "time": "Handebol Feminino",
+     "ano": 2024,
+     "colocacao": "Campeã"
+    },
+    {
+     "time": "Futsal Masculino",
+     "ano": 2015,
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "Futsal Masculino",
+     "ano": 2018,
+     "colocacao": "1º lugar"
+    },
+    {
+     "time": "Vôlei Feminino",
+     "ano": 2019,
+     "colocacao": "Campeã"
+    },
+    {
+     "time": "Vôlei de Areia Feminino",
+     "ano": 2024,
+     "colocacao": "Vice-campeã"
+    },
+    {
+     "time": "Atletismo Feminino",
+     "ano": 2018,
+     "colocacao": "1º lugar"
+    },
+    {
+     "time": "Atletismo Masculino",
+     "ano": 2018,
+     "colocacao": "1º lugar"
+    },
+    {
+     "time": "Futsal Feminino",
+     "ano": 2018,
+     "colocacao": "1º lugar"
+    },
+    {
+     "time": "Handebol Masculino",
+     "ano": 2018,
+     "colocacao": "1º lugar"
+    },
+    {
+     "time": "Natação Masculino",
+     "ano": 2018,
+     "colocacao": "1º lugar"
+    },
+    {
+     "time": "Vôlei Masculino",
+     "ano": 2018,
+     "colocacao": "1º lugar"
+    },
+    {
+     "time": "LoL",
+     "ano": 2018,
+     "colocacao": "3º lugar"
+    }
+   ],
+   "comoFunciona": "As Olimpíadas da Unicamp são organizadas pela LAU, a Liga das Atléticas da Unicamp, no segundo semestre. Reúnem atléticas e ligas da universidade em diversas modalidades esportivas, e a LEU participa representando as engenharias com seus times."
+  },
+  {
+   "slug": "calouriadas",
+   "nome": "Calouríadas",
+   "organizacao": "LAU (Liga das Atléticas da Unicamp)",
+   "geral": [
+    {
+     "ano": 2022,
+     "colocacao": "Campeã geral"
+    },
+    {
+     "ano": 2023,
+     "colocacao": "Campeã geral"
+    }
+   ],
+   "resultados": [
+    {
+     "time": "Vôlei Feminino",
+     "ano": 2023,
+     "colocacao": "Campeã"
+    },
+    {
+     "time": "Vôlei Feminino",
+     "ano": 2024,
+     "colocacao": "Campeã"
+    }
+   ],
+   "comoFunciona": "As Calouríadas são a competição da LAU voltada aos calouros da Unicamp. Para muitos bixos, é a primeira competição vestindo a camisa da LEU, que reúne calouros de todas as engenharias em um único time por modalidade."
+  },
+  {
+   "slug": "engenhariadas",
+   "nome": "Engenharíadas",
+   "descricao_fonte": "competição entre as engenharias do estado de São Paulo criada nos anos 90 (post da LEU de 2023)",
+   "geral": [
+    {
+     "ano": 2012,
+     "colocacao": "Campeã geral"
+    },
+    {
+     "ano": 2020,
+     "colocacao": "Vice-campeã geral (edição online)"
+    },
+    {
+     "ano": 2021,
+     "colocacao": "Campeã geral (edição online)"
+    }
+   ],
+   "resultados": [
+    {
+     "time": "Vôlei Masculino",
+     "ano": 2014,
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "CS:GO",
+     "ano": 2021,
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "FIFA",
+     "ano": 2021,
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "LoL",
+     "ano": 2021,
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "Xadrez",
+     "ano": 2021,
+     "colocacao": "Campeão"
+    }
+   ],
+   "comoFunciona": "O Engenharíadas reúne as faculdades de engenharia do estado de São Paulo desde os anos 1990, em uma competição multiesportiva entre as engenharias. Em 2020 e 2021, teve edições online com modalidades de e-sports e xadrez, nas quais a LEU foi vice-campeã e campeã geral."
+  },
+  {
+   "slug": "fupe",
+   "nome": "FUPE / JUESP",
+   "resultados": [
+    {
+     "time": "Vôlei Masculino",
+     "ano": 2014,
+     "colocacao": "Campeão"
+    },
+    {
+     "time": "Vôlei Masculino",
+     "ano": 2015,
+     "colocacao": "Campeão (etapa regional de Campinas)"
+    },
+    {
+     "time": "Futsal Masculino",
+     "ano": 2015,
+     "colocacao": "Vice-campeão"
+    }
+   ],
+   "comoFunciona": "Os Jogos Universitários do Estado de São Paulo, organizados pela FUPE, são disputados em etapas regionais que classificam para a etapa estadual. A LEU já representou a Unicamp na etapa regional de Campinas."
+  },
+  {
+   "slug": "laai",
+   "nome": "LAAI",
+   "descricao_fonte": "Liga das Associações Atléticas do Interior (post da LEU de 2018)",
+   "resultados": [
+    {
+     "time": "Atletismo",
+     "ano": 2018,
+     "colocacao": "1º lugar"
+    },
+    {
+     "time": "Futsal Masculino",
+     "ano": 2018,
+     "colocacao": "1º lugar"
+    },
+    {
+     "time": "Futebol de Campo",
+     "ano": 2018,
+     "colocacao": "1º lugar"
+    },
+    {
+     "time": "Tênis de Mesa Masculino",
+     "ano": 2018,
+     "colocacao": "1º lugar"
+    },
+    {
+     "time": "Vôlei de Areia Feminino",
+     "ano": 2018,
+     "colocacao": "1º lugar"
+    },
+    {
+     "time": "Beisebol",
+     "ano": 2018,
+     "colocacao": "2º lugar"
+    },
+    {
+     "time": "Basquete Feminino",
+     "ano": 2018,
+     "colocacao": "2º lugar"
+    },
+    {
+     "time": "Futsal Feminino",
+     "ano": 2018,
+     "colocacao": "2º lugar"
+    },
+    {
+     "time": "Handebol Feminino",
+     "ano": 2018,
+     "colocacao": "2º lugar"
+    },
+    {
+     "time": "Handebol Masculino",
+     "ano": 2018,
+     "colocacao": "2º lugar"
+    },
+    {
+     "time": "Tênis Masculino",
+     "ano": 2018,
+     "colocacao": "2º lugar"
+    },
+    {
+     "time": "Tênis de Mesa Feminino",
+     "ano": 2018,
+     "colocacao": "2º lugar"
+    },
+    {
+     "time": "Vôlei Feminino",
+     "ano": 2018,
+     "colocacao": "2º lugar"
+    },
+    {
+     "time": "Vôlei Masculino",
+     "ano": 2018,
+     "colocacao": "2º lugar"
+    },
+    {
+     "time": "Jiu-Jitsu",
+     "ano": 2018,
+     "colocacao": "3º lugar"
+    },
+    {
+     "time": "Judô Masculino",
+     "ano": 2018,
+     "colocacao": "3º lugar"
+    },
+    {
+     "time": "Karatê Masculino",
+     "ano": 2018,
+     "colocacao": "3º lugar"
+    },
+    {
+     "time": "Atletismo",
+     "ano": 2019,
+     "colocacao": "1º lugar"
+    }
+   ],
+   "comoFunciona": "A LAAI, Liga das Associações Atléticas do Interior, é um campeonato disputado em rodadas ao longo do ano entre atléticas do interior paulista, com diversas modalidades coletivas e individuais."
+  }
+ ],
+ "copas": {
+  "copa-bixe": {
+   "comoFunciona": "A Copa Bixe é a competição de abertura do calendário esportivo da LEU, disputada só por calouros das nove atléticas das engenharias. Em um fim de semana de abril, os bixos competem em modalidades coletivas e individuais, como futsal, vôlei, basquete, handebol, tênis, tênis de mesa e xadrez. A colocação em cada modalidade define a campeã geral. Paralelamente, o Troféu Torcida premia a atlética que mais se destaca nas ações sociais e arrecadações. A primeira edição foi em 2007."
+  },
+  "copa-eng": {
+   "comoFunciona": "A Copa Engenharia é o principal campeonato entre as atléticas das engenharias da Unicamp, realizado no segundo semestre. Calouros e veteranos disputam modalidades coletivas e individuais, além de atletismo, natação e xadrez, e a colocação em cada modalidade define a campeã geral. A edição também tem o Troféu Torcida, voltado às ações sociais, com arrecadação de alimentos e tampinhas, doação de sangue e visitas a instituições. Disputada desde 2002, já foi sediada em Campinas e em Limeira."
+  }
+ }
+}

@@ -10,6 +10,7 @@ export const menuInstitucional: ItemMenu[] = [
     { rotulo: 'LEU', para: '/' },
     { rotulo: 'Atléticas', para: '/atleticas' },
     { rotulo: 'Times', para: '/times' },
+    { rotulo: 'Eventos', para: '/eventos' },
     { rotulo: 'Parceiros', para: '/parceiros' },
     { rotulo: 'Social', para: '/social' },
     { rotulo: 'Contato', para: '/contato' },

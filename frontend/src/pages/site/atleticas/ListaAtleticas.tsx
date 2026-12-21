@@ -15,14 +15,16 @@ export default function ListaAtleticas({ estado }: { estado: Estado<Atletica[]> 
                     mensagemVazio="Nenhuma atlética cadastrada ainda."
                 >
                     {(lista) => (
-                        <ul className="m-0 grid list-none gap-3 p-0">
-                            {[...lista].sort((a, b) => a.siglaCompleta.localeCompare(b.siglaCompleta, 'pt-BR')).map((a) => <li key={a.sigla}><FaixaAtletica atletica={a} /></li>)}
-                        </ul>
+                        <>
+                            <ul className="m-0 grid list-none gap-3 p-0">
+                                {[...lista].sort((a, b) => a.siglaCompleta.localeCompare(b.siglaCompleta, 'pt-BR')).map((a) => <li key={a.sigla}><FaixaAtletica atletica={a} /></li>)}
+                            </ul>
+                            <p className="m-0 mt-8">
+                                <Link to="/contato?assunto=liga" className="font-semibold underline underline-offset-4 hover:text-[#C10000]">Sua atlética tem conquistas que não estão aqui? Envie pelo Contato</Link>
+                            </p>
+                        </>
                     )}
                 </EstadoAsync>
-                <p className="m-0 mt-8">
-                    <Link to="/contato?assunto=liga" className="font-semibold underline underline-offset-4 hover:text-[#C10000]">Sua atlética tem conquistas que não estão aqui? Envie pelo Contato</Link>
-                </p>
             </div>
         </section>
     )
