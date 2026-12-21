@@ -169,7 +169,12 @@ interface ParceiroBase {
 
 export interface Patrocinador extends ParceiroBase {
     tipo: 'patrocinador'
-    cota: CotaPatrocinio
+    /** Not defined yet for the current sponsors; no tier badge is shown without it. */
+    cota?: CotaPatrocinio
+    /** How the logo sits in the round emblem: 'cobrir' fills it (square logos with their own background), 'conter' (default) keeps it whole with padding. */
+    ajuste?: 'cobrir' | 'conter'
+    /** Fallback icon of the emblem when there is no logo. */
+    icone?: 'lavanderia' | 'ingresso' | 'academia' | 'energia'
     frase?: string
     site?: string
 }
@@ -207,27 +212,24 @@ export interface PropostaParceria {
 
 /* -------------------------------------------------------------------- Social */
 
-export interface AcaoSocial {
-    id: string
-    titulo: string
-    data: DataISO
-    foto?: Imagem | null
-    /** Outcome shown on the badge, e.g. { valor: 120, unidade: 'kg arrecadados' }. */
-    resultado?: { valor: number; unidade: string } | null
-}
-
-/** Running totals of the fixed social fronts (descriptions live in src/content/textos.ts). */
-export interface TotaisSociais {
-    alimentosKg: number | null
-    tampinhasKg: number | null
-    doadoresSangue: number | null
-    acoesSociais: number | null
-}
-
-export interface PostInstagram {
-    id: string
-    imagem: Imagem | null
-    link: string
+/** Social balance of the year, by the LEU's Área de Social. */
+export interface BalancoSocial {
+    ano: number
+    /** Kilograms of food collected. */
+    alimentosKg: number
+    roupasKg: number
+    /** Liters of bottle caps recycled. */
+    tampinhasL: number
+    /** Liters of can tabs recycled. */
+    lacresL: number
+    doacoesSangue: number
+    /** Items of hygiene kits donated. */
+    kitsHigiene: number
+    /** Children sponsored by the OPN (Operação Natal). */
+    criancasApadrinhadas: number
+    /** Social events held by the atléticas. */
+    eventosSociais: number
+    conquista: string
 }
 
 /* ---------------------------------------------------------- Institucional */

@@ -99,7 +99,7 @@ export const textos = {
         faixa: [
             { titulo: 'Como a atlética participa', texto: 'Cada atlética tem diretoria própria e participa das decisões da liga: seus presidentes e vices formam a Diretoria Interna da LEU.' },
             { titulo: 'Competições internas', texto: 'Todo ano, as atléticas se enfrentam em duas copas: a Copa Engenharia, aberta a todos os alunos, e a Copa Bixo, só para calouros.', link: { rotulo: 'Ver as Copas', para: '/copas' } },
-            { titulo: 'Calouro?', texto: 'Encontre a atlética do seu curso, jogue a Copa Bixo e venha para o JubiLEU. Não precisa ser atleta: na torcida também tem lugar para você.', link: { rotulo: 'Conheça a torcida', para: '/social#torcida' } },
+            { titulo: 'Calouro?', texto: 'Encontre a atlética do seu curso, jogue a Copa Bixo e venha para o JubiLEU. Não precisa ser atleta: na torcida também tem lugar para você.', link: { rotulo: 'Conheça as atléticas', para: '/atleticas' } },
         ],
     },
 
@@ -157,74 +157,44 @@ export const textos = {
     /* --------------------------------------------------------- Página Social */
     social: {
         hero: {
-            rotulo: 'Social',
-            titulo: 'Torcida, cuidado e comunidade',
-            texto: 'A LEU é mais que jogo: é a torcida na arquibancada, as ações sociais e um ambiente seguro para todo mundo.',
+            titulo: 'Balanço social 2026',
+            texto: 'Os números da Área de Social da LEU em 2026.',
         },
-        torcida: {
-            rotulo: 'A torcida',
-            titulo: 'O urso nunca torce sozinho',
-            texto: 'Na quadra, cada atlética tem a sua cor. Na arquibancada da Engenharia Unicamp, todo mundo veste vermelho, preto e branco. A torcida acompanha os times, viaja junto para a TUSCA e faz barulho do primeiro ao último ponto.',
-            cards: [
-                { titulo: 'Mascote', texto: 'O urso é o símbolo da Engenharia Unicamp. A pata dele está no nosso brasão.' },
-                { titulo: 'Gritos', texto: 'Ninguém nasce sabendo: chegue junto, aprenda com os veteranos e solte a voz.' },
-                { titulo: 'Regras', texto: 'Apoie os nossos times, respeite adversários e arbitragem e cuide de quem está do seu lado. Opressão não entra na arquibancada.' },
-            ],
-        },
-        contribui: {
-            rotulo: 'Como a LEU contribui',
-            titulo: 'Cada evento também é uma ação social',
-            texto: 'Nos nossos eventos, a torcida também doa. Estas são as frentes fixas da LEU todo ano.',
-        },
-        anoAcoes: (ano: number | null) => ano ? `O que fizemos em ${ano}` : 'O que fizemos',
-        anosAnteriores: 'Ver anos anteriores',
-        esconderAnteriores: 'Esconder anos anteriores',
-        galeria: {
-            rotulo: 'Galeria',
-            titulo: 'A Engenharia Unicamp em imagens',
-            link: (usuario: string) => `Siga @${usuario}`,
-        },
-        cta: {
-            titulo: 'Vem pra torcida!',
-            botao: 'Entrar no grupo da torcida',
-        },
+        destaque: { unidade: 'kg', rotulo: 'de alimentos arrecadados' },
+        grupos: [
+            {
+                id: 'doacoes',
+                titulo: 'Doações',
+                itens: [
+                    { chave: 'roupasKg', unidade: 'kg', rotulo: 'de roupas doadas' },
+                    { chave: 'kitsHigiene', rotulo: 'itens de kits de higiene doados' },
+                ],
+            },
+            {
+                id: 'reciclagem',
+                titulo: 'Reciclagem',
+                itens: [
+                    { chave: 'tampinhasL', unidade: 'L', rotulo: 'de tampinhas recicladas' },
+                    { chave: 'lacresL', unidade: 'L', rotulo: 'de lacres reciclados' },
+                ],
+            },
+            {
+                id: 'pessoas',
+                titulo: 'Pessoas',
+                itens: [
+                    { chave: 'doacoesSangue', rotulo: 'doações de sangue' },
+                    { chave: 'criancasApadrinhadas', rotulo: 'crianças apadrinhadas pela OPN (Operação Natal)' },
+                ],
+            },
+            {
+                id: 'atleticas',
+                titulo: 'Atléticas',
+                itens: [{ chave: 'eventosSociais', rotulo: 'eventos sociais realizados pelas atléticas' }],
+            },
+        ],
+        conquista: { rotulo: 'Conquista' },
+        fonte: 'Fonte: Área de Social da LEU, 2026.',
     },
-
-    /** Fixed social fronts. Descriptions here; totals come from the backend (TotaisSociais). */
-    frentesSociais: [
-        {
-            chave: 'alimentosKg',
-            titulo: 'Arrecadação e doação de alimentos',
-            eventos: ['Copas', 'JubiLEU'],
-            texto: 'Nas Copas e no JubiLEU, as atléticas arrecadam alimentos, que são doados a instituições de caridade.',
-            unidade: 'kg arrecadados',
-            destaque: true,
-        },
-        {
-            chave: 'tampinhasKg',
-            titulo: 'Tampinhas e lacres',
-            eventos: ['TUSCA'],
-            texto: 'As atléticas juntam tampinhas e lacres ao longo do ano, e tudo o que é arrecadado vai para a CompeTUSCA.',
-            unidade: 'kg arrecadados',
-            destaque: false,
-        },
-        {
-            chave: 'doadoresSangue',
-            titulo: 'Doação de sangue',
-            eventos: ['JubiLEU'],
-            texto: 'Durante o JubiLEU, mobilizamos calouros e veteranos para doar sangue e ajudar a salvar vidas.',
-            unidade: 'doadores',
-            destaque: false,
-        },
-        {
-            chave: 'acoesSociais',
-            titulo: 'Ações sociais',
-            eventos: ['JubiLEU', 'Ano todo'],
-            texto: 'A Diretoria Social organiza ações e parcerias com projetos como a Operação Natal, no JubiLEU e ao longo do ano.',
-            unidade: 'ações',
-            destaque: false,
-        },
-    ],
 
     /** SEO title and description per page. */
     conta: {
@@ -285,7 +255,7 @@ export const textos = {
         },
         social: {
             titulo: 'Social',
-            descricao: 'Torcida e ações sociais da LEU.',
+            descricao: 'Balanço social 2026 da LEU: doações, reciclagem e ações sociais das atléticas.',
         },
         jubileu: { titulo: 'JubiLEU', descricao: 'JubiLEU, evento da Liga das Engenharias da Unicamp.' },
         copas: { titulo: 'Copas', descricao: 'Copas da Liga das Engenharias da Unicamp.' },
@@ -298,5 +268,3 @@ export const textos = {
         naoEncontrada: { titulo: 'Página não encontrada', descricao: 'Esta página não existe.' },
     },
 } as const
-
-export type FrenteSocial = (typeof textos.frentesSociais)[number]
