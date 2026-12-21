@@ -28,7 +28,7 @@ export default function StatNumber({ valor, rotulo, sufixo, fundo = 'claro', des
     const corRotulo = fundo === 'vermelho' ? 'text-white' : fundo === 'escuro' ? 'text-leu-gray-400' : 'text-leu-gray-700'
     return (
         <div className={cx('m-0 flex flex-col gap-1.5', className)}>
-            <p ref={ref} className={cx('m-0 font-display text-(length:--text-stat) leading-none', corValor)}>
+            <p ref={ref} className={cx('m-0 font-display text-(length:--text-stat) leading-[0.9] font-extrabold', corValor)}>
                 {contar && conhecido ? (
                     <>
                         {/* Screen readers get the final number, not the count. */}
@@ -37,7 +37,7 @@ export default function StatNumber({ valor, rotulo, sufixo, fundo = 'claro', des
                     </>
                 ) : <>{texto}{sufixo}</>}
             </p>
-            <p className={cx('m-0 text-sm font-semibold', corRotulo)}>{rotulo}</p>
+            <p className={cx('m-0 text-base font-medium', corRotulo)}>{rotulo}</p>
         </div>
     )
 }

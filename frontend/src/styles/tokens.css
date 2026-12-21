@@ -19,19 +19,19 @@
 	--color-leu-graphite: #1c1c1c; /* cards sobre preto */
 	--color-leu-gray-700: #4a4a4a; /* texto secundário */
 	--color-leu-gray-400: #bdbdbd; /* texto secundário sobre preto */
-	--color-leu-gray-200: #e3e3e3; /* bordas */
+	--color-leu-gray-200: #e5e5e5; /* bordas */
 	--color-leu-gray-100: #f5f5f5; /* fundos de seção, placeholders de foto */
 
 	/* Typography */
-	--font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
+	--font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue Condensed", system-ui, sans-serif;
 	--font-body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 	--text-caption: 13px;
 	--text-label: 13px;
 	--tracking-label: 2px;
 
 	/* Shape */
-	--radius-card: 16px;
-	--radius-card-sm: 14px;
+	--radius-card: 0px;
+	--radius-card-sm: 0px;
 
 	/* Breakpoints of the site (sm = 640px is Tailwind's default) */
 	--breakpoint-leu-md: 60rem; /* 960px */
@@ -60,10 +60,10 @@
 	--gray-200: var(--color-leu-gray-200);
 
 	/* Responsive sizes */
-	--text-h1: 40px;
-	--text-h2: 30px;
-	--text-h3: 20px;
-	--text-stat: 44px;
+	--text-h1: 56px;
+	--text-h2: 40px;
+	--text-h3: 26px;
+	--text-stat: 64px;
 	--tap-min: 44px;
 	--content-max: 1200px;
 	--gutter: 20px;
@@ -78,8 +78,8 @@
 @media (min-width: 640px) {
 	:root {
 		--gutter: 24px;
-		--text-h1: 48px;
-		--text-h2: 34px;
+		--text-h1: 72px;
+		--text-h2: 48px;
 	}
 }
 
@@ -87,10 +87,10 @@
 	:root {
 		--gutter: 32px;
 		--section-y: 72px;
-		--text-h1: 56px;
-		--text-h2: 38px;
-		--text-h3: 22px;
-		--text-stat: 52px;
+		--text-h1: 88px;
+		--text-h2: 56px;
+		--text-h3: 30px;
+		--text-stat: 80px;
 		--header-h: 72px;
 	}
 }
@@ -98,8 +98,8 @@
 @media (min-width: 1200px) {
 	:root {
 		--section-y: 88px;
-		--text-h1: 64px;
-		--text-h2: 40px;
-		--text-stat: 56px;
+		--text-h1: 96px;
+		--text-h2: 64px;
+		--text-stat: 96px;
 	}
 }

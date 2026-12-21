@@ -21,7 +21,7 @@ const menuItem = 'box-border flex min-h-(--tap-min) w-full cursor-pointer items-
 
 export default function MenuConta({ compacto = false }: { compacto?: boolean }) {
     const { usuario, carregando } = useAuth()
-    if (carregando) return <span className={cx('inline-block h-(--tap-min) w-[110px] rounded-full bg-leu-graphite', compacto && 'w-(--tap-min)')} aria-hidden="true" />
+    if (carregando) return <span className={cx('inline-block h-(--tap-min) w-[110px] rounded-full bg-leu-gray-100', compacto && 'w-(--tap-min)')} aria-hidden="true" />
     return usuario ? <MenuUsuario compacto={compacto} usuario={usuario} /> : <PainelVisitante compacto={compacto} />
 }
 
@@ -36,7 +36,7 @@ function PainelVisitante({ compacto }: { compacto: boolean }) {
                     <IconeUsuario />
                 </button>
             ) : (
-                <button {...gatilho} className="inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2 rounded-full border-0 bg-leu-red pr-5 pl-4 text-[15px] font-bold text-white transition-colors duration-160 ease-leu hover:bg-leu-red-hover aria-expanded:bg-leu-red-hover">
+                <button {...gatilho} className="inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2 rounded-full border-0 bg-leu-black pr-5 pl-4 text-[15px] font-semibold text-white transition-colors duration-160 ease-leu hover:bg-leu-gray-700 aria-expanded:bg-leu-gray-700">
                     <IconeUsuario />
                     Entrar
                 </button>
@@ -87,7 +87,7 @@ function MenuUsuario({ compacto, usuario: { apelido, gerenciaGestao, gerenciaEnt
             <button
                 ref={gatilhoRef}
                 type="button"
-                className={compacto ? iconeBotao : 'inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2.5 rounded-full border border-leu-gray-700 bg-leu-graphite py-1 pr-3.5 pl-1 text-sm font-semibold text-white hover:border-leu-gray-400 aria-expanded:border-leu-gray-400'}
+                className={compacto ? iconeBotao : 'inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2.5 rounded-full border border-leu-gray-200 bg-white py-1 pr-3.5 pl-1 text-sm font-semibold text-leu-black hover:border-leu-black aria-expanded:border-leu-black'}
                 aria-haspopup="menu"
                 aria-expanded={aberto}
                 aria-controls={painelId}

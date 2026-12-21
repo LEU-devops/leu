@@ -19,7 +19,7 @@ export default function Footer() {
     const instagram = contatos.dados?.instagram ?? textos.liga.instagram
 
     return (
-        <footer className={'on-dark bg-leu-black pt-16 text-white'}>
+        <footer className={'on-dark border-t border-leu-graphite bg-leu-black pt-16 text-white'}>
             <div className={'container-site grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 leu-md:grid-cols-[1.4fr_1fr_1fr_1.2fr]'}>
                 <div>
                     <p className="m-0 mb-3 font-display text-[28px] leading-none">{textos.liga.nome}</p>

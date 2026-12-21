@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { cx } from '../../lib/cx'
-import SectionLabel from './SectionLabel'
 
 interface Props {
     children: ReactNode
+    /** Kept for compatibility: the site no longer draws eyebrow labels above titles. */
     rotulo?: ReactNode
     subtitulo?: ReactNode
     /** Heading level; h2 by default. */
@@ -15,13 +15,12 @@ interface Props {
 }
 
 /** Section header: optional label, title (Archivo Black) and optional subtitle. */
-export default function SectionTitle({ children, rotulo, subtitulo, nivel = 2, id, centralizado, sobreEscuro, className }: Props) {
+export default function SectionTitle({ children, subtitulo, nivel = 2, id, centralizado, sobreEscuro, className }: Props) {
     const Tag = `h${nivel}` as const
     return (
-        <header className={cx('mb-10', centralizado && 'text-center', className)}>
-            {rotulo && <SectionLabel sobreEscuro={sobreEscuro}>{rotulo}</SectionLabel>}
+        <header className={cx('mb-10 leu-md:mb-14', centralizado && 'text-center', className)}>
             <Tag id={id} className="m-0">{children}</Tag>
-            {subtitulo && <p className={cx('mt-4 mb-0 max-w-[68ch] text-[17px]', centralizado && 'mx-auto', sobreEscuro ? 'text-leu-gray-400' : 'text-leu-gray-700')}>{subtitulo}</p>}
+            {subtitulo && <p className={cx('mt-4 mb-0 max-w-[68ch] text-lg', centralizado && 'mx-auto', sobreEscuro ? 'text-leu-gray-400' : 'text-leu-gray-700')}>{subtitulo}</p>}
         </header>
     )
 }

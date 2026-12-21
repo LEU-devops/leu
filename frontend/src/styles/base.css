@@ -44,14 +44,16 @@
 	/* Site headings */
 	.site :where(h1, h2, h3) {
 		font-family: var(--font-display);
-		font-weight: 400;
-		line-height: 1.08;
-		letter-spacing: -0.01em;
+		font-weight: 800;
+		line-height: 0.92;
+		letter-spacing: 0;
+		text-transform: uppercase;
+		text-wrap: balance;
 		margin: 0;
 	}
 	.site h1 { font-size: var(--text-h1); }
 	.site h2 { font-size: var(--text-h2); }
-	.site h3 { font-size: var(--text-h3); line-height: 1.2; }
+	.site h3 { font-size: var(--text-h3); line-height: 1; }
 
 	/* Focus ring; .on-dark marks dark areas */
 	.site :focus-visible {

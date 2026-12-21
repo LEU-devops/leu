@@ -21,7 +21,7 @@ export default function HeroLeu() {
             legendaFoto="[Foto da torcida ou de um time]"
             acoes={
                 <>
-                    <Button to="/atleticas">{t.botaoAtleticas}</Button>
+                    <Button to="/atleticas" variante="branco">{t.botaoAtleticas}</Button>
                     <Button to="/times" variante="contornoClaro">{t.botaoTimes}</Button>
                 </>
             }

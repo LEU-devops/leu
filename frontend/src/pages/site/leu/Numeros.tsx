@@ -17,7 +17,7 @@ export default function Numeros() {
         { rotulo: t.modalidades, valor: times.status === 'ok' ? contarModalidades(times.dados) : null, carregando },
     ]
     return (
-        <section className="on-dark bg-leu-red py-12 text-white" aria-label="A LEU em números" aria-busy={carregando}>
+        <section className="on-dark bg-leu-black py-14 text-white leu-md:py-20" aria-label="A LEU em números" aria-busy={carregando}>
             <ul className="container-site mx-auto grid list-none grid-cols-2 gap-x-6 gap-y-8 leu-md:grid-cols-4">
                 {itens.map((i) => (
                     <li key={i.rotulo}>
@@ -27,7 +27,7 @@ export default function Numeros() {
                                 <Esqueleto largura="70%" altura={14} sobreEscuro />
                             </div>
                         ) : (
-                            <StatNumber valor={i.valor} rotulo={i.rotulo} fundo="vermelho" contar />
+                            <StatNumber valor={i.valor} rotulo={i.rotulo} fundo="escuro" contar />
                         )}
                     </li>
                 ))}
