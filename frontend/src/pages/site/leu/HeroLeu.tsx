@@ -15,7 +15,7 @@ export default function HeroLeu() {
             fixo
             titulo={t.titulo}
             foto={capa}
-            classeFoto="object-[68%_center] leu-md:object-[30%_center]"
+            classeFoto="object-[68%_center] leu-md:object-[57%_center] leu-lg:object-[25%_center] min-[1700px]:object-[0%_center]"
             colunaTexto
         />
     )
