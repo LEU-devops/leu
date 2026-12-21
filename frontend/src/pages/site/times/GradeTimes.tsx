@@ -76,7 +76,7 @@ export default function GradeTimes({ estado }: Props) {
                             <ul id="grade-times" className="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 leu-md:grid-cols-4">
                                 {visiveis.map((esporte) => (
                                     <li key={esporte.chave}>
-                                        <CartaoEsporte esporte={esporte} para={`/times/${timeInicial(esporte, filtro).id}${search}`} />
+                                        <CartaoEsporte esporte={esporte} search={search} para={`/times/${timeInicial(esporte, filtro).id}${search}`} />
                                     </li>
                                 ))}
                             </ul>
