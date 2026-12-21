@@ -14,7 +14,7 @@ export const textos = {
         razaoSocial: 'Liga das Engenharias da Universidade Estadual de Campinas – Unicamp',
         cnpj: '08.018.379/0001-79',
         /** Address as printed in the footer, one line per entry. */
-        endereco: ['Rua Sérgio Buarque de Holanda, Ciclo Básico II –', 'Cidade Universitária – Campinas / SP – CEP 13083-859'],
+        endereco: ['Rua Sérgio Buarque de Holanda', 'Ciclo Básico II, Cidade Universitária', 'Campinas, SP, 13083-859'],
         /** Same address as one line, used to build the Google Maps link. */
         enderecoBusca: 'Rua Sérgio Buarque de Holanda, Ciclo Básico II, Cidade Universitária, Campinas, SP, 13083-859',
         estatuto: 'Estatuto LEU 2026',

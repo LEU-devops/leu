@@ -1,13 +1,11 @@
-import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { menuEventos, menuInstitucional } from '../../config/navegacao'
 import { textos } from '../../content/textos'
 import { cx } from '../../lib/cx'
 import { IconeCheers, IconeInstagram, IconeLinkedin, IconeMapa } from '../ui'
 
-const titulo = 'num m-0 mb-4 text-label font-semibold text-leu-gray-400'
+const titulo = 'm-0 mb-3 font-body text-[15px] leading-[1.3] font-bold text-[#B8B2A7]'
 const texto = 'm-0 text-base leading-[1.6] not-italic text-leu-gray-400'
-const lista = 'm-0 list-none p-0'
 const link = 'inline-flex min-h-(--tap-min) items-center gap-2 text-base text-leu-paper underline-offset-4 hover:underline'
 
 /** Social links: big line icons with no frame, lifting and turning red on hover. */
@@ -38,16 +36,15 @@ function Redes() {
     )
 }
 
-/** Black footer: brand and social row, a rule, then address, Institucional, Eventos and legal columns. */
+/** Black footer: brand and social row, then address, navigation and league data, and a copyright line. */
 export default function Footer() {
     const { razaoSocial, cnpj, endereco, enderecoBusca } = textos.liga
-    const colunas = 2 + (menuEventos.length > 0 ? 1 : 0)
     // Google Maps URL (api=1 is required): opens the place search in the app on phones.
     const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoBusca)}`
 
     return (
-        <footer className={'on-dark border-t border-leu-graphite bg-leu-black pt-16 text-leu-paper leu-md:pt-20'}>
-            <div className="container-site flex flex-col gap-10 pb-12 leu-md:flex-row leu-md:items-center leu-md:justify-between">
+        <footer className={'on-dark border-t border-leu-graphite bg-leu-black pt-16 text-leu-paper'}>
+            <div className="container-site flex flex-col gap-8 pb-10 leu-md:flex-row leu-md:items-center leu-md:justify-between">
                 <div className="flex items-center gap-5">
                     <img src="/LEU/branco_transparente.webp" alt="" width={72} height={72} className="size-[72px] shrink-0" />
                     <div>
@@ -56,14 +53,14 @@ export default function Footer() {
                     </div>
                 </div>
                 <div>
-                    <p className={cx(titulo, 'mb-2 leu-md:text-right')}>Siga a LEU</p>
+                    <p className={cx(titulo, 'leu-md:text-right')}>Siga a LEU</p>
                     <Redes />
                 </div>
             </div>
 
             <div className="container-site">
-                <div className={'grid grid-cols-1 gap-10 border-t border-leu-graphite pt-12 pb-14 sm:grid-cols-2 leu-md:grid-cols-[2fr_repeat(var(--outras),minmax(0,1fr))]'} style={{ '--outras': colunas } as CSSProperties}>
-                    <div>
+                <div className="grid grid-cols-2 gap-x-8 gap-y-8 border-t border-white/10 pt-10 pb-8 leu-md:grid-cols-3">
+                    <div className="col-span-2 leu-md:col-span-1">
                         <h2 className={titulo}>Endereço</h2>
                         <address className={texto}>
                             <a href={mapa} target="_blank" rel="noopener noreferrer" className="group inline-flex items-start gap-3 text-leu-paper underline-offset-4 hover:underline" title="Ver no Google Maps">
@@ -77,21 +74,12 @@ export default function Footer() {
                         </address>
                     </div>
 
-                    <nav aria-labelledby="rodape-institucional">
-                        <h2 id="rodape-institucional" className={titulo}>Institucional</h2>
-                        <ul className={lista}>
-                            {menuInstitucional.map((i) => <li key={i.para}><Link to={i.para} className={link}>{i.rotulo}</Link></li>)}
+                    <nav aria-labelledby="rodape-navegacao">
+                        <h2 id="rodape-navegacao" className={titulo}>Navegação</h2>
+                        <ul className="m-0 grid list-none grid-flow-col grid-rows-3 gap-x-6 gap-y-3 p-0 [&_a]:min-h-0">
+                            {[...menuInstitucional, ...menuEventos].map((i) => <li key={i.para}><Link to={i.para} className={link}>{i.rotulo}</Link></li>)}
                         </ul>
                     </nav>
-
-                    {menuEventos.length > 0 && (
-                    <nav aria-labelledby="rodape-eventos">
-                        <h2 id="rodape-eventos" className={titulo}>Eventos</h2>
-                        <ul className={lista}>
-                            {menuEventos.map((i) => <li key={i.para}><Link to={i.para} className={link}>{i.rotulo}</Link></li>)}
-                        </ul>
-                    </nav>
-                    )}
 
                     <div>
                         <h2 className={titulo}>Dados da liga</h2>
@@ -99,8 +87,9 @@ export default function Footer() {
                         <p className="num m-0 text-lg font-bold">{cnpj}</p>
                     </div>
                 </div>
-            </div>
 
+                <p className="m-0 border-t border-white/10 pt-6 pb-8 text-sm text-[#B8B2A7]">© {new Date().getFullYear()} LEU – Liga das Engenharias da Unicamp</p>
+            </div>
         </footer>
     )
 }

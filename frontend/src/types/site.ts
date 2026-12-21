@@ -128,6 +128,8 @@ export interface Time {
     modalidade: string
     naipe: Naipe
     foto?: Imagem | null
+    /** Instagram handle without the @ (the team link only shows when it is filled in). */
+    instagram?: string
     diretorModalidade?: { apelido: string; curso: string } | null
     tecnico?: string | null
     treinos: Treino[]

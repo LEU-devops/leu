@@ -1,0 +1,54 @@
+import {
+    IconBallBasketball,
+    IconBallFootball,
+    IconBallTennis,
+    IconBallVolleyball,
+    IconChess,
+    IconDeviceGamepad2,
+    IconKarate,
+    IconPingPong,
+    IconRun,
+    IconSpeakerphone,
+    IconSwimming,
+} from '@tabler/icons-react'
+import type { ComponentType } from 'react'
+import { normalizar } from '../lib/busca'
+import IconeHandebol from './IconeHandebol'
+
+export type IconeEsporte = ComponentType<{ size?: number | string; stroke?: number; className?: string; 'aria-hidden'?: boolean | 'true' }>
+
+interface Esporte {
+    icone: IconeEsporte
+    /** Extra words that find this sport in the search (no accents needed). */
+    apelidos: string[]
+}
+
+/**
+ * Sport → icon (Tabler Icons, 1.5px stroke; handball is drawn in the same style) and search nicknames.
+ * Key = modality name without accents, lowercase, words joined by "-".
+ */
+export const esportes: Record<string, Esporte> = {
+    basquete: { icone: IconBallBasketball, apelidos: ['basket', 'basketball', 'cesta'] },
+    futsal: { icone: IconBallFootball, apelidos: ['fut', 'futebol', 'salao', 'quadra'] },
+    'futebol-de-campo': { icone: IconBallFootball, apelidos: ['fut', 'futebol', 'campo', 'society'] },
+    handebol: { icone: IconeHandebol, apelidos: ['handball', 'hand'] },
+    volei: { icone: IconBallVolleyball, apelidos: ['voleibol', 'volleyball'] },
+    'volei-de-areia': { icone: IconBallVolleyball, apelidos: ['areia', 'praia', 'beach', 'voleibol'] },
+    tenis: { icone: IconBallTennis, apelidos: ['tennis', 'raquete'] },
+    'tenis-de-mesa': { icone: IconPingPong, apelidos: ['ping pong', 'pingpong', 'mesa', 'raquete'] },
+    xadrez: { icone: IconChess, apelidos: ['chess', 'tabuleiro'] },
+    natacao: { icone: IconSwimming, apelidos: ['piscina', 'nadar', 'swimming'] },
+    atletismo: { icone: IconRun, apelidos: ['corrida', 'correr', 'pista', 'running'] },
+    judo: { icone: IconKarate, apelidos: ['luta', 'artes marciais', 'tatame'] },
+    fifa: { icone: IconDeviceGamepad2, apelidos: ['games', 'game', 'videogame', 'video game', 'esports', 'jogo'] },
+    cybears: { icone: IconSpeakerphone, apelidos: ['cheer', 'cheerleading', 'torcida', 'cheerleader'] },
+    mermaids: { icone: IconSpeakerphone, apelidos: ['cheer', 'cheerleading', 'torcida', 'cheerleader'] },
+}
+
+export function chaveEsporte(modalidade: string): string {
+    return normalizar(modalidade).replace(/\s+/g, '-')
+}
+
+export function apelidosDoEsporte(modalidade: string): string[] {
+    return esportes[chaveEsporte(modalidade)]?.apelidos ?? []
+}
