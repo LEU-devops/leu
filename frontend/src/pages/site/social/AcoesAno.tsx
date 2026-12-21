@@ -4,6 +4,7 @@ import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
 import { anoDe, formatarData } from '../../../lib/datas'
 import { numeroOuMarcador } from '../../../lib/formato'
+import { temDado } from '../../../lib/temDado'
 import { listarAcoesSociais } from '../../../services/leu'
 import type { AcaoSocial } from '../../../types/site'
 
@@ -15,11 +16,11 @@ function Cards({ acoes }: { acoes: AcaoSocial[] }) {
             {acoes.map((a) => (
                 <li key={a.id}>
                     <Card comPadding={false} className="h-full">
-                        <Imagem imagem={a.foto} proporcao={4 / 3} legenda="[Foto da ação]" className="rounded-none" decorativa />
+                        <Imagem imagem={a.foto} proporcao={4 / 3} className="rounded-none" decorativa />
                         <div className="flex flex-col items-start gap-2 px-5 pt-[18px] pb-[22px]">
                             <p className="m-0 text-caption font-semibold text-leu-gray-700"><time dateTime={a.data}>{formatarData(a.data)}</time></p>
                             <h3 className="m-0 text-[19px]">{a.titulo}</h3>
-                            {a.resultado && <Badge tom="suave">{numeroOuMarcador(a.resultado.valor)} {a.resultado.unidade}</Badge>}
+                            {a.resultado && temDado(a.resultado.valor) && <Badge tom="suave">{numeroOuMarcador(a.resultado.valor)} {a.resultado.unidade}</Badge>}
                         </div>
                     </Card>
                 </li>
@@ -43,7 +44,7 @@ export default function AcoesAno() {
     return (
         <section className="py-(--section-y)" aria-labelledby="acoes-titulo">
             <div className="container-site">
-                <SectionTitle id="acoes-titulo" rotulo="Ações sociais">{t.anoAcoes(ano)}</SectionTitle>
+                <SectionTitle id="acoes-titulo">{t.anoAcoes(ano)}</SectionTitle>
                 <EstadoAsync estado={acoes} esqueleto={<EsqueletoCards quantidade={3} colunas={[1, 2, 3]} />}>
                     {() => (
                         <>

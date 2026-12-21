@@ -242,16 +242,6 @@ export interface MarcoTimeline {
     destaque: boolean
 }
 
-export type TipoDocumento = 'estatuto' | 'regulamento' | 'ata' | 'relatorio' | 'outro'
-
-export interface Documento {
-    id: string
-    titulo: string
-    tipo: TipoDocumento
-    url: string
-    publicadoEm: DataISO
-}
-
 /** Reach numbers shown to partners. Atléticas count is computed from the data. */
 export interface NumerosAlcance {
     alunos: number | null
@@ -265,7 +255,6 @@ export interface ContatosLeu {
     endereco: string
     /** Contact of the Esportes board ("Falar com Esportes"). */
     esportes?: string
-    comissaoAcolhedora: { email?: string; instagram?: string }
     /** Invite link of the supporters' group ("Entrar no grupo da torcida"). */
     grupoTorcida?: string
 }

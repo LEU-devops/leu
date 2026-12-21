@@ -7,9 +7,10 @@ const fundos = { preto: 'bg-leu-black', grafite: 'bg-leu-graphite', vermelho: 'b
 
 interface Props {
     tom: 'preto' | 'grafite' | 'vermelho'
-    rotulo?: ReactNode
     titulo: ReactNode
     texto?: ReactNode
+    /** Line right under the title (e.g. the next event on the home cover). */
+    abaixoDoTitulo?: ReactNode
     /** Buttons under the text. */
     acoes?: ReactNode
     /** Content on the right column on desktop (e.g. logo wall). */
@@ -19,7 +20,6 @@ interface Props {
      * `undefined` means this hero has no photo.
      */
     foto?: Imagem | null
-    legendaFoto?: string
     /** id of the h1, for aria-labelledby. */
     idTitulo?: string
     /** Fills the viewport height below the sticky header, centring the content vertically. */
@@ -36,7 +36,7 @@ interface Props {
 }
 
 /** Page opening: label, h1, text, actions; optional background photo and side content. */
-export default function Hero({ tom, rotulo, titulo, texto, acoes, lateral, foto, legendaFoto = '[Foto]', idTitulo, telaCheia, fixo, classeFoto, colunaTexto }: Props) {
+export default function Hero({ tom, titulo, texto, abaixoDoTitulo, acoes, lateral, foto, idTitulo, telaCheia, fixo, classeFoto, colunaTexto }: Props) {
     return (
         <section
             className={cx('on-dark relative overflow-hidden pt-[calc(var(--section-y)+var(--header-h))] pb-[calc(var(--section-y)+8px)] text-leu-paper', fundos[tom], telaCheia && 'flex min-h-svh items-end pb-14 leu-md:pb-20', telaCheia && colunaTexto && 'leu-md:items-center', fixo && '[clip-path:inset(0)]')}
@@ -47,16 +47,11 @@ export default function Hero({ tom, rotulo, titulo, texto, acoes, lateral, foto,
                     {foto ? <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className={cx('size-full object-cover', classeFoto)} /> : <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_22px,rgb(255_255_255/0.025)_22px_44px)]" />}
                 </div>
             )}
-            {foto === null && <span className="absolute right-(--gutter) bottom-4 z-1 text-caption font-semibold text-leu-gray-400" aria-hidden="true">{legendaFoto}</span>}
             <div className={cx('container-site relative z-1 grid items-center gap-10', lateral ? 'leu-md:grid-cols-[1.15fr_1fr] leu-md:gap-14' : undefined)}>
                 <div className={cx(colunaTexto ? 'max-w-[1040px] leu-md:max-w-[56%]' : 'max-w-[1040px]')}>
                     <h1 id={idTitulo} className="m-0">{titulo}</h1>
-                    {(rotulo || texto) && (
-                        <p className="mt-5 mb-0 max-w-[60ch] leading-[1.5] font-medium text-leu-paper">
-                            {rotulo}
-                            {texto && <span className="block font-normal text-leu-paper/85">{texto}</span>}
-                        </p>
-                    )}
+                    {texto && <p className="mt-5 mb-0 max-w-[60ch] leading-[1.5] font-normal text-leu-paper/85">{texto}</p>}
+                    {abaixoDoTitulo}
                     {acoes && <div className="mt-8 flex flex-wrap gap-3">{acoes}</div>}
                 </div>
                 {lateral}

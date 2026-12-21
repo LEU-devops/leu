@@ -26,7 +26,7 @@ function Itens({ itens, evento }: { itens: ItemMenu[]; evento?: boolean }) {
                         end={i.para === '/'}
                         data-aba
                         className={({ isActive }) => cx(
-                            'relative z-10 inline-flex min-h-(--tap-min) items-center px-4 text-base font-semibold whitespace-nowrap transition-opacity duration-300',
+                            'relative z-10 inline-flex min-h-(--tap-min) items-center px-4 text-base font-semibold whitespace-nowrap transition-[opacity,transform] duration-300 ease-elastico active:scale-95',
                             evento && 'opacity-90',
                             isActive && 'opacity-100',
                         )}
@@ -41,15 +41,21 @@ function Itens({ itens, evento }: { itens: ItemMenu[]; evento?: boolean }) {
 
 interface Pilula { x: number; w: number; pronta: boolean }
 
+/** How long the pill stays on the last tab after the pointer leaves, before springing back to the current page. */
+const ATRASO_VOLTA_MS = 420
+
 /**
- * Tabs with one pill that slides between them: it follows the pointer or the keyboard focus
- * and springs back to the current page when they leave. The overshoot easing is the elastic feel.
+ * Tabs with one pill that slides between them: it follows the pointer or the keyboard focus, stays
+ * on the last tab for a moment ("sticky") and then springs back to the current page. A red mark
+ * under the current page's tab never leaves it. The overshoot easing is the elastic feel.
  */
 function Abas({ sobreCapa }: { sobreCapa: boolean }) {
     const { pathname } = useLocation()
     const navRef = useRef<HTMLElement>(null)
     const [pilula, setPilula] = useState<Pilula>({ x: 0, w: 0, pronta: false })
     const [visivel, setVisivel] = useState(false)
+    const [marca, setMarca] = useState<Pilula>({ x: 0, w: 0, pronta: false })
+    const volta = useRef<number>(0)
 
     function mirar(alvo: HTMLElement | null) {
         const nav = navRef.current
@@ -61,7 +67,21 @@ function Abas({ sobreCapa }: { sobreCapa: boolean }) {
     }
 
     function repousar() {
-        mirar(navRef.current?.querySelector<HTMLElement>('[aria-current="page"]') ?? null)
+        window.clearTimeout(volta.current)
+        const ativa = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]') ?? null
+        mirar(ativa)
+        const nav = navRef.current
+        if (nav && ativa) {
+            const n = nav.getBoundingClientRect()
+            const a = ativa.getBoundingClientRect()
+            setMarca((m) => ({ x: a.left - n.left, w: a.width, pronta: m.w > 0 }))
+        }
+    }
+
+    /** Leaving the nav: wait a beat, so crossing the gap between tabs does not make the pill jump back. */
+    function voltarDepois() {
+        window.clearTimeout(volta.current)
+        volta.current = window.setTimeout(repousar, ATRASO_VOLTA_MS)
     }
 
     useLayoutEffect(() => {
@@ -69,12 +89,12 @@ function Abas({ sobreCapa }: { sobreCapa: boolean }) {
         const aoRedimensionar = () => repousar()
         window.addEventListener('resize', aoRedimensionar)
         document.fonts?.ready.then(repousar)
-        return () => window.removeEventListener('resize', aoRedimensionar)
+        return () => { window.removeEventListener('resize', aoRedimensionar); window.clearTimeout(volta.current) }
     }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
 
     const aoEntrar = (e: React.SyntheticEvent) => {
         const aba = (e.target as HTMLElement).closest<HTMLElement>('[data-aba]')
-        if (aba) mirar(aba)
+        if (aba) { window.clearTimeout(volta.current); mirar(aba) }
     }
 
     return (
@@ -84,8 +104,8 @@ function Abas({ sobreCapa }: { sobreCapa: boolean }) {
             className="relative hidden items-center gap-2 leu-lg:flex"
             onPointerOver={aoEntrar}
             onFocus={aoEntrar}
-            onPointerLeave={repousar}
-            onBlur={repousar}
+            onPointerLeave={voltarDepois}
+            onBlur={voltarDepois}
         >
             <span
                 aria-hidden="true"
@@ -97,9 +117,23 @@ function Abas({ sobreCapa }: { sobreCapa: boolean }) {
                 )}
                 style={{ transform: `translate(${pilula.x}px, -50%)`, width: pilula.w }}
             />
+            <span
+                aria-hidden="true"
+                className={cx(
+                    'pointer-events-none absolute bottom-1 left-0 z-0 h-0.5 rounded-full',
+                    sobreCapa ? 'bg-leu-red-on-dark' : 'bg-leu-red',
+                    marca.pronta && 'transition-[transform,width,opacity] duration-500 ease-elastico',
+                    marca.w > 0 ? 'opacity-100' : 'opacity-0',
+                )}
+                style={{ transform: `translateX(${marca.x + marca.w / 2 - 10}px)`, width: 20 }}
+            />
             <Itens itens={menuInstitucional} />
-            <span className="mx-2 h-6 w-px bg-current opacity-25" aria-hidden="true" />
-            <Itens itens={menuEventos} evento />
+            {menuEventos.length > 0 && (
+                <>
+                    <span className="mx-2 h-6 w-px bg-current opacity-25" aria-hidden="true" />
+                    <Itens itens={menuEventos} evento />
+                </>
+            )}
         </nav>
     )
 }
@@ -125,7 +159,7 @@ export default function Header() {
     return (
         <header
             className={cx(
-                'sticky top-0 z-50 transition-[background-color,color,border-color] duration-300',
+                'sticky top-0 z-50',
                 // The cover starts at the very top: the header takes no space of its own there.
                 comCapa && '-mb-(--header-h)',
                 sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-leu-paper before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[calc(100%+48px)] before:bg-[linear-gradient(180deg,rgb(14_14_14/0.94)_0%,rgb(14_14_14/0.82)_55%,rgb(14_14_14/0)_100%)]' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',

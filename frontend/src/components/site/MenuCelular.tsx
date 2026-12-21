@@ -7,7 +7,7 @@ import { IconeFechar } from '../ui'
 import Logo from './Logo'
 import { iconeBotao } from './estilosHeader'
 
-const grupo = 'm-0 mb-2 text-label font-bold tracking-label text-leu-gray-700 uppercase'
+const grupo = 'm-0 mb-2 text-label font-semibold text-leu-gray-700'
 
 interface Props {
     id: string
@@ -44,7 +44,7 @@ export default function MenuCelular({ id, aberto, onFechar }: Props) {
 
     const item = (para: string, rotulo: string, evento = false) => (
         <li key={para}>
-            <NavLink to={para} end={para === '/'} onClick={onFechar} className={({ isActive }) => cx('-ml-[15px] flex min-h-[52px] items-center border-l-3 pl-3 font-display text-[34px] font-extrabold uppercase', evento ? 'text-leu-red' : 'text-leu-black', isActive ? 'border-leu-black' : 'border-transparent')}>
+            <NavLink to={para} end={para === '/'} onClick={onFechar} className={({ isActive }) => cx('-ml-[15px] flex min-h-[52px] items-center border-l-3 pl-3 font-display text-[34px] font-extrabold', rotulo === 'JubiLEU' ? 'normal-case' : 'uppercase', evento ? 'text-leu-red' : 'text-leu-black', isActive ? 'border-leu-black' : 'border-transparent')}>
                 {rotulo}
             </NavLink>
         </li>
@@ -61,8 +61,12 @@ export default function MenuCelular({ id, aberto, onFechar }: Props) {
             <nav aria-label="Principal" className="px-(--gutter) pt-4 pb-10 [&_ul]:m-0 [&_ul]:mb-6 [&_ul]:list-none [&_ul]:p-0">
                 <p className={grupo}>Institucional</p>
                 <ul>{menuInstitucional.map((i) => item(i.para, i.rotulo))}</ul>
-                <p className={grupo}>Eventos</p>
-                <ul>{menuEventos.map((i) => item(i.para, i.rotulo, true))}</ul>
+                {menuEventos.length > 0 && (
+                    <>
+                        <p className={grupo}>Eventos</p>
+                        <ul>{menuEventos.map((i) => item(i.para, i.rotulo, true))}</ul>
+                    </>
+                )}
             </nav>
         </div>,
         document.body,

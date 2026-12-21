@@ -51,7 +51,7 @@
 		text-wrap: balance;
 		margin: 0;
 	}
-	.site h1 { font-size: var(--text-h1); text-transform: uppercase; }
+	.site h1 { font-family: var(--font-condensada); font-size: var(--text-h1); font-stretch: var(--largura-condensada); font-weight: 800; text-transform: uppercase; }
 	.site h2 { font-size: var(--text-h2); }
 	.site h3 { font-size: var(--text-h3); line-height: 1; }
 
@@ -81,20 +81,6 @@
 	max-width: calc(var(--content-max) + 2 * var(--gutter));
 	margin-inline: auto;
 	padding-inline: var(--gutter);
-}
-
-/* Elastic entrance of the sections (see SiteLayout). Visible by default; only JS adds .revelar. */
-.revelar {
-	opacity: 0;
-	transform: translateY(72px) scale(0.96);
-	transition: opacity 0.5s ease-out, transform 1s var(--ease-elastico);
-}
-.revelar-ok {
-	opacity: 1;
-	transform: none;
-}
-@media (prefers-reduced-motion: reduce) {
-	.revelar { opacity: 1; transform: none; transition: none; }
 }
 
 /* Scoreboard voice: Archivo at width 75 with tabular figures, for numbers, tables and labels. */

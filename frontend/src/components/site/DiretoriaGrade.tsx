@@ -30,12 +30,12 @@ export default function DiretoriaGrade({ diretorias, colunas: [sm, md, lg], nive
                 const span = { '--n-sm': Math.min(n, sm), '--n-md': Math.min(n, md), '--n-lg': Math.min(n, lg) } as CSSProperties
                 return (
                     <li key={d.id} className="col-span-(--n-sm) min-w-0 sm:col-span-(--n-md) leu-md:col-span-(--n-lg)" style={span}>
-                        <Titulo id={`dir-${d.id}`} className="m-0 mb-4 border-t-3 border-t-[color:var(--acento,var(--red))] pt-3 font-body text-label leading-[1.3] font-bold tracking-label text-leu-black uppercase">{d.nome}</Titulo>
+                        <Titulo id={`dir-${d.id}`} className="m-0 mb-4 border-t-3 border-t-[color:var(--acento,var(--red))] pt-3 font-body text-label leading-[1.3] font-semibold text-leu-black">{d.nome}</Titulo>
                         <ul className="m-0 grid list-none grid-cols-[repeat(var(--n-sm),minmax(0,1fr))] gap-x-4 gap-y-5 p-0 sm:grid-cols-[repeat(var(--n-md),minmax(0,1fr))] sm:gap-x-5 leu-md:grid-cols-[repeat(var(--n-lg),minmax(0,1fr))]" aria-labelledby={`dir-${d.id}`}>
                             {d.membros.map((m) => (
                                 <li key={m.id}>
-                                    <Imagem imagem={m.foto} proporcao={1} legenda="[Foto]" className="rounded-card-sm" decorativa />
-                                    <p className="m-0 mt-2.5 text-[15px] leading-[1.3] font-bold wrap-anywhere">{m.apelido}</p>
+                                    <Imagem imagem={m.foto} proporcao={1} className="rounded-card-sm" decorativa />
+                                    <p className="m-0 mt-2.5 text-base leading-[1.3] font-bold wrap-anywhere">{m.apelido}</p>
                                     {m.curso && <p className="m-0 mt-0.5 text-caption text-leu-gray-700">{formatarCurso(m.curso)}</p>}
                                 </li>
                             ))}

@@ -15,9 +15,9 @@ export default function Previa({ entidade }: { entidade: OrganizationIdentity })
             >
                 <EscudoEntidade entidade={entidade} tamanho={88} />
                 <div className="min-w-0">
-                    <p className="m-0 mb-1 text-label font-bold tracking-label uppercase opacity-85">{sigla}</p>
+                    <p className="m-0 mb-1 text-label font-semibold opacity-85">{sigla}</p>
                     <p className="m-0 font-display text-xl leading-tight wrap-anywhere">{name}</p>
-                    {courses.length > 0 && <p className="m-0 mt-2 text-sm font-semibold opacity-90">{courses.map(formatarCurso).join(' · ')}</p>}
+                    {courses.length > 0 && <p className="m-0 mt-2 text-sm font-semibold opacity-90">{courses.map(formatarCurso).join(', ')}</p>}
                 </div>
             </div>
         </section>

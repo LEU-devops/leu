@@ -29,8 +29,8 @@
 	/* Condensed voice for scores, tables, numbers and labels: same Archivo, width axis at 75. */
 	--font-condensada: Archivo, ui-sans-serif, system-ui, sans-serif;
 	--largura-condensada: 75%;
-	--text-caption: 13px;
-	--text-label: 13px;
+	--text-caption: 14px;
+	--text-label: 14px;
 	--tracking-label: 2px;
 
 	/* Shape */
@@ -68,7 +68,7 @@
 	/* Type scale: three sizes. Display (cover, big numbers), Título (sections, cards), Texto (everything read). */
 	--text-display: 40px;
 	--text-title: 24px;
-	--text-body: 17px;
+	--text-body: 16px;
 	--text-h1: var(--text-display);
 	--text-h2: var(--text-title);
 	--text-h3: 22px;
@@ -98,7 +98,6 @@
 		--section-y: 72px;
 		--text-display: 64px;
 		--text-title: 32px;
-		--text-body: 18px;
 		--header-h: 72px;
 	}
 }

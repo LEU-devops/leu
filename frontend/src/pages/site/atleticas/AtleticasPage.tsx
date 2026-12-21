@@ -16,8 +16,8 @@ export default function AtleticasPage() {
     const atleticas = useAsync(listarAtleticas, [])
     const selecionada = sigla ? atleticas.dados?.find((a) => a.sigla.toLowerCase() === sigla.toLowerCase()) : undefined
 
-    const titulo = selecionada ? `${selecionada.sigla} · ${textos.paginas.atleticas.titulo}` : textos.paginas.atleticas.titulo
-    const descricao = selecionada ? `Ficha da atlética ${selecionada.sigla}: ${selecionada.nome}.` : textos.paginas.atleticas.descricao
+    const titulo = selecionada ? `${selecionada.sigla}, ${textos.paginas.atleticas.titulo}` : textos.paginas.atleticas.titulo
+    const descricao = selecionada ? `Ficha da atlética ${selecionada.sigla}${selecionada.nome ? `: ${selecionada.nome}` : ''}.` : textos.paginas.atleticas.descricao
     usePageMeta(titulo, descricao)
 
     return (

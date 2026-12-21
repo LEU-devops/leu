@@ -34,7 +34,7 @@ const LOGOS_MAP: Record<string, string> = {
 
 function LogoImage({ name, className = 'h-7 w-7' }: Props) {
     const imageName = LOGOS_MAP[name]
-    const src = imageName && `/logos/${imageName}.png`
+    const src = imageName && `/logos/${imageName}.webp`
 
     if (!src) {
         return (

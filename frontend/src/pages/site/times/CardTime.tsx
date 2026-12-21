@@ -23,7 +23,7 @@ export default function CardTime({ time, aberto, idPainel, onAlternar, ref }: Pr
             aria-controls={aberto ? idPainel : undefined}
             onClick={onAlternar}
         >
-            <Imagem imagem={time.foto} proporcao={4 / 3} legenda="[Foto do time]" className="rounded-none" decorativa />
+            <Imagem imagem={time.foto} proporcao={4 / 3} className="rounded-none" decorativa />
             <span className="flex flex-col gap-0.5 pt-3.5 pr-[52px] pb-4 pl-4">
                 <span className="font-display text-lg leading-[1.15] sm:text-xl">{time.modalidade}</span>
                 <span className="text-sm font-semibold text-leu-gray-700">{rotuloNaipe[time.naipe]}</span>

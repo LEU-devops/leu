@@ -69,11 +69,6 @@ export const textos = {
         ],
     },
 
-    identidade: {
-        documentos: 'Documentos',
-        comissaoLink: 'Comissão Acolhedora: como acionar',
-    },
-
     eventos: {
         jubileu: { rotulo: 'Integração', descricao: 'Os Jogos Universitários Boêmios de Integração da LEU: dinâmicas, provas e o tradicional caça para receber os calouros e aproximar as atléticas.', botao: 'Conheça o JubiLEU' },
         copas: { rotulo: 'Competição interna', descricao: 'Copa Engenharia e Copa Bixo.', botao: 'Ver as Copas' },
@@ -97,7 +92,7 @@ export const textos = {
                 copaEngenharia: 'títulos na Copa Engenharia',
                 copaBixo: 'títulos na Copa Bixo',
             },
-            diretoria: (ano: number | null) => `Diretoria ${ano ?? '[ANO]'}`,
+            diretoria: (ano: number | null) => ano ? `Diretoria ${ano}` : 'Diretoria',
             modalidades: 'Modalidades',
             conquistas: 'Conquistas recentes',
         },
@@ -142,7 +137,7 @@ export const textos = {
             botaoVer: 'Ver parceiros',
         },
         patrocinadores: {
-            rotulo: (ano: number | null) => `Patrocinadores ${ano ?? '[ANO]'}`,
+            rotulo: (ano: number | null) => ano ? `Patrocinadores ${ano}` : 'Patrocinadores',
             titulo: 'Quem faz a LEU acontecer',
             linkEmpresa: 'Conhecer a empresa',
         },
@@ -186,33 +181,15 @@ export const textos = {
                 { titulo: 'Gritos', texto: 'Ninguém nasce sabendo: chegue junto, aprenda com os veteranos e solte a voz.' },
                 { titulo: 'Regras', texto: 'Apoie os nossos times, respeite adversários e arbitragem e cuide de quem está do seu lado. Opressão não entra na arquibancada.' },
             ],
-            legendaFoto: '[Foto do mascote ou das bandeiras]',
         },
         contribui: {
             rotulo: 'Como a LEU contribui',
             titulo: 'Cada evento também é uma ação social',
             texto: 'Nos nossos eventos, a torcida também doa. Estas são as frentes fixas da LEU todo ano.',
         },
-        anoAcoes: (ano: number | null) => `O que fizemos em ${ano ?? '[ANO]'}`,
+        anoAcoes: (ano: number | null) => ano ? `O que fizemos em ${ano}` : 'O que fizemos',
         anosAnteriores: 'Ver anos anteriores',
         esconderAnteriores: 'Esconder anos anteriores',
-        comissao: {
-            rotulo: 'Comissão Acolhedora',
-            titulo: 'Aqui não tem espaço para opressão',
-            texto:
-                'A Comissão Acolhedora está ao lado de quem sofrer machismo, racismo, LGBTfobia, gordofobia ou qualquer outra opressão nos espaços e eventos da LEU, sempre com sigilo.',
-            itens: [
-                { titulo: 'Acolhe', texto: 'Escuta quem precisa, com respeito, sem julgamento e com sigilo.' },
-                { titulo: 'Orienta', texto: 'Explica os próximos passos e os encaminhamentos possíveis em cada caso.' },
-                { titulo: 'Está nos eventos', texto: 'Tem membros presentes em todos os eventos da LEU para ajudar na hora.' },
-            ],
-            ajuda: {
-                titulo: 'Precisa de ajuda?',
-                texto: 'Se você sofreu ou presenciou uma situação de opressão, fale com a comissão pelo canal que preferir.',
-                email: 'Enviar e-mail',
-                instagram: 'Instagram da comissão',
-            },
-        },
         galeria: {
             rotulo: 'Galeria',
             titulo: 'A Engenharia Unicamp em imagens',
@@ -319,7 +296,7 @@ export const textos = {
         },
         social: {
             titulo: 'Social',
-            descricao: 'Torcida, ações sociais e a Comissão Acolhedora da LEU.',
+            descricao: 'Torcida e ações sociais da LEU.',
         },
         jubileu: { titulo: 'JubiLEU', descricao: 'JubiLEU, evento da Liga das Engenharias da Unicamp.' },
         copas: { titulo: 'Copas', descricao: 'Copas da Liga das Engenharias da Unicamp.' },

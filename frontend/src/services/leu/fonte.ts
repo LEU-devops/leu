@@ -8,6 +8,7 @@
  *   VITE_MOCK_FAIL    = "true" makes every mock call fail, to test error states
  */
 import { getToken } from '../auth'
+import { limparDados } from '../../lib/temDado'
 
 /** First segment of the paths the backend already answers. Add one here when its endpoint exists. */
 const RECURSOS_NA_API = ['atleticas', 'diretorias', 'auth']
@@ -74,12 +75,12 @@ export function buscar<T>(caminho: string, mock: () => T | undefined): Promise<T
     const guardado = cache.get(caminho)
     if (guardado && Date.now() - guardado.quando < VALIDADE_CACHE_MS) {
         // Each caller gets its own copy so nobody mutates the shared answer.
-        return guardado.promessa.then((d) => structuredClone(d) as T)
+        return guardado.promessa.then((d) => limparDados(structuredClone(d) as T))
     }
     const promessa = buscarSemCache(caminho, mock)
     cache.set(caminho, { quando: Date.now(), promessa })
     promessa.catch(() => cache.delete(caminho))
-    return promessa.then((d) => structuredClone(d))
+    return promessa.then((d) => limparDados(structuredClone(d)))
 }
 
 /** Sends `corpo` to the API with POST, or waits and answers `respostaMock` when using mocks. */

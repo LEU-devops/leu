@@ -16,13 +16,13 @@ export function entreAspas(texto: string): string {
     return `“${texto}”`
 }
 
-/** Number or the "[X]" placeholder. */
-export function numeroOuMarcador(valor: number | null | undefined, marcador = '[X]'): string {
-    return valor === null || valor === undefined ? marcador : formatarNumero(valor)
+/** Formatted number, or "" when there is none (callers check temDado first and render nothing). */
+export function numeroOuMarcador(valor: number | null | undefined): string {
+    return valor === null || valor === undefined ? '' : formatarNumero(valor)
 }
 
 export function formatarPreco(valor: number | null | undefined): string {
-    if (valor === null || valor === undefined) return '[PREÇO]'
+    if (valor === null || valor === undefined) return ''
     return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
 }
 

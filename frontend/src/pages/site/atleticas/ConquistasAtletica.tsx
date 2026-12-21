@@ -13,7 +13,7 @@ export default function ConquistasAtletica({ conquistas }: { conquistas: Conquis
                     <li key={`${c.competicao}-${c.modalidade}-${c.ano}-${i}`} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 border-b border-leu-gray-200 py-3.5">
                         <span className="font-bold">{c.competicao}</span>
                         <span className="row-start-2 text-sm text-leu-gray-700">{c.modalidade}</span>
-                        <span className="col-start-2 row-span-2 row-start-1 self-center font-bold whitespace-nowrap">{c.colocacao} · {c.ano}</span>
+                        <span className="col-start-2 row-span-2 row-start-1 self-center font-bold whitespace-nowrap">{[c.colocacao, c.ano].filter(Boolean).join(', ')}</span>
                     </li>
                 ))}
             </ul>

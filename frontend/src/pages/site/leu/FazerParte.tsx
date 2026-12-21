@@ -13,7 +13,7 @@ export default function FazerParte() {
     return (
         <section className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-labelledby="fazer-parte-titulo">
             <div className="container-site flex flex-col items-center text-center">
-                <h2 id="fazer-parte-titulo" className="text-(length:--text-display)">{t.titulo}</h2>
+                <h2 id="fazer-parte-titulo">{t.titulo}</h2>
                 <p className="mt-5 mb-10 max-w-[52ch] text-lg text-leu-gray-400">{t.texto}</p>
                 {!listaVazia(atleticas) && atleticas.status !== 'erro' && (
                     <ul className="m-0 mb-10 flex list-none flex-wrap justify-center gap-4 p-0" aria-label="Atléticas" aria-busy={atleticas.status === 'carregando'}>

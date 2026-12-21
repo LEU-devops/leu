@@ -14,7 +14,6 @@ export default function HeroAtleticas() {
         <Hero
             tom="preto"
             idTitulo="hero-atleticas"
-            rotulo={t.rotulo}
             titulo={t.titulo}
             texto={t.texto}
             lateral={

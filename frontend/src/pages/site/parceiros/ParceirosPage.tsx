@@ -15,7 +15,7 @@ export default function ParceirosPage() {
     return (
         <>
             <HeroParceiros parceiros={parceiros} />
-            <Patrocinadores parceiros={parceiros} ano={proposta.dados?.ano ?? null} />
+            <Patrocinadores parceiros={parceiros} />
             <OutrosParceiros parceiros={parceiros} />
             <SejaParceiro proposta={proposta} />
         </>

@@ -12,11 +12,9 @@ export default function HeroSocial() {
             tom="grafite"
             idTitulo="hero-social"
             fixo
-            rotulo={t.rotulo}
             titulo={t.titulo}
             texto={t.texto}
             foto={imagens.dados?.heroSocial ?? null}
-            legendaFoto="[Foto da torcida]"
         />
     )
 }

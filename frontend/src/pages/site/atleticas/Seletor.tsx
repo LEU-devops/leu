@@ -56,7 +56,7 @@ export default function Seletor({ estado, sigla, idFicha }: Props) {
                                             onClick={() => !ativa && rolarParaFicha(idFicha)}
                                         >
                                             <EscudoAtletica atletica={a} tamanho={56} decorativo className="border-0" />
-                                            <span className="text-sm font-bold tracking-[0.5px]" aria-hidden="true">{a.sigla}</span>
+                                            <span className="text-sm font-bold" aria-hidden="true">{a.sigla}</span>
                                         </Link>
                                     </li>
                                 )

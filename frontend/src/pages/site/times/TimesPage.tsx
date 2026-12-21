@@ -15,7 +15,7 @@ export default function TimesPage() {
     const aberto = id ? times.dados?.find((t) => t.id === id) : undefined
 
     usePageMeta(
-        aberto ? `${aberto.modalidade} ${rotuloNaipe[aberto.naipe]} · ${textos.paginas.times.titulo}` : textos.paginas.times.titulo,
+        aberto ? `${aberto.modalidade} ${rotuloNaipe[aberto.naipe]}, ${textos.paginas.times.titulo}` : textos.paginas.times.titulo,
         aberto ? `${aberto.modalidade} ${rotuloNaipe[aberto.naipe]}: treinos, competições e como entrar no time.` : textos.paginas.times.descricao,
     )
 

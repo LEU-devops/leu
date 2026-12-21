@@ -14,11 +14,24 @@ export const menuInstitucional: ItemMenu[] = [
     { rotulo: 'Social', para: '/social' },
 ]
 
-export const menuEventos: ItemMenu[] = [
+/**
+ * Event pages that have real content. While a page only says "Em breve" it stays false: the event
+ * leaves the menus (desktop and phone), the footer and the home cards. The routes stay registered.
+ * Turn one to true when its page is ready.
+ */
+export const eventosPublicados: Record<'jubileu' | 'copas' | 'tusca', boolean> = {
+    jubileu: false,
+    copas: false,
+    tusca: false,
+}
+
+const todosEventos: ItemMenu[] = [
     { rotulo: 'JubiLEU', para: '/jubileu' },
     { rotulo: 'Copas', para: '/copas' },
     { rotulo: 'TUSCA', para: '/tusca' },
 ]
+
+export const menuEventos: ItemMenu[] = todosEventos.filter((i) => eventosPublicados[i.para.slice(1) as keyof typeof eventosPublicados])
 
 export const rotasConta = {
     entrar: '/entrar',

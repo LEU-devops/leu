@@ -5,7 +5,6 @@ import Eventos from './Eventos'
 import FazerParte from './FazerParte'
 import HeroLeu from './HeroLeu'
 import Historia from './Historia'
-import IdentidadeDocumentos from './IdentidadeDocumentos'
 import Missao from './Missao'
 import Numeros from './Numeros'
 
@@ -16,12 +15,11 @@ export default function LeuPage() {
         <>
             <HeroLeu />
             <Janela>
-                <Numeros />
-                <Missao />
-                <Historia />
-                <IdentidadeDocumentos />
                 <Eventos />
                 <FazerParte />
+                <Historia />
+                <Numeros />
+                <Missao />
             </Janela>
         </>
     )

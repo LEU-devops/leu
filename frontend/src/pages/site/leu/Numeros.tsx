@@ -6,7 +6,7 @@ import { listarTimes } from '../../../services/leu'
 
 const t = textos.home.numeros
 
-/** Red band with 4 numbers that count up. Atléticas and courses are fixed; only the modalities wait for the data. */
+/** Black band with 4 numbers. Atléticas and courses are fixed; only the modalities wait for the data. */
 export default function Numeros() {
     const times = useAsync(listarTimes, [])
     const carregando = times.status === 'carregando'
@@ -27,7 +27,7 @@ export default function Numeros() {
                                 <Esqueleto largura="70%" altura={14} sobreEscuro />
                             </div>
                         ) : (
-                            <StatNumber valor={i.valor} rotulo={i.rotulo} fundo="escuro" contar />
+                            <StatNumber valor={i.valor} rotulo={i.rotulo} fundo="escuro" />
                         )}
                     </li>
                 ))}

@@ -8,7 +8,7 @@ const tons = {
     neutro: 'bg-leu-gray-100 text-leu-gray-700',
 }
 
-/** Small uppercase seal, e.g. MASTER, PROJETO SOCIAL. */
+/** Small seal, e.g. Master, Projeto social. */
 export default function Badge({ children, tom = 'suave', className }: { children: ReactNode; tom?: 'suave' | 'solido' | 'escuro' | 'neutro'; className?: string }) {
-    return <span className={cx('num inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm leading-[1.4] font-bold tracking-[1px] whitespace-nowrap uppercase', tons[tom], className)}>{children}</span>
+    return <span className={cx('num inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm leading-[1.4] font-semibold whitespace-nowrap', tons[tom], className)}>{children}</span>
 }

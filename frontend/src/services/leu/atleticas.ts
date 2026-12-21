@@ -6,7 +6,7 @@ import { buscar, urlArquivo } from './fonte'
 function comEscudo(a: Atletica): Atletica {
     const escudo = a.escudo
         ? { ...a.escudo, url: urlArquivo(a.escudo.url) }
-        : { url: `/logos/${a.siglaCompleta}.png`, alt: `Escudo da atlética ${a.sigla}`, proporcao: 1 }
+        : { url: `/logos/${a.siglaCompleta}.webp`, alt: `Escudo da atlética ${a.sigla}`, proporcao: 1 }
     return { ...a, escudo }
 }
 

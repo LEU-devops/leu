@@ -10,13 +10,13 @@ interface Props {
 }
 
 /**
- * Uploaded logo when there is one, else the bundled `public/logos/{short_name}.png`,
+ * Uploaded logo when there is one, else the bundled `public/logos/{short_name}.webp`,
  * else the first letters of the sigla.
  */
 export default function OrganizationLogo({ organization, src, className = 'h-14 w-14' }: Props) {
     const candidate = src !== undefined
         ? src
-        : organization.logo_url ? uploadUrl(organization.logo_url) : `/logos/${organization.short_name}.png`
+        : organization.logo_url ? uploadUrl(organization.logo_url) : `/logos/${organization.short_name}.webp`
     const [failedSrc, setFailedSrc] = useState<string | null>(null)
 
     if (!candidate || failedSrc === candidate) {

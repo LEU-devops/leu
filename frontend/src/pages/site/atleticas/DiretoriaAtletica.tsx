@@ -8,12 +8,15 @@ import { listarDiretorias } from '../../../services/leu'
 export default function DiretoriaAtletica({ sigla }: { sigla: string }) {
     const diretorias = useAsync(() => listarDiretorias(sigla), [sigla])
     if (listaVazia(diretorias)) return null
-    const ano = diretorias.dados?.length ? Math.max(...diretorias.dados.map((d) => d.ano)) : null
+    // Boards whose members have no data yet do not show; no board left, no section.
+    const comMembros = (diretorias.dados ?? []).filter((d) => d.membros.length > 0)
+    if (diretorias.status === 'ok' && comMembros.length === 0) return null
+    const ano = comMembros.length ? Math.max(...comMembros.map((d) => d.ano)) : null
     return (
         <section className="pt-14" aria-labelledby="diretoria-atletica-titulo">
             <h3 id="diretoria-atletica-titulo" className="m-0 mb-6">{textos.atleticas.ficha.diretoria(ano)}</h3>
             <EstadoAsync estado={diretorias} esqueleto={<EsqueletoCards quantidade={5} colunas={[2, 4, 5]} proporcao={1} />}>
-                {(lista) => <DiretoriaGrade diretorias={lista} colunas={[2, 4, 5]} nivel={4} />}
+                {() => <DiretoriaGrade diretorias={comMembros} colunas={[2, 4, 5]} nivel={4} />}
             </EstadoAsync>
         </section>
     )

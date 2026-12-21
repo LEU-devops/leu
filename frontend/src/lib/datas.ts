@@ -9,7 +9,15 @@ export function anoDe(iso: string): number {
     return Number(iso.slice(0, 4))
 }
 
-/** Date or the "[DATA]" placeholder. */
+const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+
+/** "2027-10-01" → "1º de outubro de 2027" (without year: "1º de outubro"). */
+export function formatarDataLonga(iso: string, comAno = true): string {
+    const [ano, mes, dia] = iso.slice(0, 10).split('-').map(Number)
+    return `${dia === 1 ? '1º' : dia} de ${meses[mes - 1]}${comAno ? ` de ${ano}` : ''}`
+}
+
+/** Date, or "" when there is none. */
 export function dataOuMarcador(iso: string | null | undefined): string {
-    return iso ? formatarData(iso) : '[DATA]'
+    return iso ? formatarData(iso) : ''
 }
