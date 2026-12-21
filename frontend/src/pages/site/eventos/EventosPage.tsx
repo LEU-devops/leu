@@ -1,32 +1,18 @@
 import { IconAward, IconMedal, IconTrophy, IconUsersGroup, type Icon as TablerIcon } from '@tabler/icons-react'
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import Emblema from '../../../components/site/Emblema'
 import Hero from '../../../components/site/Hero'
 import { usePageMeta } from '../../../hooks/usePageMeta'
 import { listarItensEventos, type ItemEvento } from './dados'
 
 
-/** Big round emblem: the event logo when there is one, else an icon, hanging over the top of the card. */
+/** Fallback icon of each event when it has no logo. */
 const iconePadrao: Record<string, TablerIcon> = { 'copa-eng': IconAward, 'copa-bixe': IconTrophy, roleu: IconUsersGroup }
-
-function Emblema({ item }: { item: ItemEvento }) {
-    const [falhou, setFalhou] = useState(false)
-    const Icone = iconePadrao[item.slug] ?? IconMedal
-    return (
-        <span className="absolute -top-[72px] left-1/2 flex size-36 -translate-x-1/2 items-center justify-center overflow-hidden rounded-full border border-[#E3DED3] bg-[#F5F1E8] text-[#C10000] sm:-top-[88px] sm:size-44" aria-hidden="true">
-            {item.logo && !falhou ? (
-                <img src={item.logo} alt="" width={176} height={176} className="size-full bg-white object-contain p-4" onError={() => setFalhou(true)} />
-            ) : (
-                <Icone size={84} stroke={1.25} />
-            )}
-        </span>
-    )
-}
 
 function Cartao({ item }: { item: ItemEvento }) {
     return (
         <Link to={`/eventos/${item.slug}`} className="group relative flex h-full flex-col items-center rounded-lg border border-[#E3DED3] bg-white px-6 pt-[96px] pb-7 text-center text-leu-black transition-colors duration-150 hover:border-[#C10000] sm:pt-[112px]">
-            <Emblema item={item} />
+            <Emblema src={item.logo} Icone={iconePadrao[item.slug] ?? IconMedal} />
             <span className="condensada text-[24px] leading-[1.05] text-[#0E0E0E] transition-colors duration-150 group-hover:text-[#C10000] sm:text-[28px]">{item.nome}</span>
             {item.descricao ? <span className="mt-3 text-left text-[15px] leading-[1.6] text-[#4D483F]">{item.descricao}</span> : <span className="mt-2 text-sm text-[#4D483F]">{item.linha}</span>}
         </Link>

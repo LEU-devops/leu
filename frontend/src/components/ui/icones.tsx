@@ -47,15 +47,3 @@ export function IconeSetaDiagonal() {
 export function IconeEmail() {
     return <svg {...base} width={18} height={18}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
 }
-export function IconeAlimento() {
-    return <svg {...base}><path d="M4 10h16l-1.5 9a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7z" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
-}
-export function IconeTampinha() {
-    return <svg {...base}><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /></svg>
-}
-export function IconeGota() {
-    return <svg {...base}><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" /></svg>
-}
-export function IconeCoracao() {
-    return <svg {...base}><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
-}

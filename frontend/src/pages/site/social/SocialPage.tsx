@@ -1,12 +1,8 @@
 import Janela from '../../../components/site/Janela'
 import { textos } from '../../../content/textos'
 import { usePageMeta } from '../../../hooks/usePageMeta'
-import AcoesAno from './AcoesAno'
-import Contribui from './Contribui'
-import CtaTorcida from './CtaTorcida'
-import Galeria from './Galeria'
+import BalancoSocial from './BalancoSocial'
 import HeroSocial from './HeroSocial'
-import Torcida from './Torcida'
 
 export default function SocialPage() {
     usePageMeta(textos.paginas.social.titulo, textos.paginas.social.descricao)
@@ -14,11 +10,7 @@ export default function SocialPage() {
         <>
             <HeroSocial />
             <Janela>
-                <Torcida />
-                <Contribui />
-                <AcoesAno />
-                <Galeria />
-                <CtaTorcida />
+                <BalancoSocial />
             </Janela>
         </>
     )
