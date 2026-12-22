@@ -130,13 +130,14 @@ export const textos = {
         hero: {
             rotulo: 'Parceiros',
             titulo: 'Quem joga junto com a Engenharia Unicamp',
-            texto: 'Empresas que apoiam o esporte das engenharias da Unicamp.',
+            texto: 'Empresas que patrocinam o esporte universitário das engenharias da Unicamp.',
             botaoSejaParceiro: 'Seja parceiro da LEU',
             botaoVer: 'Ver parceiros',
         },
         patrocinadores: {
             rotulo: (ano: number | null) => ano ? `Patrocinadores ${ano}` : 'Patrocinadores',
-            titulo: 'Quem faz a LEU acontecer',
+            titulo: 'Patrocinadores',
+            texto: 'Empresas que apoiam as competições, os times e os eventos da Liga das Engenharias da Unicamp.',
             linkEmpresa: 'Conhecer a empresa',
         },
         outros: {

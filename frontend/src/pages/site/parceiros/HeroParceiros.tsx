@@ -1,6 +1,7 @@
 import Hero from '../../../components/site/Hero'
 import { Button, Esqueleto } from '../../../components/ui'
 import { textos } from '../../../content/textos'
+import { cx } from '../../../lib/cx'
 import { temDado } from '../../../lib/temDado'
 import LogoParceiro from './LogoParceiro'
 import type { EstadoParceiros } from './tipos'
@@ -17,14 +18,14 @@ export default function HeroParceiros({ parceiros }: { parceiros: EstadoParceiro
     const temPatrocinio = (parceiros.dados ?? []).some((p) => p.tipo === 'patrocinador')
 
     const lateral = parceiros.status !== 'carregando' && mural.length === 0 ? undefined : (
-        <ul className="m-0 grid list-none grid-cols-3 gap-3 p-0" aria-label="Alguns parceiros">
+        <ul className={cx('m-0 grid list-none gap-3 p-0', mural.length === 4 ? 'grid-cols-2' : 'grid-cols-3')} aria-label="Alguns parceiros">
             {parceiros.status === 'carregando'
                 ? Array.from({ length: 6 }, (_, i) => <li key={i} aria-hidden="true"><Esqueleto proporcao={3 / 2} sobreEscuro /></li>)
                 : (
                     <>
                         {mural.map((p) => (
                             <li key={p.id}>
-                                <LogoParceiro logo={p.logo} nome={p.nome} className="border-transparent" />
+                                <LogoParceiro logo={p.logo} nome={p.nome} fundo={p.tipo === 'patrocinador' ? p.fundo : undefined} className="border-transparent" />
                                 <span className="sr-only">{p.nome}</span>
                             </li>
                         ))}

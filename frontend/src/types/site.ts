@@ -171,11 +171,13 @@ export interface Patrocinador extends ParceiroBase {
     tipo: 'patrocinador'
     /** Not defined yet for the current sponsors; no tier badge is shown without it. */
     cota?: CotaPatrocinio
-    /** How the logo sits in the round emblem: 'cobrir' fills it (square logos with their own background), 'conter' (default) keeps it whole with padding. */
-    ajuste?: 'cobrir' | 'conter'
-    /** Fallback icon of the emblem when there is no logo. */
-    icone?: 'lavanderia' | 'ingresso' | 'academia' | 'energia'
+    /** Business segment, shown above the name (e.g. "Academia"). */
+    segmento: string
+    /** Background of the logo tile, chosen to suit the logo (a white logo needs a dark one). Defaults to white. */
+    fundo?: string
     frase?: string
+    /** Where it operates (address, city or "online"). */
+    detalhe?: string
     site?: string
 }
 
