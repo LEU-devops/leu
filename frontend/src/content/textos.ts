@@ -44,13 +44,12 @@ export const textos = {
             totalAtleticas: 9,
             totalCursos: 14,
         },
-        historia: {
-            rotulo: 'Nossa história',
-            titulo: 'Uma história construída em equipe',
+        titulos: {
+            titulo: 'Títulos e pódios',
+            subtitulo: (ano: number) => `Os pódios dos times da LEU em ${ano}.`,
         },
         eventos: {
-            rotulo: 'Nossos eventos',
-            titulo: 'Onde a engenharia se encontra',
+            titulo: 'Eventos da LEU',
         },
         fazerParte: {
             titulo: 'Quer fazer parte?',
@@ -60,12 +59,11 @@ export const textos = {
     },
 
     missao: {
-        rotulo: 'Nossa missão',
         titulo: 'Esporte, representação e integração',
         itens: [
-            { numero: '01', titulo: 'Fomentar o esporte', texto: 'Organizamos times, treinos e competições para que todo aluno de engenharia tenha espaço para jogar, do calouro ao veterano.' },
-            { numero: '02', titulo: 'Representar as engenharias', texto: 'Reunimos as engenharias sob uma só camisa e levamos a Engenharia Unicamp à TUSCA e a outros campeonatos universitários.' },
-            { numero: '03', titulo: 'Integrar as atléticas', texto: 'Aproximamos as atléticas com copas, eventos e projetos em comum: rivais na quadra, parceiras fora dela.' },
+            { titulo: 'Fomentar o esporte', texto: 'Organizamos times, treinos e competições para que todo aluno de engenharia tenha espaço para jogar, do calouro ao veterano.' },
+            { titulo: 'Representar as engenharias', texto: 'Reunimos as engenharias sob uma só camisa e levamos a Engenharia Unicamp à TUSCA e a outros campeonatos universitários.' },
+            { titulo: 'Integrar as atléticas', texto: 'Aproximamos as atléticas com copas, eventos e projetos em comum: rivais na quadra, parceiras fora dela.' },
         ],
     },
 

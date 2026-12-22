@@ -1,11 +1,11 @@
 import Janela from '../../../components/site/Janela'
 import { textos } from '../../../content/textos'
 import { usePageMeta } from '../../../hooks/usePageMeta'
+import EventosLeu from './EventosLeu'
 import FazerParte from './FazerParte'
 import HeroLeu from './HeroLeu'
-import Historia from './Historia'
-import Missao from './Missao'
-import Numeros from './Numeros'
+import NumerosMissao from './NumerosMissao'
+import TitulosPodios from './TitulosPodios'
 
 /** Home: the league itself. */
 export default function LeuPage() {
@@ -14,10 +14,10 @@ export default function LeuPage() {
         <>
             <HeroLeu />
             <Janela>
+                <TitulosPodios />
+                <EventosLeu />
                 <FazerParte />
-                <Historia />
-                <Numeros />
-                <Missao />
+                <NumerosMissao />
             </Janela>
         </>
     )

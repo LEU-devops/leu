@@ -246,15 +246,6 @@ export interface Evento {
     campeaAtual?: string | null
 }
 
-export interface MarcoTimeline {
-    id: string
-    ano: number
-    titulo: string
-    descricao?: string
-    /** Only highlighted milestones appear on the home page. */
-    destaque: boolean
-}
-
 /** Reach numbers shown to partners. Atléticas count is computed from the data. */
 export interface NumerosAlcance {
     alunos: number | null

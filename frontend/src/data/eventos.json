@@ -3,6 +3,7 @@
  "jubileu": {
   "descricao_fonte": "Jogos Universitários Boêmios de Integração da LEU (bio @jubileu.unicamp); gincana entre as atléticas no início do ano, com provas de mídia, presenciais, de objetos e sociais, e entrega do troféu na AAAFesta. 10ª edição em 2025.",
   "instagram": "jubileu.unicamp",
+  "frase": "A gincana de integração que abre o ano da LEU.",
   "comoFunciona": "O JubiLEU é a gincana de integração que abre o ano da LEU. Durante algumas semanas, as atléticas das engenharias disputam provas de mídia, provas presenciais, a busca de objetos e provas sociais com arrecadação de doações, sempre com a participação dos calouros. A edição termina na AAAFesta, onde a atlética campeã recebe o troféu. Em 2025, o JubiLEU chegou à sua 10ª edição."
  },
  "social2026": {
@@ -267,6 +268,7 @@
  "roleu": {
   "slug": "roleu",
   "nome": "RoLEU",
+  "frase": "O encontro de integração da LEU, a cada semestre.",
   "descricao_fonte": "Atas da LEU: rolê de integração semestral para as gestões das atléticas da LEU e para os times, em república, com dinâmicas entre as equipes (ex.: flip cup, tábua da Feagri, competição entre áreas) e open de sucão; quem leva sucão ganha VIP.",
   "edicoes_registradas": [
    {
@@ -840,9 +842,11 @@
  ],
  "copas": {
   "copa-bixe": {
+   "frase": "A copa dos calouros, que abre o calendário esportivo.",
    "comoFunciona": "A Copa Bixe é a competição de abertura do calendário esportivo da LEU, disputada só por calouros das nove atléticas das engenharias. Em um fim de semana de abril, os bixos competem em modalidades coletivas e individuais, como futsal, vôlei, basquete, handebol, tênis, tênis de mesa e xadrez. A colocação em cada modalidade define a campeã geral. Paralelamente, o Troféu Torcida premia a atlética que mais se destaca nas ações sociais e arrecadações. A primeira edição foi em 2007."
   },
   "copa-eng": {
+   "frase": "O principal campeonato entre as atléticas das engenharias.",
    "comoFunciona": "A Copa Engenharia é o principal campeonato entre as atléticas das engenharias da Unicamp, realizado no segundo semestre. Calouros e veteranos disputam modalidades coletivas e individuais, além de atletismo, natação e xadrez, e a colocação em cada modalidade define a campeã geral. A edição também tem o Troféu Torcida, voltado às ações sociais, com arrecadação de alimentos e tampinhas, doação de sangue e visitas a instituições. Disputada desde 2002, já foi sediada em Campinas e em Limeira."
   }
  }
