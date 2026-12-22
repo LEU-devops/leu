@@ -1,34 +1,36 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import RotaProtegida from './auth/RotaProtegida'
 import { rotasConta } from './config/navegacao'
-import AppLayout from './layouts/AppLayout'
-import LegacyLayout from './layouts/LegacyLayout'
 import SiteLayout from './layouts/SiteLayout'
-import AdminPage from './pages/AdminPage'
-import BracketsPage from './pages/BracketsPage'
-import EventsPage from './pages/EventsPage'
-import HomePage from './pages/HomePage'
-import SchedulePage from './pages/SchedulePage'
-import StandingsPage from './pages/StandingsPage'
-import AtleticasPage from './pages/site/atleticas/AtleticasPage'
-import PaginaConta from './pages/site/conta/PaginaConta'
-import EntidadePage from './pages/site/entidade/EntidadePage'
-import EntidadesPage from './pages/site/entidade/EntidadesPage'
-import GestaoEntidadePage from './pages/site/gestao/GestaoEntidadePage'
-import GestaoPage from './pages/site/gestao/GestaoPage'
 import LeuPage from './pages/site/leu/LeuPage'
-import EventoPage from './pages/site/eventos/EventoPage'
-import EventosPage from './pages/site/eventos/EventosPage'
-import {
-    MinhaAreaPage,
-    NaoEncontradaPage,
-} from './pages/site/paginas'
-import ParceirosPage from './pages/site/parceiros/ParceirosPage'
-import ContatoPage from './pages/site/contato/ContatoPage'
-import ContatosAdminPage from './pages/site/contato/ContatosAdminPage'
-import PrivacidadePage from './pages/site/contato/PrivacidadePage'
-import SocialPage from './pages/site/social/SocialPage'
-import TimesPage from './pages/site/times/TimesPage'
+
+// Everything but the layout and the home loads when its route is opened, so the first visit downloads
+// only what the home needs (the competition app and the management pages were all in one 600 KB file).
+const LegacyLayout = lazy(() => import('./layouts/LegacyLayout'))
+const AppLayout = lazy(() => import('./layouts/AppLayout'))
+const AdminPage = lazy(() => import('./pages/AdminPage'))
+const BracketsPage = lazy(() => import('./pages/BracketsPage'))
+const EventsPage = lazy(() => import('./pages/EventsPage'))
+const HomePage = lazy(() => import('./pages/HomePage'))
+const SchedulePage = lazy(() => import('./pages/SchedulePage'))
+const StandingsPage = lazy(() => import('./pages/StandingsPage'))
+const AtleticasPage = lazy(() => import('./pages/site/atleticas/AtleticasPage'))
+const PaginaConta = lazy(() => import('./pages/site/conta/PaginaConta'))
+const EntidadePage = lazy(() => import('./pages/site/entidade/EntidadePage'))
+const EntidadesPage = lazy(() => import('./pages/site/entidade/EntidadesPage'))
+const GestaoEntidadePage = lazy(() => import('./pages/site/gestao/GestaoEntidadePage'))
+const GestaoPage = lazy(() => import('./pages/site/gestao/GestaoPage'))
+const EventoPage = lazy(() => import('./pages/site/eventos/EventoPage'))
+const EventosPage = lazy(() => import('./pages/site/eventos/EventosPage'))
+const MinhaAreaPage = lazy(() => import('./pages/site/paginas').then((m) => ({ default: m.MinhaAreaPage })))
+const NaoEncontradaPage = lazy(() => import('./pages/site/paginas').then((m) => ({ default: m.NaoEncontradaPage })))
+const ParceirosPage = lazy(() => import('./pages/site/parceiros/ParceirosPage'))
+const ContatoPage = lazy(() => import('./pages/site/contato/ContatoPage'))
+const ContatosAdminPage = lazy(() => import('./pages/site/contato/ContatosAdminPage'))
+const PrivacidadePage = lazy(() => import('./pages/site/contato/PrivacidadePage'))
+const SocialPage = lazy(() => import('./pages/site/social/SocialPage'))
+const TimesPage = lazy(() => import('./pages/site/times/TimesPage'))
 
 /** Old addresses of the account pages; keeps `?redirect=`. */
 function RedirecionaConta({ para }: { para: string }) {
@@ -38,6 +40,7 @@ function RedirecionaConta({ para }: { para: string }) {
 
 export default function App() {
     return (
+        <Suspense fallback={null}>
         <Routes>
             {/* Institutional site */}
             <Route element={<SiteLayout />}>
@@ -83,5 +86,6 @@ export default function App() {
                 </Route>
             </Route>
         </Routes>
+        </Suspense>
     )
 }

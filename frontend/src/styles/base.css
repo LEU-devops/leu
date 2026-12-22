@@ -4,6 +4,16 @@
  * inside .site, the focus ring and the reduced-motion override. Everything is in @layer base,
  * so any utility class on an element wins.
  */
+/* Archivo, self-hosted (src/assets/fonts): one variable file, weight 400-800 and width 75-100 (75 is the condensed voice). */
+@font-face {
+	font-family: Archivo;
+	src: url('../assets/fonts/archivo-leu.woff2') format('woff2');
+	font-weight: 400 800;
+	font-stretch: 75% 100%;
+	font-style: normal;
+	font-display: swap;
+}
+
 @layer base {
 	html {
 		background: var(--white);

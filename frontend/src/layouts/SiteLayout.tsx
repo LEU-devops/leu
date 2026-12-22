@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import BarraRolagem from '../components/site/BarraRolagem'
 import Footer from '../components/site/Footer'
@@ -46,7 +46,9 @@ export default function SiteLayout() {
             <a href="#conteudo" className="absolute -top-[100px] left-4 z-100 rounded-full bg-leu-red px-5 py-3 font-bold text-leu-paper focus:top-3">Pular para o conteúdo</a>
             <Header />
             <main id="conteudo" ref={mainRef} tabIndex={-1} className="flex-1 focus:outline-none">
-                <Outlet />
+                <Suspense fallback={null}>
+                    <Outlet />
+                </Suspense>
             </main>
             <Footer />
             <BarraRolagem />
