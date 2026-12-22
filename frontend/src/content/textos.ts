@@ -190,7 +190,6 @@ export const textos = {
                 itens: [{ chave: 'eventosSociais', rotulo: 'eventos sociais realizados pelas atléticas' }],
             },
         ],
-        conquista: { rotulo: 'Conquista' },
         fonte: 'Fonte: Área de Social da LEU, 2026.',
     },
 

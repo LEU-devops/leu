@@ -28,3 +28,10 @@ export const cheersAtleticas: Record<string, string> = {
 export const cursosEscritos: Record<string, string> = {
     FEEC: 'Engenharia Elétrica (e Engenharia de Computação nas Copas)',
 }
+
+/**
+ * Atléticas whose shield is drawn in one colour only, the same as their primary colour (the details are
+ * transparent). On a block of that colour the shield vanishes, so it is shown as a one-colour version in
+ * the text colour. By sigla.
+ */
+export const escudosMonocromaticos = new Set(['FEA', 'FEQ', 'MEC'])
