@@ -36,10 +36,10 @@ export const imagensSiteMock: ImagensSite = {
         ],
     },
     heroSocial: {
-        url: '/fotos/hero-social-16x9.webp',
+        url: '/fotos/hero-leu-16x9.webp',
         alt: '[Descrição da foto de capa da página Social]',
         proporcao: 16 / 9,
-        variantes: [{ larguraMax: 639, url: '/fotos/hero-social-4x5.webp', proporcao: 4 / 5 }],
+        variantes: [{ larguraMax: 639, url: '/fotos/hero-leu-3x4.webp', proporcao: 4 / 5 }],
     },
-    torcida: { url: '/fotos/torcida-4x5.webp', alt: '[Descrição da foto da torcida]', proporcao: 4 / 5 },
+    torcida: { url: '/fotos/hero-leu-3x4.webp', alt: '[Descrição da foto da torcida]', proporcao: 4 / 5 },
 }

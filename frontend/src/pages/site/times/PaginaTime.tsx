@@ -181,7 +181,7 @@ export default function PaginaTime({ time, irmaos, todos }: Props) {
                                 <li key={esporte.chave} className="w-[42%] shrink-0 snap-start sm:w-[28%] leu-md:w-[17%]">
                                     <Link to={{ pathname: `/times/${alvo.id}`, search }} className="group block text-leu-black">
                                         <div className="relative aspect-[4/3]">
-                                            <MidiaTime key={capa.id} time={capa} />
+                                            <MidiaTime key={capa.id} time={capa} pequena />
                                         </div>
                                         <span className="mt-2 block font-semibold group-hover:text-[#C10000]">{esporte.nome}</span>
                                         <span className="block text-sm text-[#4D483F]">{naipesPorExtenso(esporte)}</span>

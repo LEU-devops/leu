@@ -110,6 +110,9 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
 }
 
+/** The 960px version of a cover (…-sm.webp), for thumbnails and blocks narrower than ~900px. */
+export const capaPequena = (url: string) => url.replace(/\.webp$/, '-sm.webp')
+
 /** Cover image of each team (public/times/capas/<id>.webp, 1600px wide), by team id. Teams without one show their escudo on fundosEscudos. */
 export const capasTimes: Record<string, string> = {
     'volei-feminino': '/times/capas/volei-feminino.webp',

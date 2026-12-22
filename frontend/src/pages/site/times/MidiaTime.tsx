@@ -1,5 +1,5 @@
 import { useState, type ReactNode, type Ref } from 'react'
-import { fundoDoEscudo } from '../../../data/times'
+import { capaPequena, fundoDoEscudo } from '../../../data/times'
 import { textoSobre } from '../../../lib/contraste'
 import { temDado } from '../../../lib/temDado'
 import type { Time } from '../../../types/site'
@@ -14,6 +14,8 @@ interface Props {
     prioridade?: boolean
     altCapa?: string
     altEscudo?: string
+    /** Thumbnail: use the 960px cover instead of the 1600px one. */
+    pequena?: boolean
     ref?: Ref<HTMLDivElement>
 }
 
@@ -23,7 +25,7 @@ const escudoCentral = 'absolute left-1/2 top-1/2 h-[60%] -translate-x-1/2 -trans
  * Fills its (positioned, sized) parent with the team's cover photo; without one, with its escudo
  * (public/times/<id>.webp) on the escudo's own background colour from data/times.ts.
  */
-export default function MidiaTime({ time, legenda, classeEscudo = escudoCentral, prioridade, altCapa = '', altEscudo = '', ref }: Props) {
+export default function MidiaTime({ time, legenda, classeEscudo = escudoCentral, prioridade, altCapa = '', altEscudo = '', pequena, ref }: Props) {
     const [capaFalhou, setCapaFalhou] = useState(false)
     const [escudoFalhou, setEscudoFalhou] = useState(false)
     const carregamento = prioridade ? 'eager' : 'lazy'
@@ -33,7 +35,7 @@ export default function MidiaTime({ time, legenda, classeEscudo = escudoCentral,
         return (
             <div ref={ref} className="absolute inset-0 overflow-hidden bg-leu-black text-white">
                 <img
-                    src={time.capa}
+                    src={pequena ? capaPequena(time.capa!) : time.capa}
                     alt={altCapa}
                     width={1600}
                     height={1065}

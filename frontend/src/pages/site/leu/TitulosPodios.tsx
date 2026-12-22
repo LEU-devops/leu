@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Esqueleto, SectionTitle } from '../../../components/ui'
 import { textos } from '../../../content/textos'
+import { capaPequena } from '../../../data/times'
 import { useAsync } from '../../../hooks/useAsync'
 import { ehTitulo, medalhaDaColocacao, type Medalha } from '../../../lib/conquistas'
 import { cx } from '../../../lib/cx'
@@ -59,10 +60,10 @@ function Destaque({ resultado }: { resultado: Resultado }) {
             <div className="aspect-[3/2] overflow-hidden bg-leu-black">
                 {!falhou && (
                     <img
-                        src={resultado.time.capa}
+                        src={capaPequena(resultado.time.capa!)}
                         alt={`Time de ${nome.toLowerCase()} da LEU`}
-                        width={1600}
-                        height={1065}
+                        width={960}
+                        height={639}
                         loading="lazy"
                         decoding="async"
                         onError={() => setFalhou(true)}

@@ -115,7 +115,7 @@ export const atleticasMock: Atletica[] = [
         conquistas: [],
         nome: '[Atlética ETA]',
         cursos: ['Transportes', 'Telecomunicações', "Ambiental"],
-        escudo: { url: '/logos/AAAETA.png', alt: 'Escudo da atlética ETA', proporcao: 1 },
+        escudo: { url: '/logos/AAAETA.webp', alt: 'Escudo da atlética ETA', proporcao: 1 },
         paleta: { primaria: '#470767', secundaria: '#FDCC02', textoSobrePrimaria: '#FFFFFF', gradiente: gradiente('#470767', '#24033A') },
         timeIds: [],
     },
