@@ -100,7 +100,7 @@ export const atleticasMock: Atletica[] = [
         nome: '[Atlética ECA]',
         cursos: ['Controle e Automação'],
         escudo: { url: '/logos/AAAECA.webp', alt: 'Escudo da atlética ECA', proporcao: 1 },
-        paleta: { primaria: '#5B2C83', secundaria: '#F2C200', textoSobrePrimaria: '#FFFFFF', gradiente: gradiente('#5B2C83', '#2F1645') },
+        paleta: { primaria: '#FDCC02', secundaria: '#1B1B1B', textoSobrePrimaria: '#1B1B1B', gradiente: gradiente('#FDCC02', '#8F7300') },
         timeIds: ['volei-masculino', 'tenis'],
     },
     {
@@ -115,8 +115,8 @@ export const atleticasMock: Atletica[] = [
         conquistas: [],
         nome: '[Atlética ETA]',
         cursos: ['Transportes', 'Telecomunicações', "Ambiental"],
-        escudo: { url: '/logos/AAAETA.webp', alt: 'Escudo da atlética ETA', proporcao: 1 },
-        paleta: { primaria: '#E6B800', secundaria: '#1B1B1B', textoSobrePrimaria: '#1B1B1B', gradiente: gradiente('#E6B800', '#8A6D00') },
+        escudo: { url: '/logos/AAAETA.png', alt: 'Escudo da atlética ETA', proporcao: 1 },
+        paleta: { primaria: '#470767', secundaria: '#FDCC02', textoSobrePrimaria: '#FFFFFF', gradiente: gradiente('#470767', '#24033A') },
         timeIds: [],
     },
     {

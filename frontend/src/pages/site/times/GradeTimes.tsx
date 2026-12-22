@@ -5,7 +5,7 @@ import type { EstadoAsync as Estado } from '../../../hooks/useAsync'
 import type { Time } from '../../../types/site'
 import BarraBusca from './BarraBusca'
 import CartaoEsporte from './CartaoEsporte'
-import { agruparPorEsporte, passaNaBusca, passaNoNaipe, timeDaCapa, timeInicial, type FiltroNaipes } from './esportes'
+import { agruparPorEsporte, passaNaBusca, passaNoNaipe, timeInicial, type FiltroNaipes } from './esportes'
 
 interface Props {
     estado: Estado<Time[]> & { recarregar: () => void }
@@ -73,10 +73,10 @@ export default function GradeTimes({ estado }: Props) {
                                 <Vazio mensagem="Nenhum time cadastrado ainda." />
                             )
                         ) : (
-                            <ul id="grade-times" className="m-0 grid list-none grid-cols-2 gap-2 p-0 leu-md:grid-cols-3">
+                            <ul id="grade-times" className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-1 p-0 sm:grid-cols-3 leu-lg:grid-cols-4">
                                 {visiveis.map((esporte) => (
                                     <li key={esporte.chave}>
-                                        <CartaoEsporte esporte={esporte} search={search} capa={timeDaCapa(esporte, filtro)} para={`/times/${timeInicial(esporte, filtro).id}${search}`} />
+                                        <CartaoEsporte esporte={esporte} search={search} para={`/times/${timeInicial(esporte, filtro).id}${search}`} />
                                     </li>
                                 ))}
                             </ul>
