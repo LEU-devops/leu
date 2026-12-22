@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ERROR_BOX, PANEL_TITLE } from '../copas/estilos'
+import TeamChip from '../copas/TeamChip'
 import { setRegistrations, type EventsView } from '../../services/competition'
 import type { ModalityRef } from '../../types/competition'
 import type { Team } from '../../types/competition'
@@ -60,26 +61,12 @@ export default function RegistrationsSection({ modality, registered, allTeams, c
                     {teams.map((team) => {
                         const isRegistered = registeredIds.has(team.id)
                         const isBusy = busyId === team.id
-                        const chip = `flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition ${
-                            isRegistered ? 'border-leu-gray-400 bg-white text-leu-black' : 'border-leu-gray-200 bg-leu-gray-100 text-leu-gray-700'
-                        }`
                         return (
                             <li key={team.id}>
                                 {canEdit ? (
-                                    <button
-                                        type="button"
-                                        role="switch"
-                                        aria-checked={isRegistered}
-                                        disabled={isBusy}
-                                        onClick={() => toggle(team)}
-                                        className={`${chip} cursor-pointer hover:border-leu-black disabled:cursor-not-allowed disabled:opacity-50`}
-                                    >
-                                        <TeamLogo name={team.name} className={`h-5 w-5 ${isRegistered ? '' : 'opacity-50 grayscale'}`} />
-                                        <span>{team.name}</span>
-                                        <span className={`text-xs ${isRegistered ? 'text-leu-red' : 'text-leu-gray-700/80'}`}>{isBusy ? '…' : isRegistered ? '✓' : '+'}</span>
-                                    </button>
+                                    <TeamChip name={team.name} active={isRegistered} busy={isBusy} onToggle={() => toggle(team)} />
                                 ) : (
-                                    <span className={chip}>
+                                    <span className="flex items-center gap-2 rounded-full border border-leu-gray-400 bg-white px-3.5 py-2 text-sm font-semibold text-leu-black">
                                         <TeamLogo name={team.name} className="h-5 w-5" />
                                         <span>{team.name}</span>
                                     </span>

@@ -1,6 +1,6 @@
-import { and, eq, isNull, ne, sql } from "drizzle-orm";
-import { venues } from "../../db/schema";
-import { db, first } from "../../services/db";
+import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { sports, venue_sports, venues } from "../../db/schema";
+import { db, first, type Database } from "../../services/db";
 import { Venue } from "../../types/competition";
 
 export class ValidationError extends Error {
@@ -17,14 +17,15 @@ export class NotFoundError extends Error {
 
 export const PATH_SEPARATOR = " > ";
 
-/** A venue with its full path, e.g. "FEF > Complexo de Vôlei > Q1". */
+/** A venue with its full path ("FEF > Complexo de Vôlei > Q1") and the sports it is offered for. */
 export interface VenueWithPath extends Venue {
     path: string;
+    sport_ids: number[];
 }
 
 /** Every venue, with the full path from its root, ordered by path. */
 export async function listVenues(): Promise<VenueWithPath[]> {
-    const rows = await db.select().from(venues);
+    const [rows, links] = await Promise.all([db.select().from(venues), db.select().from(venue_sports)]);
     const byId = new Map(rows.map((v) => [v.id, v]));
 
     function pathOf(venue: Venue): string {
@@ -33,7 +34,7 @@ export async function listVenues(): Promise<VenueWithPath[]> {
     }
 
     return rows
-        .map((venue) => ({ ...venue, path: pathOf(venue) }))
+        .map((venue) => ({ ...venue, path: pathOf(venue), sport_ids: links.filter((link) => link.venue_id === venue.id).map((link) => link.sport_id).sort((a, b) => a - b) }))
         .sort((a, b) => a.path.localeCompare(b.path));
 }
 
@@ -59,10 +60,35 @@ async function assertNameFree(name: string, parentId: number | null, exceptId?: 
         throw new ConflictError(`Venue "${name}" already exists under the same parent`);
 }
 
-export async function createVenue(input: { name?: unknown; parentId?: unknown }): Promise<VenueWithPath> {
-    const name = typeof input.name === "string" ? input.name.trim() : "";
-    if (!name)
-        throw new ValidationError("name is required");
+function parseText(value: unknown, field: string): string {
+    const text = typeof value === "string" ? value.trim() : "";
+    if (!text || text.length > 255)
+        throw new ValidationError(`${field} must be a non-empty string`);
+    return text;
+}
+
+/** Distinct existing sport ids. */
+async function parseSportIds(value: unknown): Promise<number[]> {
+    if (!Array.isArray(value) || value.some((id) => !Number.isInteger(id)))
+        throw new ValidationError("sportIds must be an array of sport ids");
+    const ids = [...new Set(value as number[])];
+    const found = ids.length > 0 ? await db.select({ id: sports.id }).from(sports).where(inArray(sports.id, ids)) : [];
+    if (found.length !== ids.length)
+        throw new ValidationError("Some sports do not exist");
+    return ids;
+}
+
+async function writeSports(trx: Database, venueId: number, sportIds: number[]) {
+    await trx.delete(venue_sports).where(eq(venue_sports.venue_id, venueId));
+    if (sportIds.length > 0)
+        await trx.insert(venue_sports).values(sportIds.map((sport_id) => ({ venue_id: venueId, sport_id })));
+}
+
+/** Body: `{ name, displayName?, parentId?, sportIds? }`; the display name defaults to the name, the sports to none. */
+export async function createVenue(input: { name?: unknown; displayName?: unknown; parentId?: unknown; sportIds?: unknown }): Promise<VenueWithPath> {
+    const name = parseText(input.name, "name");
+    const displayName = input.displayName === undefined || input.displayName === "" ? name : parseText(input.displayName, "displayName");
+    const sportIds = input.sportIds === undefined ? [] : await parseSportIds(input.sportIds);
 
     let parentId: number | null = null;
     if (input.parentId !== undefined && input.parentId !== null) {
@@ -76,18 +102,26 @@ export async function createVenue(input: { name?: unknown; parentId?: unknown })
 
     await assertNameFree(name, parentId);
 
-    const [{ id }] = await db.insert(venues).values({ name, parent_id: parentId }).returning({ id: venues.id });
+    const id = await db.transaction(async (trx) => {
+        const [created] = await trx.insert(venues).values({ name, display_name: displayName, parent_id: parentId }).returning({ id: venues.id });
+        await writeSports(trx, created.id, sportIds);
+        return created.id;
+    });
     const created = (await listVenues()).find((v) => v.id === id)!;
     return created;
 }
 
 export interface VenueUpdateInput {
     name?: unknown;
+    displayName?: unknown;
     parentId?: unknown;
+    /** Replaces the sports the venue is offered for. */
+    sportIds?: unknown;
 }
 
 /**
- * Renames a venue and/or moves it under another parent (parentId null = root).
+ * Renames a venue, moves it under another parent (parentId null = root) and/or changes its
+ * display name or sports.
  * Fields left out of the input keep their value. A venue cannot be moved under itself or
  * under one of its own descendants.
  */
@@ -98,12 +132,9 @@ export async function updateVenue(id: number, input: VenueUpdateInput): Promise<
     if (!venue)
         throw new NotFoundError(`Venue ${id} not found`);
 
-    let name = venue.name;
-    if (input.name !== undefined) {
-        name = typeof input.name === "string" ? input.name.trim() : "";
-        if (!name)
-            throw new ValidationError("name must be a non-empty string");
-    }
+    const name = input.name === undefined ? venue.name : parseText(input.name, "name");
+    const displayName = input.displayName === undefined ? venue.display_name : parseText(input.displayName, "displayName");
+    const sportIds = input.sportIds === undefined ? null : await parseSportIds(input.sportIds);
 
     let parentId = venue.parent_id;
     if (input.parentId !== undefined) {
@@ -122,7 +153,10 @@ export async function updateVenue(id: number, input: VenueUpdateInput): Promise<
 
     await assertNameFree(name, parentId, id);
 
-    await db.update(venues).set({ name, parent_id: parentId }).where(eq(venues.id, id));
+    await db.transaction(async (trx) => {
+        await trx.update(venues).set({ name, display_name: displayName, parent_id: parentId }).where(eq(venues.id, id));
+        if (sportIds !== null) await writeSports(trx, id, sportIds);
+    });
     return (await listVenues()).find((v) => v.id === id)!;
 }
 

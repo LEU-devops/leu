@@ -19,6 +19,7 @@ import editionsRoutes, { cupsRouter } from "./modules/editions/routes";
 import championsRoutes from "./modules/results/routes";
 import participationsRoutes from "./modules/participations/routes";
 import siteRoutes from "./modules/site/routes";
+import sportsRoutes from "./modules/sports/routes";
 
 import { errorMiddleware } from "./middlewares/error.middleware";
 config({ quiet: true });
@@ -64,6 +65,7 @@ app.use("/modalities", eventsRoutes); // atletismo, natação: registrations and
 app.use("/matches", matchesRoutes);
 app.use("/organizations", organizationsRoutes);
 app.use("/venues", venuesRoutes);
+app.use("/sports", sportsRoutes);
 app.use("/time-slots", timeSlotsRoutes);
 app.use("/standings", standingsRoutes);
 app.use("/sports-teams", sportsTeamsRoutes);

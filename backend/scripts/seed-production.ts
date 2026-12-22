@@ -9,10 +9,10 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 
-import { CUPS, MODALITIES, ORGANIZATIONS, VENUES } from "../data/catalog";
+import { CUPS, MODALITIES, ORGANIZATIONS, SPORTS, VENUE_SPORTS, VENUES } from "../data/catalog";
 import { syncSequences } from "../data/seed-utils";
 import { databaseConfig } from "../src/db/config";
-import { cups, modalities, organization_positions, organizations, users, venues } from "../src/db/schema";
+import { cups, modalities, organization_positions, organizations, sports, users, venue_sports, venues } from "../src/db/schema";
 import { registerUser } from "../src/modules/auth/controller";
 import { type Database, db, first } from "../src/services/db";
 import { today } from "../src/utils/dates";
@@ -27,10 +27,12 @@ async function seedCatalog(): Promise<void> {
     await db.transaction(async (trx) => {
         await fillIfEmpty(trx, "Organizations", organizations, ORGANIZATIONS);
         await fillIfEmpty(trx, "Cups", cups, CUPS);
+        await fillIfEmpty(trx, "Sports", sports, SPORTS);
         await fillIfEmpty(trx, "Modalities", modalities, MODALITIES);
         await fillIfEmpty(trx, "Venues", venues, VENUES);
+        await fillIfEmpty(trx, "Venue sports", venue_sports, VENUE_SPORTS);
     });
-    await syncSequences(organizations, cups, venues);
+    await syncSequences(organizations, cups, sports, venues);
 }
 
 async function seedPresident(): Promise<void> {

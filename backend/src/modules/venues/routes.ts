@@ -7,17 +7,17 @@ const router = Router();
 
 const canManage = [authMiddleware, requireCopasManager];
 
-/** Public list of venues with their full path ("FEF > Complexo de Vôlei > Q1"). */
+/** Public list of venues with their full path ("FEF > Complexo de Vôlei > Q1"), display name and `sport_ids`. */
 router.get("/", async (_req: Request, res: Response) => {
     res.json(await listVenues());
 });
 
-/** Body: { "name": "Q1", "parentId": 3 } (parentId null or omitted for a root venue). */
+/** Body: { "name": "Q1", "displayName"?: "Vôlei Q1", "parentId"?: 3, "sportIds"?: [3] } (parentId null or omitted for a root venue). */
 router.post("/", ...canManage, async (req: Request, res: Response) => {
     res.status(201).json(await createVenue(req.body ?? {}));
 });
 
-/** Body: { "name": "Q2", "parentId": 3 | null }. Both optional; the ones left out keep their value. */
+/** Body: { "name", "displayName", "parentId", "sportIds" }, all optional; the ones left out keep their value. */
 router.put("/:id", ...canManage, async (req: Request, res: Response) => {
     res.json(await updateVenue(Number(req.params.id), req.body ?? {}));
 });

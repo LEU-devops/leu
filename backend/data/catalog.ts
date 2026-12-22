@@ -1,5 +1,5 @@
-import type { cups, organizations, venues } from "../src/db/schema";
-import type { Modality } from "../src/types/competition";
+import type { cups, organizations, sports, venues } from "../src/db/schema";
+import { GENDER_NAMES, type CatalogRow, type Gender } from "../src/types/competition";
 
 /**
  * The real data every database starts with, used by the production seed and by the sample one.
@@ -74,46 +74,81 @@ export const CUPS = [
     { id: CUP.INTER, name: "InterGestões" },
 ] satisfies (typeof cups.$inferInsert)[];
 
-export const MODALITIES = [
-    { code: "BM", name: "Basquete Masculino", type: "chaveamento" },
-    { code: "BF", name: "Basquete Feminino", type: "chaveamento" },
-    { code: "FM", name: "Futsal Masculino", type: "chaveamento" },
-    { code: "FF", name: "Futsal Feminino", type: "chaveamento" },
-    { code: "VM", name: "Vôlei Masculino", type: "chaveamento" },
-    { code: "VF", name: "Vôlei Feminino", type: "chaveamento" },
-    { code: "HM", name: "Handebol Masculino", type: "chaveamento" },
-    { code: "HF", name: "Handebol Feminino", type: "chaveamento" },
-    { code: "TMM", name: "Tênis de Mesa Masculino", type: "chaveamento" },
-    { code: "TMF", name: "Tênis de Mesa Feminino", type: "chaveamento" },
-    { code: "TM", name: "Tênis Campo Masculino", type: "chaveamento" },
-    { code: "TF", name: "Tênis Campo Feminino", type: "chaveamento" },
-    { code: "XA", name: "Xadrez Absoluto", type: "chaveamento" },
-    { code: "ATM", name: "Atletismo Masculino", type: "atletismo" },
-    { code: "ATF", name: "Atletismo Feminino", type: "atletismo" },
-    { code: "NTA", name: "Natação Absoluto", type: "natacao" },
-    { code: "NTF", name: "Natação Feminino", type: "natacao" },
-    { code: "NTM", name: "Natação Masculino", type: "natacao" },
-] satisfies Modality[];
+/** Sport ids used by the modalities and the venues. */
+export const SPORT = { BASQUETE: 1, FUTSAL: 2, VOLEI: 3, HANDEBOL: 4, TENIS_MESA: 5, TENIS_CAMPO: 6, XADREZ: 7, ATLETISMO: 8, NATACAO: 9 } as const;
+
+export const SPORTS = [
+    { id: SPORT.BASQUETE, name: "Basquete", type: "chaveamento", default_minutes: 90 },
+    { id: SPORT.FUTSAL, name: "Futsal", type: "chaveamento", default_minutes: 90 },
+    { id: SPORT.VOLEI, name: "Vôlei", type: "chaveamento", default_minutes: 90 },
+    { id: SPORT.HANDEBOL, name: "Handebol", type: "chaveamento", default_minutes: 90 },
+    { id: SPORT.TENIS_MESA, name: "Tênis de Mesa", type: "chaveamento", default_minutes: 45 },
+    { id: SPORT.TENIS_CAMPO, name: "Tênis Campo", type: "chaveamento", default_minutes: 60 },
+    { id: SPORT.XADREZ, name: "Xadrez", type: "chaveamento", default_minutes: 60 },
+    { id: SPORT.ATLETISMO, name: "Atletismo", type: "provas", default_minutes: 30 },
+    { id: SPORT.NATACAO, name: "Natação", type: "provas", default_minutes: 30 },
+] satisfies (typeof sports.$inferInsert)[];
+
+const sportName = new Map<number, string>(SPORTS.map((sport) => [sport.id, sport.name]));
+
+/** A catalog modality: a sport in one gender, named after both. */
+function modality(code: string, sport_id: number, gender: Gender): CatalogRow {
+    return { code, name: `${sportName.get(sport_id)} ${GENDER_NAMES[gender]}`, sport_id, gender };
+}
+
+export const MODALITIES: CatalogRow[] = [
+    modality("BM", SPORT.BASQUETE, "masculino"),
+    modality("BF", SPORT.BASQUETE, "feminino"),
+    modality("FM", SPORT.FUTSAL, "masculino"),
+    modality("FF", SPORT.FUTSAL, "feminino"),
+    modality("VM", SPORT.VOLEI, "masculino"),
+    modality("VF", SPORT.VOLEI, "feminino"),
+    modality("HM", SPORT.HANDEBOL, "masculino"),
+    modality("HF", SPORT.HANDEBOL, "feminino"),
+    modality("TMM", SPORT.TENIS_MESA, "masculino"),
+    modality("TMF", SPORT.TENIS_MESA, "feminino"),
+    modality("TM", SPORT.TENIS_CAMPO, "masculino"),
+    modality("TF", SPORT.TENIS_CAMPO, "feminino"),
+    modality("XA", SPORT.XADREZ, "absoluto"),
+    modality("ATM", SPORT.ATLETISMO, "masculino"),
+    modality("ATF", SPORT.ATLETISMO, "feminino"),
+    modality("NTA", SPORT.NATACAO, "absoluto"),
+    modality("NTF", SPORT.NATACAO, "feminino"),
+    modality("NTM", SPORT.NATACAO, "masculino"),
+];
 
 export const VENUES = [
-    { id: 1, name: "FEF", parent_id: null },
-    { id: 2, name: "Ginásio Multidisciplinar", parent_id: null },
-    { id: 3, name: "Vôlei", parent_id: 1 },
-    { id: 4, name: "Basquete", parent_id: 1 },
-    { id: 5, name: "Fut/Hand", parent_id: 1 },
-    { id: 6, name: "Q1", parent_id: 3 },
-    { id: 7, name: "Q2", parent_id: 3 },
-    { id: 8, name: "Q3", parent_id: 3 },
-    { id: 9, name: "Q1", parent_id: 4 },
-    { id: 10, name: "Q2", parent_id: 4 },
-    { id: 11, name: "Q3", parent_id: 4 },
-    { id: 12, name: "Q1", parent_id: 5 },
-    { id: 13, name: "Q2", parent_id: 5 },
-    { id: 14, name: "Q3", parent_id: 5 },
-    { id: 17, name: "Aquário", parent_id: 1 },
-    { id: 18, name: "Pista", parent_id: 1 },
-    { id: 19, name: "Tênis", parent_id: 1 },
-    { id: 20, name: "Piscina", parent_id: 1 },
-    { id: 21, name: "Q1", parent_id: 19 },
-    { id: 22, name: "Q2", parent_id: 19 },
+    { id: 1, name: "FEF", display_name: "FEF", parent_id: null },
+    { id: 2, name: "Ginásio Multidisciplinar", display_name: "GMU", parent_id: null },
+    { id: 3, name: "Vôlei", display_name: "Vôlei", parent_id: 1 },
+    { id: 4, name: "Basquete", display_name: "Basquete", parent_id: 1 },
+    { id: 5, name: "Fut/Hand", display_name: "Fut/Hand", parent_id: 1 },
+    { id: 6, name: "Q1", display_name: "Vôlei Q1", parent_id: 3 },
+    { id: 7, name: "Q2", display_name: "Vôlei Q2", parent_id: 3 },
+    { id: 8, name: "Q3", display_name: "Vôlei Q3", parent_id: 3 },
+    { id: 9, name: "Q1", display_name: "Basquete Q1", parent_id: 4 },
+    { id: 10, name: "Q2", display_name: "Basquete Q2", parent_id: 4 },
+    { id: 11, name: "Q3", display_name: "Basquete Q3", parent_id: 4 },
+    { id: 12, name: "Q1", display_name: "Fut/Hand Q1", parent_id: 5 },
+    { id: 13, name: "Q2", display_name: "Fut/Hand Q2", parent_id: 5 },
+    { id: 14, name: "Q3", display_name: "Fut/Hand Q3", parent_id: 5 },
+    { id: 17, name: "Aquário", display_name: "Aquário", parent_id: 1 },
+    { id: 18, name: "Pista", display_name: "Pista", parent_id: 1 },
+    { id: 19, name: "Tênis", display_name: "Tênis", parent_id: 1 },
+    { id: 20, name: "Piscina", display_name: "Piscina", parent_id: 1 },
+    { id: 21, name: "Q1", display_name: "Tênis Q1", parent_id: 19 },
+    { id: 22, name: "Q2", display_name: "Tênis Q2", parent_id: 19 },
 ] satisfies (typeof venues.$inferInsert)[];
+
+/** Which sports each venue is offered for: a parent and the venues inside it list the same ones. */
+const VENUE_SPORT_TREES: [number[], number[]][] = [
+    [[3, 6, 7, 8], [SPORT.VOLEI]],
+    [[4, 9, 10, 11], [SPORT.BASQUETE]],
+    [[5, 12, 13, 14], [SPORT.FUTSAL, SPORT.HANDEBOL]],
+    [[2], [SPORT.VOLEI, SPORT.BASQUETE, SPORT.FUTSAL, SPORT.HANDEBOL, SPORT.TENIS_MESA, SPORT.XADREZ]],
+    [[17], [SPORT.TENIS_MESA, SPORT.XADREZ]],
+    [[18], [SPORT.ATLETISMO]],
+    [[19, 21, 22], [SPORT.TENIS_CAMPO]],
+    [[20], [SPORT.NATACAO]],
+];
+export const VENUE_SPORTS = VENUE_SPORT_TREES.flatMap(([venueIds, sportIds]) => venueIds.flatMap((venue_id) => sportIds.map((sport_id) => ({ venue_id, sport_id }))));

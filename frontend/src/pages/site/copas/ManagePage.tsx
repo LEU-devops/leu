@@ -1,184 +1,79 @@
-import { useEffect, useMemo, useState } from 'react'
-import { ERROR_BOX, FIELD_LABEL, INPUT_CLASS, PANEL, PRIMARY_BUTTON } from '../../../components/copas/estilos'
-import { Carregando } from '../../../components/ui'
-import VenuesSection from '../../../components/admin/VenuesSection'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import EditionsSection from '../../../components/admin/EditionsSection'
 import ModalitiesSection from '../../../components/admin/ModalitiesSection'
-import EditionTeamsSection from '../../../components/admin/EditionTeamsSection'
 import ResultsSection from '../../../components/admin/ResultsSection'
+import VenuesSection from '../../../components/admin/VenuesSection'
 import CabecalhoPagina from '../../../components/copas/CabecalhoPagina'
+import { EMPTY_BOX, PANEL, SMALL_BUTTON, SMALL_PRIMARY } from '../../../components/copas/estilos'
+import { Carregando } from '../../../components/ui'
+import { ABAS_GERENCIAR, rotasCopa, type AbaGerenciar } from '../../../config/navegacao'
 import { editionLabel, useEdition } from '../../../contexts/edition'
-import { createTimeSlot, deleteTimeSlot, getTimeSlots } from '../../../services/competition'
-import type { TimeSlot } from '../../../types/competition'
+import { useItemAtivoVisivel } from '../../../hooks/useItemAtivoVisivel'
+import { cx } from '../../../lib/cx'
 
-const SLOT_MINUTES = 90
-
-
-const dayFormat = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })
-const timeFormat = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
-
-function pad(n: number): string {
-    return String(n).padStart(2, '0')
-}
-
-/** Local "YYYY-MM-DD" and "HH:MM" of a date, matching the native inputs. */
-function splitLocal(date: Date): { date: string; time: string } {
-    return {
-        date: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`,
-        time: `${pad(date.getHours())}:${pad(date.getMinutes())}`,
-    }
-}
-
-function errorMessage(error: unknown, fallback: string): string {
-    const text = error instanceof Error ? error.message : ''
-    if (text.includes('status: 403')) return 'Você não tem permissão para gerenciar horários.'
-    if (text.includes('status: 409')) return 'Esse horário já está cadastrado.'
-    const match = text.match(/"message":"([^"]+)"/)
-    return match ? match[1] : fallback
-}
-
-interface DayGroup {
-    key: string
-    label: string
-    slots: TimeSlot[]
-}
-
-function groupByDay(slots: TimeSlot[]): DayGroup[] {
-    const groups = new Map<string, DayGroup>()
-    for (const slot of slots) {
-        const date = new Date(slot.starts_at)
-        const key = splitLocal(date).date
-        const group = groups.get(key) ?? { key, label: dayFormat.format(date), slots: [] }
-        group.slots.push(slot)
-        groups.set(key, group)
-    }
-    return [...groups.values()].sort((a, b) => a.key.localeCompare(b.key))
-}
-
-/** Mounted with `key={editionId}`, so it reloads when another edition is picked. */
-function TimeSlotsSection({ editionId }: { editionId: number }) {
-    const [slots, setSlots] = useState<TimeSlot[] | null>(null)
-    const [date, setDate] = useState('')
-    const [time, setTime] = useState('')
-    const [error, setError] = useState<string | null>(null)
-    const [isSaving, setIsSaving] = useState(false)
-    const [deletingId, setDeletingId] = useState<number | null>(null)
-
-    useEffect(() => {
-        getTimeSlots(editionId)
-            .then(setSlots)
-            .catch(() => setError('Não foi possível carregar os horários.'))
-    }, [editionId])
-
-    const days = useMemo(() => groupByDay(slots ?? []), [slots])
-
-    async function add(event: React.FormEvent<HTMLFormElement>) {
-        event.preventDefault()
-        if (!date || !time) return
-        const startsAt = new Date(`${date}T${time}`)
-        setError(null)
-        setIsSaving(true)
-        try {
-            const created = await createTimeSlot(startsAt.toISOString(), editionId)
-            setSlots((current) => [...(current ?? []), created].sort((a, b) => a.starts_at.localeCompare(b.starts_at)))
-            // Keep the day and move on to the next slot, so a whole day can be typed in a row.
-            setTime(splitLocal(new Date(startsAt.getTime() + SLOT_MINUTES * 60_000)).time)
-        } catch (submitError) {
-            setError(errorMessage(submitError, 'Não foi possível adicionar o horário.'))
-        } finally {
-            setIsSaving(false)
-        }
-    }
-
-    async function remove(slot: TimeSlot) {
-        setError(null)
-        setDeletingId(slot.id)
-        try {
-            await deleteTimeSlot(slot.id)
-            setSlots((current) => (current ?? []).filter((s) => s.id !== slot.id))
-        } catch (submitError) {
-            setError(errorMessage(submitError, 'Não foi possível remover o horário.'))
-        } finally {
-            setDeletingId(null)
-        }
-    }
-
+/** The current edition: shortcuts to its setup, and its final results. */
+function CurrentEdition() {
+    const { editions } = useEdition()
+    const current = editions.find((edition) => edition.is_current)
+    if (editions.length === 0) return <Carregando />
+    if (!current) return <p className={EMPTY_BOX}>Nenhuma edição é a atual. Escolha uma na aba Edições anteriores.</p>
     return (
-        <section className={PANEL}>
-            <div className="mb-4">
-                <h3>Horários base</h3>
-                <p className="mt-1.5 max-w-[80ch] text-[15px] text-leu-gray-700">
-                    Horários de referência do evento. Eles aparecem como opções ao agendar uma partida e como linhas na tabela de jogos.
-                </p>
-            </div>
-
-            <form className="flex flex-wrap items-end gap-2" onSubmit={add}>
-                <label className={FIELD_LABEL}>
-                    Dia
-                    <input type="date" className={INPUT_CLASS} value={date} required onChange={(e) => setDate(e.target.value)} />
-                </label>
-                <label className={FIELD_LABEL}>
-                    Hora
-                    <input type="time" className={`${INPUT_CLASS} w-28`} value={time} required onChange={(e) => setTime(e.target.value)} />
-                </label>
-                <button type="submit" className={PRIMARY_BUTTON} disabled={isSaving || !date || !time}>
-                    {isSaving ? 'Adicionando...' : 'Adicionar'}
-                </button>
-            </form>
-
-            {error ? <p className={`mt-4 ${ERROR_BOX}`}>{error}</p> : null}
-
-            <div className="mt-6 space-y-4">
-                {slots === null && !error ? <Carregando /> : null}
-                {slots?.length === 0 ? <p className="text-sm text-leu-gray-700">Nenhum horário cadastrado.</p> : null}
-
-                {days.map((day) => (
-                    <div key={day.key}>
-                        <p className="mb-2 text-label font-bold uppercase tracking-label text-leu-gray-700">{day.label}</p>
-                        <ul className="flex flex-wrap gap-2">
-                            {day.slots.map((slot) => (
-                                <li key={slot.id} className="flex min-h-10 items-stretch overflow-hidden rounded-full border border-leu-gray-200 bg-white text-sm font-semibold">
-                                    <span className="self-center pr-3 pl-4 tabular-nums">{timeFormat.format(new Date(slot.starts_at))}</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => remove(slot)}
-                                        disabled={deletingId === slot.id}
-                                        aria-label={`Remover ${timeFormat.format(new Date(slot.starts_at))}`}
-                                        className="border-l border-leu-gray-200 pr-3.5 pl-2.5 text-leu-gray-700 transition hover:bg-leu-red-soft hover:text-leu-red-hover disabled:opacity-50"
-                                    >
-                                        ×
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                ))}
-            </div>
-        </section>
+        <>
+            <section className={`${PANEL} flex flex-wrap items-center gap-x-4 gap-y-2 p-4 sm:p-5`}>
+                <div className="min-w-0 flex-1">
+                    <h3 className="text-xl">{editionLabel(current)}</h3>
+                    <p className="mt-0.5 text-sm text-leu-gray-700">Entidades, modalidades e inscritos, chaveamentos e horários de início.</p>
+                </div>
+                <Link to={`${rotasCopa.edicoes}/${current.id}`} className={SMALL_PRIMARY}>Editar edição</Link>
+                <Link to={`${rotasCopa.edicoes}/${current.id}?etapa=chaveamentos`} className={SMALL_BUTTON}>Montar chaveamentos</Link>
+                <Link to={`${rotasCopa.edicoes}/${current.id}?etapa=horarios`} className={SMALL_BUTTON}>Horários</Link>
+            </section>
+            <ResultsSection key={current.id} editionId={current.id} />
+        </>
     )
 }
 
+/** Everything managers do, in tabs kept in `?aba=`: the current edition, the editions, modalities and venues. */
 export default function ManagePage() {
-    const { edition } = useEdition()
+    const aviso = (useLocation().state as { aviso?: string } | null)?.aviso
+    const [params, setParams] = useSearchParams()
+    const aba: AbaGerenciar = ABAS_GERENCIAR.find((item) => item.chave === params.get('aba'))?.chave ?? 'atual'
+    const tabsRef = useItemAtivoVisivel<HTMLDivElement>(aba)
+
     return (
-        <div className="space-y-6">
+        <div className="space-y-4">
             <CabecalhoPagina rotulo="Administração" titulo="Gerenciar copas">
                 Só a presidência e a diretoria de Esportes da LEU podem salvar alterações.
             </CabecalhoPagina>
 
-            <EditionsSection />
+            <div ref={tabsRef} role="tablist" aria-label="Seções de Gerenciar" className="-mx-(--gutter) flex gap-1.5 overflow-x-auto px-(--gutter) py-0.5 [scrollbar-width:none] sm:mx-0 sm:px-0">
+                {ABAS_GERENCIAR.map((item) => (
+                    <button
+                        key={item.chave}
+                        type="button"
+                        role="tab"
+                        aria-selected={item.chave === aba}
+                        aria-pressed={item.chave === aba}
+                        onClick={() => setParams(item.chave === 'atual' ? {} : { aba: item.chave })}
+                        className={cx(
+                            'inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full border border-leu-gray-200 bg-white px-3.5 text-sm font-semibold whitespace-nowrap text-leu-black transition-colors hover:border-leu-black',
+                            item.chave === aba && 'border-leu-black bg-leu-black text-white',
+                        )}
+                    >
+                        {item.rotulo}
+                    </button>
+                ))}
+            </div>
 
-            {edition ? (
-                <p className="rounded-card-sm bg-leu-gray-100 px-5 py-4 text-[15px] text-leu-gray-700">
-                    Times, modalidades, horários e resultados abaixo são da <strong className="text-leu-black">{editionLabel(edition)}</strong>. Troque a edição no topo da página.
-                </p>
-            ) : null}
+            {aviso ? <p role="status" className="rounded-card-sm border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-900">{aviso}</p> : null}
 
-            {edition ? <EditionTeamsSection key={`p-${edition.id}`} editionId={edition.id} /> : null}
-            {edition ? <ModalitiesSection key={`m-${edition.id}`} editionId={edition.id} /> : null}
-            {edition ? <TimeSlotsSection key={`t-${edition.id}`} editionId={edition.id} /> : null}
-            {edition ? <ResultsSection key={`r-${edition.id}`} editionId={edition.id} /> : null}
-            <VenuesSection />
+            <div role="tabpanel" className="space-y-4">
+                {aba === 'atual' ? <CurrentEdition /> : null}
+                {aba === 'edicoes' ? <EditionsSection /> : null}
+                {aba === 'modalidades' ? <ModalitiesSection /> : null}
+                {aba === 'locais' ? <VenuesSection /> : null}
+            </div>
         </div>
     )
 }
+

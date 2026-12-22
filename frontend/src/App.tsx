@@ -7,6 +7,7 @@ import AtleticasPage from './pages/site/atleticas/AtleticasPage'
 import PaginaConta from './pages/site/conta/PaginaConta'
 import BracketsPage from './pages/site/copas/BracketsPage'
 import ChampionsPage from './pages/site/copas/ChampionsPage'
+import EditionSetupPage from './pages/site/copas/edition-setup/EditionSetupPage'
 import EventsPage from './pages/site/copas/EventsPage'
 import ManagePage from './pages/site/copas/ManagePage'
 import OrganizationCopasPage from './pages/site/copas/OrganizationCopasPage'
@@ -38,8 +39,10 @@ const enderecosAntigos: [string, string][] = [
     ['/home', rotasCopa.live],
     ['/tabela', rotasCopa.tabela],
     ['/chaveamentos', rotasCopa.chaveamentos],
-    ['/atletismo', rotasCopa.atletismo],
-    ['/natacao', rotasCopa.natacao],
+    ['/atletismo', rotasCopa.provas],
+    ['/natacao', rotasCopa.provas],
+    [`${rotasCopa.live}/atletismo`, rotasCopa.provas],
+    [`${rotasCopa.live}/natacao`, rotasCopa.provas],
     ['/pontuacao', rotasCopa.pontuacao],
     ['/campeoes', rotasCopa.campeoes],
     ['/admin', rotasCopa.gerenciar],
@@ -69,12 +72,13 @@ export default function App() {
                     <Route index element={<Navigate to={rotasCopa.tabela} replace />} />
                     <Route path="tabela" element={<SchedulePage />} />
                     <Route path="chaveamentos/:code?" element={<BracketsPage />} />
-                    <Route path="atletismo/:code?" element={<EventsPage key="atletismo" type="atletismo" />} />
-                    <Route path="natacao/:code?" element={<EventsPage key="natacao" type="natacao" />} />
+                    <Route path="provas/:code?" element={<EventsPage />} />
                     <Route path="pontuacao" element={<StandingsPage />} />
                     <Route path="campeoes" element={<ChampionsPage />} />
                     <Route path="entidades/:id" element={<OrganizationCopasPage />} />
                     <Route path="gerenciar" element={<RotaProtegida exige="copas"><ManagePage /></RotaProtegida>} />
+                    <Route path="gerenciar/edicoes/nova" element={<RotaProtegida exige="copas"><EditionSetupPage /></RotaProtegida>} />
+                    <Route path="gerenciar/edicoes/:id" element={<RotaProtegida exige="copas"><EditionSetupPage /></RotaProtegida>} />
                 </Route>
                 <Route path="/tusca" element={<EventoPage key="tusca" slug="tusca" />} />
 

@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { ERROR_BOX, INPUT_CLASS, PRIMARY_BUTTON, SMALL_BUTTON, SMALL_DANGER } from '../copas/estilos'
 import { deleteEvent, setEventResults, updateEvent, type EventsView } from '../../services/competition'
-import type { ModalityRef } from '../../types/competition'
-import { athletesPerTeam, EVENT_FLAGS, type EventEntry, type EventFlags, type ModalityEvent, type Team } from '../../types/competition'
+import { athletesPerTeam, EVENT_FLAGS, formatSchedule, type EventEntry, type EventFlags, type ModalityEvent, type ModalityRef, type Team, type TimeSlot, type Venue } from '../../types/competition'
 import TeamLogo from '../bracket/TeamLogo'
 import Select from '../Select'
 import EventFlagsFields from './EventFlagsFields'
+import EventScheduleDialog from './EventScheduleDialog'
+import { formatMinutes } from '../schedule/time'
 import { errorMessage } from './shared'
 
 const FLAG_BADGE: Record<keyof EventFlags, string> = {
@@ -20,6 +21,8 @@ interface Props {
     teams: Team[]
     canEdit: boolean
     onChange: (view: EventsView) => void
+    /** What scheduling needs: the other events, venues, default times and duration. */
+    schedule: { events: ModalityEvent[]; venues: Venue[]; timeSlots: TimeSlot[]; defaultMinutes: number; sportId: number }
 }
 
 /** What a row says about its athlete besides the team: a second athlete, or a place that differs from the position. */
@@ -31,10 +34,11 @@ function entryNote(entry: EventEntry | null): string | null {
 }
 
 /** One event: its name, flags and state, and a table with the team of each position (up to 2 athletes per team). */
-export default function EventCard({ modality, event, teams, canEdit, onChange }: Props) {
+export default function EventCard({ modality, event, teams, canEdit, onChange, schedule }: Props) {
     const [error, setError] = useState<string | null>(null)
     const [isBusy, setIsBusy] = useState(false)
     const [isEditing, setIsEditing] = useState(false)
+    const [isScheduling, setIsScheduling] = useState(false)
     const [name, setName] = useState(event.name)
     const [flags, setFlags] = useState<EventFlags>({ demonstrativa: event.demonstrativa, revezamento: event.revezamento })
 
@@ -49,6 +53,10 @@ export default function EventCard({ modality, event, teams, canEdit, onChange }:
     const athletes = event.results.length
     const teamsIn = new Set(event.results.map((r) => r.team_id)).size
     const activeFlags = EVENT_FLAGS.filter((f) => event[f.key])
+    const venue = schedule.venues.find((v) => v.id === event.venue_id)
+    const when = event.scheduled_at
+        ? [formatSchedule(event.scheduled_at), formatMinutes(event.duration_minutes ?? schedule.defaultMinutes), venue?.display_name].filter(Boolean).join(' · ')
+        : null
 
     async function run(action: () => Promise<EventsView>, fallback: string): Promise<boolean> {
         setError(null)
@@ -140,11 +148,15 @@ export default function EventCard({ modality, event, teams, canEdit, onChange }:
                                 {event.finished ? 'Encerrada' : 'Em andamento'} · {athletes} {athletes === 1 ? 'atleta' : 'atletas'} de {teamsIn} {teamsIn === 1 ? 'time' : 'times'} · até {perTeam} por time
                                 {activeFlags.map((flag) => ` · ${flag.hint.toLowerCase()}`).join('')}
                             </p>
+                            <p className={`text-xs ${when ? 'font-semibold text-leu-black' : 'italic text-leu-gray-700'}`} title={venue?.path}>{when ?? 'Sem horário'}</p>
                         </div>
                         {canEdit ? (
                             <span className="ml-auto flex items-center gap-1">
                                 <button type="button" className={`${SMALL_BUTTON} ${event.finished ? '' : 'text-emerald-700 hover:text-emerald-800'}`} disabled={isBusy} onClick={toggleFinished}>
                                     {event.finished ? 'Reabrir' : 'Encerrar'}
+                                </button>
+                                <button type="button" className={SMALL_BUTTON} disabled={isBusy} onClick={() => setIsScheduling(true)}>
+                                    Agendar
                                 </button>
                                 <button type="button" className={SMALL_BUTTON} disabled={isBusy} onClick={startEditing}>
                                     Editar
@@ -159,6 +171,10 @@ export default function EventCard({ modality, event, teams, canEdit, onChange }:
             </header>
 
             {error ? <p className={`${ERROR_BOX} m-3`}>{error}</p> : null}
+            {isScheduling ? (
+                <EventScheduleDialog modality={modality} event={event} events={schedule.events} venues={schedule.venues} timeSlots={schedule.timeSlots}
+                    defaultMinutes={schedule.defaultMinutes} sportId={schedule.sportId} onClose={() => setIsScheduling(false)} onChange={onChange} />
+            ) : null}
 
             {teams.length === 0 ? (
                 <p className="px-4 py-3 text-sm text-leu-gray-700">Inscreva times para preencher as colocações.</p>

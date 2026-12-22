@@ -11,24 +11,26 @@ import EventsStandingsTable from '../../../components/events/EventsStandingsTabl
 import NewEventForm from '../../../components/events/NewEventForm'
 import RegistrationsSection from '../../../components/events/RegistrationsSection'
 import { Carregando } from '../../../components/ui'
-import { getEventsView, getModalities, getTeams, type EventsView } from '../../../services/competition'
-import type { EventsModalityType, Modality, Team } from '../../../types/competition'
-
-const TITLES: Record<EventsModalityType, string> = { atletismo: 'Atletismo', natacao: 'Natação' }
+import { getEventsView, getModalities, getTeams, getTimeSlots, getVenues, type EventsView } from '../../../services/competition'
+import { isEventsModality, type Modality, type Team, type TimeSlot, type Venue } from '../../../types/competition'
 
 /** Mounted with a key per edition and modality, so every state below starts fresh when the modality changes. */
 function ModalityEvents({ modality, canEdit }: { modality: Modality; canEdit: boolean }) {
     const [view, setView] = useState<EventsView | null>(null)
     const [allTeams, setAllTeams] = useState<Team[]>([])
+    const [venues, setVenues] = useState<Venue[]>([])
+    const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([])
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
         let cancelled = false
-        Promise.all([getEventsView(modality), getTeams(modality.edition_id)])
-            .then(([data, teams]) => {
+        Promise.all([getEventsView(modality), getTeams(modality.edition_id), getVenues(), getTimeSlots(modality.edition_id)])
+            .then(([data, teams, allVenues, slots]) => {
                 if (cancelled) return
                 setView(data)
                 setAllTeams(teams)
+                setVenues(allVenues)
+                setTimeSlots(slots)
             })
             .catch(() => {
                 if (!cancelled) setError('Não foi possível carregar as provas.')
@@ -49,10 +51,10 @@ function ModalityEvents({ modality, canEdit }: { modality: Modality; canEdit: bo
     ].filter(Boolean).join(' · ')
 
     return (
-        <div className="space-y-10">
+        <div className="space-y-6">
             <div>
-                <h3>{modality.name}</h3>
-                <p className="mt-1.5 mb-0 text-[15px] text-leu-gray-700">{summary}</p>
+                <h3 className="text-xl">{modality.name}</h3>
+                <p className="mt-0.5 mb-0 text-sm text-leu-gray-700">{summary}</p>
             </div>
 
             <RegistrationsSection modality={modality} registered={view.teams} allTeams={allTeams} canEdit={canEdit} onChange={setView} />
@@ -88,7 +90,8 @@ function ModalityEvents({ modality, canEdit }: { modality: Modality; canEdit: bo
                 ) : (
                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                         {view.events.map((event) => (
-                            <EventCard key={event.id} modality={modality} event={event} teams={view.teams} canEdit={canEdit} onChange={setView} />
+                            <EventCard key={event.id} modality={modality} event={event} teams={view.teams} canEdit={canEdit} onChange={setView}
+                                schedule={{ events: view.events, venues, timeSlots, defaultMinutes: modality.default_minutes, sportId: modality.sport_id }} />
                         ))}
                     </div>
                 )}
@@ -97,31 +100,25 @@ function ModalityEvents({ modality, canEdit }: { modality: Modality; canEdit: bo
     )
 }
 
-interface Props {
-    type: EventsModalityType
-}
-
-/** Page of one events sport (atletismo or natação): its modalities as tabs, each with registrations, standings and events. */
-export default function EventsPage({ type }: Props) {
+/** Every modality decided by events ("provas": atletismo, natação...) as tabs, each with registrations, standings and events. */
+export default function EventsPage() {
     const { code } = useParams()
     const { edition } = useEdition()
-    const [loaded, setLoaded] = useState<{ key: string, modalities: Modality[] } | null>(null)
+    const [loaded, setLoaded] = useState<{ key: number, modalities: Modality[] } | null>(null)
     const [error, setError] = useState<string | null>(null)
     const canEdit = useGerenciaCopas()
-    const title = TITLES[type]
-
-    const loadKey = `${edition?.id}|${type}`
+    const loadKey = edition?.id
     useEffect(() => {
         if (!edition)
             return
         let cancelled = false
         getModalities(edition.id)
-            .then((all) => !cancelled && setLoaded({ key: `${edition.id}|${type}`, modalities: all.filter((m) => m.type === type) }))
+            .then((all) => !cancelled && setLoaded({ key: edition.id, modalities: all.filter((m) => isEventsModality(m.type)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')) }))
             .catch(() => !cancelled && setError('Não foi possível carregar as modalidades.'))
         return () => {
             cancelled = true
         }
-    }, [edition, type])
+    }, [edition])
 
     // Modalities of the edition and sport being shown (null while loading another list).
     const modalities = loaded && loaded.key === loadKey ? loaded.modalities : null
@@ -129,23 +126,23 @@ export default function EventsPage({ type }: Props) {
     const selected = modalities?.find((m) => m.code === code?.toUpperCase()) ?? null
 
     // No modality in the URL: open the first one.
-    if (modalities && modalities.length > 0 && !code) return <Navigate to={`${rotasCopa[type]}/${modalities[0].code}`} replace />
+    if (modalities && modalities.length > 0 && !code) return <Navigate to={`${rotasCopa.provas}/${modalities[0].code}`} replace />
 
     return (
-        <div className="space-y-8">
-            <CabecalhoPagina rotulo="Provas" titulo={title} />
+        <div className="space-y-4">
+            <CabecalhoPagina rotulo="Copas" titulo="Provas" />
 
             {error ? <p className={ERROR_BOX}>{error}</p> : null}
             {modalities === null && !error ? <Carregando /> : null}
 
             {modalities && modalities.length === 0 ? (
                 <p className={EMPTY_BOX}>
-                    Esta edição não tem modalidades de {title.toLowerCase()}.{canEdit ? ' Inclua uma em Gerenciar → Modalidades.' : ''}
+                    Esta edição não tem modalidades de provas.{canEdit ? ' Inclua uma em Gerenciar → Modalidades.' : ''}
                 </p>
             ) : null}
 
             {modalities && modalities.length > 1 ? (
-                <ModalidadeTabs modalities={modalities} base={rotasCopa[type]} rotulo={`Modalidades de ${title.toLowerCase()}`} />
+                <ModalidadeTabs modalities={modalities} base={rotasCopa.provas} rotulo="Modalidades de provas" />
             ) : null}
 
             {selected ? (

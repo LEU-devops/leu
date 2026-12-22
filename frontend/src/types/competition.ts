@@ -1,16 +1,12 @@
 import type { OrganizationSummary } from './sports'
-export type ModalityType = 'chaveamento' | 'fase_unica' | EventsModalityType
-
 /**
- * Modalities decided by a set of internal events ("provas") instead of a bracket: athletics and
- * swimming. Each has its own page, listing the modalities of that type (masculino, feminino, absoluto).
+ * "chaveamento": decided by a bracket of matches. "provas": by a set of internal events (athletics,
+ * swimming...), all shown in the Provas page; the sport says which.
  */
-export type EventsModalityType = 'atletismo' | 'natacao'
+export type ModalityType = 'chaveamento' | 'provas'
 
-export const EVENTS_MODALITY_TYPES: EventsModalityType[] = ['atletismo', 'natacao']
-
-export function isEventsModality(type: ModalityType): type is EventsModalityType {
-    return (EVENTS_MODALITY_TYPES as ModalityType[]).includes(type)
+export function isEventsModality(type: ModalityType): type is 'provas' {
+    return type === 'provas'
 }
 
 /** How an event scores. The flags are independent: a relay can also be a demonstration. */
@@ -55,6 +51,10 @@ export interface ModalityEvent extends EventFlags {
     finished: boolean
     sort_order: number
     results: EventEntry[]
+    scheduled_at: string | null
+    /** null = the sport's `default_minutes`. */
+    duration_minutes: number | null
+    venue_id: number | null
 }
 
 /** A competition held every year: "Copa Eng", "Copa Bixo", "InterGestões"... */
@@ -77,22 +77,47 @@ export interface CopaEdition {
     finished: boolean
 }
 
-/** A modality as played in one edition (GET /modalities?edition=). The code ("FM") is the same in every edition. */
-export interface Modality {
-    code: string
-    edition_id: number
+/** The gender ("naipe") of a modality. */
+export type Gender = 'masculino' | 'feminino' | 'absoluto'
+
+export const GENDER_OPTIONS: { value: Gender, label: string }[] = [
+    { value: 'masculino', label: 'Masculino' },
+    { value: 'feminino', label: 'Feminino' },
+    { value: 'absoluto', label: 'Absoluto' },
+]
+
+/** A sport ("Vôlei"), shared by its modalities of each gender. Venues are offered by sport. */
+export interface Sport {
+    id: number
     name: string
+    /** How its modalities are decided: a bracket of matches, or events ("provas"). */
     type: ModalityType
+    /** How long a match, or an event, lasts unless it says otherwise. */
+    default_minutes: number
+}
+
+/** What every modality has, in the catalog or in an edition. `name` is the sport and the gender ("Vôlei Masculino"). */
+interface ModalityFields {
+    code: string
+    name: string
+    sport_id: number
+    gender: Gender
+    type: ModalityType
+    /** How long a match, or an event of atletismo and natação, lasts unless it says otherwise. */
+    default_minutes: number
+}
+
+/** A modality as played in one edition (GET /modalities?edition=). The code ("FM") is the same in every edition. */
+export interface Modality extends ModalityFields {
+    edition_id: number
 }
 
 /** Identifies a modality in an edition: what bracket and events calls need. */
 export type ModalityRef = Pick<Modality, 'code' | 'edition_id'>
 
 /** A catalog modality with the editions that have it (GET /modalities/catalog). */
-export interface CatalogModality {
-    code: string
-    name: string
-    type: ModalityType
+export interface CatalogModality extends ModalityFields {
+    sport_name: string
     edition_ids: number[]
 }
 
@@ -108,15 +133,69 @@ export interface Team {
     penalty_points: number
 }
 
+/** GET /copa-editions/:id/setup: the teams, modalities, registrations and brackets, with what can no longer change. */
+export interface EditionSetup {
+    edition: CopaEdition
+    teams: {
+        organization_id: number
+        display_name: string
+        /** Cannot leave the edition. */
+        locked: boolean
+    }[]
+    modalities: {
+        code: string
+        name: string
+        type: ModalityType
+        /** Registered teams. */
+        team_ids: number[]
+        /** First-round slots of the bracket; null = no bracket yet. In it, null is a bye. */
+        slots: (number | null)[] | null
+        /** Has results: its registrations and bracket cannot change. */
+        locked: boolean
+        /** Can leave the edition. */
+        removable: boolean
+        locked_team_ids: number[]
+        /** Some match has a date, venue or neutral team, lost if the bracket changes. */
+        scheduled: boolean
+    }[]
+    /** Default start times (ISO), in order. */
+    time_slots: string[]
+}
+
+/** The whole setup of an edition, as created or saved. */
+export interface EditionSetupInput {
+    cupId: number
+    year: number
+    /** Shown instead of the cup's name. */
+    name: string | null
+    teams: { organizationId: number, displayName: string }[]
+    modalities: { code: string, teamIds: number[], slots: (number | null)[] | null }[]
+    /** Default start times (ISO). */
+    timeSlots: string[]
+}
+
 /** A venue with its full path, e.g. "FEF > Complexo de Vôlei > Q1". */
 export interface Venue {
     id: number
     name: string
+    /** What the schedule table and the brackets show ("Vôlei Q1"). */
+    display_name: string
     parent_id: number | null
     path: string
+    /** The sports it is offered for when scheduling. */
+    sport_ids: number[]
 }
 
-/** A reference start time of the event, as returned by GET /time-slots. */
+/**
+ * The venues offered when scheduling a modality of this sport: only leaves ("FEF > Basquete > Q1",
+ * not "FEF > Basquete"), plus the one already picked.
+ */
+export function venuesFor(venues: Venue[], sportId: number, keepId: number | null = null): Venue[] {
+    const parents = new Set(venues.map((venue) => venue.parent_id))
+    return venues.filter((venue) => venue.id === keepId || (!parents.has(venue.id) && venue.sport_ids.includes(sportId)))
+}
+
+/** A default start time of the edition, as returned by GET /time-slots. */
 export interface TimeSlot {
     id: number
     edition_id: number
@@ -147,6 +226,8 @@ export interface BracketMatch {
     /** Decided by W.O.: `winner_id` won without the match being played. */
     walkover: boolean
     scheduled_at: string | null
+    /** null = the sport's `default_minutes`. */
+    duration_minutes: number | null
     venue_id: number | null
     venue_name: string | null
     /** Neutral team writing the match report (súmula). */
@@ -160,6 +241,25 @@ export interface BracketMatch {
 /** A match of any modality as returned by GET /matches. */
 export interface ScheduledMatch extends BracketMatch {
     modality_name: string
+    /** The modality's default duration. */
+    modality_minutes: number
+}
+
+/** An event of atletismo or natação as returned by GET /matches/events, for the schedule table. */
+export interface ScheduledEvent {
+    id: number
+    edition_id: number
+    modality_code: string
+    modality_name: string
+    modality_type: ModalityType
+    /** The modality's default duration. */
+    modality_minutes: number
+    name: string
+    finished: boolean
+    scheduled_at: string | null
+    duration_minutes: number | null
+    venue_id: number | null
+    venue_name: string | null
 }
 
 export const MAX_BRACKET_TEAMS = 16

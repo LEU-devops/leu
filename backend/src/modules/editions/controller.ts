@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, ne, sql, type SQL } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import * as schema from "../../db/schema";
-import { copa_editions, cups, edition_modalities, edition_organizations } from "../../db/schema";
+import { copa_editions, cups } from "../../db/schema";
 import { db, first, type Database } from "../../services/db";
 import type { CopaEdition, Cup } from "../../types/competition";
 
@@ -24,7 +24,7 @@ export async function listCups(): Promise<Cup[]> {
     return db.select().from(cups).orderBy(asc(cups.name));
 }
 
-async function getCup(id: number): Promise<Cup> {
+export async function getCup(id: number): Promise<Cup> {
     const cup = await first(db.select().from(cups).where(eq(cups.id, id)));
     if (!cup) throw new NotFoundError(`Cup ${id} not found`);
     return cup;
@@ -113,19 +113,19 @@ export async function resolveEditionId(raw: unknown): Promise<number> {
     return current.id;
 }
 
-function parseYear(raw: unknown): number {
+export function parseYear(raw: unknown): number {
     const year = Number(raw);
     if (!Number.isInteger(year) || year < 1950 || year > 2100) throw new ValidationError("year must be a valid year");
     return year;
 }
 
 /** null/"" = no custom name (the cup's name is shown). */
-function parseCustomName(raw: unknown): string | null {
+export function parseCustomName(raw: unknown): string | null {
     if (raw === null || raw === undefined || (typeof raw === "string" && raw.trim() === "")) return null;
     return parseName(raw);
 }
 
-async function assertYearFree(cupId: number, year: number, exceptId?: number) {
+export async function assertYearFree(cupId: number, year: number, exceptId?: number) {
     const clash = await first(db.select().from(copa_editions).where(and(
         eq(copa_editions.cup_id, cupId),
         eq(copa_editions.year, year),
@@ -134,59 +134,9 @@ async function assertYearFree(cupId: number, year: number, exceptId?: number) {
     if (clash) throw new ConflictError("This cup already has an edition in this year");
 }
 
-async function makeCurrent(trx: Database, id: number) {
+export async function makeCurrent(trx: Database, id: number) {
     await trx.update(copa_editions).set({ is_current: false });
     await trx.update(copa_editions).set({ is_current: true }).where(eq(copa_editions.id, id));
-}
-
-/** The edition a new one copies: the latest of the same cup, else the latest of any cup. */
-async function lastEdition(cupId: number): Promise<{ id: number } | undefined> {
-    return await first(db.select().from(copa_editions).where(eq(copa_editions.cup_id, cupId)).orderBy(desc(copa_editions.year)))
-        ?? await first(db.select().from(copa_editions).orderBy(desc(copa_editions.year), desc(copa_editions.id)));
-}
-
-export interface CreateEditionInput {
-    cupId?: unknown;
-    year?: unknown;
-    /** Shown instead of the cup's name (optional). */
-    name?: unknown;
-    makeCurrent?: unknown;
-}
-
-/**
- * A new edition starts with the modalities and participants (with their names) of the last edition
- * of the same cup, or of the latest edition when the cup has none; adjust them afterwards. With no
- * edition at all, it gets every modality and no participants.
- */
-export async function createEdition(input: CreateEditionInput): Promise<CopaEdition> {
-    const cup = await getCup(Number(input.cupId));
-    const year = parseYear(input.year);
-    const name = parseCustomName(input.name);
-    await assertYearFree(cup.id, year);
-    const source = await lastEdition(cup.id);
-
-    const id = await db.transaction(async (trx) => {
-        const [{ editionId }] = await trx.insert(copa_editions)
-            .values({ cup_id: cup.id, year, name })
-            .returning({ editionId: copa_editions.id });
-
-        const codes = source
-            ? await trx.select({ code: edition_modalities.modality_code }).from(edition_modalities).where(eq(edition_modalities.edition_id, source.id))
-            : await trx.select({ code: schema.modalities.code }).from(schema.modalities);
-        if (codes.length > 0)
-            await trx.insert(edition_modalities).values(codes.map(({ code }) => ({ edition_id: editionId, modality_code: code })));
-
-        const participants = source
-            ? await trx.select({ organization_id: edition_organizations.organization_id, display_name: edition_organizations.display_name })
-                .from(edition_organizations).where(eq(edition_organizations.edition_id, source.id))
-            : [];
-        if (participants.length > 0)
-            await trx.insert(edition_organizations).values(participants.map((participant) => ({ ...participant, edition_id: editionId })));
-
-        if (input.makeCurrent === true) await makeCurrent(trx, editionId);
-        return editionId;
-    });
-    return getEdition(id);
 }
 
 /** Body: any of `{ cupId, year, name, isCurrent: true }`. An edition stops being current only when another becomes current. */
@@ -207,21 +157,21 @@ export async function updateEdition(id: number, input: { cupId?: unknown; year?:
 }
 
 /** Tables holding what was played or decided in an edition. */
-const EDITION_DATA_TABLES = [
-    schema.matches, schema.registrations, schema.events, schema.participations, schema.edition_results, schema.modality_results,
-];
+const EDITION_DATA_TABLES = [schema.events, schema.participations, schema.edition_results, schema.modality_results];
 
 /**
- * Only an edition where nothing was played or logged (no bracket, registration, event,
- * participation or result) can be deleted, so no result is lost by accident. Its modality list,
- * participants and time slots go with it.
+ * Only an edition where nothing was played or logged (no match result, event, participation or
+ * final result) can be deleted, so no result is lost by accident. Its teams, modalities,
+ * registrations, unplayed brackets and time slots go with it.
  */
 export async function deleteEdition(id: number): Promise<void> {
     const edition = await getEdition(id);
     if (edition.is_current) throw new ConflictError("The current edition cannot be deleted");
-    for (const table of EDITION_DATA_TABLES) {
-        if (await first(db.select({ edition_id: table.edition_id }).from(table as PgTable).where(eq(table.edition_id, id))))
-            throw new ConflictError("This edition already has brackets, registrations, events, participations or results");
-    }
+    const played = await first(db.select({ id: schema.matches.id }).from(schema.matches)
+        .where(and(eq(schema.matches.edition_id, id), isNotNull(schema.matches.winner_id))));
+    let hasData = played !== undefined;
+    for (const table of EDITION_DATA_TABLES)
+        hasData ||= await first(db.select({ edition_id: table.edition_id }).from(table as PgTable).where(eq(table.edition_id, id))) !== undefined;
+    if (hasData) throw new ConflictError("This edition already has match results, events, participations or results");
     await db.delete(copa_editions).where(eq(copa_editions.id, id));
 }

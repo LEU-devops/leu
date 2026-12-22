@@ -23,17 +23,17 @@ function Cabecalho() {
     // On phones the tabs scroll sideways: keep the current one in view.
     const navRef = useItemAtivoVisivel<HTMLElement>(`${atual?.para}|${gerencia}`)
 
-    // The champions page spans every edition, so picking one would do nothing there.
-    const porEdicao = !pathname.startsWith(rotasCopa.campeoes)
+    // These pages span every edition, or name their own (Gerenciar is the current one): picking one would do nothing there.
+    const porEdicao = ![rotasCopa.campeoes, rotasCopa.gerenciar].some((rota) => pathname.startsWith(rota))
 
     return (
         <section className="on-dark bg-leu-black text-white" aria-label="Copa">
-            <div className="container-site pt-8 leu-md:pt-10">
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="container-site pt-5 leu-md:pt-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div className="min-w-0">
-                        <SectionLabel sobreEscuro className="mb-2">Copas</SectionLabel>
+                        <SectionLabel sobreEscuro className="mb-1">Copas</SectionLabel>
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                            <h1 className="text-[32px] leu-md:text-[44px]">{porEdicao && edition ? editionLabel(edition) : t.titulo}</h1>
+                            <h1 className="text-[26px] leu-md:text-[34px]">{porEdicao && edition ? editionLabel(edition) : t.titulo}</h1>
                             {porEdicao && edition && (edition.finished
                                 ? <Badge tom="neutro">Encerrada</Badge>
                                 : <Badge tom="solido">Em andamento</Badge>)}
@@ -42,14 +42,14 @@ function Cabecalho() {
                     {porEdicao && <EditionSelect className="w-full shrink-0 sm:w-64" />}
                 </div>
 
-                <nav ref={navRef} aria-label="Seções da Copa" className="-mx-(--gutter) mt-5 overflow-x-auto px-(--gutter) [scrollbar-width:none]">
+                <nav ref={navRef} aria-label="Seções da Copa" className="-mx-(--gutter) mt-3 overflow-x-auto px-(--gutter) [scrollbar-width:none]">
                     <ul className="m-0 flex list-none gap-6 p-0">
                         {abas.map((aba) => (
                             <li key={aba.para} className="shrink-0">
                                 <NavLink
                                     to={aba.para}
                                     className={({ isActive }) => cx(
-                                        'inline-flex min-h-12 items-center border-b-3 border-transparent text-[15px] font-semibold whitespace-nowrap text-leu-gray-400 transition-colors duration-160 ease-leu hover:text-white',
+                                        'inline-flex min-h-10 items-center border-b-3 border-transparent text-[15px] font-semibold whitespace-nowrap text-leu-gray-400 transition-colors duration-160 ease-leu hover:text-white',
                                         isActive && 'border-leu-red text-white',
                                     )}
                                 >
@@ -69,7 +69,7 @@ export default function CopaLayout() {
     return (
         <EditionProvider>
             <Cabecalho />
-            <div className="container-site min-h-[60vh] py-10 leu-md:py-14">
+            <div className="container-site min-h-[60vh] py-5 leu-md:py-7">
                 <Outlet />
             </div>
         </EditionProvider>

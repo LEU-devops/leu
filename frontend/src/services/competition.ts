@@ -1,4 +1,4 @@
-import type { BracketMatch, CatalogModality, ChampionsRow, CopaEdition, Cup, EditionResults, EventFlags, Modality, ModalityEvent, ModalityRef, ModalityType, ScheduledMatch, Team, TimeSlot, Venue } from '../types/competition'
+import type { BracketMatch, CatalogModality, ChampionsRow, CopaEdition, Cup, EditionResults, EditionSetup, EditionSetupInput, EventFlags, Gender, Modality, ModalityEvent, ModalityRef, ModalityType, ScheduledEvent, ScheduledMatch, Sport, Team, TimeSlot, Venue } from '../types/competition'
 import type { OrganizationHierarchy } from '../types/organizations'
 import type { EventsStandings, Standings } from '../types/standings'
 import { request } from './api'
@@ -32,13 +32,23 @@ export function getEditions(): Promise<CopaEdition[]> {
     return request('/copa-editions')
 }
 
-/** Starts with the modalities and teams of the cup's last edition. `name` replaces the cup's name in this edition. */
-export function createEdition(input: { cupId: number, year: number, name: string | null, makeCurrent: boolean }): Promise<CopaEdition> {
+/** Creates the edition with its teams, modalities, registrations and brackets, all or nothing. */
+export function createEdition(input: EditionSetupInput & { makeCurrent: boolean }): Promise<CopaEdition> {
     return request('/copa-editions', { method: 'POST', body: JSON.stringify(input) })
 }
 
-export function updateEdition(id: number, changes: { cupId?: number, year?: number, name?: string | null, isCurrent?: true }): Promise<CopaEdition> {
-    return request(`/copa-editions/${id}`, { method: 'PUT', body: JSON.stringify(changes) })
+export function getEditionSetup(id: number): Promise<EditionSetup> {
+    return request(`/copa-editions/${id}/setup`)
+}
+
+/** Replaces the whole setup, all or nothing; refused when it would undo something already played. */
+export function saveEditionSetup(id: number, input: EditionSetupInput): Promise<EditionSetup> {
+    return request(`/copa-editions/${id}/setup`, { method: 'PUT', body: JSON.stringify(input) })
+}
+
+/** Makes it the edition everyone sees by default. */
+export function makeEditionCurrent(id: number): Promise<CopaEdition> {
+    return request(`/copa-editions/${id}`, { method: 'PUT', body: JSON.stringify({ isCurrent: true }) })
 }
 
 export function deleteEdition(id: number): Promise<null> {
@@ -85,23 +95,44 @@ export function getModalityCatalog(): Promise<CatalogModality[]> {
     return request('/modalities/catalog')
 }
 
-/** A new catalog modality ("FM"), added to the editions in `editionIds`. */
-export function createModality(input: { code: string, name: string, type: ModalityType, editionIds: number[] }): Promise<CatalogModality> {
+/** A new catalog modality ("FM"): the sport in one more gender. Editions pick it up in their setup. */
+export function createModality(input: { code: string, sportId: number, gender: Gender }): Promise<CatalogModality> {
     return request('/modalities', { method: 'POST', body: JSON.stringify(input) })
+}
+
+/** Moves the modality to another gender of its sport; the code never changes. */
+export function updateModality(code: string, gender: Gender): Promise<CatalogModality> {
+    return request(`/modalities/${code}`, { method: 'PUT', body: JSON.stringify({ gender }) })
+}
+
+export function getSports(): Promise<Sport[]> {
+    return request('/sports')
+}
+
+/** What a sport is made of: its name, type and default duration, shared by its modalities. */
+export interface SportInput {
+    name: string
+    type: ModalityType
+    defaultMinutes: number
+}
+
+export function createSport(input: SportInput): Promise<Sport> {
+    return request('/sports', { method: 'POST', body: JSON.stringify(input) })
+}
+
+/** A new name renames its modalities too; the type only changes while none of them was played. */
+export function updateSport(id: number, input: SportInput): Promise<Sport> {
+    return request(`/sports/${id}`, { method: 'PUT', body: JSON.stringify(input) })
+}
+
+/** Removes the sport with its modalities; only when nothing was played in them. */
+export function deleteSport(id: number): Promise<null> {
+    return request(`/sports/${id}`, { method: 'DELETE' })
 }
 
 /** Removes it from the catalog; only when nothing was played in it in any edition. */
 export function deleteModality(code: string): Promise<null> {
     return request(`/modalities/${code}`, { method: 'DELETE' })
-}
-
-export function addModalityToEdition(editionId: number, code: string): Promise<null> {
-    return request(`/copa-editions/${editionId}/modalities/${code}`, { method: 'PUT' })
-}
-
-/** Only when nothing was played in it in that edition. */
-export function removeModalityFromEdition(editionId: number, code: string): Promise<null> {
-    return request(`/copa-editions/${editionId}/modalities/${code}`, { method: 'DELETE' })
 }
 
 /** URL of a modality in an edition, plus `rest` (e.g. "/bracket"). */
@@ -112,20 +143,6 @@ function modalityUrl(ref: ModalityRef, rest: string): string {
 /** The teams of the edition (the organizations playing it), with their names and bonus/penalty there. */
 export function getTeams(editionId: number): Promise<Team[]> {
     return request(`/copa-editions/${editionId}/teams`)
-}
-
-/** `displayName` defaults to the organization's name in the Copas. */
-export function addTeam(editionId: number, organizationId: number, displayName?: string): Promise<Team> {
-    return request(`/copa-editions/${editionId}/teams`, { method: 'POST', body: JSON.stringify({ organizationId, displayName }) })
-}
-
-/** Only a team that has not played or been ranked in the edition. */
-export function removeTeam(editionId: number, organizationId: number): Promise<null> {
-    return request(`/copa-editions/${editionId}/teams/${organizationId}`, { method: 'DELETE' })
-}
-
-export function renameTeam(editionId: number, organizationId: number, displayName: string): Promise<Team> {
-    return request(`/copa-editions/${editionId}/teams/${organizationId}`, { method: 'PUT', body: JSON.stringify({ displayName }) })
 }
 
 export function getOrganizations(): Promise<OrganizationHierarchy[]> {
@@ -144,12 +161,9 @@ export function getTimeSlots(editionId?: number): Promise<TimeSlot[]> {
     return request(`/time-slots${editionQuery(editionId)}`)
 }
 
-export function createTimeSlot(startsAt: string, editionId: number): Promise<TimeSlot> {
-    return request('/time-slots', { method: 'POST', body: JSON.stringify({ startsAt, editionId }) })
-}
-
-export function deleteTimeSlot(id: number): Promise<void> {
-    return request(`/time-slots/${id}`, { method: 'DELETE' })
+/** Every event of atletismo and natação of the edition, scheduled ones first. */
+export function getScheduledEvents(editionId?: number): Promise<ScheduledEvent[]> {
+    return request(`/matches/events${editionQuery(editionId)}`)
 }
 
 /** Every match of every modality of the edition, scheduled ones first. */
@@ -159,14 +173,6 @@ export function getMatches(editionId?: number): Promise<ScheduledMatch[]> {
 
 export function getBracket(modality: ModalityRef): Promise<BracketMatch[]> {
     return request(modalityUrl(modality, '/bracket'))
-}
-
-/** `slots` are the team ids of the first-round slots top to bottom; `null` gives the slot's opponent a bye. */
-export function createBracket(modality: ModalityRef, slots: (number | null)[]): Promise<BracketMatch[]> {
-    return request(modalityUrl(modality, '/bracket'), {
-        method: 'POST',
-        body: JSON.stringify({ slots }),
-    })
 }
 
 export interface MatchResultInput {
@@ -192,6 +198,8 @@ export function clearMatchResult(modality: ModalityRef, matchId: number): Promis
 
 export interface MatchScheduleInput {
     scheduledAt: string | null
+    /** null = the edition's default. */
+    durationMinutes: number | null
     venueId: number | null
     redatorTeamId: number | null
     mesarioTeamId: number | null
@@ -220,12 +228,13 @@ export function setTeamScoring(teamId: number, editionId: number, scoring: TeamS
     return request(`/copa-editions/${editionId}/teams/${teamId}`, { method: 'PUT', body: JSON.stringify(scoring) })
 }
 
-export function createVenue(name: string, parentId: number | null): Promise<Venue> {
-    return request('/venues', { method: 'POST', body: JSON.stringify({ name, parentId }) })
+/** A new venue; the display name defaults to the name. */
+export function createVenue(input: { name: string; displayName?: string; parentId: number | null; sportIds: number[] }): Promise<Venue> {
+    return request('/venues', { method: 'POST', body: JSON.stringify(input) })
 }
 
-/** Renames a venue and/or moves it under another parent (null = root). Fields left out keep their value. */
-export function updateVenue(id: number, changes: { name?: string; parentId?: number | null }): Promise<Venue> {
+/** Renames a venue, moves it under another parent (null = root), or changes its display name or sports. Fields left out keep their value. */
+export function updateVenue(id: number, changes: { name?: string; displayName?: string; parentId?: number | null; sportIds?: number[] }): Promise<Venue> {
     return request(`/venues/${id}`, { method: 'PUT', body: JSON.stringify(changes) })
 }
 
@@ -263,6 +272,11 @@ export function createEvent(modality: ModalityRef, name: string, flags: EventFla
 /** Fields left out keep their value. */
 export function updateEvent(modality: ModalityRef, eventId: number, changes: Partial<EventFlags & { name: string; finished: boolean }>): Promise<EventsView> {
     return request(modalityUrl(modality, `/events/${eventId}`), { method: 'PUT', body: JSON.stringify(changes) })
+}
+
+/** Sets when, for how long (null = the edition's default) and where an event happens. */
+export function setEventSchedule(modality: ModalityRef, eventId: number, schedule: { scheduledAt: string | null, durationMinutes: number | null, venueId: number | null }): Promise<EventsView> {
+    return request(modalityUrl(modality, `/events/${eventId}/schedule`), { method: 'PUT', body: JSON.stringify(schedule) })
 }
 
 /** Deletes the event and its results. */

@@ -6,6 +6,7 @@ import { Event, EventFlags, isEventsModality, ModalityInEdition, ModalityRef, Te
 import { getEditionModality } from "../modalities/controller";
 import { assertTeams, listTeams } from "../teams/controller";
 import { StandingsError } from "../standings/placement";
+import { parseInstant, parseMinutes } from "../time-slots/parse";
 import { athletesPerTeam, eventEntries, scoreEvents, type EventEntry, type EventInput, type EventsStandings } from "./scoring";
 
 export class ValidationError extends Error {
@@ -274,6 +275,67 @@ export async function deleteEvent(ref: ModalityRef, eventId: number): Promise<Ev
         await trx.delete(schema.events).where(eq(schema.events.id, event.id));
     });
     return getEventsView(ref);
+}
+
+// --- SCHEDULE ---
+
+/** Sets when, for how long and where an event happens. Each field can be null to clear it; a null duration uses the modality's. */
+export async function setEventSchedule(ref: ModalityRef, eventId: number, input: { scheduledAt?: unknown; durationMinutes?: unknown; venueId?: unknown }): Promise<EventsView> {
+    const scheduledAt = parseInstant(input.scheduledAt, "scheduledAt");
+    const durationMinutes = parseMinutes(input.durationMinutes, "durationMinutes");
+    const venueId = input.venueId === null || input.venueId === undefined ? null : input.venueId;
+    if (venueId !== null && (typeof venueId !== "number" || !Number.isInteger(venueId)))
+        throw new ValidationError("venueId must be an integer or null");
+    if (venueId !== null && !(await first(db.select().from(schema.venues).where(eq(schema.venues.id, venueId)))))
+        throw new ValidationError(`Venue ${venueId} not found`);
+
+    await db.transaction(async (trx) => {
+        await findEventsModality(trx, ref);
+        const event = await findEvent(trx, ref, eventId);
+        await trx.update(schema.events).set({ scheduled_at: scheduledAt, duration_minutes: durationMinutes, venue_id: venueId }).where(eq(schema.events.id, event.id));
+    });
+    return getEventsView(ref);
+}
+
+/** An event in the schedule table: when and where it happens, with the modality and venue names. */
+export interface ScheduledEvent {
+    id: number;
+    edition_id: number;
+    modality_code: string;
+    modality_name: string;
+    modality_type: string;
+    /** How long an event of the modality lasts unless it says otherwise. */
+    modality_minutes: number;
+    name: string;
+    finished: boolean;
+    scheduled_at: string | null;
+    duration_minutes: number | null;
+    venue_id: number | null;
+    venue_name: string | null;
+}
+
+/** Every event of an edition, scheduled ones first in chronological order. */
+export async function listScheduledEvents(editionId: number): Promise<ScheduledEvent[]> {
+    return db.select({
+        id: schema.events.id,
+        edition_id: schema.events.edition_id,
+        modality_code: schema.events.modality_code,
+        modality_name: schema.modalities.name,
+        modality_type: schema.sports.type,
+        modality_minutes: schema.sports.default_minutes,
+        name: schema.events.name,
+        finished: schema.events.finished,
+        scheduled_at: schema.events.scheduled_at,
+        duration_minutes: schema.events.duration_minutes,
+        venue_id: schema.events.venue_id,
+        venue_name: schema.venues.display_name,
+    })
+        .from(schema.events)
+        .innerJoin(schema.modalities, eq(schema.modalities.code, schema.events.modality_code))
+        .innerJoin(schema.sports, eq(schema.sports.id, schema.modalities.sport_id))
+        .leftJoin(schema.venues, eq(schema.venues.id, schema.events.venue_id))
+        .where(eq(schema.events.edition_id, editionId))
+        .orderBy(sql`${schema.events.scheduled_at} asc nulls last`, asc(schema.events.modality_code), asc(schema.events.sort_order), asc(schema.events.id));
 }
 
 // --- RESULTS ---

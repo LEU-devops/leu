@@ -1,63 +1,49 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import { formatMinutes } from '../schedule/time'
 import { useGerenciaCopas } from '../../auth/useAuth'
 import { formatSchedule, stageLabel, type BracketMatch, type Team, type TimeSlot, type Venue } from '../../types/competition'
 import BracketLayout, { type BracketRound } from './BracketLayout'
 import MatchDialog from './MatchDialog'
+import Neutrals from './Neutrals'
 import TeamLogo from './TeamLogo'
 
 function TeamRow({ name, score, isWinner }: { name: string | null; score: string | null; isWinner: boolean }) {
     return (
-        <div className={`flex items-center gap-2 px-3 py-1.5 ${isWinner ? 'bg-leu-red-soft text-leu-black' : 'text-leu-gray-700'}`}>
-            {name ? <TeamLogo name={name} /> : <span className="h-7 w-7 shrink-0 rounded-full border border-dashed border-leu-gray-400" />}
-            <span className={`flex-1 truncate text-sm ${name ? '' : 'italic text-leu-gray-700'} ${isWinner ? 'font-semibold' : ''}`}>
-                {name ?? 'A definir'}
-            </span>
-            {score !== null ? <span className="shrink-0 text-sm font-semibold tabular-nums">{score}</span> : null}
+        <div className={`flex h-6 items-center gap-1.5 px-2 ${isWinner ? 'bg-leu-red-soft text-leu-black' : 'text-leu-gray-700'}`}>
+            {name ? <TeamLogo name={name} className="h-4.5 w-4.5" /> : <span className="h-4.5 w-4.5 shrink-0 rounded-full border border-dashed border-leu-gray-400" />}
+            <span className={`flex-1 truncate text-[13px] ${name ? '' : 'italic'} ${isWinner ? 'font-semibold' : ''}`}>{name ?? 'A definir'}</span>
+            {score !== null ? <span className="shrink-0 text-[13px] font-semibold tabular-nums">{score}</span> : null}
         </div>
     )
 }
 
-function InfoLine({ children, muted, title }: { children: ReactNode; muted?: boolean; title?: string }) {
-    return (
-        <p className={`flex min-w-0 items-center gap-1 truncate text-xs leading-4 ${muted ? 'italic text-leu-gray-700/80' : 'text-leu-gray-700'}`} title={title}>
-            {children}
-        </p>
-    )
-}
+const compactWhen = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 
-function MatchCard({ match, venuePath, onClick }: { match: BracketMatch; venuePath: string | null; onClick?: () => void }) {
+function MatchCard({ match, venue, onClick }: { match: BracketMatch; venue: Venue | null; onClick?: () => void }) {
     const when = formatSchedule(match.scheduled_at)
+    const short = match.scheduled_at ? compactWhen.format(new Date(match.scheduled_at)).replace(',', '') : null
+    const neutrals = match.redator_team_name || match.mesario_team_name ? `Redator: ${match.redator_team_name ?? '—'} · Mesário: ${match.mesario_team_name ?? '—'}` : null
+    const title = [when ?? 'Sem data', venue?.path ?? match.venue_name ?? 'Sem local', match.duration_minutes ? formatMinutes(match.duration_minutes) : null, neutrals].filter(Boolean).join('\n')
     const content = (
         <>
-            {/* Teams */}
-            <div className="w-32 shrink-0">
-                <TeamRow name={match.team_a_name} score={match.score_a} isWinner={match.winner_id !== null && match.winner_id === match.team_a_id} />
-                <div className="border-t border-leu-gray-200" />
-                <TeamRow name={match.team_b_name} score={match.score_b} isWinner={match.winner_id !== null && match.winner_id === match.team_b_id} />
-            </div>
-
-            {/* When, where, W.O. and the neutral teams (redator, mesário) */}
-            <div className="flex w-32 min-w-0 flex-col justify-center gap-0.5 border-l border-leu-gray-200 bg-leu-gray-100 px-2 py-1">
-                {match.status === 'live' ? <InfoLine><span className="font-semibold uppercase tracking-widest text-leu-red">Ao vivo</span></InfoLine> : null}
-                {match.walkover ? <InfoLine title="Decidida por W.O."><span className="font-semibold uppercase tracking-widest text-leu-gray-700">W.O.</span></InfoLine> : null}
-                <InfoLine muted={!when}>{when ?? 'Sem data'}</InfoLine>
-                <InfoLine muted={!venuePath} title={venuePath ?? undefined}>{venuePath ?? 'Sem local'}</InfoLine>
-                {match.redator_team_name || match.mesario_team_name ? (
-                    <InfoLine title={`Redator: ${match.redator_team_name ?? '—'} · Mesário: ${match.mesario_team_name ?? '—'}`}>
-                        <span className="shrink-0">Red.</span>
-                        {match.redator_team_name ? <TeamLogo name={match.redator_team_name} className="h-4 w-4" /> : <span className="text-leu-gray-700/80">—</span>}
-                        <span className="ml-1 shrink-0">Mes.</span>
-                        {match.mesario_team_name ? <TeamLogo name={match.mesario_team_name} className="h-4 w-4" /> : <span className="text-leu-gray-700/80">—</span>}
-                    </InfoLine>
-                ) : null}
-            </div>
+            <TeamRow name={match.team_a_name} score={match.score_a} isWinner={match.winner_id !== null && match.winner_id === match.team_a_id} />
+            <TeamRow name={match.team_b_name} score={match.score_b} isWinner={match.winner_id !== null && match.winner_id === match.team_b_id} />
+            {/* When and where in one line, then the neutral teams' logos (their names are in the tooltip). */}
+            <p className="flex h-4.5 items-center gap-1 truncate border-t border-leu-gray-200 bg-leu-gray-100 px-2 text-[11px] leading-none text-leu-gray-700">
+                {match.status === 'live' ? <span className="font-bold uppercase text-leu-red">Ao vivo</span> : null}
+                {match.walkover ? <span className="font-bold uppercase">W.O.</span> : null}
+                <span className={`truncate ${when || match.venue_id !== null ? '' : 'italic opacity-80'}`}>
+                    {[short, venue?.display_name ?? match.venue_name].filter(Boolean).join(' · ') || 'A agendar'}
+                </span>
+                <Neutrals redator={match.redator_team_name} mesario={match.mesario_team_name} logoClassName="h-3 w-3" className="ml-auto" />
+            </p>
         </>
     )
-    const className = 'flex overflow-hidden rounded-xl border border-leu-gray-200 bg-white text-left'
+    const className = 'flex w-44 flex-col overflow-hidden rounded-lg border border-leu-gray-200 bg-white text-left'
 
-    if (!onClick) return <div className={className}>{content}</div>
+    if (!onClick) return <div className={className} title={title}>{content}</div>
     return (
-        <button type="button" onClick={onClick} className={`${className} cursor-pointer transition hover:border-leu-red focus-visible:border-leu-red`}>
+        <button type="button" onClick={onClick} title={title} className={`${className} cursor-pointer transition hover:border-leu-red focus-visible:border-leu-red`}>
             {content}
         </button>
     )
@@ -68,14 +54,17 @@ interface Props {
     venues: Venue[]
     timeSlots: TimeSlot[]
     teams: Team[]
+    /** The modality's default match duration, in minutes, and its sport (which picks the venues). */
+    defaultMinutes: number
+    sportId: number
     /** Called with the updated bracket after a match is edited. */
     onChange?: (matches: BracketMatch[]) => void
 }
 
-export default function BracketView({ matches, venues, timeSlots, teams, onChange }: Props) {
+export default function BracketView({ matches, venues, timeSlots, teams, defaultMinutes, sportId, onChange }: Props) {
     const [editingId, setEditingId] = useState<number | null>(null)
     const canEdit = useGerenciaCopas() && onChange !== undefined
-    const venuePathById = new Map(venues.map((v) => [v.id, v.path]))
+    const venueById = new Map(venues.map((v) => [v.id, v]))
 
     const totalRounds = Math.max(...matches.map((m) => m.round))
     const size = 2 ** totalRounds
@@ -89,8 +78,8 @@ export default function BracketView({ matches, venues, timeSlots, teams, onChang
             cells: Array.from({ length: size / 2 ** round }, (_, position) => {
                 const match = byPosition.get(position)
                 if (!match) return null
-                const venuePath = match.venue_id === null ? null : (venuePathById.get(match.venue_id) ?? match.venue_name)
-                return <MatchCard key={match.id} match={match} venuePath={venuePath} onClick={canEdit ? () => setEditingId(match.id) : undefined} />
+                const venue = match.venue_id === null ? null : (venueById.get(match.venue_id) ?? null)
+                return <MatchCard key={match.id} match={match} venue={venue} onClick={canEdit ? () => setEditingId(match.id) : undefined} />
             }),
         })
     }
@@ -99,7 +88,6 @@ export default function BracketView({ matches, venues, timeSlots, teams, onChang
 
     return (
         <>
-            {canEdit ? <p className="mb-3 text-sm text-leu-gray-700">Clique em uma partida para agendar ou dar o resultado.</p> : null}
             <BracketLayout rounds={rounds} />
             {editing && onChange ? (
                 <MatchDialog
@@ -109,6 +97,8 @@ export default function BracketView({ matches, venues, timeSlots, teams, onChang
                     stage={stageLabel(totalRounds - editing.round)}
                     venues={venues}
                     timeSlots={timeSlots}
+                    defaultMinutes={defaultMinutes}
+                    sportId={sportId}
                     allTeams={teams}
                     onClose={() => setEditingId(null)}
                     onChange={onChange}

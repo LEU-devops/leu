@@ -1,5 +1,5 @@
 import { type AnyPgColumn, boolean, integer, pgTable, primaryKey, serial, unique, varchar } from "drizzle-orm/pg-core";
-import type { MatchStatus, ModalityType, Stage } from "../../types/competition";
+import type { Gender, MatchStatus, ModalityType, Stage } from "../../types/competition";
 import { isoTimestamp } from "../columns";
 import { organizations } from "./base";
 
@@ -30,12 +30,28 @@ export const copa_editions = pgTable("copa_editions", {
     unique().on(table.cup_id, table.year),
 ]);
 
-/** The catalog shared by every edition ("FM" = Futsal Masculino). */
+/**
+ * A sport ("Vôlei"): how it is decided and how long it lasts, shared by its modalities of each
+ * gender ("naipe"). Venues are tied to sports.
+ */
+export const sports = pgTable("sports", {
+    id: serial().primaryKey(),
+    name: varchar({ length: 255 }).notNull().unique(),
+    type: varchar({ length: 255 }).$type<ModalityType>().notNull().default("chaveamento"),
+    /** How long a match, or an event ("prova"), lasts unless it says otherwise. */
+    default_minutes: integer().notNull().default(90),
+});
+
+/** The catalog shared by every edition: a sport in one gender ("FM" = Futsal Masculino). Type and duration are the sport's. */
 export const modalities = pgTable("modalities", {
     code: varchar({ length: 3 }).primaryKey(),
+    /** The sport and the gender ("Futsal Masculino"); written by the app whenever either changes. */
     name: varchar({ length: 255 }).notNull(),
-    type: varchar({ length: 255 }).$type<ModalityType>().notNull(),
-});
+    sport_id: integer().notNull().references(() => sports.id, { onDelete: "restrict" }),
+    gender: varchar({ length: 255 }).$type<Gender>().notNull(),
+}, (table) => [
+    unique().on(table.sport_id, table.gender),
+]);
 
 /** The modalities an edition has. */
 export const edition_modalities = pgTable("edition_modalities", {
@@ -91,17 +107,32 @@ export const modality_results = pgTable("modality_results", {
 export const venues = pgTable("venues", {
     id: serial().primaryKey(),
     name: varchar({ length: 255 }).notNull(),
+    /** What the schedule table and the brackets show ("Vôlei Q1"). */
+    display_name: varchar({ length: 255 }).notNull(),
     parent_id: integer().references((): AnyPgColumn => venues.id, { onDelete: "cascade" }),
 }, (table) => [
     unique().on(table.parent_id, table.name),
 ]);
 
-/** Reference start times of an edition ("sáb. 31/10 13:30"), offered by the match scheduler. */
+/**
+ * The sports a venue is offered for when scheduling. Each venue keeps its own list; the management
+ * page applies a change on a venue to the venues inside it too.
+ */
+export const venue_sports = pgTable("venue_sports", {
+    venue_id: integer().notNull().references(() => venues.id, { onDelete: "cascade" }),
+    sport_id: integer().notNull().references(() => sports.id, { onDelete: "cascade" }),
+}, (table) => [
+    primaryKey({ columns: [table.venue_id, table.sport_id] }),
+]);
+
+/** Default start times of an edition ("sáb. 31/10 13:30"), offered when scheduling matches and events. */
 export const time_slots = pgTable("time_slots", {
     id: serial().primaryKey(),
     edition_id: integer().notNull().references(() => copa_editions.id, { onDelete: "cascade" }),
-    starts_at: isoTimestamp().notNull().unique(),
-});
+    starts_at: isoTimestamp().notNull(),
+}, (table) => [
+    unique().on(table.edition_id, table.starts_at),
+]);
 
 export const matches = pgTable("matches", {
     id: serial().primaryKey(),
@@ -129,6 +160,8 @@ export const matches = pgTable("matches", {
     status: varchar({ length: 255 }).$type<MatchStatus>().notNull().default("scheduled"),
     // Schedule and neutral teams
     scheduled_at: isoTimestamp(),
+    /** Null = the sport's `default_minutes`. */
+    duration_minutes: integer(),
     venue_id: integer().references(() => venues.id, { onDelete: "set null" }),
     /** Writes the match report (súmula). */
     redator_team_id: integer().references(() => organizations.id, { onDelete: "restrict" }),
@@ -166,6 +199,11 @@ export const events = pgTable("events", {
     finished: boolean().notNull().default(false),
     /** Display order within the modality. */
     sort_order: integer().notNull().default(0),
+    // Schedule, shown in the edition's schedule table next to the matches
+    scheduled_at: isoTimestamp(),
+    /** Null = the sport's `default_minutes`. */
+    duration_minutes: integer(),
+    venue_id: integer().references(() => venues.id, { onDelete: "set null" }),
 }, (table) => [
     unique().on(table.edition_id, table.modality_code, table.name),
 ]);

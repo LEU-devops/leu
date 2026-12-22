@@ -6,15 +6,18 @@ export interface BracketRound {
     cells: (ReactNode | null)[]
 }
 
+/** Height of one first-round cell, in px: a compact match card plus its gap. */
+const CELL_HEIGHT = 76
+
 function Connector({ top, bottom }: { top: boolean; bottom: boolean }) {
     if (!top && !bottom) return <div className="flex-1" />
     return (
         <div className="flex flex-1 items-center">
-            <div className="flex h-1/2 w-5 flex-col">
+            <div className="flex h-1/2 w-3 flex-col">
                 <div className={`flex-1 border-leu-gray-400 ${top ? 'rounded-tr-lg border-t border-r' : ''}`} />
                 <div className={`flex-1 border-leu-gray-400 ${bottom ? 'rounded-br-lg border-b border-r' : ''}`} />
             </div>
-            <div className="w-5 border-t border-leu-gray-400" />
+            <div className="w-3 border-t border-leu-gray-400" />
         </div>
     )
 }
@@ -29,15 +32,15 @@ export default function BracketLayout({ rounds }: { rounds: BracketRound[] }) {
     const firstRoundCells = rounds[0]?.cells.length ?? 1
 
     return (
-        <div className="overflow-x-auto pb-4">
-            <div className="flex min-w-max items-stretch" style={{ minHeight: firstRoundCells * 104 }}>
+        <div className="overflow-x-auto pb-2">
+            <div className="flex min-w-max items-stretch" style={{ minHeight: firstRoundCells * CELL_HEIGHT }}>
                 {rounds.map((round, roundIndex) => (
                     <div key={round.label} className="flex items-stretch">
                         <div className="flex flex-col">
-                            <p className="mb-3 text-center text-label font-bold uppercase tracking-label text-leu-red">{round.label}</p>
+                            <p className="mb-1 h-4 text-center text-[11px] leading-4 font-bold uppercase tracking-label text-leu-red">{round.label}</p>
                             <div className="flex flex-1 flex-col">
                                 {round.cells.map((cell, cellIndex) => (
-                                    <div key={cellIndex} className="flex flex-1 items-center py-1.5">
+                                    <div key={cellIndex} className="flex flex-1 items-center py-1">
                                         {cell}
                                     </div>
                                 ))}
@@ -45,7 +48,7 @@ export default function BracketLayout({ rounds }: { rounds: BracketRound[] }) {
                         </div>
 
                         {roundIndex < rounds.length - 1 ? (
-                            <div className="flex flex-col pt-7">
+                            <div className="flex flex-col pt-5">
                                 {Array.from({ length: round.cells.length / 2 }, (_, pair) => (
                                     <Connector key={pair} top={round.cells[2 * pair] !== null} bottom={round.cells[2 * pair + 1] !== null} />
                                 ))}

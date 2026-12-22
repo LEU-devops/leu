@@ -1,12 +1,12 @@
-import { copa_editions, cups, edition_modalities, edition_organizations, modalities, time_slots, venues } from "../../src/db/schema";
-import { createEvent, setEventResults, setRegistrations, updateEvent } from "../../src/modules/events/controller";
+import { copa_editions, cups, edition_modalities, edition_organizations, modalities, sports, time_slots, venue_sports, venues } from "../../src/db/schema";
+import { createEvent, setEventResults, setEventSchedule, setRegistrations, updateEvent } from "../../src/modules/events/controller";
 import { createBracket, getBracket, setMatchResult, setMatchSchedule } from "../../src/modules/modalities/controller";
 import { addParticipationAward, setCopaAthletes } from "../../src/modules/participations/controller";
 import { closeEdition, setResults } from "../../src/modules/results/controller";
 import { updateTeam } from "../../src/modules/teams/controller";
 import { db } from "../../src/services/db";
 import type { ModalityRef } from "../../src/types/competition";
-import { CUP, CUPS, MODALITIES, VENUES } from "../catalog";
+import { CUP, CUPS, MODALITIES, SPORTS, VENUE_SPORTS, VENUES } from "../catalog";
 import { AAAS, DEV_EMAIL, email, ORG, type PersonKey, syncSequences } from "../seed-utils";
 
 /**
@@ -68,10 +68,14 @@ interface EventSpec {
     /** Team ids by position (first = winner); a team may appear twice (once in a relay). */
     positions: (number | null)[];
     finished: boolean;
+    /** When it starts (ISO) and, if not the edition's default, how many minutes it lasts. */
+    at?: string;
+    minutes?: number;
 }
 
-/** Registers the teams of an events modality and creates its events with their results. */
+/** Registers the teams of an events modality and creates its events with their results and schedule (on the track or in the pool). */
 async function events(editionId: number, code: string, teams: number[], specs: EventSpec[]) {
+    const venueId = code.startsWith("AT") ? VENUE.PISTA : VENUE.PISCINA;
     const ref = { editionId, code };
     await setRegistrations(ref, { teamIds: teams });
     for (const spec of specs) {
@@ -79,6 +83,7 @@ async function events(editionId: number, code: string, teams: number[], specs: E
         const event = view.events.find((e) => e.name === spec.name)!;
         await setEventResults(ref, event.id, { positions: spec.positions });
         if (spec.finished) await updateEvent(ref, event.id, { finished: true });
+        if (spec.at) await setEventSchedule(ref, event.id, { scheduledAt: spec.at, durationMinutes: spec.minutes ?? null, venueId });
     }
 }
 
@@ -103,8 +108,10 @@ async function copaAthletes(editionId: number, code: string, organizationId: num
 
 export async function seedCopas(): Promise<void> {
     // --- Catalog, venues, cups, editions ---
+    await db.insert(sports).values(SPORTS);
     await db.insert(modalities).values(MODALITIES);
     await db.insert(venues).values(VENUES);
+    await db.insert(venue_sports).values(VENUE_SPORTS);
     await db.insert(cups).values(CUPS);
     await db.insert(copa_editions).values([
         { id: ED.ENG_2026, cup_id: CUP.ENG, year: 2026, name: null, is_current: true, finished: false },
@@ -115,7 +122,7 @@ export async function seedCopas(): Promise<void> {
         { id: ED.ENG_2023, cup_id: CUP.ENG, year: 2023, name: null, is_current: false, finished: true },
         { id: ED.BIXO_2025, cup_id: CUP.BIXO, year: 2025, name: null, is_current: false, finished: true },
     ]);
-    await syncSequences(venues, cups, copa_editions);
+    await syncSequences(sports, venues, cups, copa_editions);
 
     const withoutTennis = ALL_CODES.filter((code) => code !== "TM" && code !== "TF");
     const editionModalities: [number, string[]][] = [
@@ -177,17 +184,18 @@ export async function seedCopas(): Promise<void> {
     await schedule(hm, 1, 1, at(mon, "13:30"), VENUE.FUT_Q1, ETA, FEQ);
 
     // Atletismo Masculino: three events closed, one in progress, one demonstration.
+    const sun = DAYS_2026[1];
     await events(ED.ENG_2026, "ATM", [FEE, FEA, KI, MEC, XD, ECA], [
-        { name: "100m rasos", positions: [FEE, KI, FEA, FEE, MEC, XD, ECA, KI], finished: true },
-        { name: "400m", positions: [FEA, FEE, MEC, KI, FEA, XD], finished: true },
-        { name: "Revezamento 4x100m", revezamento: true, positions: [FEE, FEA, KI, MEC, ECA, XD], finished: true },
-        { name: "1500m", positions: [MEC, FEE, FEA], finished: false },
-        { name: "Salto em distância", demonstrativa: true, positions: [KI, FEE, XD], finished: true },
+        { name: "100m rasos", positions: [FEE, KI, FEA, FEE, MEC, XD, ECA, KI], finished: true, at: at(sun, "08:00") },
+        { name: "400m", positions: [FEA, FEE, MEC, KI, FEA, XD], finished: true, at: at(sun, "08:30") },
+        { name: "Revezamento 4x100m", revezamento: true, positions: [FEE, FEA, KI, MEC, ECA, XD], finished: true, at: at(sun, "09:00"), minutes: 20 },
+        { name: "1500m", positions: [MEC, FEE, FEA], finished: false, at: at(sun, "09:30"), minutes: 45 },
+        { name: "Salto em distância", demonstrativa: true, positions: [KI, FEE, XD], finished: true, at: at(sun, "11:00"), minutes: 60 },
     ]);
     // Natação Feminino
     await events(ED.ENG_2026, "NTF", [FEE, FEA, KI, MEC, XD], [
-        { name: "50m livre", positions: [FEA, FEE, FEA, KI, XD, MEC], finished: true },
-        { name: "50m costas", positions: [FEE, KI, FEA, MEC], finished: true },
+        { name: "50m livre", positions: [FEA, FEE, FEA, KI, XD, MEC], finished: true, at: at(sun, "13:30") },
+        { name: "50m costas", positions: [FEE, KI, FEA, MEC], finished: true, at: at(sun, "14:00") },
         { name: "Revezamento 4x50m livre", revezamento: true, positions: [FEE, FEA], finished: false },
     ]);
 

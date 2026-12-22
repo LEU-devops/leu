@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ERROR_BOX, INPUT_CLASS, PRIMARY_BUTTON, SECONDARY_BUTTON, SMALL_BUTTON } from '../copas/estilos'
+import { ERROR_BOX, INPUT_CLASS, SMALL_BUTTON, SMALL_PRIMARY } from '../copas/estilos'
 import { clearMatchResult, setMatchResult, setMatchSchedule } from '../../services/competition'
 import type { BracketMatch as MatchRow, ModalityRef } from '../../types/competition'
 
@@ -9,6 +9,8 @@ function modalityOf(match: MatchRow): ModalityRef {
 }
 import type { BracketMatch, Team, TimeSlot, Venue } from '../../types/competition'
 import Select from '../Select'
+import ScheduleFields from '../schedule/ScheduleFields'
+import { joinLocal, scheduleProblem, splitLocal, type ScheduleValue } from '../schedule/time'
 import TeamLogo from './TeamLogo'
 
 type Side = 'a' | 'b'
@@ -33,34 +35,7 @@ function errorMessage(error: unknown): string {
     return match ? match[1] : 'Não foi possível salvar. Tente novamente.'
 }
 
-/** ISO date → local "YYYY-MM-DD" and "HH:MM" for the inputs. */
-function splitLocal(iso: string | null): { date: string; time: string } {
-    if (!iso) return { date: '', time: '' }
-    const d = new Date(iso)
-    if (Number.isNaN(d.getTime())) return { date: '', time: '' }
-    const pad = (n: number) => String(n).padStart(2, '0')
-    return {
-        date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
-        time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
-    }
-}
-
-const dayFormat = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })
-
-/** Base slots grouped by local day: "YYYY-MM-DD" → sorted "HH:MM" list, in the order the days come. */
-function slotsByDay(slots: TimeSlot[]): Map<string, { label: string; times: string[] }> {
-    const days = new Map<string, { label: string; times: string[] }>()
-    for (const slot of [...slots].sort((a, b) => a.starts_at.localeCompare(b.starts_at))) {
-        const at = new Date(slot.starts_at)
-        const { date, time } = splitLocal(slot.starts_at)
-        const day = days.get(date) ?? { label: dayFormat.format(at), times: [] }
-        if (!day.times.includes(time)) day.times.push(time)
-        days.set(date, day)
-    }
-    return days
-}
-
-const SECTION_TITLE = 'mb-2 text-label font-bold uppercase tracking-label text-leu-gray-700'
+const SECTION_TITLE = 'mb-2 text-xs font-bold uppercase tracking-label text-leu-gray-700'
 
 interface Props {
     match: BracketMatch
@@ -68,28 +43,24 @@ interface Props {
     nextMatch: BracketMatch | null
     stage: string
     venues: Venue[]
-    /** Base start times of the event, offered as a day/time list before the free picker. */
+    /** The edition's default start times, offered as chips before the free picker. */
     timeSlots: TimeSlot[]
+    /** The modality's default match duration, in minutes, and its sport (which picks the venues). */
+    defaultMinutes: number
+    sportId: number
     /** Every registered team, to pick the neutral teams (redator, mesário) from. */
     allTeams: Team[]
     onClose: () => void
     onChange: (matches: BracketMatch[]) => void
 }
 
-export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots, allTeams, onClose, onChange }: Props) {
+export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots, defaultMinutes, sportId, allTeams, onClose, onChange }: Props) {
     const hasTeams = match.team_a_id !== null && match.team_b_id !== null
     const isFinished = match.winner_id !== null
     const isLocked = nextMatch !== null && nextMatch.winner_id !== null
 
     // Schedule
-    const initial = splitLocal(match.scheduled_at)
-    const [date, setDate] = useState(initial.date)
-    const [time, setTime] = useState(initial.time)
-    const baseDays = slotsByDay(timeSlots)
-    const isBaseTime = (d: string, t: string) => Boolean(baseDays.get(d)?.times.includes(t))
-    // Free picker is the fallback: when there are no base slots, or the match sits on a time outside them.
-    const [isFreeTime, setIsFreeTime] = useState(baseDays.size === 0 || (initial.date !== '' && !isBaseTime(initial.date, initial.time)))
-    const [venueId, setVenueId] = useState<string>(match.venue_id === null ? 'none' : String(match.venue_id))
+    const [schedule, setSchedule] = useState<ScheduleValue>({ ...splitLocal(match.scheduled_at), minutes: match.duration_minutes, venueId: match.venue_id })
     const [redatorId, setRedatorId] = useState<string>(match.redator_team_id === null ? 'none' : String(match.redator_team_id))
     const [mesarioId, setMesarioId] = useState<string>(match.mesario_team_id === null ? 'none' : String(match.mesario_team_id))
 
@@ -126,49 +97,58 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
         setIsOverridden(true)
     }
 
-    async function run(action: () => Promise<BracketMatch[]>) {
+    const problem = scheduleProblem(schedule)
+    const scheduledAt = joinLocal(schedule.date, schedule.time)
+    const neutralId = (value: string) => (value === 'none' ? null : Number(value))
+    const scheduleChanged = scheduledAt !== (match.scheduled_at ? new Date(match.scheduled_at).toISOString() : null)
+        || schedule.minutes !== match.duration_minutes
+        || schedule.venueId !== match.venue_id
+        || neutralId(redatorId) !== match.redator_team_id
+        || neutralId(mesarioId) !== match.mesario_team_id
+    const originalWinner: Side | null = isFinished ? (match.winner_id === match.team_a_id ? 'a' : 'b') : null
+    const resultChanged = hasTeams && !isLocked && (scoreA !== String(match.score_a ?? '') || scoreB !== String(match.score_b ?? '') || winner !== originalWinner || isWalkover !== match.walkover)
+    const resultProblem = resultChanged && winner === null ? (isWalkover ? 'Escolha quem venceu por W.O.' : 'Preencha os placares ou escolha o vencedor.') : null
+    const canSave = (scheduleChanged || resultChanged) && problem === null && resultProblem === null && !isSaving
+
+    /** Saves what changed: the schedule, then the result. A failure keeps the dialog open with what was already saved. */
+    async function save() {
         setError(null)
         setIsSaving(true)
+        let saved: BracketMatch[] | null = null
         try {
-            onChange(await action())
+            if (scheduleChanged)
+                saved = await setMatchSchedule(modalityOf(match), match.id, {
+                    scheduledAt,
+                    durationMinutes: schedule.minutes,
+                    venueId: schedule.venueId,
+                    redatorTeamId: neutralId(redatorId),
+                    mesarioTeamId: neutralId(mesarioId),
+                })
+            if (resultChanged && winner)
+                saved = await setMatchResult(modalityOf(match), match.id, { scoreA, scoreB, winner, walkover: isWalkover })
+            if (saved) onChange(saved)
             onClose()
-        } catch (actionError) {
-            setError(errorMessage(actionError))
+        } catch (saveError) {
+            if (saved) onChange(saved)
+            setError(errorMessage(saveError))
         } finally {
             setIsSaving(false)
         }
     }
 
-    function pickBaseDay(value: string) {
-        const nextDate = value === 'none' ? '' : value
-        setDate(nextDate)
-        if (!isBaseTime(nextDate, time)) setTime('')
+    async function undoResult() {
+        setError(null)
+        setIsSaving(true)
+        try {
+            onChange(await clearMatchResult(modalityOf(match), match.id))
+            onClose()
+        } catch (undoError) {
+            setError(errorMessage(undoError))
+        } finally {
+            setIsSaving(false)
+        }
     }
 
-    function switchToBaseTimes() {
-        // Keep the current value only when it is one of the base slots.
-        if (!baseDays.has(date)) setDate('')
-        if (!isBaseTime(date, time)) setTime('')
-        setIsFreeTime(false)
-    }
-
-    const canSave = isFreeTime || !date || time !== ''
-
-    function saveSchedule() {
-        const scheduledAt = date ? new Date(`${date}T${time || '00:00'}`).toISOString() : null
-        return run(() =>
-            setMatchSchedule(modalityOf(match), match.id, {
-                scheduledAt,
-                venueId: venueId === 'none' ? null : Number(venueId),
-                redatorTeamId: redatorId === 'none' ? null : Number(redatorId),
-                mesarioTeamId: mesarioId === 'none' ? null : Number(mesarioId),
-            }),
-        )
-    }
-
-    const dayOptions = [{ value: 'none', label: 'Sem data' }, ...[...baseDays].map(([value, day]) => ({ value, label: day.label }))]
-    const timeOptions = (baseDays.get(date)?.times ?? []).map((value) => ({ value, label: value }))
-    const venueOptions = [{ value: 'none', label: 'Sem local' }, ...venues.map((v) => ({ value: String(v.id), label: v.path }))]
     // The neutral teams are other teams: the ones playing this match are not offered.
     const neutralOptions = (emptyLabel: string) => [
         { value: 'none', label: emptyLabel },
@@ -187,64 +167,34 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="match-dialog-title"
-                className="max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-card border border-leu-gray-200 bg-white p-6 shadow-2xl"
+                className="max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto lg:max-w-4xl rounded-card border border-leu-gray-200 bg-white p-4 shadow-2xl sm:p-5"
                 onClick={(event) => event.stopPropagation()}
             >
                 <p className="text-label font-bold uppercase tracking-label text-leu-red">{stage}</p>
-                <h2 id="match-dialog-title" className="mt-1 mb-5 flex items-center gap-2 text-2xl">
+                <h2 id="match-dialog-title" className="mt-0.5 mb-3 flex items-center gap-2 text-xl">
                     <span className="truncate">{teams[0].name}</span>
                     <span className="text-leu-gray-700">x</span>
                     <span className="truncate">{teams[1].name}</span>
                 </h2>
 
-                {/* --- Schedule --- */}
-                <section>
-                    <p className={SECTION_TITLE}>Dia, hora, local e neutras</p>
-                    {isFreeTime ? (
-                        <div className="flex gap-2">
-                            <input type="date" className={`${INPUT_CLASS} flex-1`} value={date} aria-label="Dia" onChange={(e) => setDate(e.target.value)} />
-                            <input type="time" className={`${INPUT_CLASS} w-28`} value={time} aria-label="Hora" disabled={!date} onChange={(e) => setTime(e.target.value)} />
-                        </div>
-                    ) : (
-                        <div className="flex gap-2">
-                            <div className="min-w-0 flex-1">
-                                <Select value={date || 'none'} options={dayOptions} onChange={pickBaseDay} placeholder="Dia" />
-                            </div>
-                            <div className="w-28 shrink-0">
-                                <Select value={time} options={timeOptions} onChange={setTime} placeholder="Hora" />
-                            </div>
-                        </div>
-                    )}
-                    {baseDays.size > 0 ? (
-                        <button
-                            type="button"
-                            className="mt-1.5 text-xs font-medium text-leu-red transition hover:text-leu-red-hover"
-                            onClick={() => (isFreeTime ? switchToBaseTimes() : setIsFreeTime(true))}
-                        >
-                            {isFreeTime ? 'Usar horários base' : 'Outro horário'}
-                        </button>
-                    ) : null}
-                    <div className="mt-2">
-                        <Select value={venueId} options={venueOptions} onChange={setVenueId} placeholder="Local" />
+                <div className="grid gap-4 lg:grid-cols-2 lg:gap-0">
+                {/* --- Match data: when, where, neutral teams --- */}
+                <section className="lg:pr-5">
+                    <p className={SECTION_TITLE}>Dados da partida</p>
+                    <ScheduleFields value={schedule} onChange={setSchedule} slots={timeSlots.map((slot) => slot.starts_at)} defaultMinutes={defaultMinutes} venues={venues} sportId={sportId} />
+                    <div className="mt-2 grid grid-cols-[4.25rem_1fr_1fr] items-center gap-2">
+                        <span className="text-xs font-bold text-leu-gray-700">Neutras</span>
+                        <Select value={redatorId} options={neutralOptions('Sem redator')} onChange={setRedatorId} placeholder="Redator" className="min-h-8 rounded-full py-0.5 text-[13px]" />
+                        <Select value={mesarioId} options={neutralOptions('Sem mesário')} onChange={setMesarioId} placeholder="Mesário" className="min-h-8 rounded-full py-0.5 text-[13px]" />
                     </div>
-                    <div className="mt-2 flex gap-2">
-                        <div className="min-w-0 flex-1">
-                            <Select value={redatorId} options={neutralOptions('Sem redator')} onChange={setRedatorId} placeholder="Redator" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                            <Select value={mesarioId} options={neutralOptions('Sem mesário')} onChange={setMesarioId} placeholder="Mesário" />
-                        </div>
-                    </div>
-                    <button type="button" className={`${PRIMARY_BUTTON} mt-3`} disabled={isSaving || !canSave} onClick={saveSchedule}>
-                        Salvar agendamento
-                    </button>
+                    {problem ? <p className="mt-2 text-xs text-leu-gray-700">{problem}</p> : null}
                 </section>
 
                 {/* --- Result --- */}
                 {hasTeams ? (
-                    <section className="mt-6 border-t border-leu-gray-200 pt-5">
+                    <section className="border-t border-leu-gray-200 pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
                         <p className={SECTION_TITLE}>{isFinished ? 'Alterar resultado' : 'Resultado'}</p>
-                        <label className="mb-3 flex cursor-pointer items-center gap-2 text-sm text-leu-black">
+                        <label className="mb-2 flex cursor-pointer items-center gap-2 text-sm text-leu-black">
                             <input
                                 type="checkbox"
                                 className="h-4 w-4 accent-leu-red"
@@ -259,11 +209,11 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
                                 const score = side === 'a' ? scoreA : scoreB
                                 const isWinner = winner === side
                                 return (
-                                    <div key={side} className={`flex items-center gap-3 rounded-card-sm border px-3 py-2 transition ${isWinner ? 'border-leu-red bg-leu-red-soft' : 'border-leu-gray-200 bg-leu-gray-100'}`}>
-                                        <TeamLogo name={name} className="h-9 w-9" />
+                                    <div key={side} className={`flex items-center gap-2 rounded-card-sm border px-2.5 py-1.5 transition ${isWinner ? 'border-leu-red bg-leu-red-soft' : 'border-leu-gray-200 bg-leu-gray-100'}`}>
+                                        <TeamLogo name={name} className="h-7 w-7" />
                                         <span className={`flex-1 truncate ${isWinner ? 'font-semibold text-leu-black' : 'text-leu-black'}`}>{name}</span>
                                         <input
-                                            className={`${INPUT_CLASS} w-24 text-center`}
+                                            className={`${INPUT_CLASS} min-h-9 w-20 text-center`}
                                             value={score}
                                             placeholder={isWalkover ? '—' : '0'}
                                             disabled={isLocked}
@@ -275,7 +225,7 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
                             })}
                         </div>
 
-                        <p className="mt-4 mb-2 text-sm font-medium text-leu-black">Vencedor</p>
+                        <p className="mt-3 mb-1.5 text-xs font-bold text-leu-gray-700">Vencedor</p>
                         <div className="grid grid-cols-2 gap-1 rounded-card-sm border border-leu-gray-200 bg-leu-gray-100 p-1" role="radiogroup" aria-label="Vencedor">
                             {teams.map(({ side, name }) => (
                                 <button
@@ -285,7 +235,7 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
                                     aria-checked={winner === side}
                                     disabled={isLocked}
                                     onClick={() => pickWinner(side)}
-                                    className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed ${
+                                    className={`flex items-center justify-center gap-2 rounded-xl px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed ${
                                         winner === side ? 'bg-leu-red text-white' : 'text-leu-gray-700 hover:bg-white'
                                     }`}
                                 >
@@ -294,45 +244,30 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
                                 </button>
                             ))}
                         </div>
-                        {!isOverridden && winner === null ? (
-                            <p className="mt-2 text-xs text-leu-gray-700">{isWalkover ? 'Escolha quem venceu por W.O.' : 'Preencha os placares ou escolha o vencedor.'}</p>
-                        ) : null}
 
                         {isLocked ? (
-                            <p className="mt-4 rounded-card-sm border border-leu-gray-200 bg-leu-gray-100 px-4 py-3 text-sm text-leu-gray-700">
+                            <p className="mt-3 rounded-card-sm border border-leu-gray-200 bg-leu-gray-100 px-3 py-2 text-sm text-leu-gray-700">
                                 A próxima partida já foi resolvida. Desfaça o resultado dela antes de alterar esta.
                             </p>
                         ) : null}
 
-                        <div className="mt-4 flex flex-wrap items-center gap-2">
-                            <button
-                                type="button"
-                                className={PRIMARY_BUTTON}
-                                disabled={isLocked || isSaving || winner === null}
-                                onClick={() => winner && run(() => setMatchResult(modalityOf(match), match.id, { scoreA, scoreB, winner, walkover: isWalkover }))}
-                            >
-                                Salvar resultado
+                        {isFinished ? (
+                            <button type="button" className={`${SMALL_BUTTON} mt-2 -ml-3`} disabled={isLocked || isSaving} onClick={() => void undoResult()}>
+                                Desfazer resultado
                             </button>
-                            {isFinished ? (
-                                <button
-                                    type="button"
-                                    className={SECONDARY_BUTTON}
-                                    disabled={isLocked || isSaving}
-                                    onClick={() => run(() => clearMatchResult(modalityOf(match), match.id))}
-                                >
-                                    Desfazer resultado
-                                </button>
-                            ) : null}
-                        </div>
+                        ) : null}
                     </section>
-                ) : null}
+                ) : (
+                    <p className="self-start rounded-card-sm bg-leu-gray-100 px-3 py-2 text-sm text-leu-gray-700 lg:ml-5">O resultado é lançado quando os dois times estiverem definidos.</p>
+                )}
+                </div>
 
-                {error ? <p className={`mt-4 ${ERROR_BOX}`}>{error}</p> : null}
+                {error ? <p className={`mt-3 ${ERROR_BOX}`}>{error}</p> : null}
 
-                <div className="mt-5 flex justify-end">
-                    <button type="button" className={SMALL_BUTTON} onClick={onClose}>
-                        Fechar
-                    </button>
+                <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-leu-gray-200 pt-3">
+                    {resultProblem ? <span className="mr-auto text-xs text-leu-gray-700">{resultProblem}</span> : null}
+                    <button type="button" className={SMALL_BUTTON} onClick={onClose}>{scheduleChanged || resultChanged ? 'Cancelar' : 'Fechar'}</button>
+                    <button type="button" className={SMALL_PRIMARY} disabled={!canSave} onClick={() => void save()}>{isSaving ? 'Salvando...' : 'Salvar'}</button>
                 </div>
             </div>
         </div>

@@ -16,9 +16,9 @@ export const SMALL_DANGER = `${PILL} min-h-9 border-transparent bg-transparent p
 
 /** White block of the management page, and the titles of the blocks inside a modality. */
 export const PANEL = 'rounded-card border border-leu-gray-200 bg-white p-5 sm:p-6'
-export const PANEL_TITLE = 'm-0 font-display text-lg leading-[1.2] sm:text-xl'
+export const PANEL_TITLE = 'font-display text-lg leading-[1.2] sm:text-xl'
 /** Small uppercase heading inside a block. */
-export const EYEBROW = 'm-0 text-label leading-[1.3] font-bold tracking-label text-leu-gray-700 uppercase'
+export const EYEBROW = 'text-label leading-[1.3] font-bold tracking-label text-leu-gray-700 uppercase'
 
 export const ERROR_BOX = 'rounded-card-sm border border-leu-red/30 bg-leu-red-soft px-4 py-3 text-sm font-medium text-leu-red-hover'
 export const WARNING_BOX = 'rounded-card-sm border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900'

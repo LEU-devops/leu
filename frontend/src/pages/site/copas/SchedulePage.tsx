@@ -4,12 +4,13 @@ import { Carregando } from '../../../components/ui'
 import CabecalhoPagina from '../../../components/copas/CabecalhoPagina'
 import { useEdition } from '../../../contexts/edition'
 import ScheduleGrid from '../../../components/schedule/ScheduleGrid'
-import { buildColumns, buildDays, isPlaceable } from '../../../components/schedule/layout'
-import { getMatches, getTimeSlots, getVenues } from '../../../services/competition'
-import type { ScheduledMatch, TimeSlot, Venue } from '../../../types/competition'
+import { buildColumns, buildDays, scheduleItems } from '../../../components/schedule/layout'
+import { getMatches, getScheduledEvents, getTimeSlots, getVenues } from '../../../services/competition'
+import type { ScheduledEvent, ScheduledMatch, TimeSlot, Venue } from '../../../types/competition'
 
 export default function SchedulePage() {
     const [matches, setMatches] = useState<ScheduledMatch[] | null>(null)
+    const [events, setEvents] = useState<ScheduledEvent[]>([])
     const [venues, setVenues] = useState<Venue[]>([])
     const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([])
     const [error, setError] = useState<string | null>(null)
@@ -19,10 +20,11 @@ export default function SchedulePage() {
         if (!edition)
             return
         let cancelled = false
-        Promise.all([getMatches(edition.id), getVenues(), getTimeSlots(edition.id)])
-            .then(([allMatches, allVenues, allSlots]) => {
+        Promise.all([getMatches(edition.id), getScheduledEvents(edition.id), getVenues(), getTimeSlots(edition.id)])
+            .then(([allMatches, allEvents, allVenues, allSlots]) => {
                 if (cancelled) return
                 setMatches(allMatches)
+                setEvents(allEvents)
                 setVenues(allVenues)
                 setTimeSlots(allSlots)
             })
@@ -34,26 +36,32 @@ export default function SchedulePage() {
         }
     }, [edition])
 
-    const columns = useMemo(() => buildColumns(venues, matches ?? []), [venues, matches])
-    const days = useMemo(() => buildDays(matches ?? [], columns, timeSlots), [matches, columns, timeSlots])
-    const pending = matches ? matches.filter((m) => !isPlaceable(m)).length : 0
+    const items = useMemo(() => scheduleItems(matches ?? [], events), [matches, events])
+    const columns = useMemo(() => buildColumns(venues, items), [venues, items])
+    const days = useMemo(() => buildDays(items, columns, timeSlots), [items, columns, timeSlots])
+    const placed = new Set(items.map((item) => item.key))
+    const pendingMatches = (matches ?? []).filter((m) => !placed.has(`m${m.id}`)).length
+    const pendingEvents = events.filter((e) => !placed.has(`e${e.id}`)).length
 
     return (
-        <div className="space-y-10">
+        <div className="space-y-5">
             <CabecalhoPagina rotulo="Programação" titulo="Tabela de jogos" />
 
             {error ? <p className={ERROR_BOX}>{error}</p> : null}
             {matches === null && !error ? <Carregando /> : null}
 
-            {matches && days.length === 0 ? <p className="text-sm text-leu-gray-700">Nenhum jogo com data e local definidos.</p> : null}
+            {matches && days.length === 0 ? <p className="text-sm text-leu-gray-700">Nenhum jogo ou prova com data e local definidos.</p> : null}
 
             {days.map((day) => (
                 <ScheduleGrid key={day.key} day={day} columns={columns} />
             ))}
 
-            {pending > 0 ? (
+            {pendingMatches + pendingEvents > 0 ? (
                 <p className="text-xs text-leu-gray-700">
-                    {pending === 1 ? '1 jogo ainda sem data ou local definidos.' : `${pending} jogos ainda sem data ou local definidos.`}
+                    {[
+                        pendingMatches > 0 ? `${pendingMatches} ${pendingMatches === 1 ? 'jogo' : 'jogos'}` : null,
+                        pendingEvents > 0 ? `${pendingEvents} ${pendingEvents === 1 ? 'prova' : 'provas'}` : null,
+                    ].filter(Boolean).join(' e ')} ainda sem data ou local definidos.
                 </p>
             ) : null}
         </div>
