@@ -3,16 +3,7 @@ import EscudoAtletica from '../../../components/site/EscudoAtletica'
 import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { listarAtleticas } from '../../../services/leu'
-import type { Atletica } from '../../../types/site'
-import type { ItemEvento } from './dados'
-
-type Escudo = Pick<Atletica, 'sigla' | 'escudo'>
-
-/** Shield of the champion: the one of the atléticas list, or the default file in public/logos while it loads. */
-function escudoDe(id: string, atleticas: Atletica[] | undefined): Escudo {
-    const atletica = atleticas?.find((a) => a.siglaCompleta === id)
-    return { sigla: id, escudo: atletica?.escudo ?? { url: `/logos/${id}.webp`, alt: `Escudo da atlética ${id}`, proporcao: 1 } }
-}
+import { escudoDe, type ItemEvento } from './dados'
 
 interface Props {
     itens: ItemEvento[]

@@ -1,7 +1,6 @@
 import { useParams } from 'react-router-dom'
 import { usePageMeta } from '../../../hooks/usePageMeta'
 import { NaoEncontradaPage } from '../paginas'
-import { paginaEvento } from './componentes'
 import { eventosJson } from './dados'
 import PaginaCampeonato from './PaginaCampeonato'
 import PaginaCopa from './PaginaCopa'
@@ -20,14 +19,12 @@ export default function EventoPage() {
 
     if (!nome) return <NaoEncontradaPage />
     return (
-        <article className={paginaEvento}>
-            <div className="mx-auto max-w-[900px]">
-                {slug === 'jubileu' && <PaginaJubileu />}
-                {(slug === 'copa-bixe' || slug === 'copa-eng') && <PaginaCopa copa={slug} />}
-                {slug === 'roleu' && <PaginaRoleu />}
-                {slug === 'tusca' && <PaginaTusca />}
-                {campeonato && <PaginaCampeonato campeonato={campeonato} />}
-            </div>
+        <article>
+            {slug === 'jubileu' && <PaginaJubileu />}
+            {(slug === 'copa-bixe' || slug === 'copa-eng') && <PaginaCopa copa={slug} />}
+            {slug === 'roleu' && <PaginaRoleu />}
+            {slug === 'tusca' && <PaginaTusca />}
+            {campeonato && <PaginaCampeonato campeonato={campeonato} />}
         </article>
     )
 }

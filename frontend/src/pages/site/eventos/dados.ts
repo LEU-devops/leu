@@ -1,6 +1,7 @@
 import dados from '../../../data/eventos.json'
 import { codigoDaAtletica, edicoesDoEvento, idDaAtletica } from '../../../data/historicoCampeoes'
 import { ehTitulo } from '../../../lib/conquistas'
+import type { Atletica } from '../../../types/site'
 
 /* Types of data/eventos.json */
 export interface ResultadoTusca { ano: number; modalidade: string; colocacao: string; fonte: string; obs?: string }
@@ -59,18 +60,28 @@ export interface ItemEvento {
     /** Calculated line shown on the card. */
     linha: string
     logo?: string
-    /** Short text of how the event works (comoFunciona), shown on the card of the events the LEU organises. */
-    descricao?: string
     /** One-line description of an event the LEU organises (frase in eventos.json). */
     frase?: string
     /** Site id (AAAMEC…) of the current champion, from the latest edition in data/historicoCampeoes.ts; the RoLEU has none. */
     campeaAtual?: string
 }
 
-/** Site id of the champion of the latest edition of an event, from data/historicoCampeoes.ts. */
-function campeaDe(evento: 'copa-eng' | 'copa-bixe' | 'jubileu'): string | undefined {
+export type EventoComCampea = 'copa-eng' | 'copa-bixe' | 'jubileu'
+
+/** Site id (AAAMEC…) and year of the champion of the latest edition of an event, from data/historicoCampeoes.ts. */
+export function campeaAtualDe(evento: EventoComCampea): { id: string; ano: number } | undefined {
     const ultima = edicoesDoEvento(evento)[0]
-    return ultima ? idDaAtletica(ultima.podio[0]) : undefined
+    return ultima ? { id: idDaAtletica(ultima.podio[0]), ano: ultima.ano } : undefined
+}
+
+function campeaDe(evento: EventoComCampea): string | undefined {
+    return campeaAtualDe(evento)?.id
+}
+
+/** Shield of a champion: the one of the atléticas list, or the default file in public/logos while it loads. */
+export function escudoDe(id: string, atleticas: Atletica[] | undefined): Pick<Atletica, 'sigla' | 'escudo'> {
+    const atletica = atleticas?.find((a) => a.siglaCompleta === id)
+    return { sigla: id, escudo: atletica?.escudo ?? { url: `/logos/${id}.webp`, alt: `Escudo da atlética ${id}`, proporcao: 1 } }
 }
 
 function plural(n: number, singular: string, pluralForma: string) {
@@ -81,10 +92,10 @@ function plural(n: number, singular: string, pluralForma: string) {
 export function listarItensEventos(): ItemEvento[] {
     const logos: Record<string, string> = { ndu: '/eventos/ndu.webp' }
     const organizados: ItemEvento[] = [
-        { slug: 'copa-eng', nome: 'Copa Eng', grupo: 'organizados', linha: '', descricao: eventosJson.copas['copa-eng'].comoFunciona, frase: eventosJson.copas['copa-eng'].frase, campeaAtual: campeaDe('copa-eng') },
-        { slug: 'copa-bixe', nome: 'Copa Bixe', grupo: 'organizados', linha: '', descricao: eventosJson.copas['copa-bixe'].comoFunciona, frase: eventosJson.copas['copa-bixe'].frase, campeaAtual: campeaDe('copa-bixe') },
-        { slug: 'jubileu', nome: 'JubiLEU', grupo: 'organizados', linha: '', logo: '/eventos/jubileu.webp', descricao: eventosJson.jubileu.comoFunciona, frase: eventosJson.jubileu.frase, campeaAtual: campeaDe('jubileu') },
-        { slug: 'roleu', nome: 'RoLEU', grupo: 'organizados', linha: '', descricao: eventosJson.roleu.comoFunciona, frase: eventosJson.roleu.frase },
+        { slug: 'copa-eng', nome: 'Copa Eng', grupo: 'organizados', linha: '', frase: eventosJson.copas['copa-eng'].frase, campeaAtual: campeaDe('copa-eng') },
+        { slug: 'copa-bixe', nome: 'Copa Bixe', grupo: 'organizados', linha: '', frase: eventosJson.copas['copa-bixe'].frase, campeaAtual: campeaDe('copa-bixe') },
+        { slug: 'jubileu', nome: 'JubiLEU', grupo: 'organizados', linha: '', logo: '/eventos/jubileu.webp', frase: eventosJson.jubileu.frase, campeaAtual: campeaDe('jubileu') },
+        { slug: 'roleu', nome: 'RoLEU', grupo: 'organizados', linha: '', frase: eventosJson.roleu.frase },
     ]
     const geralTusca = [...eventosJson.tusca.geral].sort((a, b) => b.ano - a.ano)[0]
     const campeonatos = eventosJson.campeonatos

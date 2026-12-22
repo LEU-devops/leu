@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { anosSemEdicao, edicoesDoEvento, nomeEvento, rankingDeTitulos, torcidaDoEvento, type Edicao } from '../../../data/historicoCampeoes'
-import { CabecalhoEvento, ComoFunciona, RodapeFonte, Secao } from './componentes'
+import { CabecalhoEvento, ComoFunciona, CorpoEvento, RodapeFonte, Secao } from './componentes'
 import { eventosJson, nomeDaAtletica } from './dados'
 
 type Copa = 'copa-bixe' | 'copa-eng'
@@ -96,45 +96,47 @@ export default function PaginaCopa({ copa }: { copa: Copa }) {
     const cyber = edicoesDoEvento('cyber-cup')
     return (
         <>
-            <CabecalhoEvento nome={nome} />
-            <ComoFunciona texto={eventosJson.copas[copa].comoFunciona} />
-            <Secao titulo="Campeãs por edição" id="edicoes">
-                <TabelaEdicoes linhas={linhasDaCopa(copa)} />
-            </Secao>
-            <Secao titulo="Maiores campeãs" id="maiores-campeas">
-                <ol className="m-0 grid list-none gap-1 p-0">
-                    {ranking.map((r) => (
-                        <li key={r.codigo} className="flex items-baseline justify-between gap-4 border-b border-leu-gray-200 py-2">
-                            <Atletica codigo={r.codigo} />
-                            <span className="num">{r.titulos}</span>
-                        </li>
-                    ))}
-                </ol>
-            </Secao>
-            <Secao titulo="Troféu Torcida" id="torcida">
-                <ul className="m-0 grid list-none gap-1 p-0">
-                    {torcida.map((t) => (
-                        <li key={t.ano}><span className="num mr-3">{t.ano}</span><Atletica codigo={t.atletica} /></li>
-                    ))}
-                </ul>
-            </Secao>
-            <ImpactoSocial copa={copa} />
-            {copa === 'copa-eng' && (
-                <Secao titulo="Edições online (Copa E-ngenharia)" id="online">
-                    <ul className="m-0 grid list-none gap-2 p-0">
-                        {online.map((e) => (
-                            <li key={e.ano} title={e.fonte}>
-                                <span className="num mr-3 font-semibold">{e.ano}</span>
-                                {e.podio.map((codigo, i) => <span key={codigo} className="mr-3 whitespace-nowrap"><span className="num text-[#4D483F]">{i + 1}º </span><Atletica codigo={codigo} /></span>)}
+            <CabecalhoEvento nome={nome} campea={copa} />
+            <CorpoEvento>
+                <ComoFunciona texto={eventosJson.copas[copa].comoFunciona} />
+                <Secao titulo="Campeãs por edição" id="edicoes">
+                    <TabelaEdicoes linhas={linhasDaCopa(copa)} />
+                </Secao>
+                <Secao titulo="Maiores campeãs" id="maiores-campeas">
+                    <ol className="m-0 grid list-none gap-1 p-0">
+                        {ranking.map((r) => (
+                            <li key={r.codigo} className="flex items-baseline justify-between gap-4 border-b border-leu-gray-200 py-2">
+                                <Atletica codigo={r.codigo} />
+                                <span className="num">{r.titulos === 1 ? '1 título' : `${r.titulos} títulos`}</span>
                             </li>
                         ))}
-                    </ul>
-                    {cyber.map((e) => (
-                        <p key={e.ano} className="m-0 mt-4" title={e.fonte}><span className="num mr-3 font-semibold">{e.ano}</span>{nomeEvento['cyber-cup']}: campeã <Atletica codigo={e.podio[0]} /></p>
-                    ))}
+                    </ol>
                 </Secao>
-            )}
-            <RodapeFonte />
+                <Secao titulo="Troféu Torcida" id="torcida">
+                    <ul className="m-0 grid list-none gap-1 p-0">
+                        {torcida.map((t) => (
+                            <li key={t.ano}><span className="num mr-3">{t.ano}</span><Atletica codigo={t.atletica} /></li>
+                        ))}
+                    </ul>
+                </Secao>
+                <ImpactoSocial copa={copa} />
+                {copa === 'copa-eng' && (
+                    <Secao titulo="Edições online (Copa E-ngenharia)" id="online">
+                        <ul className="m-0 grid list-none gap-2 p-0">
+                            {online.map((e) => (
+                                <li key={e.ano} title={e.fonte}>
+                                    <span className="num mr-3 font-semibold">{e.ano}</span>
+                                    {e.podio.map((codigo, i) => <span key={codigo} className="mr-3 whitespace-nowrap"><span className="num text-[#4D483F]">{i + 1}º </span><Atletica codigo={codigo} /></span>)}
+                                </li>
+                            ))}
+                        </ul>
+                        {cyber.map((e) => (
+                            <p key={e.ano} className="m-0 mt-4" title={e.fonte}><span className="num mr-3 font-semibold">{e.ano}</span>{nomeEvento['cyber-cup']}: campeã <Atletica codigo={e.podio[0]} /></p>
+                        ))}
+                    </Secao>
+                )}
+                <RodapeFonte />
+            </CorpoEvento>
         </>
     )
 }
