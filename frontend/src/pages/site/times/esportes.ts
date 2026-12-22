@@ -1,5 +1,6 @@
 import { apelidosDoEsporte, chaveEsporte } from '../../../data/iconesEsportes'
 import { contemTodas } from '../../../lib/busca'
+import { temDado } from '../../../lib/temDado'
 import type { Naipe, Time } from '../../../types/site'
 import { subtituloDoTime } from './naipes'
 
@@ -50,6 +51,13 @@ export function timeInicial(esporte: Esporte, filtro: FiltroNaipes): Time {
         if (achado) return achado
     }
     return esporte.times[0]
+}
+
+/** The team whose photo stands for the sport: among the naipes the filter lets through, the first with a cover; without one, the team it opens. */
+export function timeDaCapa(esporte: Esporte, filtro: FiltroNaipes): Time {
+    const procurado: Naipe | undefined = filtro.masculino === filtro.feminino ? undefined : filtro.masculino ? 'masculino' : 'feminino'
+    const candidatos = procurado ? esporte.times.filter((t) => t.naipe === procurado || t.naipe === 'misto') : esporte.times
+    return candidatos.find((t) => temDado(t.capa)) ?? timeInicial(esporte, filtro)
 }
 
 /** "Masculino e Feminino", "Masculino", "Feminino" or "Misto". */

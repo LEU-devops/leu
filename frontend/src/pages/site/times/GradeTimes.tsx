@@ -5,13 +5,13 @@ import type { EstadoAsync as Estado } from '../../../hooks/useAsync'
 import type { Time } from '../../../types/site'
 import BarraBusca from './BarraBusca'
 import CartaoEsporte from './CartaoEsporte'
-import { agruparPorEsporte, passaNaBusca, passaNoNaipe, timeInicial, type FiltroNaipes } from './esportes'
+import { agruparPorEsporte, passaNaBusca, passaNoNaipe, timeDaCapa, timeInicial, type FiltroNaipes } from './esportes'
 
 interface Props {
     estado: Estado<Time[]> & { recarregar: () => void }
 }
 
-/** One card per sport, with a sticky search + naipe bar. Search and naipe live in the URL (?q=&naipe=) and travel to the team page. */
+/** One photo tile per sport, with a sticky search + naipe bar. Search and naipe live in the URL (?q=&naipe=) and travel to the team page. */
 export default function GradeTimes({ estado }: Props) {
     const { search } = useLocation()
     const [params, setParams] = useSearchParams()
@@ -56,7 +56,7 @@ export default function GradeTimes({ estado }: Props) {
 
                 <EstadoAsync
                     estado={estado}
-                    esqueleto={<EsqueletoCards quantidade={8} colunas={[2, 3, 4]} linhas={2} />}
+                    esqueleto={<EsqueletoCards quantidade={6} colunas={[2, 2, 3]} linhas={1} />}
                     mensagemVazio="Nenhum time cadastrado ainda."
                 >
                     {() =>
@@ -73,10 +73,10 @@ export default function GradeTimes({ estado }: Props) {
                                 <Vazio mensagem="Nenhum time cadastrado ainda." />
                             )
                         ) : (
-                            <ul id="grade-times" className="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 leu-md:grid-cols-4">
+                            <ul id="grade-times" className="m-0 grid list-none grid-cols-2 gap-2 p-0 leu-md:grid-cols-3">
                                 {visiveis.map((esporte) => (
                                     <li key={esporte.chave}>
-                                        <CartaoEsporte esporte={esporte} search={search} para={`/times/${timeInicial(esporte, filtro).id}${search}`} />
+                                        <CartaoEsporte esporte={esporte} search={search} capa={timeDaCapa(esporte, filtro)} para={`/times/${timeInicial(esporte, filtro).id}${search}`} />
                                     </li>
                                 ))}
                             </ul>
