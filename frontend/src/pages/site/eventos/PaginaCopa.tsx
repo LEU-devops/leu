@@ -30,7 +30,7 @@ function TabelaEdicoes({ linhas }: { linhas: Linha[] }) {
         <>
             <table className="hidden w-full border-collapse leu-md:table">
                 <thead>
-                    <tr className="border-b border-[#E3DED3] text-left text-sm text-[#4D483F]">
+                    <tr className="border-b border-leu-gray-200 text-left text-sm text-[#4D483F]">
                         <th scope="col" className="py-2 pr-4 font-semibold">Ano</th>
                         <th scope="col" className="py-2 pr-4 font-semibold">1º</th>
                         <th scope="col" className="py-2 pr-4 font-semibold">2º</th>
@@ -39,7 +39,7 @@ function TabelaEdicoes({ linhas }: { linhas: Linha[] }) {
                 </thead>
                 <tbody>
                     {linhas.map((l) => (
-                        <tr key={l.ano} className="border-b border-[#E3DED3] align-baseline" title={l.edicao?.fonte}>
+                        <tr key={l.ano} className="border-b border-leu-gray-200 align-baseline" title={l.edicao?.fonte}>
                             <th scope="row" className="num py-3 pr-4 text-left font-normal">{l.ano}</th>
                             {l.edicao ? (
                                 [0, 1, 2].map((i) => (
@@ -56,7 +56,7 @@ function TabelaEdicoes({ linhas }: { linhas: Linha[] }) {
             </table>
             <ul className="m-0 list-none p-0 leu-md:hidden">
                 {linhas.map((l) => (
-                    <li key={l.ano} className="border-b border-[#E3DED3] py-3" title={l.edicao?.fonte}>
+                    <li key={l.ano} className="border-b border-leu-gray-200 py-3" title={l.edicao?.fonte}>
                         <p className="num m-0 mb-1 font-semibold">{l.ano}</p>
                         {l.edicao ? (
                             <ol className="m-0 grid list-none gap-0.5 p-0">
@@ -104,7 +104,7 @@ export default function PaginaCopa({ copa }: { copa: Copa }) {
             <Secao titulo="Maiores campeãs" id="maiores-campeas">
                 <ol className="m-0 grid list-none gap-1 p-0">
                     {ranking.map((r) => (
-                        <li key={r.codigo} className="flex items-baseline justify-between gap-4 border-b border-[#E3DED3] py-2">
+                        <li key={r.codigo} className="flex items-baseline justify-between gap-4 border-b border-leu-gray-200 py-2">
                             <Atletica codigo={r.codigo} />
                             <span className="num">{r.titulos}</span>
                         </li>

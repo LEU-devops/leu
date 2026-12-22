@@ -30,7 +30,7 @@ export default function EscudoAtletica({ atletica, tamanho, decorativo, classNam
                     className="size-[78%] object-contain"
                 />
             ) : (
-                <span className="font-display text-[length:calc(var(--tamanho,64px)*0.24)] leading-none text-leu-black" aria-hidden={decorativo || undefined}>{atletica.sigla}</span>
+                <span className="font-display font-extrabold text-[length:calc(var(--tamanho,64px)*0.24)] leading-none text-leu-black" aria-hidden={decorativo || undefined}>{atletica.sigla}</span>
             )}
         </span>
     )

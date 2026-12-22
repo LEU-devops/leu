@@ -146,7 +146,7 @@ function CardPessoa({ linha, areas, ehVoce, onDefinir }: { linha: Linha; areas: 
         <Card como="li" className={cx('relative items-center px-2 pt-5 pb-1 text-center sm:pb-2', mudanca && 'border-leu-red')}>
             {mudanca && <Badge className="absolute top-2 right-2 px-2 py-0.5 text-[10px]">{SELOS[entraNaGestao(linha) ? 'entra' : mudanca]}</Badge>}
             <Avatar nome={nome} foto={foto} className={cx('size-18 text-2xl sm:size-20', !novo && 'opacity-40 grayscale')} />
-            <h4 className={cx('mt-2.5 mb-0 w-full font-display text-base leading-tight font-normal wrap-break-word', !novo && 'text-leu-gray-700 line-through')}>{nome}</h4>
+            <h4 className={cx('mt-2.5 mb-0 w-full font-display text-base leading-tight font-bold wrap-break-word', !novo && 'text-leu-gray-700 line-through')}>{nome}</h4>
             {ehVoce && <p className="m-0 text-sm text-leu-gray-700">Você</p>}
             {novo
                 ? <CargoDiscreto cargo={novo} areas={areas} nome={nome} onMudar={onDefinir} />

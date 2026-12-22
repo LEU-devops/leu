@@ -38,7 +38,7 @@ export function ComoFunciona({ texto, children }: { texto: string; children?: Re
 
 export function Secao({ titulo, id, children }: { titulo: string; id: string; children: ReactNode }) {
     return (
-        <section className="border-t border-[#E3DED3] py-8" aria-labelledby={id}>
+        <section className="border-t border-leu-gray-200 py-8" aria-labelledby={id}>
             <h2 id={id} className="m-0 mb-4 text-(length:--text-h3)">{titulo}</h2>
             {children}
         </section>
@@ -46,7 +46,7 @@ export function Secao({ titulo, id, children }: { titulo: string; id: string; ch
 }
 
 export function RodapeFonte() {
-    return <p className="m-0 border-t border-[#E3DED3] pt-6 text-sm text-[#4D483F]">{FONTE_PAGINA}</p>
+    return <p className="m-0 border-t border-leu-gray-200 pt-6 text-sm text-[#4D483F]">{FONTE_PAGINA}</p>
 }
 
 /** Placing text: red for titles, neutral for the rest. */

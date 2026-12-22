@@ -36,7 +36,7 @@ export default function PaginaTusca() {
                                     .filter((r) => r.ano === ano)
                                     .sort((a, b) => posicaoNumerica(a.colocacao) - posicaoNumerica(b.colocacao))
                                     .map((r) => (
-                                        <li key={r.modalidade} className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-[#E3DED3] py-2.5" title={r.fonte}>
+                                        <li key={r.modalidade} className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-leu-gray-200 py-2.5" title={r.fonte}>
                                             <span><NomeDoTime nome={r.modalidade} times={times} />{r.obs && <span className="text-sm text-[#4D483F]"> · {r.obs}</span>}</span>
                                             <Colocacao texto={r.colocacao} />
                                         </li>

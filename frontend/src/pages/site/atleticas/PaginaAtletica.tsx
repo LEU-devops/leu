@@ -65,7 +65,7 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
             </header>
 
             <div className="container-site pb-(--section-y)">
-                <div className="max-w-[760px] [&>section]:border-t [&>section]:border-[#E3DED3] [&>section]:py-10 [&>section:first-child]:border-t-0">
+                <div className="max-w-[760px] [&>section]:border-t [&>section]:border-leu-gray-200 [&>section]:py-10 [&>section:first-child]:border-t-0">
                     <section aria-labelledby="sobre-atletica">
                         <h2 id="sobre-atletica" className={subtitulo}>Sobre</h2>
                         <p className="m-0 max-w-[62ch] leading-[1.7] whitespace-pre-line text-[#4D483F]">{sobre}</p>

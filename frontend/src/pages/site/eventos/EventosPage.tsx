@@ -11,7 +11,7 @@ const iconePadrao: Record<string, TablerIcon> = { 'copa-eng': IconAward, 'copa-b
 
 function Cartao({ item }: { item: ItemEvento }) {
     return (
-        <Link to={`/eventos/${item.slug}`} className="group relative flex h-full flex-col items-center rounded-lg border border-[#E3DED3] bg-white px-6 pt-[96px] pb-7 text-center text-leu-black transition-colors duration-150 hover:border-[#C10000] sm:pt-[112px]">
+        <Link to={`/eventos/${item.slug}`} className="group relative flex h-full flex-col items-center rounded-lg border border-leu-gray-200 bg-white px-6 pt-[96px] pb-7 text-center text-leu-black transition-colors duration-150 hover:border-[#C10000] sm:pt-[112px]">
             <Emblema src={item.logo} Icone={iconePadrao[item.slug] ?? IconMedal} />
             <span className="condensada text-[24px] leading-[1.05] text-[#0E0E0E] transition-colors duration-150 group-hover:text-[#C10000] sm:text-[28px]">{item.nome}</span>
             {item.descricao ? <span className="mt-3 text-left text-[15px] leading-[1.6] text-[#4D483F]">{item.descricao}</span> : <span className="mt-2 text-sm text-[#4D483F]">{item.linha}</span>}

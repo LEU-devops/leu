@@ -14,7 +14,7 @@ interface Props {
 export default function Emblema({ src, alt = '', Icone, ajuste = 'conter' }: Props) {
     const [falhou, setFalhou] = useState(false)
     return (
-        <span className="absolute -top-[72px] left-1/2 flex size-36 -translate-x-1/2 items-center justify-center overflow-hidden rounded-full border border-[#E3DED3] bg-[#F5F1E8] text-[#C10000] sm:-top-[88px] sm:size-44" aria-hidden="true">
+        <span className="absolute -top-[72px] left-1/2 flex size-36 -translate-x-1/2 items-center justify-center overflow-hidden rounded-full border border-leu-gray-200 bg-leu-gray-100 text-[#C10000] sm:-top-[88px] sm:size-44" aria-hidden="true">
             {src && !falhou ? (
                 <img src={src} alt={alt} width={176} height={176} className={ajuste === 'cobrir' ? 'size-full bg-white object-cover' : 'size-full bg-white object-contain p-4'} onError={() => setFalhou(true)} />
             ) : (

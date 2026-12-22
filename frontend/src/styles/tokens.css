@@ -15,7 +15,7 @@
 	--color-leu-red-hover: #8a0000; /* hover e pressionado */
 	--color-leu-red-on-dark: #ff6b6b; /* texto e links sobre preto */
 	--color-leu-red-soft: #f3dcd3; /* fundo de selos e destaques claros */
-	--color-leu-paper: #f5f1e8; /* o "branco" da interface */
+	--color-leu-paper: #ffffff; /* o "branco" da interface */
 	--color-leu-black: #0e0e0e; /* cabeçalho, rodapé, seções escuras */
 	--color-leu-graphite: #1c1c1c; /* cards sobre preto */
 	--color-leu-gray-700: #4d483f; /* texto secundário */
@@ -24,7 +24,7 @@
 	--color-leu-gray-100: #ece6da; /* superfície alternativa */
 
 	/* Typography */
-	--font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
+	--font-display: Archivo, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; /* quem usa define o peso */
 	--font-body: Archivo, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; /* width axis 100 for text; 75 via the .num utility */
 	/* Condensed voice for scores, tables, numbers and labels: same Archivo, width axis at 75. */
 	--font-condensada: Archivo, ui-sans-serif, system-ui, sans-serif;
@@ -36,6 +36,8 @@
 	/* Shape */
 	--radius-card: 0px;
 	--radius-card-sm: 0px;
+	--radius-pill: 9999px; /* botões e filtros */
+	--radius-campo: 6px; /* campos de formulário */
 
 	/* Breakpoints of the site (sm = 640px is Tailwind's default) */
 	--breakpoint-leu-md: 60rem; /* 960px */
@@ -61,16 +63,16 @@
 	--red: var(--color-leu-red);
 	--red-on-dark: var(--color-leu-red-on-dark);
 	--black: var(--color-leu-black);
-	--white: #f5f1e8; /* off-white; o brasão e o logo seguem em #ffffff (são imagens) */
+	--white: #ffffff;
 	--gray-200: var(--color-leu-gray-200);
 
 	/* Responsive sizes */
 	/* Type scale: three sizes. Display (cover, big numbers), Título (sections, cards), Texto (everything read). */
 	--text-display: 40px;
 	--text-title: 24px;
-	--text-body: 16px;
-	--text-h1: var(--text-display);
-	--text-h2: var(--text-title);
+	--text-body: 16px; /* 18px a partir de 960px */
+	--text-h1: clamp(44px, 7vw, 104px);
+	--text-h2: clamp(32px, 4.5vw, 60px);
 	--text-h3: 22px;
 	--text-stat: var(--text-display);
 	--tap-min: 44px;
@@ -96,6 +98,7 @@
 	:root {
 		--gutter: 32px;
 		--section-y: 72px;
+		--text-body: 18px;
 		--text-display: 64px;
 		--text-title: 32px;
 		--header-h: 72px;

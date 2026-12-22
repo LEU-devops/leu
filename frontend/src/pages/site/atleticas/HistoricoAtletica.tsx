@@ -81,7 +81,7 @@ export default function HistoricoAtletica({ id }: { id: string }) {
                             role="tab"
                             aria-selected={ativa}
                             onClick={() => setGrupo(g.id)}
-                            className={`inline-flex min-h-(--tap-min) cursor-pointer items-center rounded-full border px-4 text-sm font-semibold ${ativa ? 'border-leu-black bg-leu-black text-leu-paper' : 'border-[#E3DED3] bg-white text-leu-black hover:border-leu-black'}`}
+                            className={`inline-flex min-h-(--tap-min) cursor-pointer items-center rounded-full border px-4 text-sm font-semibold ${ativa ? 'border-leu-black bg-leu-black text-leu-paper' : 'border-leu-gray-200 bg-white text-leu-black hover:border-leu-black'}`}
                         >
                             {g.rotulo}
                         </button>
@@ -89,9 +89,9 @@ export default function HistoricoAtletica({ id }: { id: string }) {
                 })}
             </div>
 
-            <ul className="m-0 list-none border-t border-[#E3DED3] p-0">
+            <ul className="m-0 list-none border-t border-leu-gray-200 p-0">
                 {visiveis.map((l) => (
-                    <li key={l.chave} className="grid grid-cols-[3.5rem_1.5rem_1fr] items-center gap-x-3 border-b border-[#E3DED3] py-3">
+                    <li key={l.chave} className="grid grid-cols-[3.5rem_1.5rem_1fr] items-center gap-x-3 border-b border-leu-gray-200 py-3">
                         <span className="num text-[#4D483F]">{l.ano}</span>
                         {l.posicao ? <IconTrophy size={22} stroke={1.75} className={corMedalha[medalhaDaPosicao[l.posicao]]} aria-hidden="true" /> : <span aria-hidden="true" />}
                         <span>

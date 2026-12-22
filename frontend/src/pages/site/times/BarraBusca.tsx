@@ -29,7 +29,7 @@ export default function BarraBusca({ valor, onMudar, filtro, onAlternar }: Props
     }, [])
 
     return (
-        <div role="search" className="flex flex-col rounded-lg border border-[#B8B2A7] bg-white focus-within:outline-2 focus-within:outline-[#C10000] leu-md:h-[52px] leu-md:flex-row leu-md:items-center">
+        <div role="search" className="flex flex-col rounded-md border border-[#B8B2A7] bg-white focus-within:outline-2 focus-within:outline-[#C10000] leu-md:h-[52px] leu-md:flex-row leu-md:items-center">
             <div className="flex h-[52px] min-w-0 shrink-0 items-center pr-2 pl-4 leu-md:flex-1">
                 <IconSearch size={20} stroke={1.5} className="shrink-0 text-leu-gray-700" aria-hidden="true" />
                 <input

@@ -18,7 +18,7 @@ interface Props {
     todos: Time[]
 }
 
-const cartao = 'overflow-hidden rounded-lg border border-[#E3DED3] bg-white'
+const cartao = 'overflow-hidden rounded-lg border border-leu-gray-200 bg-white'
 const tituloSecao = 'm-0 mb-4 text-[length:var(--text-h3)]'
 
 function Secao({ titulo, id, children }: { titulo: string; id: string; children: ReactNode }) {
@@ -86,7 +86,7 @@ export default function PaginaTime({ time, irmaos, todos }: Props) {
                             )}
                             <div className="px-5 pb-5 sm:px-6">
                                 <div
-                                    className="-mt-12 flex size-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-[#F5F1E8] text-[#C10000] sm:-mt-16 sm:size-32"
+                                    className="-mt-12 flex size-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-leu-gray-100 text-[#C10000] sm:-mt-16 sm:size-32"
                                     style={{ viewTransitionName: 'time-icone' }}
                                 >
                                     {temFoto ? (
@@ -99,7 +99,7 @@ export default function PaginaTime({ time, irmaos, todos }: Props) {
                                 <p className="m-0 mt-1 text-base text-[#4D483F]">Equipe da Liga das Engenharias da Unicamp</p>
                                 {conquistas.length > 0 && <p className="m-0 mt-1 text-sm text-[#4D483F]">{resumo(conquistas.length)}</p>}
                             {irmaos.length > 1 && (
-                                <div role="tablist" aria-label="Naipe" className="mt-5 flex w-full max-w-[420px] rounded-full border border-[#E3DED3] bg-[#F5F1E8] p-1.5">
+                                <div role="tablist" aria-label="Naipe" className="mt-5 flex w-full max-w-[420px] rounded-full border border-leu-gray-200 bg-leu-gray-100 p-1.5">
                                     {irmaos.map((t, i) => {
                                         const ativa = t.id === time.id
                                         return (

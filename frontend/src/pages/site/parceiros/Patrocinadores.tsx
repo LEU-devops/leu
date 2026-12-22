@@ -13,7 +13,7 @@ const iconePadrao: Record<NonNullable<Patrocinador['icone']>, TablerIcon> = { la
 /** Round-emblem card of a sponsor without a tier yet (same layout as the /eventos cards, but not a link). */
 function CartaoPatrocinador({ p }: { p: Patrocinador }) {
     return (
-        <div className="relative flex h-full flex-col items-center rounded-lg border border-[#E3DED3] bg-white px-6 pt-[96px] pb-7 text-center text-leu-black sm:pt-[112px]">
+        <div className="relative flex h-full flex-col items-center rounded-lg border border-leu-gray-200 bg-white px-6 pt-[96px] pb-7 text-center text-leu-black sm:pt-[112px]">
             <Emblema src={p.logo?.url} Icone={iconePadrao[p.icone ?? 'ingresso']} ajuste={p.ajuste} />
             <h3 className="condensada m-0 text-[24px] leading-[1.05] text-[#0E0E0E] sm:text-[28px]">{p.nome}</h3>
             {p.frase && <p className="m-0 mt-3 text-left text-[15px] leading-[1.6] text-[#4D483F]">{p.frase}</p>}

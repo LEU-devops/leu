@@ -23,7 +23,7 @@ export default function FaixaAtletica({ atletica }: { atletica: Atletica }) {
             to={para}
             onClick={aoClicar}
             style={{ borderLeftColor: atletica.paleta.primaria }}
-            className="box-border flex h-[88px] items-center gap-4 rounded-md border border-l-[6px] border-[#E3DED3] bg-white py-3 pr-5 pl-4 text-leu-black transition-[background-color,border-left-width,padding] duration-150 hover:border-l-[10px] hover:bg-[#F5F1E8] hover:pl-3 leu-md:h-[112px] leu-md:gap-6 leu-md:pr-8 leu-md:pl-6 leu-md:hover:pl-5"
+            className="box-border flex h-[88px] items-center gap-4 rounded-md border border-l-[6px] border-leu-gray-200 bg-white py-3 pr-5 pl-4 text-leu-black transition-[background-color,border-left-width,padding] duration-150 hover:border-l-[10px] hover:bg-leu-gray-100 hover:pl-3 leu-md:h-[112px] leu-md:gap-6 leu-md:pr-8 leu-md:pl-6 leu-md:hover:pl-5"
         >
             <div ref={logo} className="flex size-14 shrink-0 items-center justify-center leu-md:size-[72px]">
                 <LogoAtletica atletica={atletica} className="size-full" />

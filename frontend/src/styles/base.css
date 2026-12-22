@@ -44,16 +44,26 @@
 
 	/* Site headings */
 	.site :where(h1, h2, h3) {
-		font-family: var(--font-display);
-		font-weight: 400; /* Archivo Black has a single weight */
+		font-family: var(--font-body);
 		line-height: 1;
 		letter-spacing: -0.01em;
 		text-wrap: balance;
 		margin: 0;
 	}
-	.site h1 { font-family: var(--font-condensada); font-size: var(--text-h1); font-stretch: var(--largura-condensada); font-weight: 800; text-transform: uppercase; }
+	/* h1 e h2: condensada, 800, caixa alta. h3 e títulos pequenos: Archivo normal, 700. */
+	.site :where(h1, h2) {
+		font-family: var(--font-condensada);
+		font-stretch: var(--largura-condensada);
+		font-weight: 800;
+		line-height: 0.95;
+		text-transform: uppercase;
+	}
+	.site h1 { font-size: var(--text-h1); }
 	.site h2 { font-size: var(--text-h2); }
-	.site h3 { font-size: var(--text-h3); line-height: 1; }
+	.site h3 { font-size: var(--text-h3); font-weight: 700; line-height: 1; }
+
+	/* Texto corrido: até 65 caracteres por linha */
+	.site :where(p) { max-inline-size: 65ch; }
 
 	/* Focus ring; .on-dark marks dark areas */
 	.site :focus-visible {

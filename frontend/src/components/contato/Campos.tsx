@@ -1,7 +1,7 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { cx } from '../../lib/cx'
 
-const controle = 'box-border min-h-12 w-full rounded-lg border bg-white px-4 py-3 font-body text-base text-leu-black focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#C10000] focus-visible:shadow-none!'
+const controle = 'box-border min-h-12 w-full rounded-md border bg-white px-4 py-3 font-body text-base text-leu-black focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#C10000] focus-visible:shadow-none!'
 const borda = (erro?: string) => (erro ? 'border-leu-red' : 'border-[#B8B2A7]')
 
 interface Base {

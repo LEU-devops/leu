@@ -48,7 +48,7 @@ export default function Footer() {
                 <div className="flex items-center gap-5">
                     <img src="/LEU/branco_transparente.webp" alt="" width={72} height={72} className="size-[72px] shrink-0" />
                     <div>
-                        <p className="m-0 font-display text-[28px] leading-none">{textos.liga.nome}</p>
+                        <p className="m-0 font-display text-[28px] font-extrabold leading-none">{textos.liga.nome}</p>
                         <p className={cx(texto, 'mt-2 max-w-[38ch]')}>{razaoSocial}</p>
                     </div>
                 </div>

@@ -84,7 +84,7 @@ export default function PaginaConta({ modo }: { modo: Modo }) {
         <section className="bg-leu-gray-100 py-(--section-y)">
             <div className="container-site">
                 <Card como="div" className="mx-auto max-w-[460px] sm:p-9">
-                    <h1 className="text-(length:--text-h2)">{pagina.titulo}</h1>
+                    <h1 className="text-(length:--text-title)">{pagina.titulo}</h1>
                     <p className="mt-3 mb-7 text-leu-gray-700">{texto.subtitulo}</p>
 
                     <form className="flex flex-col gap-5" onSubmit={enviar} noValidate>

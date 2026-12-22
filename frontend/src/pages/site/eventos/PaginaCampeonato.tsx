@@ -32,7 +32,7 @@ export default function PaginaCampeonato({ campeonato }: { campeonato: Campeonat
                                     .filter((r) => r.time === nome)
                                     .sort((a, b) => ordenar(a.ano, b.ano))
                                     .map((r, i) => (
-                                        <li key={i} className="grid grid-cols-[7.5rem_1fr] items-baseline gap-x-4 border-b border-[#E3DED3] py-2.5 sm:grid-cols-[9rem_1fr]">
+                                        <li key={i} className="grid grid-cols-[7.5rem_1fr] items-baseline gap-x-4 border-b border-leu-gray-200 py-2.5 sm:grid-cols-[9rem_1fr]">
                                             <Ano ano={r.ano} />
                                             <span>
                                                 {r.serie && <span className="mr-3 text-[#4D483F]">{r.serie}</span>}
