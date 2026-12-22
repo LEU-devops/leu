@@ -22,14 +22,12 @@ interface Props {
  */
 export default function CartaoEsporte({ esporte, para, search = '' }: Props) {
     const navigate = useNavigate()
-    const pop = useRef<HTMLDivElement>(null)
-    const nome = useRef<HTMLSpanElement>(null)
     const video = useRef<HTMLVideoElement>(null)
 
     function ir(e: React.MouseEvent<HTMLAnchorElement>, destino: string) {
         if (!cliqueSimples(e.nativeEvent) || !podeTransicionar()) return
         e.preventDefault()
-        navegarComTransicao(() => navigate(destino), [[pop.current, 'time-capa'], [nome.current, 'time-nome']])
+        navegarComTransicao(() => navigate(destino), [])
     }
 
     function tocar() {
@@ -48,31 +46,36 @@ export default function CartaoEsporte({ esporte, para, search = '' }: Props) {
 
     return (
         <div
-            ref={pop}
             onMouseEnter={tocar}
             onMouseLeave={parar}
             onFocus={tocar}
             onBlur={parar}
-            className="group relative flex aspect-square flex-col items-center overflow-hidden rounded-xl bg-leu-red p-3 text-white ring-1 ring-white/20 transition-[transform,background-color] duration-300 ease-elastico ring-inset hover:z-10 hover:scale-[1.07] hover:bg-leu-red-hover focus-within:z-10 focus-within:scale-[1.07] focus-within:bg-leu-red-hover sm:aspect-[4/3] sm:p-4"
+            className="group relative flex aspect-square flex-col items-center rounded-xl p-3 text-white hover:z-10 focus-within:z-10 sm:aspect-[4/3] sm:p-4"
         >
-            {temVideo && (
-                <video
-                    ref={video}
-                    src={urlAnimacao(esporte.chave)}
-                    muted
-                    loop
-                    playsInline
-                    preload="none"
-                    aria-hidden="true"
-                    className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
-                />
-            )}
-            <span className="relative flex flex-1 items-center justify-center transition-transform duration-300 ease-elastico group-hover:scale-[1.35] group-hover:-rotate-12 group-focus-within:scale-[1.35] group-focus-within:-rotate-12 [&>svg]:size-12 sm:[&>svg]:size-[72px]">
-                <IconeDoEsporte modalidade={esporte.nome} size={72} stroke={1.25} />
+            {/* The fill alone swells past its size and settles; text and symbol are never scaled up as pixels. */}
+            <span
+                aria-hidden="true"
+                className="absolute inset-0 overflow-hidden rounded-xl bg-leu-red ring-1 ring-white/20 transition-[transform,background-color] duration-300 ease-elastico ring-inset group-hover:scale-[1.07] group-hover:bg-leu-red-hover group-focus-within:scale-[1.07] group-focus-within:bg-leu-red-hover"
+            >
+                {temVideo && (
+                    <video
+                        ref={video}
+                        src={urlAnimacao(esporte.chave)}
+                        muted
+                        loop
+                        playsInline
+                        preload="none"
+                        className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
+                    />
+                )}
+            </span>
+            {/* Drawn at its largest size and shrunk at rest: on hover it grows back to 1:1, so it stays sharp. */}
+            <span className="relative flex flex-1 items-center justify-center [&>svg]:size-14 [&>svg]:scale-[0.8] [&>svg]:transition-transform [&>svg]:duration-300 [&>svg]:ease-elastico group-hover:[&>svg]:-translate-y-1 group-hover:[&>svg]:scale-100 group-hover:[&>svg]:-rotate-12 group-focus-within:[&>svg]:-translate-y-1 group-focus-within:[&>svg]:scale-100 group-focus-within:[&>svg]:-rotate-12 sm:[&>svg]:size-24">
+                <IconeDoEsporte modalidade={esporte.nome} size={96} stroke={1.25} />
             </span>
             <span className="relative grid w-full justify-items-center gap-2">
                 {variosNaipes ? (
-                    <span ref={nome} className="condensada text-lg leading-none sm:text-xl">{esporte.nome}</span>
+                    <span className="condensada text-lg leading-none sm:text-xl">{esporte.nome}</span>
                 ) : (
                     // The name link covers the whole pop (::after), so clicking anywhere opens the team.
                     <Link
@@ -80,7 +83,7 @@ export default function CartaoEsporte({ esporte, para, search = '' }: Props) {
                         onClick={(e) => ir(e, para)}
                         className="condensada text-lg leading-none after:absolute after:-inset-[200px] after:content-[''] sm:text-xl"
                     >
-                        <span ref={nome}>{esporte.nome}</span>
+                        {esporte.nome}
                     </Link>
                 )}
                 {variosNaipes ? (
@@ -93,7 +96,7 @@ export default function CartaoEsporte({ esporte, para, search = '' }: Props) {
                                     to={destino}
                                     onClick={(e) => ir(e, destino)}
                                     aria-label={`${esporte.nome} ${subtituloDoTime(t)}`}
-                                    className="inline-flex min-h-9 items-center rounded-full bg-white/15 px-3 text-sm font-semibold text-white transition-[background-color,color,transform] duration-300 ease-elastico hover:scale-110 hover:bg-white hover:text-leu-red focus-visible:bg-white focus-visible:text-leu-red active:scale-95"
+                                    className="inline-flex min-h-9 items-center rounded-full bg-white/15 px-3 text-sm font-semibold text-white transition-[background-color,color,transform] duration-300 ease-elastico hover:-translate-y-0.5 hover:bg-white hover:text-leu-red focus-visible:bg-white focus-visible:text-leu-red active:translate-y-0"
                                 >
                                     {subtituloDoTime(t)}
                                 </Link>
