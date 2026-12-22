@@ -108,7 +108,7 @@ export const textos = {
         hero: {
             rotulo: 'Times da Engenharia Unicamp',
             titulo: 'Quem joga pela LEU',
-            texto: 'Os times que representam as engenharias no esporte universitário. Veja quando treinam e como entrar.',
+            texto: 'Os times que representam as engenharias no esporte universitário.',
         },
         filtroRotulo: 'Filtrar por naipe',
         painel: {

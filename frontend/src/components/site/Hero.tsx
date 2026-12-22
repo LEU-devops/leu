@@ -33,10 +33,45 @@ interface Props {
     classeFoto?: string
     /** Text in a left column (about half the width) and the photo's subject free on the right. */
     colunaTexto?: boolean
+    /**
+     * The whole photo, edge to edge and uncropped, with the title in a black band right below it,
+     * so the title never covers a face.
+     */
+    tituloAbaixo?: boolean
+    /** Extra classes for the photo frame of `tituloAbaixo`, e.g. showing it only on phones. */
+    classeQuadroFoto?: string
+    /** The page's header is solid (it does not float over the cover), so the band needs no room for it. */
+    cabecalhoSolido?: boolean
 }
 
-/** Page opening: label, h1, text, actions; optional background photo and side content. */
-export default function Hero({ tom, titulo, texto, abaixoDoTitulo, acoes, lateral, foto, idTitulo, telaCheia, fixo, classeFoto, colunaTexto }: Props) {
+/**
+ * Page opening. Without a photo: a compact black band with the title and one line of text.
+ * With `tituloAbaixo`: the whole photo, then that band. Otherwise the photo fills the background
+ * and the text sits over it (home cover).
+ */
+export default function Hero({ tom, titulo, texto, abaixoDoTitulo, acoes, lateral, foto, idTitulo, telaCheia, fixo, classeFoto, colunaTexto, tituloAbaixo, classeQuadroFoto, cabecalhoSolido }: Props) {
+    if (foto === undefined || tituloAbaixo) {
+        return (
+            <section className={cx('on-dark text-leu-paper', fundos[tom], !cabecalhoSolido && 'pt-(--header-h)')} aria-labelledby={idTitulo}>
+                {foto !== undefined && (
+                    <div className={classeQuadroFoto} aria-hidden={foto ? undefined : true}>
+                        {foto
+                            ? <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className="block h-auto w-full" style={{ aspectRatio: `auto ${foto.proporcao ?? 3 / 2}` }} />
+                            : <div className="aspect-[3/2] w-full bg-leu-graphite" />}
+                    </div>
+                )}
+                <div className={cx('container-site grid items-center gap-10 pt-10 pb-12 leu-md:pt-14 leu-md:pb-16', lateral ? 'leu-md:grid-cols-[1.15fr_1fr] leu-md:gap-14' : undefined)}>
+                    <div className="max-w-[1040px]">
+                        <h1 id={idTitulo} className="m-0">{titulo}</h1>
+                        {texto && <p className="mt-4 mb-0 max-w-[60ch] leading-[1.5] font-normal text-leu-paper/85">{texto}</p>}
+                        {abaixoDoTitulo}
+                        {acoes && <div className="mt-8 flex flex-wrap gap-3">{acoes}</div>}
+                    </div>
+                    {lateral}
+                </div>
+            </section>
+        )
+    }
     return (
         <section
             className={cx('on-dark relative overflow-hidden pt-[calc(var(--section-y)+var(--header-h))] pb-[calc(var(--section-y)+8px)] text-leu-paper', fundos[tom], telaCheia && 'flex min-h-svh items-end pb-14 leu-md:pb-20', telaCheia && colunaTexto && 'leu-md:items-center', fixo && '[clip-path:inset(0)]')}

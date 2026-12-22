@@ -36,7 +36,7 @@ export default function EventosPage() {
     const itens = listarItensEventos()
     return (
         <>
-            <Hero tom="vermelho" idTitulo="hero-eventos" titulo="Eventos" texto="O que a LEU organiza e as competições que ela disputa, com o histórico de resultados." />
+            <Hero tom="preto" idTitulo="hero-eventos" titulo="Eventos" texto="O que a LEU organiza e as competições que ela disputa, com o histórico de resultados." />
             <div className="container-site py-(--section-y)">
                 <Grupo titulo="Eventos que a LEU organiza" id="organizados" itens={itens.filter((i) => i.grupo === 'organizados')} colunas={2} />
                 <Grupo titulo="Competições que a LEU disputa" id="disputa" itens={itens.filter((i) => i.grupo === 'disputa')} />

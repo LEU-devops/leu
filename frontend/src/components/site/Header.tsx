@@ -9,12 +9,12 @@ import MenuConta from './MenuConta'
 import { iconeBotao } from './estilosHeader'
 
 /** Pages that open with a full-screen hero: the header floats over the photo there. */
-const ROTAS_COM_CAPA = ['/', '/atleticas', '/times', '/parceiros', '/social']
+const ROTAS_COM_CAPA = ['/', '/atleticas', '/times', '/eventos', '/parceiros', '/social']
 
 function temCapa(pathname: string) {
     const [, raiz = '', detalhe] = pathname.split('/')
-    // /times/:id and /atleticas/:sigla are plain pages (no cover): the header stays solid.
-    if (detalhe && (raiz === 'times' || raiz === 'atleticas')) return false
+    // /times/:id, /atleticas/:sigla and /eventos/:slug are plain pages (no cover): the header stays solid.
+    if (detalhe && (raiz === 'times' || raiz === 'atleticas' || raiz === 'eventos')) return false
     return ROTAS_COM_CAPA.includes('/' + raiz)
 }
 

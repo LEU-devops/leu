@@ -9,9 +9,9 @@ export default function HeroSocial() {
     const imagens = useAsync(obterImagensSite, [])
     return (
         <Hero
-            tom="grafite"
+            tom="preto"
             idTitulo="hero-social"
-            fixo
+            tituloAbaixo
             titulo={t.titulo}
             texto={t.texto}
             foto={imagens.dados?.heroSocial ?? null}
