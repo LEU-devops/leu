@@ -19,6 +19,7 @@ function time(modalidade: string, naipe: Naipe, instagram?: string): Time {
         conquistas: perfisTimes[id]?.conquistas ?? [],
         capa: capasTimes[id],
         instagram: perfisTimes[id]?.instagram ?? instagram,
+        cheers: perfisTimes[id]?.cheers,
         diretorModalidade: { apelido: '[Apelido]', curso: '[Curso]' },
         tecnico: '[Técnico]',
         treinos: perfisTimes[id]?.treinos ?? [{ dias: '[Dias]', horario: '[Horário]', local: '[Local]' }],

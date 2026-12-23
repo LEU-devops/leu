@@ -1,7 +1,7 @@
 import { IconArrowLeft, IconSend, IconTrophy } from '@tabler/icons-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Button, IconeInstagram, LinkRede } from '../../../components/ui'
+import { Button, IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
 import { cx } from '../../../lib/cx'
 import { corMedalha, medalhaDaColocacao } from '../../../lib/conquistas'
 import { urlDmInstagram, urlInstagram } from '../../../lib/formato'
@@ -49,6 +49,7 @@ export default function PaginaTime({ time, todos }: Props) {
         .sort((a, b) => (a.ano === null ? 1 : 0) - (b.ano === null ? 1 : 0) || (b.ano ?? 0) - (a.ano ?? 0))
     const treinos = time.treinos.filter(temDado)
     const instagram = temDado(time.instagram) ? time.instagram!.replace(/^@/, '') : undefined
+    const cheers = temDado(time.cheers) ? time.cheers : undefined
     const linkTreinar = temDado(time.linkTreinar) ? time.linkTreinar : undefined
     const temCapa = temDado(time.capa) && !capaFalhou
     // Every other team, one per naipe, with the naipes of a sport side by side.
@@ -87,6 +88,7 @@ export default function PaginaTime({ time, todos }: Props) {
                             <span className="whitespace-nowrap">
                                 {palavras.at(-1)}
                                 {instagram && <LinkRede href={urlInstagram(instagram)} nome="Ver perfil no Instagram" descricao={`Perfil no Instagram @${instagram}`} icone={<IconeInstagram tamanho={34} />} className="-my-3 ml-1 align-middle hover:text-leu-red sm:ml-2" />}
+                                {cheers && <LinkRede href={cheers} nome="Loja na Cheers" descricao="Loja do time na Cheers" icone={<IconeCheers tamanho={34} />} className="-my-3 ml-1 align-middle hover:text-leu-red sm:ml-2" />}
                             </span>
                         </h1>
                         {conquistas.length > 0 && <p className="m-0 mt-3 text-[#4D483F]">{resumo(conquistas.length)}</p>}

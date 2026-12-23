@@ -145,6 +145,8 @@ export interface Time {
     capa?: string
     /** Instagram handle without the @ (the team link only shows when it is filled in). */
     instagram?: string
+    /** Store page on Cheers (the icon only shows when it is filled in). */
+    cheers?: string
     diretorModalidade?: { apelido: string; curso: string } | null
     tecnico?: string | null
     treinos: Treino[]

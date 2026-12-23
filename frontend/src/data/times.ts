@@ -8,6 +8,8 @@ import type { ConquistaTime, Treino } from '../types/site'
  */
 export interface PerfilTime {
     instagram?: string
+    /** Store page on Cheers. */
+    cheers?: string
     sobre: string
     conquistas: ConquistaTime[]
     treinos?: Treino[]
@@ -38,6 +40,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
     'futebol-de-campo-masculino': {
         instagram: 'futcampo_leu',
+        cheers: 'https://cheers.com.br/pagina/futebol-engenharia-unicamp~13407',
         sobre: 'Time de futebol de campo da Liga das Engenharias da Unicamp, campeão da TUSCA em 2022 e 2026 e da Copa Barão 2024.',
         conquistas: [c(2026, 'TUSCA', 'Campeão'), c(2024, 'Copa Barão', 'Campeão'), c(2022, 'TUSCA', 'Campeão'), c(2022, 'TUF', 'Vice-campeão')],
     },
