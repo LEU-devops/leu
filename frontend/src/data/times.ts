@@ -1,4 +1,4 @@
-import type { ConquistaTime, Treino } from '../types/site'
+import type { ConquistaTime, PatrocinadorTime, Treino } from '../types/site'
 
 /**
  * Profile of each team, by team id (sport + naipe, e.g. "basquete-feminino"; mixed teams have only the sport,
@@ -13,13 +13,29 @@ export interface PerfilTime {
     sobre: string
     conquistas: ConquistaTime[]
     treinos?: Treino[]
+    patrocinadores?: PatrocinadorTime[]
 }
 
 const c = (ano: number | null, competicao: string, colocacao: string): ConquistaTime => ({ ano, competicao, colocacao })
 
+/** Sponsors of the teams, each written once and reused in the teams below. */
+const patrocinadores = {
+    norven: { nome: 'Norven', area: 'Consultoria de dados e software', link: 'https://www.instagram.com/norven_br/' },
+    lavateriaFast: { nome: 'Lavateria Fast Barão Geraldo', area: 'Lavanderia de autosserviço', link: 'https://www.instagram.com/lavateriafast.baraogeraldo/' },
+    dessotti: { nome: 'Dessotti & Dessotti', area: 'Automação industrial' },
+    efecta: { nome: 'Efecta Engenharia', area: 'Projetos de engenharia e arquitetura', link: 'https://www.instagram.com/efectaengenharia/' },
+    kacyumara: { nome: 'Kacyumara', area: 'Cama, mesa e banho', link: 'https://www.instagram.com/kacyumara/' },
+    buritiTech: { nome: 'BuritiTech Solutions', area: 'Consultoria e soluções de TI', link: 'https://www.instagram.com/burititechsolutions/' },
+    joinT: { nome: 'Join-T Corpo e Movimento', area: 'Treinos e aulas', link: 'https://www.instagram.com/jointtreinamento/' },
+    beltrame: { nome: 'Beltrame Engenharia', area: 'Engenharia' },
+    arcoponte: { nome: 'Arcoponte', area: 'Consultoria e projetos' },
+    redePimenta: { nome: 'Rede Pimenta', area: 'Moradia em Barão Geraldo', link: 'https://www.instagram.com/redepimenta/' },
+} satisfies Record<string, PatrocinadorTime>
+
 export const perfisTimes: Record<string, PerfilTime> = {
     'basquete-masculino': {
         instagram: 'basqueteleu',
+        patrocinadores: [patrocinadores.norven, patrocinadores.lavateriaFast],
         sobre: 'Equipe masculina de basquete da Engenharia Unicamp, campeã do CUC 2026.1 e da Série E do NDU em 2025. Em 2026, garantiu o acesso à Série C do NDU com o 3º lugar na Série D.',
         conquistas: [c(2026, 'NDU Série D', '3º lugar (acesso à Série C)'), c(2026, 'CUC 2026.1', 'Campeão'), c(2025, 'NDU Série E', 'Campeão'), c(2025, 'CUC 2025.1', 'Vice-campeão')],
     },
@@ -30,6 +46,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
     'futsal-masculino': {
         instagram: 'futleu',
+        patrocinadores: [patrocinadores.dessotti, patrocinadores.norven],
         sobre: 'Time de futsal masculino da Engenharia Unicamp, que disputa o NDU em São Paulo. Entre 2024 e 2025, foi da Série F à Série C, com um título e três vice-campeonatos.',
         conquistas: [c(2025, 'NDU Série C (2025.2)', 'Vice-campeão'), c(2025, 'NDU Série D (2025.1)', 'Vice-campeão'), c(2024, 'NDU Série E (2024.2)', 'Vice-campeão'), c(2024, 'NDU Série F (2024.1)', 'Campeão')],
     },
@@ -40,17 +57,20 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
     'futebol-de-campo-masculino': {
         instagram: 'futcampo_leu',
+        patrocinadores: [patrocinadores.dessotti, patrocinadores.efecta, patrocinadores.lavateriaFast, patrocinadores.kacyumara],
         cheers: 'https://cheers.com.br/pagina/futebol-engenharia-unicamp~13407',
         sobre: 'Time de futebol de campo da Liga das Engenharias da Unicamp, campeão da TUSCA em 2022 e 2026 e da Copa Barão 2024.',
         conquistas: [c(2026, 'TUSCA', 'Campeão'), c(2024, 'Copa Barão', 'Campeão'), c(2022, 'TUSCA', 'Campeão'), c(2022, 'TUF', 'Vice-campeão')],
     },
     'handebol-masculino': {
         instagram: 'handleu_masc',
+        patrocinadores: [patrocinadores.buritiTech, patrocinadores.joinT, patrocinadores.beltrame, patrocinadores.arcoponte, patrocinadores.lavateriaFast],
         sobre: 'O HandLeu chegou à Série A do NDU depois de quatro acessos seguidos, com títulos nas Séries E, D e C. Também é campeão da TUSCA 2024.',
         conquistas: [c(2026, 'NDU Série A (2026.2)', '3º lugar'), c(2026, 'NDU Série B (2026.1)', '3º lugar'), c(2025, 'NDU Série C', 'Campeão'), c(2024, 'TUSCA', 'Campeão'), c(null, 'NDU Série D', 'Campeão'), c(null, 'NDU Série E', 'Campeão')],
     },
     'handebol-feminino': {
         instagram: 'handleu_fem',
+        patrocinadores: [patrocinadores.redePimenta],
         sobre: 'Time de handebol feminino da Engenharia Unicamp, tricampeão do TUC (2024, 2025 e 2026) e campeão da Série C do NDU em 2026.2. Soma ainda o título da TUSCA 2018 e os vice-campeonatos da TUSCA em 2023 e 2026.',
         conquistas: [
             c(2026, 'NDU Série C (2026.2)', 'Campeã'), c(2026, 'NDU Série D (2026.1)', '3º lugar'), c(2026, 'TUC', 'Campeã'), c(2026, 'TUSCA', 'Vice-campeã'),
@@ -60,6 +80,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
     'volei-masculino': {
         instagram: 'voleimascleu',
+        patrocinadores: [patrocinadores.lavateriaFast],
         sobre: 'Equipe de vôlei masculino da LEU, campeã da TUSCA, da FUPE e do Engenhas em 2014 e do TUC em 2019, 2022 e 2025. Ficou em 3º lugar na TUSCA 2025.',
         conquistas: [
             c(2025, 'TUSCA', '3º lugar'), c(2025, 'TUC', 'Campeão'), c(2023, 'JUC', 'Campeão'), c(2022, 'TUSCA', 'Vice-campeão'), c(2022, 'TUC', 'Campeão'),
@@ -68,6 +89,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
     'volei-feminino': {
         instagram: 'voleifemleu',
+        patrocinadores: [patrocinadores.lavateriaFast],
         sobre: 'Equipe feminina de vôlei da LEU, bicampeã das Calouríadas (2023 e 2024) e 3º lugar na TUSCA 2026.',
         conquistas: [
             c(2026, 'TUSCA', '3º lugar'), c(2026, 'CUV', 'Vice-campeã'), c(2026, 'TUC', 'Vice-campeã'), c(2025, 'CUV', '3º lugar'), c(2024, 'Calouríadas', 'Campeã'),

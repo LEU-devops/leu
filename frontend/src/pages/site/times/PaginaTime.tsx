@@ -48,6 +48,7 @@ export default function PaginaTime({ time, todos }: Props) {
         .filter((c) => temDado(c.competicao) && temDado(c.colocacao))
         .sort((a, b) => (a.ano === null ? 1 : 0) - (b.ano === null ? 1 : 0) || (b.ano ?? 0) - (a.ano ?? 0))
     const treinos = time.treinos.filter(temDado)
+    const patrocinadores = time.patrocinadores ?? []
     const instagram = temDado(time.instagram) ? time.instagram!.replace(/^@/, '') : undefined
     const cheers = temDado(time.cheers) ? time.cheers : undefined
     const linkTreinar = temDado(time.linkTreinar) ? time.linkTreinar : undefined
@@ -142,6 +143,25 @@ export default function PaginaTime({ time, todos }: Props) {
                         <Secao titulo="Treinos" id="treinos-time">
                             <ul className="m-0 grid list-none gap-1 p-0">
                                 {treinos.map((tr, i) => <li key={i}>{[tr.dias, tr.horario, tr.local].filter(temDado).join(', ')}</li>)}
+                            </ul>
+                        </Secao>
+                    )}
+
+                    {patrocinadores.length > 0 && (
+                        <Secao titulo="Patrocinadores" id="patrocinadores-time">
+                            <ul className="m-0 list-none divide-y divide-leu-gray-200 p-0">
+                                {patrocinadores.map((p) => (
+                                    <li key={p.nome} className="py-4 first:pt-0 last:pb-0">
+                                        {p.link ? (
+                                            <a href={p.link} target="_blank" rel="noopener noreferrer" className="toque font-bold text-leu-black pointer-coarse:-my-2.5 underline underline-offset-4 hover:text-[#C10000]">
+                                                {p.nome}<span className="sr-only"> (abre em nova aba)</span>
+                                            </a>
+                                        ) : (
+                                            <strong>{p.nome}</strong>
+                                        )}
+                                        <p className="m-0 text-[#4D483F]">{p.area}</p>
+                                    </li>
+                                ))}
                             </ul>
                         </Secao>
                     )}

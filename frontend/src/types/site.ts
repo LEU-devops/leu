@@ -133,6 +133,13 @@ export interface ConquistaTime {
     colocacao: string
 }
 
+/** Company that sponsors a team; without a link, only its name shows. */
+export interface PatrocinadorTime {
+    nome: string
+    area: string
+    link?: string
+}
+
 export interface Time {
     id: string
     modalidade: string
@@ -150,6 +157,8 @@ export interface Time {
     diretorModalidade?: { apelido: string; curso: string } | null
     tecnico?: string | null
     treinos: Treino[]
+    /** Sponsors of the team; without any, the section is hidden. */
+    patrocinadores?: PatrocinadorTime[]
     competicoes: ResultadoCompeticao[]
     /** Where "Quero treinar" leads (form, WhatsApp group…). */
     linkTreinar?: string
