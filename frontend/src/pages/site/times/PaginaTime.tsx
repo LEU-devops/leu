@@ -77,7 +77,7 @@ export default function PaginaTime({ time, todos }: Props) {
                 )}
 
                 {patrocinadores.length > 0 && (
-                    <Secao titulo="Patrocinadores" id="patrocinadores-time">
+                    <Secao titulo="Apoio" id="patrocinadores-time">
                         <PatrocinadoresTime patrocinadores={patrocinadores} />
                     </Secao>
                 )}
