@@ -9,21 +9,27 @@ interface Props {
 }
 
 /**
- * Team photo, always from edge to edge. Phones show their own crop whole. From tablets up it is a flex item of the
- * opening: it keeps its own proportion while it fits and gives up height (cropped by `enquadramento`) when it does not.
+ * Team photo, from edge to edge and from the very top of the page, behind the floating header.
+ * Landscape: its own height up to one screen, cropped by `enquadramento` (whole when `fotoInteira`).
+ * Portrait: always whole. A dark photo goes down a little and its top melts into the black behind it, so the header
+ * does not fall on the faces; one with a portrait crop (`emPe`) already has room for the header.
  */
 export default function CapaTime({ id, capa, alt, onError }: Props) {
-    const { celular, larga, abaixoDoMenu, enquadramento } = tamanhoCapa(id)
+    const { larga, emPe, enquadramento, fotoInteira } = tamanhoCapa(id)
     return (
-        <picture className="contents">
-            <source media="(min-width: 768px)" srcSet={capa} width={larga[0]} height={larga[1]} />
+        <picture className="block bg-leu-black">
+            {emPe && <source media="(orientation: portrait)" srcSet={capaCelular(capa)} width={emPe[0]} height={emPe[1]} />}
             <img
-                src={capaCelular(capa)}
+                src={capa}
                 alt={alt}
-                width={celular[0]}
-                height={celular[1]}
+                width={larga[0]}
+                height={larga[1]}
                 fetchPriority="high"
-                className={cx('block h-auto w-full object-cover md:min-h-(--foto-min)', abaixoDoMenu && 'max-md:mt-(--header-h)')}
+                className={cx(
+                    'block h-auto w-full object-cover',
+                    !fotoInteira && 'landscape:max-h-svh',
+                    !emPe && 'portrait:mask-[linear-gradient(to_bottom,transparent,black_50px)] portrait:pt-[30px] portrait:mask-origin-content portrait:mask-clip-content',
+                )}
                 style={{ objectPosition: `50% ${enquadramento}%` }}
                 onError={onError}
             />

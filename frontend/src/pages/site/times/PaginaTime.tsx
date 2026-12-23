@@ -18,7 +18,7 @@ interface Props {
     todos: Time[]
 }
 
-/** Team page (/times/:id): black opening with photo, shield and name, then sections split by thin lines and a row of the other teams. */
+/** Team page (/times/:id): opening with photo, shield and name, then sections split by thin lines and a row of the other teams. */
 export default function PaginaTime({ time, todos }: Props) {
     const nome = time.naipe === 'misto' ? time.modalidade : `${time.modalidade} ${subtituloDoTime(time)}`
     const sobre = temDado(time.sobre) ? time.sobre! : ''

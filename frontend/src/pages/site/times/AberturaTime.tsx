@@ -1,8 +1,8 @@
 import { IconArrowLeft } from '@tabler/icons-react'
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
-import { tamanhoCapa } from '../../../data/capasTimes'
+import { escudosBrancos } from '../../../data/capasTimes'
 import { cx } from '../../../lib/cx'
 import { urlInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
@@ -18,42 +18,53 @@ interface Props {
     cheers?: string
 }
 
-const icone = '-my-3 ml-1 align-middle hover:text-leu-red-on-dark sm:ml-2'
+const destaque = 'portrait:hover:text-[#C10000] landscape:hover:text-leu-red-on-dark'
+const icone = cx('-my-3 ml-1 align-middle sm:ml-2', destaque)
 
-/** Height of the strip from tablets up: the shield (104px) or the link and one line of name, plus the padding. */
-const FAIXA = '150px'
+/** Darkens only the base of the photo, in eased steps, so that it has no visible edge. */
+const sombra = 'landscape:bg-[linear-gradient(0deg,rgb(14_14_14/0.86)_0%,rgb(14_14_14/0.72)_28%,rgb(14_14_14/0.42)_55%,rgb(14_14_14/0.14)_80%,transparent_100%)]'
 
 /**
- * Opening of a team page, on black under the floating header: the photo from edge to edge (when there is one) and,
- * always below it, a strip with shield, name and social links. From tablets up the photo shrinks so that both fit
- * the first screen; the strip never does, so a name in two lines only takes height from the photo.
+ * Opening of a team page, in two layouts chosen by the orientation of the screen, under the floating header.
+ * Landscape: shield, name and links in white inside the photo, at its bottom left.
+ * Portrait: photo on top and white below it, with the shield half over each and the name in black, like a profile.
+ * Without a photo, black takes its place in both, tall enough for the shade of the header not to reach the shield.
  */
 export default function AberturaTime({ time, nome, instagram, cheers }: Props) {
     const { search } = useLocation()
     const [falhou, setFalhou] = useState(false)
     const temCapa = temDado(time.capa) && !falhou
     const palavras = nome.split(' ')
-    const medidas = { '--faixa': FAIXA, '--foto-min': tamanhoCapa(time.id).alturaMinima ?? '0px' } as CSSProperties
 
     return (
-        <header
-            style={medidas}
-            className={cx('on-dark flex flex-col bg-leu-black text-leu-paper', temCapa ? 'md:max-h-[max(100svh,calc(var(--foto-min)+var(--faixa)))]' : 'pt-(--header-h)')}
-        >
-            {temCapa && <CapaTime id={time.id} capa={time.capa!} alt={`Foto da equipe de ${nome}`} onError={() => setFalhou(true)} />}
-            <div className="flex shrink-0 items-center py-6 md:min-h-(--faixa) md:py-4">
-                <div className="container-site grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 md:gap-x-8">
+        // -mt-px: the bottom line of the header, transparent here, would leave a white pixel above the photo.
+        <header className="relative -mt-px landscape:bg-leu-black landscape:[&_:focus-visible]:shadow-(--focus-ring-dark)">
+            {temCapa
+                ? <CapaTime id={time.id} capa={time.capa!} alt={`Foto da equipe de ${nome}`} onError={() => setFalhou(true)} />
+                : <div className="h-[calc(var(--header-h)+100px)] bg-leu-black md:h-[calc(var(--header-h)+116px)] landscape:h-(--header-h)" />}
+            <div
+                className={cx(
+                    'relative portrait:text-leu-black landscape:py-8 landscape:text-leu-paper landscape:[@media(max-height:499px)]:py-5',
+                    temCapa ? 'landscape:absolute landscape:inset-x-0 landscape:bottom-0 landscape:pt-32 landscape:[@media(max-height:499px)]:pt-20' : 'landscape:pt-12 landscape:[@media(max-height:499px)]:pt-12',
+                    temCapa && sombra,
+                )}
+            >
+                <div className="container-site grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 md:gap-x-8 landscape:[@media(max-height:499px)]:gap-x-5">
                     <FotoTime
                         time={time}
                         prioridade
                         alt={`Escudo de ${nome}`}
-                        className="size-24 border-0 md:row-span-2 md:size-26"
+                        className={cx(
+                            'border-0 portrait:-mt-12 portrait:size-24 portrait:ring-4 portrait:ring-leu-paper portrait:md:-mt-16 portrait:md:size-32',
+                            'landscape:row-span-2 landscape:size-26 landscape:[@media(max-height:499px)]:size-16',
+                            escudosBrancos.has(time.id) && 'portrait:border',
+                        )}
                     />
-                    <Link to={{ pathname: '/times', search }} className="inline-flex min-h-(--tap-min) items-center gap-2 justify-self-end font-semibold text-leu-paper hover:text-leu-red-on-dark md:self-end md:justify-self-start">
+                    <Link to={{ pathname: '/times', search }} className={cx('inline-flex min-h-(--tap-min) items-center gap-2 self-end font-semibold portrait:justify-self-end landscape:justify-self-start landscape:[@media(max-height:499px)]:-mb-2', destaque)}>
                         <IconArrowLeft size={20} stroke={1.5} aria-hidden="true" /> Voltar para os times
                     </Link>
                     {/* The icons are tied to the last word, so they stay beside the name when it wraps. */}
-                    <h1 aria-label={nome} className="col-span-2 mt-5 mb-0 text-[length:clamp(2.25rem,5vw,4rem)] leading-none md:col-span-1 md:mt-1 md:self-start">
+                    <h1 aria-label={nome} className="m-0 text-[length:clamp(2.25rem,5vw,4rem)] leading-none portrait:col-span-2 portrait:mt-4 landscape:mt-1 landscape:self-start landscape:[@media(max-height:499px)]:text-[length:32px]">
                         {palavras.slice(0, -1).join(' ')}{' '}
                         <span className="whitespace-nowrap">
                             {palavras.at(-1)}

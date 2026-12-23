@@ -60,12 +60,25 @@ Uma só família, Archivo (sem Archivo Black), em dois papéis:
 
 ## Abertura da página de time
 
-Vale para todos os times em `/times/:id` (`AberturaTime.tsx`, `CapaTime.tsx`, `data/capasTimes.ts`).
+Vale para todos os times em `/times/:id` (`AberturaTime.tsx`, `CapaTime.tsx`, `data/capasTimes.ts`). São dois modelos, escolhidos pela orientação da tela (`landscape:` e `portrait:`), nunca só pela largura.
 
-- A foto vai de ponta a ponta da tela, em todos os tamanhos. Sem barra lateral, sem `object-fit: contain`, sem fundo desfocado ou estendido.
-- Escudo, nome e redes ficam em uma faixa preta abaixo da foto, nunca sobre ela. Sem degradê.
-- A partir de 768px, foto e faixa cabem na primeira tela: a foto perde altura (`object-fit: cover`) e a faixa não. A faixa tem 150px, com escudo de 104px à esquerda, "Voltar para os times" em cima e o nome embaixo, no container do site.
-- O corte vertical é o `enquadramento` de cada time (`object-position: 50% Y`); sem valor, 20%. Nenhum rosto pode ser cortado nem ficar atrás do menu: se acontecer, ajuste só o valor daquele time.
-- `alturaMinima` é exceção, para foto com gente deitada na frente (atletismo, 46vw). Nela o nome pode descer em telas baixas.
-- No celular, a foto usa o recorte `-cel.webp` inteiro, com a faixa logo abaixo.
-- Time sem foto usa a mesma faixa, com o mesmo alinhamento.
+Nos dois, a foto vai de ponta a ponta e começa no topo da página, atrás do menu transparente. Sem barra lateral, sem `object-fit: contain`, sem linha entre o menu e a foto.
+
+**Horizontal** (computador, notebook, tablet e celular deitados)
+
+- Escudo, "Voltar para os times", nome e redes em branco, dentro da foto, no canto inferior esquerdo do container.
+- Atrás do texto, só um escurecimento suave na base da foto, que não pode parecer uma faixa.
+- Altura natural da foto, com no máximo uma tela (`100svh`, `object-fit: cover`). O corte segue o `enquadramento` do time (`object-position: 50% Y`); sem valor, 20%.
+- `fotoInteira` é exceção, para foto com gente deitada na frente (atletismo): sem limite de altura, e o nome pode aparecer só ao rolar.
+- Com menos de 500px de altura: escudo de 64px e nome de 32px.
+
+**Vertical** (celular e tablet em pé)
+
+- Foto inteira em cima e fundo branco embaixo. Nenhum texto sobre a foto.
+- Escudo à esquerda, metade na foto e metade no branco, com contorno branco de 4px: 96px no celular, 128px no tablet. Escudo de fundo branco (`escudosBrancos`) ganha uma linha fina cinza.
+- "Voltar para os times" à direita, na altura do escudo. Nome em preto abaixo dele, com as redes ao lado.
+- Foto de fundo escuro desce 30px e o topo se funde ao preto com `mask-image`, para o menu não cair sobre os rostos. Esse degradê é funcional, não decorativo. Foto clara usa um recorte próprio com espaço em cima (`emPe`, `-cel.webp`), como a do futebol de campo.
+
+**Sem foto:** o preto ocupa o lugar dela nos dois modelos, com o mesmo alinhamento.
+
+Nenhum rosto pode ser cortado nem coberto. Se acontecer, ajuste só o valor daquele time.
