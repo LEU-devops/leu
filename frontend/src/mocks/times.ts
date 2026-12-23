@@ -1,4 +1,5 @@
-import { capasTimes, perfisTimes } from '../data/times'
+import { capasTimes } from '../data/capasTimes'
+import { perfisTimes } from '../data/times'
 import type { Naipe, Time } from '../types/site'
 
 function time(modalidade: string, naipe: Naipe, instagram?: string): Time {

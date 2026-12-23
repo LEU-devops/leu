@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { menuEventos, menuInstitucional, type ItemMenu } from '../../config/navegacao'
+import { capasTimes } from '../../data/capasTimes'
 import { cx } from '../../lib/cx'
 import { IconeMenu } from '../ui'
 import Logo from './Logo'
@@ -13,8 +14,10 @@ const ROTAS_COM_CAPA = ['/', '/atleticas', '/times', '/eventos', '/parceiros', '
 
 function temCapa(pathname: string) {
     const [, raiz = '', detalhe] = pathname.split('/')
-    // /times/:id, /atleticas/:sigla and /eventos/:slug are plain pages (no cover): the header stays solid.
-    if (detalhe && (raiz === 'times' || raiz === 'atleticas' || raiz === 'eventos')) return false
+    // A team page has a cover when the team has a photo.
+    if (detalhe && raiz === 'times') return detalhe in capasTimes
+    // /atleticas/:sigla and /eventos/:slug are plain pages (no cover): the header stays solid.
+    if (detalhe && (raiz === 'atleticas' || raiz === 'eventos')) return false
     return ROTAS_COM_CAPA.includes('/' + raiz)
 }
 
@@ -164,7 +167,9 @@ export default function Header() {
                 'sticky top-0 z-50',
                 // The cover starts at the very top: the header takes no space of its own there.
                 comCapa && '-mb-(--header-h)',
-                sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-leu-paper before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[calc(100%+48px)] before:bg-[linear-gradient(180deg,rgb(14_14_14/0.94)_0%,rgb(14_14_14/0.82)_55%,rgb(14_14_14/0)_100%)]' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',
+                sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-leu-paper before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[calc(100%+48px)]' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',
+                // Over a team photo the shade is lighter, so the photo shows behind the tabs.
+                sobreCapa && (pathname.startsWith('/times/') ? 'before:bg-[linear-gradient(180deg,rgb(14_14_14/0.62)_0%,rgb(14_14_14/0.42)_55%,rgb(14_14_14/0)_100%)]' : 'before:bg-[linear-gradient(180deg,rgb(14_14_14/0.94)_0%,rgb(14_14_14/0.82)_55%,rgb(14_14_14/0)_100%)]'),
             )}
         >
             <div className={'container-site flex h-(--header-h) items-center justify-between gap-6'}>

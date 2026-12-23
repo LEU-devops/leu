@@ -2,14 +2,14 @@ import { IconArrowLeft, IconSend, IconTrophy } from '@tabler/icons-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Button, IconeInstagram, LinkRede } from '../../../components/ui'
-import { capaPequena, tamanhoCapa } from '../../../data/times'
+import { cx } from '../../../lib/cx'
 import { corMedalha, medalhaDaColocacao } from '../../../lib/conquistas'
 import { urlDmInstagram, urlInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
 import type { Time } from '../../../types/site'
-import EscolhaNaipe from './EscolhaNaipe'
+import CapaTime from './CapaTime'
 import FotoTime from './FotoTime'
-import { agruparPorEsporte, type Esporte } from './esportes'
+import { agruparPorEsporte } from './esportes'
 import { subtituloDoTime } from './naipes'
 
 interface Props {
@@ -18,14 +18,13 @@ interface Props {
     todos: Time[]
 }
 
-const itemOutro = 'group flex w-full cursor-pointer flex-col items-center border-0 bg-transparent p-0 text-center font-body text-base text-leu-black'
 const tituloSecao = 'm-0 mb-4 text-[length:var(--text-h3)]'
 
 function Secao({ titulo, id, children }: { titulo: string; id: string; children: ReactNode }) {
     return (
-        <section aria-labelledby={id}>
+        <section aria-labelledby={id} className="leu-md:grid leu-md:grid-cols-[240px_minmax(0,1fr)] leu-md:gap-12">
             <h2 id={id} className={tituloSecao}>{titulo}</h2>
-            {children}
+            <div>{children}</div>
         </section>
     )
 }
@@ -40,7 +39,6 @@ function resumo(n: number): string {
 export default function PaginaTime({ time, todos }: Props) {
     const { search } = useLocation()
     const [capaFalhou, setCapaFalhou] = useState(false)
-    const [escolhendo, setEscolhendo] = useState<Esporte | null>(null)
 
     const subtitulo = subtituloDoTime(time)
     const nomeCompleto = time.naipe === 'misto' ? time.modalidade : `${time.modalidade} ${subtitulo}`
@@ -53,37 +51,25 @@ export default function PaginaTime({ time, todos }: Props) {
     const instagram = temDado(time.instagram) ? time.instagram!.replace(/^@/, '') : undefined
     const linkTreinar = temDado(time.linkTreinar) ? time.linkTreinar : undefined
     const temCapa = temDado(time.capa) && !capaFalhou
-    const [larguraCapa, alturaCapa] = tamanhoCapa(time.id)
-    // Every other sport, with the photo of the same naipe when it has one.
-    const outros = agruparPorEsporte(todos)
-        .filter((e) => !e.times.some((t) => t.id === time.id))
-        .map((e) => ({ esporte: e, foto: e.times.find((t) => t.naipe === time.naipe) ?? e.times[0] }))
+    // Every other team, one per naipe, with the naipes of a sport side by side.
+    const outros = agruparPorEsporte(todos).flatMap((e) => e.times).filter((t) => t.id !== time.id)
 
     return (
         <article className="pb-(--section-y)">
-            <div className="container-site pt-6">
-                <Link to={{ pathname: '/times', search }} className="inline-flex min-h-(--tap-min) items-center gap-2 font-semibold text-leu-black hover:text-[#C10000]">
+            {/* Only teams with a team photo have a cover, from edge to edge; the others start at the profile photo. */}
+            {temDado(time.capa) && (
+                // The header floats over the photo; the black block keeps it readable while the photo loads or if it fails.
+                <div className="min-h-(--header-h) bg-leu-black">
+                    {temCapa && <CapaTime key={time.id} id={time.id} capa={time.capa!} alt={`Foto da equipe de ${nomeCompleto}`} onError={() => setCapaFalhou(true)} />}
+                </div>
+            )}
+
+            {/* Under a cover the link goes beside the profile photo that overlaps it. */}
+            <div className={cx('container-site flex items-center', temCapa ? 'h-14 justify-end' : 'pt-6')}>
+                <Link to={{ pathname: '/times', search }} className={cx('inline-flex min-h-(--tap-min) items-center gap-2 font-semibold text-leu-black hover:text-[#C10000]', temCapa && 'leu-md:mr-auto leu-md:ml-48')}>
                     <IconArrowLeft size={20} stroke={1.5} aria-hidden="true" /> Voltar para os times
                 </Link>
             </div>
-
-            {/* Only teams with a team photo have a cover; the others start at the profile photo. It is shown whole, up to about 620px tall. */}
-            {temCapa && (
-                <div className="container-site mt-2">
-                    <img
-                        src={time.capa}
-                        srcSet={`${capaPequena(time.capa!)} 960w, ${time.capa} ${larguraCapa}w`}
-                        sizes="(min-width: 1264px) 1200px, 100vw"
-                        alt={`Foto da equipe de ${nomeCompleto}`}
-                        width={larguraCapa}
-                        height={alturaCapa}
-                        style={{ maxWidth: Math.round((620 * larguraCapa) / alturaCapa) }}
-                        fetchPriority="high"
-                        className="block h-auto w-full bg-leu-black"
-                        onError={() => setCapaFalhou(true)}
-                    />
-                </div>
-            )}
 
             <div className="container-site">
                 {/* Photo and name on the left, contact on the right (below the name on small screens). */}
@@ -93,7 +79,7 @@ export default function PaginaTime({ time, todos }: Props) {
                             time={time}
                             prioridade
                             alt={`Escudo de ${nomeCompleto}`}
-                            className={temCapa ? 'relative z-10 -mt-10 ml-4 size-28 border-4 border-white sm:-mt-14 sm:ml-6 sm:size-36' : 'mt-4 size-28 sm:size-36'}
+                            className={temCapa ? 'relative z-10 -mt-24 ml-4 size-28 border-4 border-white sm:-mt-28 sm:ml-6 sm:size-36' : 'mt-4 size-28 sm:size-36'}
                         />
                         {/* The icon is tied to the last word, so it stays beside the name when the name wraps. */}
                         <h1 aria-label={nomeCompleto} className="mt-5 mb-0 text-[length:clamp(2.25rem,7vw,3.5rem)] leading-none">
@@ -123,10 +109,10 @@ export default function PaginaTime({ time, todos }: Props) {
                     )}
                 </header>
 
-                <div className="max-w-[760px] [&>section]:border-t [&>section]:border-leu-gray-200 [&>section]:py-10">
+                <div className="[&>section]:border-t [&>section]:border-leu-gray-200 [&>section]:py-10">
                     {sobre && (
                         <Secao titulo="Sobre" id="sobre-time">
-                            <p className="m-0 max-w-[68ch] leading-[1.7] text-[#4D483F]">{sobre}</p>
+                            <p className="m-0 max-w-none leading-[1.7] text-[#4D483F]">{sobre}</p>
                         </Secao>
                     )}
 
@@ -164,29 +150,19 @@ export default function PaginaTime({ time, todos }: Props) {
                         <h2 id="outros-times" className={tituloSecao}>Outros times</h2>
                         {/* One row of profile photos; it scrolls sideways when it doesn't fit. */}
                         <ul className="-mx-(--gutter) my-0 flex snap-x scroll-px-(--gutter) list-none gap-4 overflow-x-auto px-(--gutter) py-1 pb-3 [scrollbar-width:thin]">
-                            {outros.map(({ esporte, foto }) => {
-                                const conteudo = (
-                                    <>
-                                        <FotoTime time={foto} className="size-24 sm:size-28" />
-                                        <span className="mt-3 block leading-tight font-semibold group-hover:text-[#C10000]">{esporte.nome}</span>
-                                        <span className="mt-1 block text-sm text-[#4D483F]">{esporte.times.map(subtituloDoTime).join(' e ')}</span>
-                                    </>
-                                )
-                                return (
-                                    <li key={esporte.chave} className="w-28 shrink-0 snap-start sm:w-32">
-                                        {esporte.times.length > 1 ? (
-                                            <button type="button" aria-haspopup="dialog" className={itemOutro} onClick={() => setEscolhendo(esporte)}>{conteudo}</button>
-                                        ) : (
-                                            <Link to={{ pathname: `/times/${esporte.times[0].id}`, search }} className={itemOutro}>{conteudo}</Link>
-                                        )}
-                                    </li>
-                                )
-                            })}
+                            {outros.map((t) => (
+                                <li key={t.id} className="w-28 shrink-0 snap-start sm:w-32">
+                                    <Link to={{ pathname: `/times/${t.id}`, search }} className="group flex w-full flex-col items-center text-center text-base text-leu-black">
+                                        <FotoTime time={t} className="size-24 sm:size-28" />
+                                        <span className="mt-3 block leading-tight font-semibold group-hover:text-[#C10000]">{t.modalidade}</span>
+                                        <span className="mt-1 block text-sm text-[#4D483F]">{subtituloDoTime(t)}</span>
+                                    </Link>
+                                </li>
+                            ))}
                         </ul>
                     </section>
                 )}
             </div>
-            {escolhendo && <EscolhaNaipe esporte={escolhendo} search={search} onFechar={() => setEscolhendo(null)} />}
         </article>
     )
 }

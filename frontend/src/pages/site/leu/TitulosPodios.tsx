@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Esqueleto, SectionTitle } from '../../../components/ui'
 import { textos } from '../../../content/textos'
-import { capaPequena, tamanhoCapa } from '../../../data/times'
+import { capaPequena, tamanhoCapa } from '../../../data/capasTimes'
 import { useAsync } from '../../../hooks/useAsync'
 import { ehTitulo, medalhaDaColocacao, type Medalha } from '../../../lib/conquistas'
 import { cx } from '../../../lib/cx'
@@ -55,7 +55,7 @@ function Colocacao({ texto, className }: { texto: string; className?: string }) 
 function Destaque({ resultado }: { resultado: Resultado }) {
     const [falhou, setFalhou] = useState(false)
     const nome = nomeDoTime(resultado.time)
-    const [largura, altura] = tamanhoCapa(resultado.time.id)
+    const [largura, altura] = tamanhoCapa(resultado.time.id).fechada
     return (
         <Link to={`/times/${resultado.time.id}`} className="group block text-leu-black">
             <div className="overflow-hidden bg-leu-black" style={{ aspectRatio: largura / altura }}>

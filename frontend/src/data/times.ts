@@ -109,27 +109,3 @@ export const perfisTimes: Record<string, PerfilTime> = {
         conquistas: [],
     },
 }
-
-/** The 960px version of a cover (…-sm.webp), for thumbnails and blocks narrower than ~900px. */
-export const capaPequena = (url: string) => url.replace(/\.webp$/, '-sm.webp')
-
-/** Cover image of each team (public/times/capas/<id>.webp, cropped to the athletes), by team id. Teams without one show only their profile photo. */
-export const capasTimes: Record<string, string> = {
-    'volei-feminino': '/times/capas/volei-feminino.webp',
-    'volei-masculino': '/times/capas/volei-masculino.webp',
-    'basquete-masculino': '/times/capas/basquete-masculino.webp',
-    'futebol-de-campo-masculino': '/times/capas/futebol-de-campo-masculino.webp',
-    atletismo: '/times/capas/atletismo.webp',
-}
-
-/** Width and height of each cover: every photo has its own crop, and the pages show it whole. Update it when a photo changes. */
-export const tamanhosCapas: Record<string, [largura: number, altura: number]> = {
-    'volei-feminino': [1520, 927],
-    'volei-masculino': [1600, 927],
-    'basquete-masculino': [1376, 1054],
-    atletismo: [1472, 1054],
-    'futebol-de-campo-masculino': [1280, 538],
-}
-
-/** Size of a team's cover; 3:2 for one not listed above. */
-export const tamanhoCapa = (id: string) => tamanhosCapas[id] ?? [1600, 1067]
