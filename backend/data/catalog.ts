@@ -21,47 +21,47 @@ export const ORGANIZATIONS = [
     },
     {
         id: ORG.KI, kind: "atletica", short_name: "AAAKI", name: "Associação Atlética Acadêmica Kamal Ismail",
-        gradient: "linear-gradient(135deg, #14532d 0%, #052e16 100%)", accent_color: "#22c55e",
+        gradient: "linear-gradient(135deg, #9e1b14 0%, #4a0a06 100%)", accent_color: "#f2c200",
         site_code: "AKI", courses: ["Produção", "Manufatura"],
     },
     {
         id: ORG.ECA, kind: "atletica", short_name: "AAAECA", name: "Associação Atlética Acadêmica da Engenharia de Controle e Automação",
-        gradient: "linear-gradient(135deg, #1e3a8a 0%, #172554 100%)", accent_color: "#3b82f6",
+        gradient: "linear-gradient(135deg, #fdcc02 0%, #8f7300 100%)", accent_color: "#1b1b1b",
         courses: ["Controle e Automação"],
     },
     {
         id: ORG.ETA, kind: "atletica", short_name: "AAAETA", name: "Associação Atlética Acadêmica das Engenharias de Telecomunicações, Transportes e Ambiental",
-        gradient: "linear-gradient(135deg, #0f766e 0%, #134e4a 100%)", accent_color: "#14b8a6",
+        gradient: "linear-gradient(135deg, #470767 0%, #24033a 100%)", accent_color: "#fdcc02",
         courses: ["Transportes", "Telecomunicações", "Ambiental"],
     },
     {
         id: ORG.FEA, kind: "atletica", short_name: "AAAFEA", name: "Associação Atlética Acadêmica da Faculdade de Engenharia de Alimentos",
-        gradient: "linear-gradient(135deg, #854d0e 0%, #422006 100%)", accent_color: "#eab308",
+        gradient: "linear-gradient(135deg, #c62828 0%, #7a1010 100%)", accent_color: "#f2c200",
         courses: ["Alimentos"],
     },
     {
         id: ORG.FEAGRI, kind: "atletica", short_name: "AAAFEAGRI", name: "Associação Atlética Acadêmica da Faculdade de Engenharia Agrícola",
-        gradient: "linear-gradient(135deg, #4d7c0f 0%, #1a2e05 100%)", accent_color: "#84cc16",
+        gradient: "linear-gradient(135deg, #2e7d32 0%, #154a18 100%)", accent_color: "#f4e04d",
         courses: ["Agrícola"],
     },
     {
         id: ORG.FEE, kind: "atletica", short_name: "AAAFEE", name: "Associação Atlética Acadêmica da Faculdade de Engenharia Elétrica",
-        gradient: "linear-gradient(135deg, #9f1239 0%, #4c0519 100%)", accent_color: "#f43f5e",
+        gradient: "linear-gradient(135deg, #0a2fc0 0%, #061a6b 100%)", accent_color: "#f2c200",
         site_code: "FEEC", courses: ["Elétrica", "Computação"],
     },
     {
         id: ORG.FEQ, kind: "atletica", short_name: "AAAFEQ", name: "Associação Atlética Acadêmica da Faculdade de Engenharia Química",
-        gradient: "linear-gradient(135deg, #9a3412 0%, #431407 100%)", accent_color: "#f97316",
+        gradient: "linear-gradient(135deg, #e8710a 0%, #9a4a00 100%)", accent_color: "#1a1a1a",
         courses: ["Química"],
     },
     {
         id: ORG.MEC, kind: "atletica", short_name: "AAAMEC", name: "Associação Atlética Acadêmica da Engenharia Mecânica",
-        gradient: "linear-gradient(135deg, #334155 0%, #0f172a 100%)", accent_color: null,
+        gradient: "linear-gradient(135deg, #000050 0%, #000028 100%)", accent_color: "#ffffff",
         courses: ["Mecânica"],
     },
     {
         id: ORG.XD, kind: "atletica", short_name: "AAAXD", name: "Associação Atlética Acadêmica X de Dezembro",
-        gradient: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", accent_color: "#a855f7",
+        gradient: "linear-gradient(135deg, #6b7280 0%, #2f343b 100%)", accent_color: "#e63946",
         courses: ["Civil"],
     },
 ] satisfies (typeof organizations.$inferInsert)[];
