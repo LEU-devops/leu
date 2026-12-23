@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { Button } from '../../../components/ui'
 import { capaPequena } from '../../../data/times'
 import { corMedalha, medalhaDaColocacao } from '../../../lib/conquistas'
-import { urlInstagram } from '../../../lib/formato'
+import { urlDmInstagram, urlInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
 import type { Time } from '../../../types/site'
 import EscolhaNaipe from './EscolhaNaipe'
@@ -96,14 +96,21 @@ export default function PaginaTime({ time, todos }: Props) {
                         {(instagram || linkTreinar) && (
                             <div className="mt-5 flex flex-wrap gap-3">
                                 {instagram && (
-                                    <Button href={urlInstagram(instagram)} target="_blank" rel="noopener noreferrer">
-                                        <IconBrandInstagram size={20} stroke={1.5} aria-hidden="true" /> Instagram
-                                        <span className="sr-only"> @{instagram} (abre em nova aba)</span>
-                                    </Button>
+                                    <>
+                                        <Button href={urlDmInstagram(instagram)} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
+                                            <IconBrandInstagram size={20} stroke={1.5} aria-hidden="true" /> Chamar na DM
+                                            <span className="sr-only"> @{instagram} (abre em nova aba)</span>
+                                        </Button>
+                                        <Button href={urlInstagram(instagram)} variante="contorno" target="_blank" rel="noopener noreferrer">
+                                            Ver perfil
+                                            <span className="sr-only"> @{instagram} (abre em nova aba)</span>
+                                        </Button>
+                                    </>
                                 )}
                                 {linkTreinar && <Button href={linkTreinar} variante="contorno">Quero treinar</Button>}
                             </div>
                         )}
+                        {instagram && <p className="m-0 mt-3 text-sm text-[#4D483F]">Quer treinar ou tirar dúvidas? Fale com o time pelo Instagram.</p>}
                     </header>
 
                     {sobre && (

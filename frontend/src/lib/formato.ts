@@ -8,3 +8,8 @@ export function formatarCurso(curso: string): string {
 export function urlInstagram(usuario: string): string {
     return `https://www.instagram.com/${usuario.replace(/^@/, '')}/`
 }
+
+/** Link that opens a direct message (DM) to an Instagram handle (with or without @). */
+export function urlDmInstagram(usuario: string): string {
+    return `https://ig.me/m/${usuario.replace(/^@/, '')}`
+}
