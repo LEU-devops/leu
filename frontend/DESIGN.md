@@ -57,3 +57,15 @@ Uma só família, Archivo (sem Archivo Black), em dois papéis:
 - Fotos e blocos: canto reto.
 - Botões e filtros: pílula.
 - Campos de formulário: 6px.
+
+## Abertura da página de time
+
+Vale para todos os times em `/times/:id` (`AberturaTime.tsx`, `CapaTime.tsx`, `data/capasTimes.ts`).
+
+- A foto vai de ponta a ponta da tela, em todos os tamanhos. Sem barra lateral, sem `object-fit: contain`, sem fundo desfocado ou estendido.
+- Escudo, nome e redes ficam em uma faixa preta abaixo da foto, nunca sobre ela. Sem degradê.
+- A partir de 768px, foto e faixa cabem na primeira tela: a foto perde altura (`object-fit: cover`) e a faixa não. A faixa tem 150px, com escudo de 104px à esquerda, "Voltar para os times" em cima e o nome embaixo, no container do site.
+- O corte vertical é o `enquadramento` de cada time (`object-position: 50% Y`); sem valor, 20%. Nenhum rosto pode ser cortado nem ficar atrás do menu: se acontecer, ajuste só o valor daquele time.
+- `alturaMinima` é exceção, para foto com gente deitada na frente (atletismo, 46vw). Nela o nome pode descer em telas baixas.
+- No celular, a foto usa o recorte `-cel.webp` inteiro, com a faixa logo abaixo.
+- Time sem foto usa a mesma faixa, com o mesmo alinhamento.
