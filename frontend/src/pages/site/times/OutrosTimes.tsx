@@ -1,61 +1,53 @@
 import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
-import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useFilaArrastavel } from '../../../hooks/useFilaArrastavel'
+import { cx } from '../../../lib/cx'
 import type { Time } from '../../../types/site'
 import FotoTime from './FotoTime'
 import { subtituloDoTime } from './naipes'
 
-const seta = 'inline-flex size-(--tap-min) cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-leu-black hover:text-leu-red disabled:cursor-default disabled:text-leu-gray-400'
+const seta = 'inline-flex size-(--tap-min) cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-leu-paper transition-transform duration-200 hover:text-leu-red-on-dark active:scale-95 disabled:cursor-default disabled:text-leu-gray-700'
 
-/** One row with the other teams. It scrolls sideways: by touch on phones, with the arrows elsewhere. */
-export default function OutrosTimes({ times, tituloClasse }: { times: Time[]; tituloClasse: string }) {
+/**
+ * Way out to the other teams. The black block, with the corners of the buttons (24px), and the smaller scale set it
+ * apart from the content of this team. In the side column (wide landscape screens) it is a list; everywhere else, a
+ * row to drag sideways.
+ */
+export default function OutrosTimes({ times, className }: { times: Time[]; className?: string }) {
     const { search } = useLocation()
-    const fila = useRef<HTMLUListElement>(null)
-    const [ponta, setPonta] = useState({ inicio: true, fim: false })
-
-    function medir() {
-        const el = fila.current
-        if (!el) return
-        const inicio = el.scrollLeft < 4
-        const fim = el.scrollLeft + el.clientWidth > el.scrollWidth - 4
-        setPonta((p) => (p.inicio === inicio && p.fim === fim ? p : { inicio, fim }))
-    }
-
-    useEffect(() => {
-        medir()
-        window.addEventListener('resize', medir)
-        return () => window.removeEventListener('resize', medir)
-    }, [])
-
-    function andar(sentido: 1 | -1) {
-        const el = fila.current
-        const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        el?.scrollBy({ left: sentido * el.clientWidth * 0.8, behavior: calmo ? 'auto' : 'smooth' })
-    }
-
+    const { fila, ponta, andar, eventos } = useFilaArrastavel<HTMLUListElement>()
     return (
-        <section aria-labelledby="outros-times">
-            <div className="mb-6 flex items-center justify-between gap-4">
-                <h2 id="outros-times" className={tituloClasse}>Outros times</h2>
+        <nav aria-labelledby="outros-times" className={cx('on-dark min-w-0 overflow-hidden rounded-[24px] bg-leu-black py-5 text-leu-paper leu-md:landscape:self-start', className)}>
+            <div className="flex min-h-8 items-center justify-between gap-4 px-5">
+                <h2 id="outros-times" className="m-0 text-[length:20px]">Outros times</h2>
                 {!(ponta.inicio && ponta.fim) && (
-                    <div className="-mr-3 flex pointer-coarse:hidden">
-                        <button type="button" className={seta} aria-label="Times anteriores" disabled={ponta.inicio} onClick={() => andar(-1)}><IconArrowLeft size={24} stroke={1.75} aria-hidden="true" /></button>
-                        <button type="button" className={seta} aria-label="Próximos times" disabled={ponta.fim} onClick={() => andar(1)}><IconArrowRight size={24} stroke={1.75} aria-hidden="true" /></button>
+                    <div className="-my-2 -mr-3 flex pointer-coarse:hidden leu-md:landscape:hidden">
+                        <button type="button" className={seta} aria-label="Times anteriores" disabled={ponta.inicio} onClick={() => andar(-1)}><IconArrowLeft size={22} stroke={1.75} aria-hidden="true" /></button>
+                        <button type="button" className={seta} aria-label="Próximos times" disabled={ponta.fim} onClick={() => andar(1)}><IconArrowRight size={22} stroke={1.75} aria-hidden="true" /></button>
                     </div>
                 )}
             </div>
-            {/* The padding leaves room for the focus ring; on phones the row reaches the edges of the screen. */}
-            <ul ref={fila} onScroll={medir} className="-mx-(--gutter) my-0 flex snap-x scroll-px-(--gutter) list-none gap-6 overflow-x-auto px-(--gutter) py-1.5 [scrollbar-width:none] leu-lg:-mx-1.5 leu-lg:scroll-px-1.5 leu-lg:gap-8 leu-lg:px-1.5">
+            {/* The vertical padding leaves room for the focus ring, which the scroll would cut. */}
+            <ul
+                ref={fila}
+                {...eventos}
+                className="relative m-0 mt-2 flex snap-x scroll-px-5 list-none gap-3 overflow-x-auto overscroll-x-contain px-5 py-2 select-none [scrollbar-width:none] active:cursor-grabbing leu-md:landscape:block leu-md:landscape:overflow-visible leu-md:landscape:py-0 leu-md:landscape:select-auto"
+            >
                 {times.map((t) => (
-                    <li key={t.id} className="w-24 shrink-0 snap-start sm:w-28">
-                        <Link to={{ pathname: `/times/${t.id}`, search }} className="group flex w-full flex-col items-center text-center text-base text-leu-black">
-                            <FotoTime time={t} className="size-24 sm:size-28" />
-                            <span className="mt-3 block leading-tight font-semibold group-hover:text-[#C10000]">{t.modalidade}</span>
-                            <span className="mt-1 block text-sm text-leu-gray-700">{subtituloDoTime(t)}</span>
+                    <li key={t.id} className="w-20 shrink-0 snap-start leu-md:landscape:w-auto">
+                        <Link
+                            to={{ pathname: `/times/${t.id}`, search }}
+                            className="group flex flex-col items-center gap-2 text-center text-sm leading-tight text-leu-paper transition-transform duration-300 ease-elastico hover:scale-[1.08] active:scale-95 leu-md:landscape:origin-left leu-md:landscape:min-h-(--tap-min) leu-md:landscape:flex-row leu-md:landscape:gap-3 leu-md:landscape:text-left leu-md:landscape:text-[length:15px]"
+                        >
+                            <FotoTime time={t} className="size-16 leu-md:landscape:size-8" />
+                            <span className="min-w-0 group-hover:text-leu-red-on-dark">
+                                <span className="font-semibold">{t.modalidade}</span>
+                                {t.naipe !== 'misto' && <span className="text-leu-gray-400 group-hover:text-leu-red-on-dark max-leu-md:block leu-md:portrait:block"> {subtituloDoTime(t)}</span>}
+                            </span>
                         </Link>
                     </li>
                 ))}
             </ul>
-        </section>
+        </nav>
     )
 }

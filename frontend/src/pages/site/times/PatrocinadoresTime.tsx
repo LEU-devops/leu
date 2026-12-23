@@ -37,7 +37,7 @@ function Patrocinador({ nome, link, logo, fundo = '#FFFFFF', preenche }: Patroci
     )
 }
 
-/** Sponsors of a team, in circles of the size and spacing of "Outros times", wrapping instead of scrolling. */
+/** Sponsors of a team, in circles that wrap to the next line. */
 export default function PatrocinadoresTime({ patrocinadores }: { patrocinadores: PatrocinadorTime[] }) {
     return (
         <ul className="m-0 flex list-none flex-wrap gap-6 p-0 leu-lg:gap-8">

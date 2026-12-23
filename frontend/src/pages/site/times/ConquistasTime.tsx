@@ -32,7 +32,7 @@ export default function ConquistasTime({ conquistas }: { conquistas: ConquistaTi
                 {anos.map((ano) => (
                     <li key={ano ?? 'sem-ano'} className="grid gap-x-8 gap-y-4 border-t border-leu-gray-200 py-6 last:pb-0 sm:grid-cols-[88px_minmax(0,1fr)]">
                         <h3 className={cx('m-0', ano !== null && 'num text-[24px]')}>{ano ?? 'Ano não informado'}</h3>
-                        <ul className="m-0 grid list-none gap-x-8 gap-y-5 p-0 leu-md:grid-cols-2">
+                        <ul className="m-0 grid list-none gap-x-8 gap-y-5 p-0 leu-lg:grid-cols-2">
                             {conquistas.filter((c) => c.ano === ano).map((c) => {
                                 const medalha = medalhaDaColocacao(c.colocacao)
                                 return (

@@ -39,7 +39,7 @@ Direção visual do site público da LEU: profissional e premium, com energia de
 | `--color-leu-paper`, `--white` | `#FFFFFF` | Fundo da interface |
 | `--color-leu-gray-100` | `#ECE6DA` (bege) | Uma faixa por página, no máximo |
 | `--color-leu-gray-200` | `#D9D2C4` | Linhas finas |
-| `--color-leu-black` | `#0E0E0E` | Áreas de foto, cabeçalho, rodapé |
+| `--color-leu-black` | `#0E0E0E` | Áreas de foto, cabeçalho, rodapé, bloco "Outros times" |
 | `--color-leu-red` | `#C10000` | Ações, títulos conquistados, um bloco por página |
 
 ## Tipografia
@@ -54,7 +54,7 @@ Uma só família, Archivo (sem Archivo Black), em dois papéis:
 
 ## Forma
 
-- Fotos e blocos: canto reto.
+- Fotos e blocos: canto reto. Exceção: o bloco "Outros times" tem canto de 24px, como o dos botões.
 - Botões e filtros: pílula.
 - Campos de formulário: 6px.
 
