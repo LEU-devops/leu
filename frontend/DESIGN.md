@@ -13,7 +13,7 @@ Direção visual do site público da LEU: profissional e premium, com energia de
 
 ## Proibido
 
-- Ícone dentro de círculo.
+- Ícone dentro de círculo. Exceção: logo de patrocinador e escudo de time podem ficar em círculo; ícone genérico, nunca.
 - Gradiente decorativo.
 - Sombra em cartão.
 - Emoji.

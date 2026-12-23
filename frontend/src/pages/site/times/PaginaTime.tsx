@@ -8,6 +8,7 @@ import type { Time } from '../../../types/site'
 import AberturaTime from './AberturaTime'
 import ConquistasTime from './ConquistasTime'
 import OutrosTimes from './OutrosTimes'
+import PatrocinadoresTime from './PatrocinadoresTime'
 import { agruparPorEsporte } from './esportes'
 import { subtituloDoTime } from './naipes'
 
@@ -77,20 +78,7 @@ export default function PaginaTime({ time, todos }: Props) {
 
                 {patrocinadores.length > 0 && (
                     <Secao titulo="Patrocinadores" id="patrocinadores-time">
-                        <ul className="m-0 list-none divide-y divide-leu-gray-200 p-0">
-                            {patrocinadores.map((p) => (
-                                <li key={p.nome} className="py-4 first:pt-0 last:pb-0">
-                                    {p.link ? (
-                                        <a href={p.link} target="_blank" rel="noopener noreferrer" className="toque font-bold text-leu-black pointer-coarse:-my-2.5 underline underline-offset-4 hover:text-[#C10000]">
-                                            {p.nome}<span className="sr-only"> (abre em nova aba)</span>
-                                        </a>
-                                    ) : (
-                                        <strong>{p.nome}</strong>
-                                    )}
-                                    <p className="m-0 text-leu-gray-700">{p.area}</p>
-                                </li>
-                            ))}
-                        </ul>
+                        <PatrocinadoresTime patrocinadores={patrocinadores} />
                     </Secao>
                 )}
 
