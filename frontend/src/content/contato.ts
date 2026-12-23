@@ -30,11 +30,6 @@ export const textosContato = {
         mapa: 'Ver no Google Maps',
         cnpj: 'CNPJ',
     },
-    antes: {
-        titulo: 'Antes de escrever',
-        time: { pergunta: 'Quer entrar num time?', link: 'Veja os times e como treinar', para: '/times' },
-        opressao: { pergunta: 'Sofreu ou presenciou opressão?', link: 'Fale direto com a Comissão Acolhedora', para: '/social#comissao' },
-    },
     campos: {
         nome: 'Nome',
         email: 'E-mail',

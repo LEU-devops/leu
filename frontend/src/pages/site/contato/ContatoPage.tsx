@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import FormularioAssunto from '../../../components/contato/FormularioAssunto'
 import FormularioPatrocinio from '../../../components/contato/FormularioPatrocinio'
 import Hero from '../../../components/site/Hero'
@@ -47,43 +47,27 @@ export default function ContatoPage() {
                         )}
                     </div>
 
-                    <aside className="grid gap-10 md:max-leu-md:grid-cols-2 md:max-leu-md:items-start leu-md:content-start" aria-label={t.canais.titulo}>
-                        <div>
-                            <h2 className="m-0 mb-4 text-(length:--text-h3)">{t.canais.titulo}</h2>
-                            <ul className="m-0 grid list-none gap-4 p-0">
-                                <li>
-                                    <p className="m-0 text-sm font-bold">{t.canais.instagram}</p>
-                                    <a href={redes.instagram} target="_blank" rel="noopener noreferrer" className={link}>@{textos.liga.instagram}<span className="sr-only"> (abre em nova aba)</span></a>
-                                </li>
-                                <li>
-                                    <p className="m-0 text-sm font-bold">{t.canais.linkedin}</p>
-                                    <a href={redes.linkedin} target="_blank" rel="noopener noreferrer" className={link}>LEU no LinkedIn<span className="sr-only"> (abre em nova aba)</span></a>
-                                </li>
-                                <li>
-                                    <p className="m-0 text-sm font-bold">{t.canais.endereco}</p>
-                                    <address className="m-0 not-italic">{textos.liga.enderecoBusca}</address>
-                                    <a href={mapa} target="_blank" rel="noopener noreferrer" className={link}>{t.canais.mapa}<span className="sr-only"> (abre em nova aba)</span></a>
-                                </li>
-                                <li>
-                                    <p className="m-0 text-sm font-bold">{t.canais.cnpj}</p>
-                                    <p className="num m-0">{cnpj}</p>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <div className="rounded-lg bg-leu-gray-100 p-6">
-                            <h2 className="m-0 mb-4 text-(length:--text-h3)">{t.antes.titulo}</h2>
-                            <ul className="m-0 grid list-none gap-4 p-0">
-                                <li>
-                                    <p className="m-0">{t.antes.time.pergunta}</p>
-                                    <Link to={t.antes.time.para} className={link}>{t.antes.time.link}</Link>
-                                </li>
-                                <li>
-                                    <p className="m-0">{t.antes.opressao.pergunta}</p>
-                                    <Link to={t.antes.opressao.para} className={link}>{t.antes.opressao.link}</Link>
-                                </li>
-                            </ul>
-                        </div>
+                    <aside aria-label={t.canais.titulo}>
+                        <h2 className="m-0 mb-4 text-(length:--text-h3)">{t.canais.titulo}</h2>
+                        <ul className="m-0 grid list-none gap-4 p-0 md:max-leu-md:grid-cols-2">
+                            <li>
+                                <p className="m-0 text-sm font-bold">{t.canais.instagram}</p>
+                                <a href={redes.instagram} target="_blank" rel="noopener noreferrer" className={link}>@{textos.liga.instagram}<span className="sr-only"> (abre em nova aba)</span></a>
+                            </li>
+                            <li>
+                                <p className="m-0 text-sm font-bold">{t.canais.linkedin}</p>
+                                <a href={redes.linkedin} target="_blank" rel="noopener noreferrer" className={link}>LEU no LinkedIn<span className="sr-only"> (abre em nova aba)</span></a>
+                            </li>
+                            <li>
+                                <p className="m-0 text-sm font-bold">{t.canais.endereco}</p>
+                                <address className="m-0 not-italic">{textos.liga.enderecoBusca}</address>
+                                <a href={mapa} target="_blank" rel="noopener noreferrer" className={link}>{t.canais.mapa}<span className="sr-only"> (abre em nova aba)</span></a>
+                            </li>
+                            <li>
+                                <p className="m-0 text-sm font-bold">{t.canais.cnpj}</p>
+                                <p className="num m-0">{cnpj}</p>
+                            </li>
+                        </ul>
                     </aside>
                 </div>
             </section>
