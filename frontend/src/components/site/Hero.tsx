@@ -38,28 +38,34 @@ interface Props {
      * so the title never covers a face.
      */
     tituloAbaixo?: boolean
+    /**
+     * With `tituloAbaixo`, phones only: negative margin that pulls the text up over the bottom of the photo
+     * (e.g. `max-md:-mt-[40%]`, relative to the width). The photo fades to black behind it, so the text reads
+     * and the faces above stay clear.
+     */
+    sobreposicao?: string
     /** The page's header is solid (it does not float over the cover), so the band needs no room for it. */
     cabecalhoSolido?: boolean
 }
 
 /**
  * Page opening. Without a photo: a compact black band with the title and one line of text.
- * With `tituloAbaixo`: the whole photo, then that band. Otherwise the photo fills the background
+ * With `tituloAbaixo`: the whole photo, then that band (over the photo on phones, with `sobreposicao`). Otherwise the photo fills the background
  * and the text sits over it (home cover).
  */
-export default function Hero({ tom, titulo, texto, abaixoDoTitulo, acoes, lateral, foto, idTitulo, telaCheia, fixo, classeFoto, colunaTexto, tituloAbaixo, cabecalhoSolido }: Props) {
+export default function Hero({ tom, titulo, texto, abaixoDoTitulo, acoes, lateral, foto, idTitulo, telaCheia, fixo, classeFoto, colunaTexto, tituloAbaixo, sobreposicao, cabecalhoSolido }: Props) {
     if (foto === undefined || tituloAbaixo) {
         return (
             <section className={cx('on-dark text-leu-paper', fundos[tom], !cabecalhoSolido && 'pt-(--header-h)')} aria-labelledby={idTitulo}>
                 {foto !== undefined && (
                     <div aria-hidden={foto ? undefined : true}>
                         {foto
-                            ? <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className="block h-auto w-full" style={{ aspectRatio: `auto ${foto.proporcao ?? 3 / 2}` }} />
+                            ? <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className={cx('block h-auto w-full', sobreposicao && 'max-md:object-cover max-md:[mask-image:linear-gradient(#000_60%,transparent)]', classeFoto)} style={{ aspectRatio: `auto ${foto.proporcao ?? 3 / 2}` }} />
                             : <div className="aspect-[3/2] w-full bg-leu-graphite" />}
                     </div>
                 )}
-                <div className={cx('container-site grid items-center gap-10 pt-10 pb-12 leu-md:pt-14 leu-md:pb-16', lateral ? 'leu-md:grid-cols-[1.15fr_1fr] leu-md:gap-14' : undefined)}>
-                    <div className="max-w-[1040px]">
+                <div className={cx('container-site grid items-center gap-10 pt-10 pb-12 leu-md:pt-14 leu-md:pb-16', sobreposicao && 'relative max-md:pt-0 max-md:pb-10 max-md:before:absolute max-md:before:inset-x-0 max-md:before:-top-24 max-md:before:bottom-0 max-md:before:bg-[linear-gradient(180deg,transparent_0,rgb(14_14_14/0.72)_96px,rgb(14_14_14/0.9)_100%)]', sobreposicao, lateral ? 'leu-md:grid-cols-[1.15fr_1fr] leu-md:gap-14' : undefined)}>
+                    <div className="relative max-w-[1040px]">
                         <h1 id={idTitulo} className="m-0">{titulo}</h1>
                         {texto && <p className="mt-4 mb-0 max-w-[60ch] leading-[1.5] font-normal text-leu-paper/85">{texto}</p>}
                         {abaixoDoTitulo}
