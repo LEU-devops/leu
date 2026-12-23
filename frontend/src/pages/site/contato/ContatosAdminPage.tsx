@@ -36,7 +36,7 @@ export default function ContatosAdminPage() {
                         <select aria-label="Origem" className={select} value={origem} onChange={(e) => setOrigem(e.target.value)}>
                             <option value="">Todas as origens</option>
                             <option value="contato">Página Contato</option>
-                            <option value="parceiros">Página Parceiros</option>
+                            <option value="parceiros">Página Parcerias</option>
                         </select>
                         <select aria-label="Status" className={select} value={status} onChange={(e) => setStatus(e.target.value)}>
                             <option value="">Todos os status</option>
@@ -53,7 +53,7 @@ export default function ContatosAdminPage() {
                                             <div>
                                                 <p className="m-0 font-bold">{c.empresa || c.nome} <span className="font-normal text-leu-gray-700">· {rotuloAssunto[c.assunto]}</span></p>
                                                 <p className="m-0 text-sm text-leu-gray-700">
-                                                    {new Date(c.criado_em).toLocaleString('pt-BR')} · {c.origem === 'parceiros' ? 'Página Parceiros' : 'Página Contato'} · {c.status === 'novo' ? 'Novo' : 'Respondido'}
+                                                    {new Date(c.criado_em).toLocaleString('pt-BR')} · {c.origem === 'parceiros' ? 'Página Parcerias' : 'Página Contato'} · {c.status === 'novo' ? 'Novo' : 'Respondido'}
                                                 </p>
                                             </div>
                                             {c.status === 'novo' && <Button tamanho="sm" variante="contorno" onClick={() => responder(c)}>Marcar como respondido</Button>}

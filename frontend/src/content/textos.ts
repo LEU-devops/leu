@@ -210,7 +210,7 @@ export const textos = {
             descricao: 'Os times das engenharias da Unicamp: modalidades, treinos e como participar.',
         },
         parceiros: {
-            titulo: 'Parceiros',
+            titulo: 'Parcerias',
             descricao: 'Empresas e marcas que apoiam o esporte das engenharias da Unicamp.',
         },
         social: {

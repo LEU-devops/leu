@@ -40,7 +40,7 @@ export default function AberturaTime({ time, nome, instagram, cheers }: Props) {
                     temCapa ? 'pb-8 md:pb-10' : 'pt-[calc(var(--header-h)+24px)] pb-10 md:pt-[calc(var(--header-h)+56px)] md:pb-16',
                     temCapa && nomeAbaixo && 'md:pt-8',
                     temCapa && !nomeAbaixo && 'md:absolute md:inset-x-0 md:bottom-0 md:bg-[linear-gradient(0deg,rgb(14_14_14/0.92)_0%,rgb(14_14_14/0.72)_50%,transparent_100%)] md:pt-14 md:pb-8',
-                    temCapa && nomeAbaixo !== 'sempre' && 'leu-md:absolute leu-md:inset-x-0 leu-md:bottom-0 leu-md:bg-[linear-gradient(0deg,rgb(14_14_14/0.92)_0%,rgb(14_14_14/0.72)_50%,transparent_100%)] leu-md:pt-24 leu-md:pb-8',
+                    temCapa && 'leu-md:absolute leu-md:inset-x-0 leu-md:bottom-0 leu-md:bg-[linear-gradient(0deg,rgb(14_14_14/0.92)_0%,rgb(14_14_14/0.72)_50%,transparent_100%)] leu-md:pt-24 leu-md:pb-8',
                 )}
             >
                 <div className="container-site grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 md:gap-x-8">

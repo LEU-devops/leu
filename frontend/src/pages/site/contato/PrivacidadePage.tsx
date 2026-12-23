@@ -12,7 +12,7 @@ export default function PrivacidadePage() {
             <div className="container-site">
                 <h1 className="m-0 mb-8">Política de privacidade</h1>
                 <div className="rounded-lg bg-leu-paper p-6 text-leu-black sm:p-10">
-                    <p className={p}>Esta página explica o que acontece com os dados que você envia pelos formulários do site da LEU (página Contato e página Parceiros).</p>
+                    <p className={p}>Esta página explica o que acontece com os dados que você envia pelos formulários do site da LEU (página Contato e página Parcerias).</p>
 
                     <h2 className={h2}>Quais dados guardamos</h2>
                     <p className={p}>Nome, e-mail e mensagem, sempre. Conforme o assunto, também empresa, cargo, telefone ou WhatsApp, instituição, curso, atlética e os interesses que você marcar. Guardamos a data do seu aceite e uma versão embaralhada do seu endereço de IP (não o IP em si), só para limitar quantas mensagens saem do mesmo lugar por hora.</p>
