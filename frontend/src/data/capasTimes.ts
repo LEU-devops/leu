@@ -14,17 +14,18 @@ export const capasTimes: Record<string, string> = {
 
 /**
  * Width and height of the three crops of each cover: `fechada` (<id>-sm.webp, close to the athletes, for the home),
- * and the two of the team page, `larga` (<id>.webp) and `celular` (<id>-cel.webp), with room above the heads for the
- * header that floats over them. The pages show them whole. Update it when a photo changes.
+ * and the two of the team page, `larga` (<id>.webp) and `celular` (<id>-cel.webp), with the header
+ * floating over them. `abaixoDoMenu`: the photo has no room above the heads, so on phones it starts below the header,
+ * which would cover the faces. The pages show them whole. Update it when a photo changes.
  */
 type Tamanho = [largura: number, altura: number]
-const tamanhosCapas: Record<string, { fechada: Tamanho; larga: Tamanho; celular: Tamanho }> = {
-    'volei-feminino': { fechada: [960, 585], larga: [2400, 1533], celular: [1080, 834] },
-    'volei-masculino': { fechada: [960, 556], larga: [2400, 1526], celular: [1080, 800] },
-    'basquete-masculino': { fechada: [960, 735], larga: [2400, 1749], celular: [1080, 1011] },
-    atletismo: { fechada: [960, 687], larga: [2400, 1749], celular: [1080, 959] },
+const tamanhosCapas: Record<string, { fechada: Tamanho; larga: Tamanho; celular: Tamanho; abaixoDoMenu?: boolean }> = {
+    'volei-feminino': { fechada: [960, 585], larga: [2400, 1533], celular: [1080, 658], abaixoDoMenu: true },
+    'volei-masculino': { fechada: [960, 556], larga: [2400, 1501], celular: [1080, 625], abaixoDoMenu: true },
+    'basquete-masculino': { fechada: [960, 735], larga: [2400, 1581], celular: [1080, 827], abaixoDoMenu: true },
+    atletismo: { fechada: [960, 687], larga: [2400, 1581], celular: [1080, 773], abaixoDoMenu: true },
     'futebol-de-campo-masculino': { fechada: [960, 404], larga: [1280, 613], celular: [1080, 630] },
 }
 
 /** Sizes of a team's cover; 3:2 for one not listed above. */
-export const tamanhoCapa = (id: string) => tamanhosCapas[id] ?? { fechada: [960, 640], larga: [2400, 1600], celular: [1080, 720] }
+export const tamanhoCapa = (id: string): (typeof tamanhosCapas)[string] => tamanhosCapas[id] ?? { fechada: [960, 640], larga: [2400, 1600], celular: [1080, 720] }
