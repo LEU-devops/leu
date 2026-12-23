@@ -1,11 +1,19 @@
+import { useState } from 'react'
+import Secao from '../../../components/site/Secao'
+import { VerTodos } from '../../../components/ui'
 import { useAsync } from '../../../hooks/useAsync'
+import { cx } from '../../../lib/cx'
 import { listarTimes } from '../../../services/leu'
-import { CabecalhoEvento, Colocacao, ComoFunciona, CorpoEvento, RodapeFonte, Secao } from './componentes'
+import { CabecalhoEvento, Colocacao, ComoFunciona, CorpoEvento, RodapeFonte } from './componentes'
 import { eventosJson, posicaoNumerica } from './dados'
 import NomeDoTime from './ResultadoComLink'
 
+/** Years shown before "Ver todos" on phones. */
+const RECENTES = 3
+
 /** TUSCA: overall placings and results by year (newest first, by position within the year). */
 export default function PaginaTusca() {
+    const [todos, setTodos] = useState(false)
     const times = useAsync(listarTimes, []).dados ?? []
     const { geral, resultados, instagramOficial } = eventosJson.tusca
     const anos = [...new Set(resultados.map((r) => r.ano))].sort((a, b) => b - a)
@@ -28,9 +36,9 @@ export default function PaginaTusca() {
                     </ul>
                 </Secao>
                 <Secao titulo="Resultados por ano" id="resultados">
-                    <div className="grid gap-8">
-                        {anos.map((ano) => (
-                            <div key={ano}>
+                    <div id="anos-tusca" className="grid gap-8">
+                        {anos.map((ano, i) => (
+                            <div key={ano} className={cx(!todos && i >= RECENTES && 'max-md:hidden')}>
                                 <h3 className="num m-0 mb-2 text-base font-semibold text-[#4D483F]">{ano}</h3>
                                 <ul className="m-0 list-none p-0">
                                     {resultados
@@ -46,6 +54,7 @@ export default function PaginaTusca() {
                             </div>
                         ))}
                     </div>
+                    {!todos && anos.length > RECENTES && <VerTodos controla="anos-tusca" rotulo={`Ver todos os ${anos.length} anos`} onClick={() => setTodos(true)} className="mt-8 md:hidden" />}
                 </Secao>
                 <RodapeFonte />
             </CorpoEvento>

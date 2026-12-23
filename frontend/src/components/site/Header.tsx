@@ -8,14 +8,11 @@ import MenuCelular from './MenuCelular'
 import MenuConta from './MenuConta'
 import { iconeBotao } from './estilosHeader'
 
-/** Pages that open with a full-screen hero: the header floats over the photo there. */
-const ROTAS_COM_CAPA = ['/', '/atleticas', '/times', '/eventos', '/parceiros', '/social']
+/** Account and management pages keep the solid header. Every other page opens on a photo or on black, and the header floats over it. */
+const ROTAS_SEM_CAPA = ['entrar', 'criar-conta', 'minha-area', 'contatos-recebidos', 'gestao', 'entidade']
 
 function temCapa(pathname: string) {
-    const [, raiz = '', detalhe] = pathname.split('/')
-    // /atleticas/:sigla and /eventos/:slug are plain pages (no cover): the header stays solid. Team pages open on black.
-    if (detalhe && (raiz === 'atleticas' || raiz === 'eventos')) return false
-    return ROTAS_COM_CAPA.includes('/' + raiz)
+    return !ROTAS_SEM_CAPA.includes(pathname.split('/')[1])
 }
 
 function Itens({ itens, evento }: { itens: ItemMenu[]; evento?: boolean }) {
@@ -166,7 +163,8 @@ export default function Header() {
                 comCapa && '-mb-(--header-h)',
                 sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-leu-paper before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[calc(100%+48px)]' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',
                 // On team pages the shade is lighter, so the photo shows behind the tabs.
-                sobreCapa && (pathname.startsWith('/times/') ? 'before:bg-[linear-gradient(180deg,rgb(14_14_14/0.62)_0%,rgb(14_14_14/0.42)_55%,rgb(14_14_14/0)_100%)]' : 'before:bg-[linear-gradient(180deg,rgb(14_14_14/0.94)_0%,rgb(14_14_14/0.82)_55%,rgb(14_14_14/0)_100%)]'),
+                // Atlética pages open on a black strip: no shade, which would stain the colour below it.
+                sobreCapa && !pathname.startsWith('/atleticas/') && (pathname.startsWith('/times/') ? 'before:bg-[linear-gradient(180deg,rgb(14_14_14/0.62)_0%,rgb(14_14_14/0.42)_55%,rgb(14_14_14/0)_100%)]' : 'before:bg-[linear-gradient(180deg,rgb(14_14_14/0.94)_0%,rgb(14_14_14/0.82)_55%,rgb(14_14_14/0)_100%)]'),
             )}
         >
             <div className={'container-site flex h-(--header-h) items-center justify-between gap-6'}>

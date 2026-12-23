@@ -1,4 +1,5 @@
-import { CabecalhoEvento, ComoFunciona, CorpoEvento, RodapeFonte, Secao } from './componentes'
+import Secao from '../../../components/site/Secao'
+import { CabecalhoEvento, ComoFunciona, CorpoEvento, RodapeFonte } from './componentes'
 import { eventosJson } from './dados'
 
 function dataCurta(iso: string) {

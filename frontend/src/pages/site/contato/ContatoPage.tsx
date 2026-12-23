@@ -23,7 +23,7 @@ export default function ContatoPage() {
 
     return (
         <>
-            <Hero tom="preto" cabecalhoSolido idTitulo="hero-contato" titulo={t.pagina.titulo} texto={t.pagina.texto} />
+            <Hero tom="preto" idTitulo="hero-contato" titulo={t.pagina.titulo} texto={t.pagina.texto} />
 
             <section className="py-(--section-y)" aria-label="Formulário de contato">
                 <div className="container-site grid gap-12 leu-md:grid-cols-[3fr_2fr] leu-md:gap-16">

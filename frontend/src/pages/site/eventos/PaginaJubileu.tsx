@@ -1,6 +1,7 @@
+import Secao from '../../../components/site/Secao'
 import { IconBrandInstagram, IconShoppingBag } from '@tabler/icons-react'
 import { edicoesDoEvento } from '../../../data/historicoCampeoes'
-import { CabecalhoEvento, ComoFunciona, CorpoEvento, Podio, RodapeFonte, Secao } from './componentes'
+import { CabecalhoEvento, ComoFunciona, CorpoEvento, Podio, RodapeFonte } from './componentes'
 import { eventosJson } from './dados'
 
 /** JubiLEU: how it works, Instagram and the podiums on record. */

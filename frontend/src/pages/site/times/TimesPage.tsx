@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import Hero from '../../../components/site/Hero'
 import { EstadoAsync } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
@@ -14,7 +15,6 @@ import PaginaTime from './PaginaTime'
 /** /times (list of sports) and /times/:id (page of one team). */
 export default function TimesPage() {
     const { id } = useParams()
-    const { search } = useLocation()
     const times = useAsync(listarTimes, [])
     const time = id ? times.dados?.find((t) => t.id === id) : undefined
 
@@ -33,17 +33,17 @@ export default function TimesPage() {
     if (id) {
         return (
             <>
-                {/* The header floats over these pages: while there is no team to show, it needs something dark behind it. */}
-                {!time && <div className="h-[calc(var(--header-h)+48px)] bg-leu-black" />}
+                {/* The header floats over these pages: while the teams load, it needs something dark behind it. */}
+                {times.status !== 'ok' && <div className="h-[calc(var(--header-h)+48px)] bg-leu-black" />}
                 <EstadoAsync estado={times} mensagemVazio="Nenhum time cadastrado ainda.">
                     {() =>
                         time ? (
                             <PaginaTime key={time.id} time={time} todos={times.dados ?? []} />
                         ) : (
-                            <div className="container-site py-16">
-                                <p className="m-0 mb-4 text-lg font-semibold">Não encontramos esse time.</p>
-                                <Link to={{ pathname: '/times', search }} className="toque font-semibold underline">Voltar para os times</Link>
-                            </div>
+                            <>
+                                <Hero tom="preto" idTitulo="time-nao-encontrado" {...textos.times.naoEncontrado} />
+                                <GradeTimes estado={times} />
+                            </>
                         )
                     }
                 </EstadoAsync>

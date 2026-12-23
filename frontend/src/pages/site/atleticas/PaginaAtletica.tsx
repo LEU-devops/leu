@@ -1,6 +1,9 @@
 import { IconArrowLeft } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
+import Secao from '../../../components/site/Secao'
+import { corpoPagina } from '../../../components/site/estilosPagina'
 import { IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
+import { escudosMonocromaticos } from '../../../data/atleticas'
 import { textoSobre } from '../../../lib/contraste'
 import { urlInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
@@ -9,12 +12,12 @@ import HistoricoAtletica from './HistoricoAtletica'
 import LogoAtletica from './LogoAtletica'
 import { cursosDaAtletica, textoSobrePadrao } from './textoAtletica'
 
-const subtitulo = 'm-0 mb-4 text-(length:--text-h3)'
-
 /** Page of one atlética (/atleticas/:sigla): coloured top, about, results by year and modalities. */
 export default function PaginaAtletica({ atletica, total }: { atletica: Atletica; total: number }) {
     const { primaria } = atletica.paleta
     const texto = textoSobre(primaria)
+    // Same as the block in the list: a shield in the page colour is redrawn in the text colour.
+    const filtro = escudosMonocromaticos.has(atletica.sigla) ? (texto === '#FFFFFF' ? 'brightness(0) invert(1)' : 'brightness(0)') : undefined
     const cursos = cursosDaAtletica(atletica)
     const instagram = temDado(atletica.instagram) ? atletica.instagram!.replace(/^@/, '') : undefined
     const cheers = temDado(atletica.cheers) ? atletica.cheers! : undefined
@@ -22,19 +25,18 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
 
     return (
         <article>
-            <div className="container-site pt-6">
-                <Link to="/atleticas" className="inline-flex min-h-(--tap-min) items-center gap-2 font-semibold text-leu-black hover:text-[#C10000]">
-                    <IconArrowLeft size={20} stroke={1.5} aria-hidden="true" /> Voltar para as atléticas
-                </Link>
-            </div>
-
-            <header className="mt-2 py-10 leu-md:py-12" style={{ backgroundColor: primaria, color: texto }}>
+            <header className="pt-6 pb-10 leu-md:pb-14" style={{ backgroundColor: primaria, color: texto }}>
+                <div className="container-site mb-6 leu-md:mb-8">
+                    <Link to="/atleticas" className="inline-flex min-h-(--tap-min) items-center gap-2 font-semibold text-inherit underline-offset-4 hover:underline">
+                        <IconArrowLeft size={20} stroke={1.5} aria-hidden="true" /> Voltar para as atléticas
+                    </Link>
+                </div>
                 <div className="container-site flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
-                    <div className="size-24 shrink-0 leu-md:size-[140px]" style={{ viewTransitionName: 'atl-logo' }}>
-                        <LogoAtletica atletica={atletica} className="size-full" />
+                    <div className="size-24 shrink-0 md:size-44" style={{ viewTransitionName: 'atl-logo' }}>
+                        <LogoAtletica atletica={atletica} className="size-full" style={filtro ? { filter: filtro } : undefined} />
                     </div>
                     <div className="min-w-0">
-                        <h1 className="m-0 text-[length:clamp(2.25rem,7vw,3.5rem)] leading-none" style={{ viewTransitionName: 'atl-nome' }} data-transicao-destino>{atletica.siglaCompleta}</h1>
+                        <h1 className="m-0 text-[length:clamp(2.25rem,5vw,4rem)] leading-none" style={{ viewTransitionName: 'atl-nome' }} data-transicao-destino>{atletica.siglaCompleta}</h1>
                         {cursos && <p className="m-0 mt-3 max-w-[60ch] text-lg font-semibold">{cursos}</p>}
                         {(instagram || cheers) && (
                             <div className="mt-4 -ml-2 flex items-center gap-3">
@@ -46,18 +48,14 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
                 </div>
             </header>
 
-            <div className="container-site pb-(--section-y)">
-                <div className="max-w-[760px] [&>section]:border-t [&>section]:border-leu-gray-200 [&>section]:py-10 [&>section:first-child]:border-t-0">
-                    <section aria-labelledby="sobre-atletica">
-                        <h2 id="sobre-atletica" className={subtitulo}>Sobre</h2>
-                        <p className="m-0 max-w-[62ch] leading-[1.7] whitespace-pre-line text-[#4D483F]">{sobre}</p>
-                    </section>
+            <div className={corpoPagina}>
+                <Secao titulo="Sobre" id="sobre-atletica">
+                    <p className="m-0 max-w-none text-lg leading-[1.6] whitespace-pre-line text-pretty leu-md:text-[22px]">{sobre}</p>
+                </Secao>
 
-                    <section aria-labelledby="conquistas-atletica">
-                        <h2 id="conquistas-atletica" className={subtitulo}>Conquistas</h2>
-                        <HistoricoAtletica id={atletica.siglaCompleta} />
-                    </section>
-                </div>
+                <Secao titulo="Conquistas" id="conquistas-atletica">
+                    <HistoricoAtletica id={atletica.siglaCompleta} />
+                </Secao>
             </div>
         </article>
     )

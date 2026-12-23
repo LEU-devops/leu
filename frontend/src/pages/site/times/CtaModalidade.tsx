@@ -5,7 +5,7 @@ import { obterContatos } from '../../../services/leu'
 
 const t = textos.times.cta
 
-/** Gray closing CTA. "Falar com Esportes" uses the Esportes contact; without one, no button. */
+/** Gray closing CTA. "Falar com Esportes" uses the Esportes contact; without one, the button opens the contact form. */
 export default function CtaModalidade() {
     const contatos = useAsync(obterContatos, [])
     const esportes = contatos.dados?.esportes
@@ -17,7 +17,7 @@ export default function CtaModalidade() {
                     <h2 id="cta-modalidade-titulo">{t.titulo}</h2>
                     <p className="m-0 mt-3 max-w-[60ch] text-leu-gray-700">{t.texto}</p>
                 </div>
-                {destino ? <Button href={destino} variante="preto">{t.botao}</Button> : null}
+                {destino ? <Button href={destino} variante="preto">{t.botao}</Button> : <Button to="/contato?assunto=aluno" variante="preto">{t.botaoContato}</Button>}
             </div>
         </section>
     )

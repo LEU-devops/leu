@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Hero from '../../../components/site/Hero'
 import { usePageMeta } from '../../../hooks/usePageMeta'
 
 const h2 = 'm-0 mt-10 mb-3 text-(length:--text-h3)'
@@ -8,10 +9,10 @@ const p = 'm-0 mb-3 max-w-[68ch] text-leu-gray-700'
 export default function PrivacidadePage() {
     usePageMeta('Política de privacidade', 'Quais dados a LEU guarda quando você envia uma mensagem pelo site, para quê e por quanto tempo.')
     return (
-        <section className="bg-leu-black pt-32 pb-(--section-y) text-leu-paper on-dark">
-            <div className="container-site">
-                <h1 className="m-0 mb-8">Política de privacidade</h1>
-                <div className="rounded-lg bg-leu-paper p-6 text-leu-black sm:p-10">
+        <>
+            <Hero tom="preto" idTitulo="hero-privacidade" titulo="Política de privacidade" />
+            <section className="py-(--section-y)">
+                <div className="container-site">
                     <p className={p}>Esta página explica o que acontece com os dados que você envia pelos formulários do site da LEU (página Contato e página Parcerias).</p>
 
                     <h2 className={h2}>Quais dados guardamos</h2>
@@ -26,7 +27,7 @@ export default function PrivacidadePage() {
                     <h2 className={h2}>Como pedir a exclusão</h2>
                     <p className={p}>Para apagar seus dados antes disso, escreva pelo <Link to="/contato?assunto=outros" className="font-semibold text-leu-black underline underline-offset-4">formulário de contato</Link> (assunto "Imprensa e outros assuntos") ou pelo Instagram @leu.unicamp, dizendo o e-mail que você usou.</p>
                 </div>
-            </div>
-        </section>
+            </section>
+        </>
     )
 }

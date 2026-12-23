@@ -21,9 +21,9 @@ const cartao = 'group relative flex aspect-square w-full cursor-pointer flex-col
 export default function CartaoEsporte({ esporte, search, onEscolher }: Props) {
     const conteudo = (
         <>
-            {/* The fill alone swells past its size; text and symbol are never scaled up as pixels. */}
+            {/* The fill alone swells past its size; text and symbol are never scaled up as pixels. The symbol hops and tilts. */}
             <span aria-hidden="true" className="absolute inset-0 rounded-xl bg-leu-red transition-[transform,background-color] duration-200 ease-out group-hover:scale-[1.03] group-hover:bg-leu-red-hover group-focus-visible:bg-leu-red-hover group-active:bg-leu-red-hover" />
-            <span className="relative flex flex-1 items-center justify-center transition-transform duration-200 ease-out group-hover:-translate-y-1 [&>svg]:size-12 sm:[&>svg]:size-20">
+            <span className="relative flex flex-1 items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.34,1.8,0.64,1)] group-hover:-translate-y-1.5 group-hover:-rotate-8 group-focus-visible:-translate-y-1.5 group-focus-visible:-rotate-8 [&>svg]:size-12 sm:[&>svg]:size-20">
                 <IconeDoEsporte modalidade={esporte.nome} size={80} stroke={1.25} />
             </span>
             <span className="condensada relative text-center text-lg leading-none text-balance sm:text-xl">{esporte.nome}</span>

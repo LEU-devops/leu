@@ -29,7 +29,7 @@ function nomeDoTime(time: Time): string {
 /**
  * Results of the teams (listarTimes) of the most recent year that has any, only the ones with a medal
  * (medalhaDaColocacao), champions first. The highlight is a title of a team with a cover photo, TUSCA first;
- * the list holds up to 6 other results.
+ * the list holds up to 6 other teams, one row each: their best placing and where they got it.
  */
 function resultadosDoAno(times: Time[]) {
     const todos: Resultado[] = times.flatMap((time) =>
@@ -45,7 +45,15 @@ function resultadosDoAno(times: Time[]) {
     const doAno = todos.filter((r) => r.conquista.ano === ano).sort((a, b) => ORDEM_MEDALHA[a.medalha] - ORDEM_MEDALHA[b.medalha])
     const titulosComFoto = doAno.filter((r) => r.medalha === 'ouro' && temDado(r.time.capa))
     const destaque = titulosComFoto.find((r) => /tusca/i.test(r.conquista.competicao)) ?? titulosComFoto[0]
-    return { ano, destaque, lista: doAno.filter((r) => r !== destaque).slice(0, MAXIMO_LISTA) }
+    const lista = [...new Set(doAno.map((r) => r.time.id))].filter((id) => id !== destaque?.time.id).map((id) => {
+        const doTime = doAno.filter((r) => r.time.id === id)
+        const melhor = doTime[0]
+        // The note in brackets ("3º lugar (masculino e feminino)") stays on the team page.
+        // Same placing in more than one competition: one row with all of them ("NDU Série C e TUC").
+        const onde = doTime.filter((r) => r.medalha === melhor.medalha).map((r) => r.conquista.competicao)
+        return { ...melhor, conquista: { ...melhor.conquista, colocacao: melhor.conquista.colocacao.replace(/\s*\(.*\)$/, ''), competicao: new Intl.ListFormat('pt-BR').format(onde) } }
+    })
+    return { ano, destaque, lista: lista.slice(0, MAXIMO_LISTA) }
 }
 
 function Colocacao({ texto, className }: { texto: string; className?: string }) {

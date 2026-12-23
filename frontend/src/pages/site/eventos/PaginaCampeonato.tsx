@@ -1,6 +1,7 @@
+import Secao from '../../../components/site/Secao'
 import { useAsync } from '../../../hooks/useAsync'
 import { listarTimes } from '../../../services/leu'
-import { Ano, CabecalhoEvento, Colocacao, ComoFunciona, CorpoEvento, RodapeFonte, Secao } from './componentes'
+import { Ano, CabecalhoEvento, Colocacao, ComoFunciona, CorpoEvento, RodapeFonte } from './componentes'
 import type { Campeonato } from './dados'
 import NomeDoTime from './ResultadoComLink'
 

@@ -1,7 +1,10 @@
+import { useState } from 'react'
+import Secao from '../../../components/site/Secao'
 import { Link } from 'react-router-dom'
 import { anosSemEdicao, edicoesDoEvento, nomeEvento, rankingDeTitulos, torcidaDoEvento, type Edicao } from '../../../data/historicoCampeoes'
+import { VerTodos } from '../../../components/ui'
 import { cx } from '../../../lib/cx'
-import { CabecalhoEvento, ComoFunciona, CorpoEvento, Podio, RodapeFonte, Secao } from './componentes'
+import { CabecalhoEvento, ComoFunciona, CorpoEvento, Podio, RodapeFonte } from './componentes'
 import { eventosJson, nomeDaAtletica } from './dados'
 
 type Copa = 'copa-bixe' | 'copa-eng'
@@ -24,7 +27,11 @@ function linhasDaCopa(copa: Copa): Linha[] {
     ].sort((a, b) => b.ano - a.ano)
 }
 
+/** Editions shown before "Ver todas" below 960px. */
+const RECENTES = 6
+
 function TabelaEdicoes({ linhas }: { linhas: Linha[] }) {
+    const [todas, setTodas] = useState(linhas.length <= RECENTES)
     return (
         <>
             <table className="hidden w-full border-collapse leu-md:table">
@@ -53,8 +60,8 @@ function TabelaEdicoes({ linhas }: { linhas: Linha[] }) {
                     ))}
                 </tbody>
             </table>
-            <ul className="m-0 list-none p-0 leu-md:hidden">
-                {linhas.map((l) => (
+            <ul id="edicoes-lista" className="m-0 list-none p-0 leu-md:hidden">
+                {(todas ? linhas : linhas.slice(0, RECENTES)).map((l) => (
                     <li key={l.ano} className={cx('border-b border-leu-gray-200 py-3', l.edicao?.podio.length === 1 && 'flex items-center gap-5 py-1.5 [&>p]:mb-0')} title={l.edicao?.fonte}>
                         <p className="num m-0 mb-1 font-semibold">{l.ano}</p>
                         {l.edicao ? (
@@ -65,6 +72,7 @@ function TabelaEdicoes({ linhas }: { linhas: Linha[] }) {
                     </li>
                 ))}
             </ul>
+            {!todas && <VerTodos controla="edicoes-lista" rotulo={`Ver todos os ${linhas.length} anos`} onClick={() => setTodas(true)} className="mt-6 leu-md:hidden" />}
         </>
     )
 }

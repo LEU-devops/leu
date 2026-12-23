@@ -1,4 +1,5 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
+import Hero from '../../../components/site/Hero'
 import { EstadoAsync } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
@@ -24,18 +25,22 @@ export default function AtleticasPage() {
 
     if (sigla) {
         return (
-            <EstadoAsync estado={atleticas} mensagemVazio="Nenhuma atlética cadastrada ainda.">
-                {(lista) =>
-                    selecionada ? (
-                        <PaginaAtletica key={selecionada.sigla} atletica={selecionada} total={lista.length} />
-                    ) : (
-                        <div className="container-site py-16">
-                            <p className="m-0 mb-4 text-lg font-semibold">{textos.atleticas.naoEncontrada}</p>
-                            <Link to="/atleticas" className="toque font-semibold underline">Voltar para as atléticas</Link>
-                        </div>
-                    )
-                }
-            </EstadoAsync>
+            <>
+                {/* The header floats over this page: black strip behind it, then the colour of the atlética. */}
+                {(selecionada || atleticas.status !== 'ok') && <div className="h-(--header-h) bg-leu-black" />}
+                <EstadoAsync estado={atleticas} mensagemVazio="Nenhuma atlética cadastrada ainda.">
+                    {(lista) =>
+                        selecionada ? (
+                            <PaginaAtletica key={selecionada.sigla} atletica={selecionada} total={lista.length} />
+                        ) : (
+                            <>
+                                <Hero tom="preto" idTitulo="atletica-nao-encontrada" {...textos.atleticas.naoEncontrada} />
+                                <ListaAtleticas estado={atleticas} />
+                            </>
+                        )
+                    }
+                </EstadoAsync>
+            </>
         )
     }
 

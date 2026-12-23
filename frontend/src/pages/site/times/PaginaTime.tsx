@@ -1,5 +1,6 @@
 import { IconSend } from '@tabler/icons-react'
-import type { ReactNode } from 'react'
+import Secao from '../../../components/site/Secao'
+import { corpoPagina, tituloSecao } from '../../../components/site/estilosPagina'
 import { Button } from '../../../components/ui'
 import { urlDmInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
@@ -14,17 +15,6 @@ interface Props {
     time: Time
     /** Every team of the site, for the "Outros times" row. */
     todos: Time[]
-}
-
-const tituloSecao = 'm-0 text-[length:28px] leu-md:text-[length:32px]'
-
-function Secao({ titulo, id, children }: { titulo: string; id: string; children: ReactNode }) {
-    return (
-        <section aria-labelledby={id} className="grid gap-6 leu-md:grid-cols-[280px_minmax(0,1fr)] leu-md:gap-12">
-            <h2 id={id} className={tituloSecao}>{titulo}</h2>
-            <div>{children}</div>
-        </section>
-    )
 }
 
 /** Team page (/times/:id): black opening with photo, shield and name, then sections split by thin lines and a row of the other teams. */
@@ -44,7 +34,7 @@ export default function PaginaTime({ time, todos }: Props) {
         <article>
             <AberturaTime time={time} nome={nome} instagram={instagram} cheers={cheers} />
 
-            <div className="container-site [&>*]:py-10 leu-md:[&>*]:py-16 [&>*+*]:border-t [&>*+*]:border-leu-gray-200">
+            <div className={corpoPagina}>
                 {(sobre || instagram || linkTreinar) && (
                     <div className="grid gap-10 leu-md:grid-cols-[minmax(0,1fr)_320px] leu-md:gap-16">
                         {sobre && (

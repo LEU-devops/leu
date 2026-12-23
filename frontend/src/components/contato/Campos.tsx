@@ -70,7 +70,8 @@ export function GrupoMarcas({ rotulo, opcoes, valores, onAlternar }: { rotulo: s
                 {opcoes.map((o) => (
                     <label key={o} className="inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2 rounded-full border border-[#B8B2A7] bg-white px-4 py-2 text-sm font-semibold has-checked:border-leu-black has-checked:bg-leu-black has-checked:text-leu-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#C10000]">
                         <input type="checkbox" className="sr-only" checked={valores.includes(o)} onChange={() => onAlternar(o)} />
-                        {o}
+                        {/* The server only knows the option by its old name; people see it without the retired club. */}
+                        {o.replace(' (Club LEU)', '')}
                     </label>
                 ))}
             </div>

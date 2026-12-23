@@ -69,11 +69,11 @@ export const textos = {
             titulo: '9 atléticas, 1 liga',
             texto: 'Cada atlética tem seus cursos, suas cores e sua história. Juntas, elas formam a LEU. Encontre a sua e conheça quem faz parte dela.',
         },
-        naoEncontrada: 'Não encontramos essa atlética. Escolha uma das opções acima.',
+        naoEncontrada: { titulo: 'Atlética não encontrada', texto: 'Escolha uma das atléticas abaixo.' },
         faixa: [
             { titulo: 'Como a atlética participa', texto: 'Cada atlética tem diretoria própria e participa das decisões da liga: seus presidentes e vices formam a Diretoria Interna da LEU.' },
-            { titulo: 'Competições internas', texto: 'Todo ano, as atléticas se enfrentam em duas copas: a Copa Engenharia, aberta a todos os alunos, e a Copa Bixo, só para calouros.', link: { rotulo: 'Ver as Copas', para: '/copas' } },
-            { titulo: 'Calouro?', texto: 'Encontre a atlética do seu curso, jogue a Copa Bixo e venha para o JubiLEU. Não precisa ser atleta: na torcida também tem lugar para você.', link: { rotulo: 'Conheça as atléticas', para: '/atleticas' } },
+            { titulo: 'Competições internas', texto: 'Todo ano, as atléticas se enfrentam em duas copas: a Copa Engenharia, aberta a todos os alunos, e a Copa Bixe, só para calouros.', link: { rotulo: 'Ver as Copas', para: '/copas' } },
+            { titulo: 'Calouro?', texto: 'Encontre a atlética do seu curso, jogue a Copa Bixe e venha para o JubiLEU. Não precisa ser atleta: na torcida também tem lugar para você.', link: { rotulo: 'Conheça a Copa Bixe', para: '/eventos/copa-bixe' } },
         ],
     },
 
@@ -83,10 +83,12 @@ export const textos = {
             titulo: 'Quem joga pela LEU',
             texto: 'Os times que representam as engenharias no esporte universitário.',
         },
+        naoEncontrado: { titulo: 'Time não encontrado', texto: 'Escolha uma das modalidades abaixo.' },
         cta: {
             titulo: 'Sente falta de uma modalidade?',
             texto: 'Novas modalidades podem virar time da LEU com a aprovação da diretoria. Fale com a diretoria de Esportes e conte qual você quer ver.',
             botao: 'Falar com Esportes',
+            botaoContato: 'Falar com a LEU',
         },
     },
 

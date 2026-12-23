@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Hero from '../../../components/site/Hero'
 import { usePageMeta } from '../../../hooks/usePageMeta'
+import { cx } from '../../../lib/cx'
 import { LogoEvento } from './componentes'
 import { listarItensEventos, type ItemEvento } from './dados'
 import ListaEventos from './ListaEventos'
@@ -24,7 +25,7 @@ function ListaCompeticoes({ itens }: { itens: ItemEvento[] }) {
                                 <h3 className="condensada m-0 text-[length:clamp(32px,4.5vw,56px)] leading-[0.9]">{item.nome}</h3>
                                 <p className="m-0 mt-2 text-lg text-leu-gray-700 transition-colors duration-150 ease-leu group-hover:text-leu-gray-400 group-focus-visible:text-leu-gray-400">{item.linha}</p>
                             </div>
-                            <LogoEvento src={item.logo} className="size-16 leu-md:size-20" />
+                            <LogoEvento src={item.logo} className={cx('size-16 leu-md:size-20', item.slug === 'ndu' && 'group-hover:brightness-200 group-hover:grayscale group-hover:invert group-hover:mix-blend-lighten')} />
                         </div>
                     </Link>
                 </li>

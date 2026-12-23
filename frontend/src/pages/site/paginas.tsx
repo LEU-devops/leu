@@ -20,7 +20,7 @@ export function MinhaAreaPage() {
 
 export function NaoEncontradaPage() {
     return (
-        <PaginaPlaceholder titulo={p.naoEncontrada.titulo} descricao={p.naoEncontrada.descricao} rotulo="Erro 404">
+        <PaginaPlaceholder titulo={p.naoEncontrada.titulo} descricao={p.naoEncontrada.descricao} rotulo="Erro 404" sobMenu>
             <p>O endereço que você abriu não existe ou mudou de lugar.</p>
             <Button to="/">Voltar para o início</Button>
         </PaginaPlaceholder>
