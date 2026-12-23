@@ -16,15 +16,15 @@ export const capasTimes: Record<string, string> = {
  * Width and height of the three crops of each cover: `fechada` (<id>-sm.webp, close to the athletes, for the home),
  * and the two of the team page, `larga` (<id>.webp) and `celular` (<id>-cel.webp), with the header
  * floating over them. `abaixoDoMenu`: the photo has no room above the heads, so on phones it starts below the header,
- * which would cover the faces. The pages show them whole. Update it when a photo changes.
+ * which would cover the faces. `nomeAbaixo`: the name would cover people, so it goes below the photo: always, or only on tablets. The pages show them whole. Update it when a photo changes.
  */
 type Tamanho = [largura: number, altura: number]
-const tamanhosCapas: Record<string, { fechada: Tamanho; larga: Tamanho; celular: Tamanho; abaixoDoMenu?: boolean }> = {
+const tamanhosCapas: Record<string, { fechada: Tamanho; larga: Tamanho; celular: Tamanho; abaixoDoMenu?: boolean; nomeAbaixo?: 'sempre' | 'tablet' }> = {
     'volei-feminino': { fechada: [960, 585], larga: [2400, 1533], celular: [1080, 658], abaixoDoMenu: true },
     'volei-masculino': { fechada: [960, 556], larga: [2400, 1501], celular: [1080, 625], abaixoDoMenu: true },
     'basquete-masculino': { fechada: [960, 735], larga: [2400, 1581], celular: [1080, 827], abaixoDoMenu: true },
-    atletismo: { fechada: [960, 687], larga: [2400, 1581], celular: [1080, 773], abaixoDoMenu: true },
-    'futebol-de-campo-masculino': { fechada: [960, 404], larga: [1280, 613], celular: [1080, 630] },
+    atletismo: { fechada: [960, 687], larga: [2400, 1581], celular: [1080, 773], abaixoDoMenu: true, nomeAbaixo: 'sempre' },
+    'futebol-de-campo-masculino': { fechada: [960, 404], larga: [1280, 613], celular: [1080, 630], nomeAbaixo: 'tablet' },
 }
 
 /** Sizes of a team's cover; 3:2 for one not listed above. */

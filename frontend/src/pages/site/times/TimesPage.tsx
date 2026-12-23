@@ -32,18 +32,22 @@ export default function TimesPage() {
 
     if (id) {
         return (
-            <EstadoAsync estado={times} mensagemVazio="Nenhum time cadastrado ainda.">
-                {() =>
-                    time ? (
-                        <PaginaTime key={time.id} time={time} todos={times.dados ?? []} />
-                    ) : (
-                        <div className="container-site py-16">
-                            <p className="m-0 mb-4 text-lg font-semibold">Não encontramos esse time.</p>
-                            <Link to={{ pathname: '/times', search }} className="toque font-semibold underline">Voltar para os times</Link>
-                        </div>
-                    )
-                }
-            </EstadoAsync>
+            <>
+                {/* The header floats over these pages: while there is no team to show, it needs something dark behind it. */}
+                {!time && <div className="h-[calc(var(--header-h)+48px)] bg-leu-black" />}
+                <EstadoAsync estado={times} mensagemVazio="Nenhum time cadastrado ainda.">
+                    {() =>
+                        time ? (
+                            <PaginaTime key={time.id} time={time} todos={times.dados ?? []} />
+                        ) : (
+                            <div className="container-site py-16">
+                                <p className="m-0 mb-4 text-lg font-semibold">Não encontramos esse time.</p>
+                                <Link to={{ pathname: '/times', search }} className="toque font-semibold underline">Voltar para os times</Link>
+                            </div>
+                        )
+                    }
+                </EstadoAsync>
+            </>
         )
     }
 
