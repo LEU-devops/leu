@@ -1,8 +1,8 @@
-import { IconArrowLeft, IconBrandInstagram, IconTrophy } from '@tabler/icons-react'
+import { IconArrowLeft, IconSend, IconTrophy } from '@tabler/icons-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Button } from '../../../components/ui'
-import { capaPequena } from '../../../data/times'
+import { Button, IconeInstagram, LinkRede } from '../../../components/ui'
+import { capaPequena, tamanhoCapa } from '../../../data/times'
 import { corMedalha, medalhaDaColocacao } from '../../../lib/conquistas'
 import { urlDmInstagram, urlInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
@@ -44,6 +44,7 @@ export default function PaginaTime({ time, todos }: Props) {
 
     const subtitulo = subtituloDoTime(time)
     const nomeCompleto = time.naipe === 'misto' ? time.modalidade : `${time.modalidade} ${subtitulo}`
+    const palavras = nomeCompleto.split(' ')
     const sobre = temDado(time.sobre) ? time.sobre! : ''
     const conquistas = (time.conquistas ?? [])
         .filter((c) => temDado(c.competicao) && temDado(c.colocacao))
@@ -52,6 +53,7 @@ export default function PaginaTime({ time, todos }: Props) {
     const instagram = temDado(time.instagram) ? time.instagram!.replace(/^@/, '') : undefined
     const linkTreinar = temDado(time.linkTreinar) ? time.linkTreinar : undefined
     const temCapa = temDado(time.capa) && !capaFalhou
+    const [larguraCapa, alturaCapa] = tamanhoCapa(time.id)
     // Every other sport, with the photo of the same naipe when it has one.
     const outros = agruparPorEsporte(todos)
         .filter((e) => !e.times.some((t) => t.id === time.id))
@@ -65,54 +67,63 @@ export default function PaginaTime({ time, todos }: Props) {
                 </Link>
             </div>
 
-            {/* Only teams with a team photo have a cover; the others start at the profile photo. */}
+            {/* Only teams with a team photo have a cover; the others start at the profile photo. It is shown whole, up to about 620px tall. */}
             {temCapa && (
                 <div className="container-site mt-2">
                     <img
                         src={time.capa}
-                        srcSet={`${capaPequena(time.capa!)} 960w, ${time.capa} 1600w`}
+                        srcSet={`${capaPequena(time.capa!)} 960w, ${time.capa} ${larguraCapa}w`}
                         sizes="(min-width: 1264px) 1200px, 100vw"
                         alt={`Foto da equipe de ${nomeCompleto}`}
-                        width={1600}
-                        height={1065}
+                        width={larguraCapa}
+                        height={alturaCapa}
+                        style={{ maxWidth: Math.round((620 * larguraCapa) / alturaCapa) }}
                         fetchPriority="high"
-                        className="block aspect-[3/2] h-auto w-full bg-leu-black object-cover object-[center_10%] sm:aspect-[16/9] leu-md:aspect-[2/1]"
+                        className="block h-auto w-full bg-leu-black"
                         onError={() => setCapaFalhou(true)}
                     />
                 </div>
             )}
 
             <div className="container-site">
-                <div className="max-w-[760px] [&>section]:border-t [&>section]:border-leu-gray-200 [&>section]:py-10">
-                    <header className="pb-10">
+                {/* Photo and name on the left, contact on the right (below the name on small screens). */}
+                <header className="flex flex-col gap-8 pb-10 leu-md:flex-row leu-md:items-end leu-md:justify-between leu-md:gap-12">
+                    <div className="min-w-0">
                         <FotoTime
                             time={time}
                             prioridade
                             alt={`Escudo de ${nomeCompleto}`}
-                            className={temCapa ? 'relative z-10 -mt-14 ml-4 size-28 border-4 border-white sm:-mt-18 sm:ml-6 sm:size-36' : 'mt-4 size-28 sm:size-36'}
+                            className={temCapa ? 'relative z-10 -mt-10 ml-4 size-28 border-4 border-white sm:-mt-14 sm:ml-6 sm:size-36' : 'mt-4 size-28 sm:size-36'}
                         />
-                        <h1 className="mt-5 mb-0 text-[length:clamp(2.25rem,7vw,3.5rem)] leading-none">{nomeCompleto}</h1>
+                        {/* The icon is tied to the last word, so it stays beside the name when the name wraps. */}
+                        <h1 aria-label={nomeCompleto} className="mt-5 mb-0 text-[length:clamp(2.25rem,7vw,3.5rem)] leading-none">
+                            {palavras.slice(0, -1).join(' ')}{' '}
+                            <span className="whitespace-nowrap">
+                                {palavras.at(-1)}
+                                {instagram && <LinkRede href={urlInstagram(instagram)} nome="Ver perfil no Instagram" descricao={`Perfil no Instagram @${instagram}`} icone={<IconeInstagram tamanho={34} />} className="-my-3 ml-1 align-middle hover:text-leu-red sm:ml-2" />}
+                            </span>
+                        </h1>
                         {conquistas.length > 0 && <p className="m-0 mt-3 text-[#4D483F]">{resumo(conquistas.length)}</p>}
-                        {(instagram || linkTreinar) && (
-                            <div className="mt-5 flex flex-wrap gap-3">
+                    </div>
+
+                    {(instagram || linkTreinar) && (
+                        <section aria-labelledby="contato-time" className="leu-md:w-[320px] leu-md:shrink-0">
+                            <h2 id="contato-time" className="m-0 text-[length:var(--text-h3)]">Fale com o time</h2>
+                            {instagram && <p className="m-0 mt-2 text-[#4D483F]">Quer treinar ou tirar dúvidas? Chame no Instagram.</p>}
+                            <div className="mt-4 flex flex-col gap-3 sm:max-leu-md:flex-row">
                                 {instagram && (
-                                    <>
-                                        <Button href={urlDmInstagram(instagram)} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
-                                            <IconBrandInstagram size={20} stroke={1.5} aria-hidden="true" /> Chamar na DM
-                                            <span className="sr-only"> @{instagram} (abre em nova aba)</span>
-                                        </Button>
-                                        <Button href={urlInstagram(instagram)} variante="contorno" target="_blank" rel="noopener noreferrer">
-                                            Ver perfil
-                                            <span className="sr-only"> @{instagram} (abre em nova aba)</span>
-                                        </Button>
-                                    </>
+                                    <Button href={urlDmInstagram(instagram)} target="_blank" rel="noopener noreferrer">
+                                        <IconSend size={20} stroke={1.5} aria-hidden="true" /> Chamar na DM
+                                        <span className="sr-only"> @{instagram} (abre em nova aba)</span>
+                                    </Button>
                                 )}
                                 {linkTreinar && <Button href={linkTreinar} variante="contorno">Quero treinar</Button>}
                             </div>
-                        )}
-                        {instagram && <p className="m-0 mt-3 text-sm text-[#4D483F]">Quer treinar ou tirar dúvidas? Fale com o time pelo Instagram.</p>}
-                    </header>
+                        </section>
+                    )}
+                </header>
 
+                <div className="max-w-[760px] [&>section]:border-t [&>section]:border-leu-gray-200 [&>section]:py-10">
                     {sobre && (
                         <Secao titulo="Sobre" id="sobre-time">
                             <p className="m-0 max-w-[68ch] leading-[1.7] text-[#4D483F]">{sobre}</p>

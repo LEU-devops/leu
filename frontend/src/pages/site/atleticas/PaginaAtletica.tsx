@@ -1,5 +1,6 @@
-import { IconArrowLeft, IconBrandInstagram, IconShoppingBag } from '@tabler/icons-react'
+import { IconArrowLeft } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
+import { IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
 import { textoSobre } from '../../../lib/contraste'
 import { urlInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
@@ -16,6 +17,7 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
     const texto = textoSobre(primaria)
     const cursos = cursosDaAtletica(atletica)
     const instagram = temDado(atletica.instagram) ? atletica.instagram!.replace(/^@/, '') : undefined
+    const cheers = temDado(atletica.cheers) ? atletica.cheers! : undefined
     const sobre = temDado(atletica.sobre) ? atletica.sobre : textoSobrePadrao(atletica, total)
 
     return (
@@ -34,32 +36,12 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
                     <div className="min-w-0">
                         <h1 className="m-0 text-[length:clamp(2.25rem,7vw,3.5rem)] leading-none" style={{ viewTransitionName: 'atl-nome' }} data-transicao-destino>{atletica.siglaCompleta}</h1>
                         {cursos && <p className="m-0 mt-3 max-w-[60ch] text-lg font-semibold">{cursos}</p>}
-                        <div className="mt-5 flex flex-wrap gap-3">
-                        {instagram && (
-                            <a
-                                href={urlInstagram(instagram)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex min-h-(--tap-min) items-center gap-2 rounded-full border-2 border-current px-5 font-bold text-inherit hover:bg-(--fundo-hover) hover:text-(--texto-hover)"
-                                style={{ '--fundo-hover': texto, '--texto-hover': primaria } as React.CSSProperties}
-                            >
-                                <IconBrandInstagram size={20} stroke={1.5} aria-hidden="true" /> Instagram @{instagram}
-                                <span className="sr-only"> (abre em nova aba)</span>
-                            </a>
+                        {(instagram || cheers) && (
+                            <div className="mt-4 -ml-2 flex items-center gap-3">
+                                {instagram && <LinkRede href={urlInstagram(instagram)} nome="Instagram" descricao={`Instagram @${instagram}`} icone={<IconeInstagram tamanho={34} />} />}
+                                {cheers && <LinkRede href={cheers} nome="Cheers" descricao={`Loja e eventos da ${atletica.siglaCompleta} na Cheers`} icone={<IconeCheers tamanho={34} />} />}
+                            </div>
                         )}
-                        {temDado(atletica.cheers) && (
-                            <a
-                                href={atletica.cheers!}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex min-h-(--tap-min) items-center gap-2 rounded-full border-2 border-current px-5 font-bold text-inherit hover:bg-(--fundo-hover) hover:text-(--texto-hover)"
-                                style={{ '--fundo-hover': texto, '--texto-hover': primaria } as React.CSSProperties}
-                            >
-                                <IconShoppingBag size={20} stroke={1.5} aria-hidden="true" /> Loja e eventos na Cheers
-                                <span className="sr-only"> (abre em nova aba)</span>
-                            </a>
-                        )}
-                        </div>
                     </div>
                 </div>
             </header>
