@@ -8,14 +8,10 @@ interface Props {
     style?: CSSProperties
 }
 
-/**
- * Character/logo of an atlética: public/atleticas/mascotes/<sigla>.png when it exists, else the current
- * logo, else the sigla. Decorative (alt=""): the name is always written next to it.
- */
+/** Shield of an atlética, else its sigla. Decorative (alt=""): the name is always written next to it. */
 export default function LogoAtletica({ atletica, className, style }: Props) {
-    const [tentativa, setTentativa] = useState(0)
-    const fontes = [`/atleticas/mascotes/${atletica.sigla}.png`, atletica.escudo?.url].filter(Boolean) as string[]
-    const src = fontes[tentativa]
-    if (!src) return <span className={cx('flex items-center justify-center font-display font-extrabold', className)} style={style} aria-hidden="true">{atletica.sigla}</span>
-    return <img src={src} alt="" loading="lazy" decoding="async" onError={() => setTentativa((n) => n + 1)} className={cx('object-contain', className)} style={style} />
+    const [falhou, setFalhou] = useState(false)
+    const src = atletica.escudo?.url
+    if (!src || falhou) return <span className={cx('flex items-center justify-center font-display font-extrabold', className)} style={style} aria-hidden="true">{atletica.sigla}</span>
+    return <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFalhou(true)} className={cx('object-contain', className)} style={style} />
 }
