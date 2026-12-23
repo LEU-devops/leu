@@ -20,7 +20,7 @@ export default function ListaAtleticas({ estado }: { estado: Estado<Atletica[]> 
                                 {[...lista].sort((a, b) => a.siglaCompleta.localeCompare(b.siglaCompleta, 'pt-BR')).map((a) => <li key={a.sigla}><BlocoAtletica atletica={a} /></li>)}
                             </ul>
                             <p className="m-0 mt-8">
-                                <Link to="/contato?assunto=liga" className="font-semibold underline underline-offset-4 hover:text-[#C10000]">Sua atlética tem conquistas que não estão aqui? Envie pelo Contato</Link>
+                                <Link to="/contato?assunto=liga" className="toque font-semibold underline underline-offset-4 hover:text-[#C10000]">Sua atlética tem conquistas que não estão aqui? Envie pelo Contato</Link>
                             </p>
                         </>
                     )}

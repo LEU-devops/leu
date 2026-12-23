@@ -21,7 +21,7 @@ export default function NumerosMissao() {
         <section className="py-(--section-y)" aria-labelledby="missao-titulo">
             <div className="container-site">
                 <SectionTitle id="missao-titulo">{m.titulo}</SectionTitle>
-                <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-8 border-y border-leu-gray-200 p-0 py-8 leu-md:grid-cols-4 leu-md:py-10" aria-label="A LEU em números" aria-busy={carregando}>
+                <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-8 border-y border-leu-gray-200 p-0 py-8 md:grid-cols-4 leu-md:py-10" aria-label="A LEU em números" aria-busy={carregando}>
                     {numeros.map((i) => (
                         <li key={i.rotulo}>
                             {i.carregando ? (
@@ -35,7 +35,7 @@ export default function NumerosMissao() {
                         </li>
                     ))}
                 </ul>
-                <ul className="m-0 mt-12 grid list-none gap-x-8 gap-y-10 p-0 leu-md:mt-14 leu-md:grid-cols-3">
+                <ul className="m-0 mt-12 grid list-none gap-x-8 gap-y-10 p-0 md:grid-cols-3 leu-md:mt-14">
                     {m.itens.map((item) => (
                         <li key={item.titulo} className="flex flex-col gap-4 [&_p]:m-0 [&_p]:max-w-[40ch] [&_p]:text-lg [&_p]:text-leu-gray-700">
                             <h3>{item.titulo}</h3>

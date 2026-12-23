@@ -24,7 +24,7 @@ function Destaque({ balanco }: { balanco: Balanco }) {
         <section className="on-dark bg-leu-red py-(--section-y) text-leu-paper" aria-label={`${formatarNumero(balanco.alimentosKg)} ${t.destaque.unidade} ${t.destaque.rotulo}`}>
             <div className="container-site">
                 <p className="num m-0 flex max-w-none flex-wrap items-baseline gap-x-5 leading-[0.85] font-extrabold" aria-hidden="true">
-                    <span className="text-[clamp(88px,19vw,240px)]">{formatarNumero(balanco.alimentosKg)}</span>
+                    <span className="text-[clamp(76px,19vw,240px)]">{formatarNumero(balanco.alimentosKg)}</span>
                     <span className="text-[clamp(32px,6vw,72px)]">{t.destaque.unidade}</span>
                 </p>
                 <p className="m-0 mt-6 max-w-[28ch] text-[clamp(20px,2.6vw,32px)] leading-[1.15] font-semibold" aria-hidden="true">{t.destaque.rotulo}</p>
@@ -42,14 +42,14 @@ function Grupos({ balanco }: { balanco: Balanco }) {
                     {t.grupos.map((grupo) => (
                         <li key={grupo.id} className="grid gap-6 border-b border-leu-gray-200 py-8 leu-md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] leu-md:gap-12 leu-md:py-12">
                             <h2 className="m-0">{grupo.titulo}</h2>
-                            <ul className="m-0 grid list-none gap-x-10 gap-y-8 p-0 sm:grid-cols-2 leu-md:max-w-[760px]">
+                            <ul className="m-0 grid list-none grid-cols-2 gap-x-5 gap-y-8 p-0 sm:gap-x-10 leu-md:max-w-[760px]">
                                 {grupo.itens.map((item) => (
                                     <li key={item.chave}>
                                         <p className="num m-0 flex items-baseline gap-2 leading-[0.95] font-extrabold text-leu-black">
-                                            <span className="text-[clamp(52px,7vw,84px)]">{formatarNumero(balanco[item.chave])}</span>
+                                            <span className="text-[clamp(42px,7vw,84px)]">{formatarNumero(balanco[item.chave])}</span>
                                             {'unidade' in item && <span className="text-[clamp(22px,2.6vw,32px)]">{item.unidade}</span>}
                                         </p>
-                                        <p className="m-0 mt-3 max-w-[30ch] text-lg leading-[1.4] text-leu-gray-700">{item.rotulo}</p>
+                                        <p className="m-0 mt-3 max-w-[30ch] sm:text-lg leading-[1.4] text-leu-gray-700">{item.rotulo}</p>
                                     </li>
                                 ))}
                             </ul>

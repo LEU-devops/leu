@@ -9,7 +9,7 @@ interface Props {
     onAlternar: (naipe: 'masculino' | 'feminino') => void
 }
 
-const alternar = 'inline-flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent px-4 font-body text-sm font-semibold text-leu-black transition-colors duration-150 hover:bg-leu-gray-100 aria-pressed:bg-leu-black aria-pressed:text-leu-paper leu-md:flex-none'
+const alternar = 'inline-flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent px-4 font-body text-sm font-semibold text-leu-black transition-colors duration-150 hover:bg-leu-gray-100 aria-pressed:bg-leu-black aria-pressed:text-leu-paper sm:flex-none'
 
 /** One bar: search field, "/" hint, clear button and the two naipe toggles. Filters while typing; Esc clears; "/" focuses it. */
 export default function BarraBusca({ valor, onMudar, filtro, onAlternar }: Props) {
@@ -29,8 +29,8 @@ export default function BarraBusca({ valor, onMudar, filtro, onAlternar }: Props
     }, [])
 
     return (
-        <div role="search" className="flex flex-col rounded-md border border-[#B8B2A7] bg-white focus-within:outline-2 focus-within:outline-[#C10000] leu-md:h-[52px] leu-md:flex-row leu-md:items-center">
-            <div className="flex h-[52px] min-w-0 shrink-0 items-center pr-2 pl-4 leu-md:flex-1">
+        <div role="search" className="flex flex-col rounded-md border border-[#B8B2A7] bg-white focus-within:outline-2 focus-within:outline-[#C10000] sm:h-[52px] sm:flex-row sm:items-center">
+            <div className="flex h-[52px] min-w-0 shrink-0 items-center pr-2 pl-4 sm:flex-1">
                 <IconSearch size={20} stroke={1.5} className="shrink-0 text-leu-gray-700" aria-hidden="true" />
                 <input
                     ref={campo}
@@ -55,8 +55,8 @@ export default function BarraBusca({ valor, onMudar, filtro, onAlternar }: Props
                     </button>
                 ) : null}
             </div>
-            <span className="hidden h-7 w-px bg-[#B8B2A7] leu-md:block" aria-hidden="true" />
-            <div className="flex gap-2 border-t border-[#B8B2A7] p-2 leu-md:border-t-0 leu-md:py-0 leu-md:pr-2 leu-md:pl-2" role="group" aria-label="Naipe">
+            <span className="hidden h-7 w-px bg-[#B8B2A7] sm:block" aria-hidden="true" />
+            <div className="flex gap-2 border-t border-[#B8B2A7] p-1 sm:border-t-0 sm:py-0 sm:pr-1 sm:pl-2" role="group" aria-label="Naipe">
                 <button type="button" aria-pressed={filtro.masculino} className={alternar} onClick={() => onAlternar('masculino')}>Masculino</button>
                 <button type="button" aria-pressed={filtro.feminino} className={alternar} onClick={() => onAlternar('feminino')}>Feminino</button>
             </div>

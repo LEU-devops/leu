@@ -24,11 +24,11 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
                 <h2 id="seja-titulo" className="m-0 mb-10 max-w-[22ch]">{t.titulo}</h2>
 
                 <div className="grid gap-10 leu-md:grid-cols-[3fr_2fr] leu-md:items-start leu-md:gap-14">
-                    <div id="formulario-patrocinio" className="scroll-mt-(--header-h) rounded-card bg-leu-paper p-6 text-leu-black sm:p-8">
+                    <div id="formulario-patrocinio" className="scroll-mt-(--header-h) rounded-card bg-leu-paper p-5 text-leu-black sm:p-8">
                         <FormularioPatrocinio origem="parceiros" />
                     </div>
 
-                    <ul className="m-0 grid list-none gap-8 border-t border-leu-paper/35 p-0 pt-8 leu-md:border-t-0 leu-md:border-l leu-md:pt-0 leu-md:pl-10" aria-label="Números da LEU">
+                    <ul className="m-0 grid list-none grid-cols-3 gap-4 border-t border-leu-paper/35 p-0 pt-8 leu-md:grid-cols-1 leu-md:gap-8 leu-md:border-t-0 leu-md:border-l leu-md:pt-0 leu-md:pl-10" aria-label="Números da LEU">
                         {itens.map((i) => (
                             <li key={i.rotulo}><StatNumber valor={i.valor} rotulo={i.rotulo} fundo="vermelho" /></li>
                         ))}

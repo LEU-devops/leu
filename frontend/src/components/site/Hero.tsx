@@ -38,8 +38,6 @@ interface Props {
      * so the title never covers a face.
      */
     tituloAbaixo?: boolean
-    /** Extra classes for the photo frame of `tituloAbaixo`, e.g. showing it only on phones. */
-    classeQuadroFoto?: string
     /** The page's header is solid (it does not float over the cover), so the band needs no room for it. */
     cabecalhoSolido?: boolean
 }
@@ -49,12 +47,12 @@ interface Props {
  * With `tituloAbaixo`: the whole photo, then that band. Otherwise the photo fills the background
  * and the text sits over it (home cover).
  */
-export default function Hero({ tom, titulo, texto, abaixoDoTitulo, acoes, lateral, foto, idTitulo, telaCheia, fixo, classeFoto, colunaTexto, tituloAbaixo, classeQuadroFoto, cabecalhoSolido }: Props) {
+export default function Hero({ tom, titulo, texto, abaixoDoTitulo, acoes, lateral, foto, idTitulo, telaCheia, fixo, classeFoto, colunaTexto, tituloAbaixo, cabecalhoSolido }: Props) {
     if (foto === undefined || tituloAbaixo) {
         return (
             <section className={cx('on-dark text-leu-paper', fundos[tom], !cabecalhoSolido && 'pt-(--header-h)')} aria-labelledby={idTitulo}>
                 {foto !== undefined && (
-                    <div className={classeQuadroFoto} aria-hidden={foto ? undefined : true}>
+                    <div aria-hidden={foto ? undefined : true}>
                         {foto
                             ? <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className="block h-auto w-full" style={{ aspectRatio: `auto ${foto.proporcao ?? 3 / 2}` }} />
                             : <div className="aspect-[3/2] w-full bg-leu-graphite" />}

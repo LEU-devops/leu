@@ -1,8 +1,7 @@
 import { IconBrandInstagram, IconShoppingBag } from '@tabler/icons-react'
-import { Link } from 'react-router-dom'
 import { edicoesDoEvento } from '../../../data/historicoCampeoes'
-import { CabecalhoEvento, ComoFunciona, CorpoEvento, RodapeFonte, Secao } from './componentes'
-import { eventosJson, nomeDaAtletica } from './dados'
+import { CabecalhoEvento, ComoFunciona, CorpoEvento, Podio, RodapeFonte, Secao } from './componentes'
+import { eventosJson } from './dados'
 
 /** JubiLEU: how it works, Instagram and the podiums on record. */
 export default function PaginaJubileu() {
@@ -26,14 +25,7 @@ export default function PaginaJubileu() {
                         {edicoes.map((e) => (
                             <div key={e.ano} title={e.fonte}>
                                 <p className="num m-0 mb-1 font-semibold">{e.ano}</p>
-                                <ol className="m-0 grid list-none gap-0.5 p-0">
-                                    {e.podio.map((codigo, i) => (
-                                        <li key={codigo}>
-                                            <span className="num mr-2 text-[#4D483F]">{i + 1}º</span>
-                                            <Link to={`/atleticas/${nomeDaAtletica(codigo)}`} className="font-semibold hover:text-[#C10000] hover:underline">{nomeDaAtletica(codigo)}</Link>
-                                        </li>
-                                    ))}
-                                </ol>
+                                <Podio codigos={e.podio} />
                             </div>
                         ))}
                     </div>

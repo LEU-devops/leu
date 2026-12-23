@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { EstadoAsync } from '../../../components/ui'
 import { textos } from '../../../content/textos'
@@ -7,7 +8,6 @@ import { listarTimes } from '../../../services/leu'
 import CtaModalidade from './CtaModalidade'
 import GradeTimes from './GradeTimes'
 import HeroTimes from './HeroTimes'
-import { agruparPorEsporte } from './esportes'
 import { subtituloDoTime } from './naipes'
 import PaginaTime from './PaginaTime'
 
@@ -18,6 +18,12 @@ export default function TimesPage() {
     const times = useAsync(listarTimes, [])
     const time = id ? times.dados?.find((t) => t.id === id) : undefined
 
+    // Going from one team to another starts at the top.
+    const aberto = time?.id
+    useEffect(() => {
+        if (aberto) window.scrollTo(0, 0)
+    }, [aberto])
+
     usePageMeta(
         time ? `${time.modalidade} ${subtituloDoTime(time)}` : textos.paginas.times.titulo,
         time ? `${time.modalidade} ${subtituloDoTime(time)}: sobre, treinos, conquistas e como entrar no time.` : textos.paginas.times.descricao,
@@ -25,16 +31,15 @@ export default function TimesPage() {
     )
 
     if (id) {
-        const irmaos = time ? agruparPorEsporte(times.dados ?? []).find((e) => e.times.some((t) => t.id === time.id))?.times ?? [time] : []
         return (
             <EstadoAsync estado={times} mensagemVazio="Nenhum time cadastrado ainda.">
                 {() =>
                     time ? (
-                        <PaginaTime key={time.id} time={time} irmaos={irmaos} todos={times.dados ?? []} />
+                        <PaginaTime key={time.id} time={time} todos={times.dados ?? []} />
                     ) : (
                         <div className="container-site py-16">
                             <p className="m-0 mb-4 text-lg font-semibold">Não encontramos esse time.</p>
-                            <Link to={{ pathname: '/times', search }} className="font-semibold underline">Voltar para os times</Link>
+                            <Link to={{ pathname: '/times', search }} className="toque font-semibold underline">Voltar para os times</Link>
                         </div>
                     )
                 }

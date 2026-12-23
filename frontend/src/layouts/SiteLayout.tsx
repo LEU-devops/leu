@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import BarraRolagem from '../components/site/BarraRolagem'
 import Footer from '../components/site/Footer'
 import Header from '../components/site/Header'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 
 /**
  * On navigation: scroll to the #hash target (waiting a little for async sections to render)
@@ -40,6 +41,8 @@ function useRolagemNaNavegacao(mainRef: React.RefObject<HTMLElement | null>) {
 export default function SiteLayout() {
     const mainRef = useRef<HTMLElement>(null)
     useRolagemNaNavegacao(mainRef)
+    // Touch screens already have their own thin scrollbar over the content.
+    const comMouse = useMediaQuery('(hover: hover) and (pointer: fine)')
 
     return (
         <div className="site flex min-h-screen flex-col">
@@ -51,7 +54,7 @@ export default function SiteLayout() {
                 </Suspense>
             </main>
             <Footer />
-            <BarraRolagem />
+            {comMouse && <BarraRolagem />}
         </div>
     )
 }

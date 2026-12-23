@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { anosSemEdicao, edicoesDoEvento, nomeEvento, rankingDeTitulos, torcidaDoEvento, type Edicao } from '../../../data/historicoCampeoes'
-import { CabecalhoEvento, ComoFunciona, CorpoEvento, RodapeFonte, Secao } from './componentes'
+import { cx } from '../../../lib/cx'
+import { CabecalhoEvento, ComoFunciona, CorpoEvento, Podio, RodapeFonte, Secao } from './componentes'
 import { eventosJson, nomeDaAtletica } from './dados'
 
 type Copa = 'copa-bixe' | 'copa-eng'
@@ -10,9 +11,7 @@ const nf = (n: number | string) => (typeof n === 'number' ? n.toLocaleString('pt
 function Atletica({ codigo }: { codigo: string }) {
     const nome = nomeDaAtletica(codigo)
     return (
-        <>
-            <Link to={`/atleticas/${nome}`} className="font-semibold hover:text-[#C10000] hover:underline">{nome}</Link>
-        </>
+        <Link to={`/atleticas/${nome}`} className="toque font-semibold hover:text-[#C10000] hover:underline">{nome}</Link>
     )
 }
 
@@ -56,14 +55,10 @@ function TabelaEdicoes({ linhas }: { linhas: Linha[] }) {
             </table>
             <ul className="m-0 list-none p-0 leu-md:hidden">
                 {linhas.map((l) => (
-                    <li key={l.ano} className="border-b border-leu-gray-200 py-3" title={l.edicao?.fonte}>
+                    <li key={l.ano} className={cx('border-b border-leu-gray-200 py-3', l.edicao?.podio.length === 1 && 'flex items-center gap-5 py-1.5 [&>p]:mb-0')} title={l.edicao?.fonte}>
                         <p className="num m-0 mb-1 font-semibold">{l.ano}</p>
                         {l.edicao ? (
-                            <ol className="m-0 grid list-none gap-0.5 p-0">
-                                {l.edicao.podio.map((codigo, i) => (
-                                    <li key={codigo}><span className="num mr-2 text-[#4D483F]">{i + 1}º</span><Atletica codigo={codigo} /></li>
-                                ))}
-                            </ol>
+                            <Podio codigos={l.edicao.podio} />
                         ) : (
                             <p className="m-0 text-sm text-[#4D483F]">{l.semEdicao}</p>
                         )}
@@ -105,7 +100,7 @@ export default function PaginaCopa({ copa }: { copa: Copa }) {
                 <Secao titulo="Maiores campeãs" id="maiores-campeas">
                     <ol className="m-0 grid list-none gap-1 p-0">
                         {ranking.map((r) => (
-                            <li key={r.codigo} className="flex items-baseline justify-between gap-4 border-b border-leu-gray-200 py-2">
+                            <li key={r.codigo} className="flex items-baseline justify-between gap-4 border-b border-leu-gray-200 py-2 pointer-coarse:py-0">
                                 <Atletica codigo={r.codigo} />
                                 <span className="num">{r.titulos === 1 ? '1 título' : `${r.titulos} títulos`}</span>
                             </li>

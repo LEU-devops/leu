@@ -17,6 +17,7 @@
 @layer base {
 	html {
 		background: var(--white);
+		-webkit-tap-highlight-color: rgb(193 0 0 / 0.16);
 		scroll-padding-top: calc(var(--header-h) + 16px);
 	}
 
@@ -26,6 +27,11 @@
 	}
 	html.rolagem-propria::-webkit-scrollbar {
 		display: none;
+	}
+
+	/* The page behind an open modal does not scroll. */
+	html:has(dialog[open]) {
+		overflow: hidden;
 	}
 
 	body {
@@ -101,6 +107,16 @@
 	max-width: calc(var(--content-max) + 2 * var(--gutter));
 	margin-inline: auto;
 	padding-inline: var(--gutter);
+}
+
+/* Text link that stands on its own: on touch screens it is as tall as a fingertip. With a mouse nothing changes. */
+@utility toque {
+	@media (pointer: coarse) {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--tap-min);
+		min-width: var(--tap-min);
+	}
 }
 
 /* Scoreboard voice: Archivo at width 75 with tabular figures, for numbers, tables and labels. */

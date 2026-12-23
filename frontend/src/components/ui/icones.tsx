@@ -32,18 +32,3 @@ export function IconeCheers({ tamanho = 18 }: { tamanho?: number }) {
 export function IconeMapa() {
     return <svg {...base} width={18} height={18}><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
 }
-export function IconeMais() {
-    return <svg {...base}><path d="M12 5v14M5 12h14" /></svg>
-}
-export function IconeMenos() {
-    return <svg {...base}><path d="M5 12h14" /></svg>
-}
-export function IconeSetaDireita() {
-    return <svg {...base} width={16} height={16}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-}
-export function IconeSetaDiagonal() {
-    return <svg {...base} width={16} height={16}><path d="M7 17L17 7M9 7h8v8" /></svg>
-}
-export function IconeEmail() {
-    return <svg {...base} width={18} height={18}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
-}

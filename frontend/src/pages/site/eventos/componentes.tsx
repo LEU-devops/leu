@@ -6,7 +6,7 @@ import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { ehTitulo } from '../../../lib/conquistas'
 import { listarAtleticas } from '../../../services/leu'
-import { campeaAtualDe, escudoDe, FONTE_PAGINA, type EventoComCampea } from './dados'
+import { campeaAtualDe, escudoDe, FONTE_PAGINA, nomeDaAtletica, type EventoComCampea } from './dados'
 
 /** Logo of an event (public/eventos/<slug>.webp), square corners, sized by className; renders nothing when the file is missing. */
 export function LogoEvento({ src, className }: { src?: string; className?: string }) {
@@ -88,8 +88,24 @@ export function Secao({ titulo, id, children }: { titulo: string; id: string; ch
     )
 }
 
+/** Podium of one edition: three columns, so each atlética is an easy tap and the list stays short on phones. */
+export function Podio({ codigos }: { codigos: string[] }) {
+    return (
+        <ol className="m-0 grid max-w-[480px] list-none grid-cols-3 gap-x-2 p-0">
+            {codigos.map((codigo, i) => (
+                <li key={codigo}>
+                    <Link to={`/atleticas/${nomeDaAtletica(codigo)}`} className="flex min-h-(--tap-min) flex-col justify-center leading-tight hover:text-[#C10000]">
+                        <span className="num text-sm text-[#4D483F]">{i + 1}º</span>
+                        <span className="font-semibold">{nomeDaAtletica(codigo)}</span>
+                    </Link>
+                </li>
+            ))}
+        </ol>
+    )
+}
+
 export function RodapeFonte() {
-    return <p className="m-0 border-t border-leu-gray-200 pt-6 text-sm text-[#4D483F]">{FONTE_PAGINA}</p>
+    return <p className="m-0 max-w-none border-t border-leu-gray-200 pt-6 text-sm text-[#4D483F]">{FONTE_PAGINA}</p>
 }
 
 /** Placing text: red for titles, neutral for the rest. */

@@ -118,7 +118,7 @@ export default function PaginaConta({ modo }: { modo: Modo }) {
                         <Link
                             to={criando ? rotasConta.entrar : rotasConta.criarConta}
                             state={{ de: destino }}
-                            className="font-bold text-leu-red underline underline-offset-4 hover:text-leu-red-hover"
+                            className="toque justify-center font-bold text-leu-red underline underline-offset-4 hover:text-leu-red-hover"
                         >
                             {texto.outraAcao}
                         </Link>

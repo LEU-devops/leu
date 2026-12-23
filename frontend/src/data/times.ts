@@ -113,34 +113,11 @@ export const perfisTimes: Record<string, PerfilTime> = {
 /** The 960px version of a cover (…-sm.webp), for thumbnails and blocks narrower than ~900px. */
 export const capaPequena = (url: string) => url.replace(/\.webp$/, '-sm.webp')
 
-/** Cover image of each team (public/times/capas/<id>.webp, 1600px wide), by team id. Teams without one show their escudo on fundosEscudos. */
+/** Cover image of each team (public/times/capas/<id>.webp, 1600px wide), by team id. Teams without one show only their profile photo. */
 export const capasTimes: Record<string, string> = {
     'volei-feminino': '/times/capas/volei-feminino.webp',
     'volei-masculino': '/times/capas/volei-masculino.webp',
     'basquete-masculino': '/times/capas/basquete-masculino.webp',
     'futebol-de-campo-masculino': '/times/capas/futebol-de-campo-masculino.webp',
     atletismo: '/times/capas/atletismo.webp',
-}
-
-/**
- * Background colour of each escudo (public/times/<id>.webp), by team id: the team is shown as its escudo on this
- * colour when it has no cover. `borda` draws a thin line around white backgrounds so they don't melt into the page.
- * Teams not listed fall back to the theme black.
- */
-export const fundosEscudos: Record<string, { cor: string; borda?: boolean }> = {
-    'basquete-feminino': { cor: '#000000' },
-    'futsal-masculino': { cor: '#000000' },
-    cybears: { cor: '#000000' },
-    'handebol-feminino': { cor: '#1F1F1F' },
-    'handebol-masculino': { cor: '#590602' },
-    'futsal-feminino': { cor: '#FFFFFF', borda: true },
-    judo: { cor: '#FFFFFF', borda: true },
-    xadrez: { cor: '#F7F7F7' },
-    natacao: { cor: '#020F33' },
-    'tenis-de-mesa': { cor: '#930112' },
-    tenis: { cor: '#67070A' },
-}
-
-export function fundoDoEscudo(id: string): { cor: string; borda?: boolean } {
-    return fundosEscudos[id] ?? { cor: '#0E0E0E' }
 }

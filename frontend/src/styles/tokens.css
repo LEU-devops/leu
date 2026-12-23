@@ -77,7 +77,8 @@
 	--text-stat: var(--text-display);
 	--tap-min: 44px;
 	--content-max: 1200px;
-	--gutter: 20px;
+	/* Never narrower than the notch of a phone on its side (viewport-fit=cover). */
+	--gutter: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
 	--section-y: 56px;
 	--header-h: 64px;
 
@@ -88,7 +89,7 @@
 
 @media (min-width: 640px) {
 	:root {
-		--gutter: 24px;
+		--gutter: max(24px, env(safe-area-inset-left), env(safe-area-inset-right));
 		--text-display: 52px;
 		--text-title: 28px;
 	}
@@ -96,7 +97,7 @@
 
 @media (min-width: 960px) {
 	:root {
-		--gutter: 32px;
+		--gutter: max(32px, env(safe-area-inset-left), env(safe-area-inset-right));
 		--section-y: 72px;
 		--text-body: 18px;
 		--text-display: 64px;

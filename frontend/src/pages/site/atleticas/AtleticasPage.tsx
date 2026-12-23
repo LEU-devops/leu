@@ -31,7 +31,7 @@ export default function AtleticasPage() {
                     ) : (
                         <div className="container-site py-16">
                             <p className="m-0 mb-4 text-lg font-semibold">{textos.atleticas.naoEncontrada}</p>
-                            <Link to="/atleticas" className="font-semibold underline">Voltar para as atléticas</Link>
+                            <Link to="/atleticas" className="toque font-semibold underline">Voltar para as atléticas</Link>
                         </div>
                     )
                 }

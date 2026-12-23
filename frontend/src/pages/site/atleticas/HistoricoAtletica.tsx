@@ -103,7 +103,7 @@ export default function HistoricoAtletica({ id }: { id: string }) {
                 ))}
             </ul>
 
-            <p className="m-0 mt-4 text-xs text-[#4D483F]">Pódios completos apenas nas edições com classificação oficial registrada. Fonte: arquivo da LEU.</p>
+            <p className="m-0 mt-4 text-sm text-[#4D483F]">Pódios completos apenas nas edições com classificação oficial registrada. Fonte: arquivo da LEU.</p>
         </div>
     )
 }

@@ -21,8 +21,10 @@ export default function CorpoFormulario({ f, antes, depois }: { f: FormularioCon
     return (
         <form className="flex flex-col gap-5" noValidate onSubmit={f.enviar}>
             {antes}
-            <CampoTexto id={f.idDe('nome')} rotulo={t.campos.nome} obrigatorio name="name" autoComplete="name" value={f.valores.nome} erro={f.erroDe('nome')} onChange={(e) => f.definir('nome', e.target.value)} onBlur={() => f.aoSair('nome')} />
-            <CampoTexto id={f.idDe('email')} rotulo={t.campos.email} obrigatorio type="email" name="email" autoComplete="email" autoCapitalize="none" spellCheck={false} value={f.valores.email} erro={f.erroDe('email')} onChange={(e) => f.definir('email', e.target.value)} onBlur={() => f.aoSair('email')} />
+            <div className="grid gap-5 sm:grid-cols-2">
+                <CampoTexto id={f.idDe('nome')} rotulo={t.campos.nome} obrigatorio name="name" autoComplete="name" value={f.valores.nome} erro={f.erroDe('nome')} onChange={(e) => f.definir('nome', e.target.value)} onBlur={() => f.aoSair('nome')} />
+                <CampoTexto id={f.idDe('email')} rotulo={t.campos.email} obrigatorio type="email" name="email" autoComplete="email" autoCapitalize="none" spellCheck={false} value={f.valores.email} erro={f.erroDe('email')} onChange={(e) => f.definir('email', e.target.value)} onBlur={() => f.aoSair('email')} />
+            </div>
             {depois}
             <CampoMensagem id={f.idDe('mensagem')} rotulo={t.campos.mensagem} obrigatorio name="message" dica={t.campos.mensagemDica} value={f.valores.mensagem} erro={f.erroDe('mensagem')} onChange={(e) => f.definir('mensagem', e.target.value)} onBlur={() => f.aoSair('mensagem')} />
 
@@ -40,7 +42,7 @@ export default function CorpoFormulario({ f, antes, depois }: { f: FormularioCon
             {f.estado === 'erro' && <p className="m-0 font-semibold text-leu-red" role="alert">{t.erroEnvio}</p>}
 
             <div>
-                <Button type="submit" disabled={enviando} aria-busy={enviando}>{enviando ? t.enviando : t.enviar}</Button>
+                <Button type="submit" className="max-sm:w-full" disabled={enviando} aria-busy={enviando}>{enviando ? t.enviando : t.enviar}</Button>
             </div>
         </form>
     )

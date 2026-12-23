@@ -1,6 +1,5 @@
 import { apelidosDoEsporte, chaveEsporte } from '../../../data/iconesEsportes'
 import { contemTodas } from '../../../lib/busca'
-import { temDado } from '../../../lib/temDado'
 import type { Naipe, Time } from '../../../types/site'
 import { subtituloDoTime } from './naipes'
 
@@ -30,37 +29,15 @@ export interface FiltroNaipes {
     feminino: boolean
 }
 
-/** Nothing or both marked: everything. Only one: its teams plus the mixed ones. */
-export function passaNoNaipe(esporte: Esporte, filtro: FiltroNaipes): boolean {
-    if (filtro.masculino === filtro.feminino) return true
+/** The sport with only the teams of the marked naipe, plus the mixed ones. Nothing or both marked: all of them. */
+export function filtrarNaipe(esporte: Esporte, filtro: FiltroNaipes): Esporte {
+    if (filtro.masculino === filtro.feminino) return esporte
     const procurado: Naipe = filtro.masculino ? 'masculino' : 'feminino'
-    return esporte.times.some((t) => t.naipe === procurado || t.naipe === 'misto')
+    return { ...esporte, times: esporte.times.filter((t) => t.naipe === procurado || t.naipe === 'misto') }
 }
 
 export function passaNaBusca(esporte: Esporte, consulta: string): boolean {
     if (!consulta.trim()) return true
     const naipes = esporte.times.map(subtituloDoTime).join(' ')
     return contemTodas(`${esporte.nome} ${naipes} ${apelidosDoEsporte(esporte.nome).join(' ')}`, consulta)
-}
-
-/** The team a block opens first: the one of the marked naipe (or the mixed one), else the first. */
-export function timeInicial(esporte: Esporte, filtro: FiltroNaipes): Time {
-    if (filtro.masculino !== filtro.feminino) {
-        const procurado: Naipe = filtro.masculino ? 'masculino' : 'feminino'
-        const achado = esporte.times.find((t) => t.naipe === procurado) ?? esporte.times.find((t) => t.naipe === 'misto')
-        if (achado) return achado
-    }
-    return esporte.times[0]
-}
-
-/** The team whose photo stands for the sport: among the naipes the filter lets through, the first with a cover; without one, the team it opens. */
-export function timeDaCapa(esporte: Esporte, filtro: FiltroNaipes): Time {
-    const procurado: Naipe | undefined = filtro.masculino === filtro.feminino ? undefined : filtro.masculino ? 'masculino' : 'feminino'
-    const candidatos = procurado ? esporte.times.filter((t) => t.naipe === procurado || t.naipe === 'misto') : esporte.times
-    return candidatos.find((t) => temDado(t.capa)) ?? timeInicial(esporte, filtro)
-}
-
-/** "Masculino e Feminino", "Masculino", "Feminino" or "Misto". */
-export function naipesPorExtenso(esporte: Esporte): string {
-    return esporte.times.map(subtituloDoTime).join(' e ')
 }

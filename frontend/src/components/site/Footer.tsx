@@ -17,7 +17,7 @@ function Redes() {
         { nome: 'Cheers', href: redes.cheers, icone: <IconeCheers tamanho={34} /> },
     ]
     return (
-        <ul className="m-0 flex list-none items-center gap-7 p-0" aria-label="Redes da LEU">
+        <ul className="m-0 -ml-2 flex list-none items-center gap-5 p-0 md:mr-0 md:ml-0 md:gap-7" aria-label="Redes da LEU">
             {itens.map((r) => (
                 <li key={r.nome}>
                     <a
@@ -43,8 +43,8 @@ export default function Footer() {
     const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoBusca)}`
 
     return (
-        <footer className={'on-dark border-t border-leu-graphite bg-leu-black pt-16 text-leu-paper'}>
-            <div className="container-site flex flex-col gap-8 pb-10 leu-md:flex-row leu-md:items-center leu-md:justify-between">
+        <footer className={'on-dark border-t border-leu-graphite bg-leu-black pt-12 text-leu-paper leu-md:pt-16'}>
+            <div className="container-site flex flex-col gap-8 pb-10 md:flex-row md:items-center md:justify-between">
                 <div className="flex items-center gap-5">
                     <img src="/LEU/branco_transparente.webp" alt="" width={72} height={72} className="size-[72px] shrink-0" />
                     <div>
@@ -53,14 +53,14 @@ export default function Footer() {
                     </div>
                 </div>
                 <div>
-                    <p className={cx(titulo, 'leu-md:text-right')}>Siga a LEU</p>
+                    <p className={cx(titulo, 'md:text-right')}>Siga a LEU</p>
                     <Redes />
                 </div>
             </div>
 
             <div className="container-site">
-                <div className="grid grid-cols-2 gap-x-8 gap-y-8 border-t border-white/10 pt-10 pb-8 leu-md:grid-cols-3">
-                    <div className="col-span-2 leu-md:col-span-1">
+                <div className="grid grid-cols-2 gap-x-8 gap-y-8 border-t border-white/10 pt-10 pb-8 md:grid-cols-3">
+                    <div className="col-span-2 md:col-span-1">
                         <h2 className={titulo}>Endereço</h2>
                         <address className={texto}>
                             <a href={mapa} target="_blank" rel="noopener noreferrer" className="group inline-flex items-start gap-3 text-leu-paper underline-offset-4 hover:underline" title="Ver no Google Maps">
@@ -76,7 +76,7 @@ export default function Footer() {
 
                     <nav aria-labelledby="rodape-navegacao">
                         <h2 id="rodape-navegacao" className={titulo}>Navegação</h2>
-                        <ul className="m-0 grid list-none grid-flow-col grid-rows-4 gap-x-6 gap-y-3 p-0 [&_a]:min-h-0">
+                        <ul className="m-0 grid list-none grid-flow-col grid-rows-4 gap-x-6 p-0 pointer-coarse:[&_a]:min-w-(--tap-min) pointer-fine:gap-y-3 pointer-fine:[&_a]:min-h-0">
                             {[...menuInstitucional, ...menuEventos].map((i) => <li key={i.para}><Link to={i.para} className={link}>{i.rotulo}</Link></li>)}
                         </ul>
                     </nav>
@@ -91,7 +91,7 @@ export default function Footer() {
                     </div>
                 </div>
 
-                <p className="m-0 border-t border-white/10 pt-6 pb-8 text-sm text-[#B8B2A7]">© {new Date().getFullYear()} LEU – Liga das Engenharias da Unicamp</p>
+                <p className="m-0 max-w-none border-t border-white/10 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-[#B8B2A7]">© {new Date().getFullYear()} LEU – Liga das Engenharias da Unicamp</p>
             </div>
         </footer>
     )

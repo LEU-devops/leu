@@ -7,7 +7,7 @@ import { textos } from '../../../content/textos'
 import { usePageMeta } from '../../../hooks/usePageMeta'
 
 const t = textosContato
-const link = 'font-semibold text-leu-black underline underline-offset-4 hover:no-underline'
+const link = 'toque font-semibold text-leu-black underline underline-offset-4 hover:no-underline'
 const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(textos.liga.enderecoBusca)}`
 
 /** /contato: pick the subject first, then the form for it. ?assunto=patrocinio|aluno|liga|outros preselects one. */
@@ -26,7 +26,7 @@ export default function ContatoPage() {
             <Hero tom="preto" cabecalhoSolido idTitulo="hero-contato" titulo={t.pagina.titulo} texto={t.pagina.texto} />
 
             <section className="py-(--section-y)" aria-label="Formulário de contato">
-                <div className="container-site grid gap-14 leu-md:grid-cols-[3fr_2fr] leu-md:gap-16">
+                <div className="container-site grid gap-12 leu-md:grid-cols-[3fr_2fr] leu-md:gap-16">
                     <div>
                         <fieldset className="m-0 min-w-0 border-0 p-0">
                             <legend className="mb-4 p-0 text-(length:--text-h3) font-bold">{t.pagina.pergunta}</legend>
@@ -47,7 +47,7 @@ export default function ContatoPage() {
                         )}
                     </div>
 
-                    <aside className="flex flex-col gap-10" aria-label={t.canais.titulo}>
+                    <aside className="grid gap-10 md:max-leu-md:grid-cols-2 md:max-leu-md:items-start leu-md:content-start" aria-label={t.canais.titulo}>
                         <div>
                             <h2 className="m-0 mb-4 text-(length:--text-h3)">{t.canais.titulo}</h2>
                             <ul className="m-0 grid list-none gap-4 p-0">

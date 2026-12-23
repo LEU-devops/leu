@@ -7,17 +7,14 @@
 export const textos = {
     liga: {
         nome: 'LEU',
-        nomeCompleto: 'Liga das Engenharias da Unicamp',
         /** Date the league was founded; used to compute the years of history. */
         fundacao: '2005-01-28',
-        lema: 'Engenharia Unicamp',
         razaoSocial: 'Liga das Engenharias da Universidade Estadual de Campinas – Unicamp',
         cnpj: '08.018.379/0001-79',
         /** Address as printed in the footer, one line per entry. */
         endereco: ['Rua Sérgio Buarque de Holanda', 'Ciclo Básico II, Cidade Universitária', 'Campinas, SP, 13083-859'],
         /** Same address as one line, used to build the Google Maps link. */
         enderecoBusca: 'Rua Sérgio Buarque de Holanda, Ciclo Básico II, Cidade Universitária, Campinas, SP, 13083-859',
-        estatuto: 'Estatuto LEU 2026',
         instagram: 'leu.unicamp',
         redes: {
             instagram: 'https://www.instagram.com/leu.unicamp',
@@ -29,7 +26,6 @@ export const textos = {
     /* ------------------------------------------------------------ Página LEU */
     home: {
         hero: {
-            rotulo: 'Desde 28 de janeiro de 2005',
             titulo: 'Liga das Engenharias da Unicamp',
             texto: 'A entidade que organiza o esporte das engenharias da Unicamp e representa seus alunos no esporte universitário.',
             botaoAtleticas: 'Conheça as atléticas',
@@ -67,33 +63,13 @@ export const textos = {
         ],
     },
 
-    eventos: {
-        jubileu: { rotulo: 'Integração', descricao: 'Os Jogos Universitários Boêmios de Integração da LEU: dinâmicas, provas e o tradicional caça para receber os calouros e aproximar as atléticas.', botao: 'Conheça o JubiLEU' },
-        copas: { rotulo: 'Competição interna', descricao: 'Copa Engenharia e Copa Bixo.', botao: 'Ver as Copas' },
-        tusca: { rotulo: 'A grande viagem', descricao: 'Times e torcida da Engenharia Unicamp pegam a estrada juntos para dias de jogos, arquibancada e festa.', botao: 'Ir para a TUSCA' },
-    },
-
     /* ------------------------------------------------------ Página Atléticas */
     atleticas: {
         hero: {
-            rotulo: 'Atléticas associadas',
             titulo: '9 atléticas, 1 liga',
             texto: 'Cada atlética tem seus cursos, suas cores e sua história. Juntas, elas formam a LEU. Encontre a sua e conheça quem faz parte dela.',
         },
-        seletorLegenda: 'Escolha uma atlética para ver a ficha completa.',
-        semSelecao: 'Escolha uma atlética acima para ver a ficha.',
         naoEncontrada: 'Não encontramos essa atlética. Escolha uma das opções acima.',
-        ficha: {
-            sobre: 'Sobre a atlética',
-            semSobre: 'Esta atlética ainda não escreveu sua apresentação.',
-            numeros: {
-                copaEngenharia: 'títulos na Copa Engenharia',
-                copaBixo: 'títulos na Copa Bixo',
-            },
-            diretoria: (ano: number | null) => ano ? `Diretoria ${ano}` : 'Diretoria',
-            modalidades: 'Modalidades',
-            conquistas: 'Conquistas recentes',
-        },
         faixa: [
             { titulo: 'Como a atlética participa', texto: 'Cada atlética tem diretoria própria e participa das decisões da liga: seus presidentes e vices formam a Diretoria Interna da LEU.' },
             { titulo: 'Competições internas', texto: 'Todo ano, as atléticas se enfrentam em duas copas: a Copa Engenharia, aberta a todos os alunos, e a Copa Bixo, só para calouros.', link: { rotulo: 'Ver as Copas', para: '/copas' } },
@@ -104,19 +80,8 @@ export const textos = {
     /* ---------------------------------------------------------- Página Times */
     times: {
         hero: {
-            rotulo: 'Times da Engenharia Unicamp',
             titulo: 'Quem joga pela LEU',
             texto: 'Os times que representam as engenharias no esporte universitário.',
-        },
-        filtroRotulo: 'Filtrar por naipe',
-        painel: {
-            diretor: 'Diretor de modalidade',
-            tecnico: 'Técnico',
-            treinos: 'Treinos',
-            competicoes: 'Competições e títulos',
-            treinar: 'Quero treinar',
-            elenco: 'Ver elenco',
-            fechar: 'Fechar',
         },
         cta: {
             titulo: 'Sente falta de uma modalidade?',
@@ -128,20 +93,17 @@ export const textos = {
     /* ------------------------------------------------------ Página Parceiros */
     parceiros: {
         hero: {
-            rotulo: 'Parceiros',
             titulo: 'Quem joga junto com a Engenharia Unicamp',
             texto: 'Empresas que patrocinam o esporte universitário das engenharias da Unicamp.',
             botaoSejaParceiro: 'Seja parceiro da LEU',
             botaoVer: 'Ver parceiros',
         },
         patrocinadores: {
-            rotulo: (ano: number | null) => ano ? `Patrocinadores ${ano}` : 'Patrocinadores',
             titulo: 'Patrocinadores',
             texto: 'Empresas que apoiam as competições, os times e os eventos da Liga das Engenharias da Unicamp.',
             linkEmpresa: 'Conhecer a empresa',
         },
         outros: {
-            rotulo: 'Outros parceiros',
             titulo: 'Projetos e instituições que caminham com a LEU',
             texto: 'Parcerias sem patrocínio nem desconto: projetos sociais, entidades e iniciativas que a LEU apoia ou com quem realiza ações.',
             link: 'Saiba mais',
@@ -255,9 +217,6 @@ export const textos = {
             titulo: 'Social',
             descricao: 'Balanço social 2026 da LEU: doações, reciclagem e ações sociais das atléticas.',
         },
-        jubileu: { titulo: 'JubiLEU', descricao: 'JubiLEU, evento da Liga das Engenharias da Unicamp.' },
-        copas: { titulo: 'Copas', descricao: 'Copas da Liga das Engenharias da Unicamp.' },
-        tusca: { titulo: 'TUSCA', descricao: 'A participação das engenharias da Unicamp na TUSCA.' },
         entrar: { titulo: 'Entrar', descricao: 'Acesse sua conta da LEU.' },
         criarConta: { titulo: 'Criar conta', descricao: 'Crie sua conta na LEU.' },
         minhaArea: { titulo: 'Minha área', descricao: 'Sua área na LEU.' },

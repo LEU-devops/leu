@@ -4,7 +4,7 @@
  * With "api", the resources the backend does not have yet (see RECURSOS_NA_API) stay on mocks.
  *
  *   VITE_DATA_SOURCE = mock (default) | api
- *   VITE_MOCK_LATENCY = delay in ms (default 450)
+ *   VITE_MOCK_LATENCY = delay in ms (default 0; raise it to see the loading states)
  *   VITE_MOCK_FAIL    = "true" makes every mock call fail, to test error states
  */
 import { getToken } from '../auth'
@@ -17,7 +17,7 @@ export function usandoMock(caminho: string): boolean {
     return import.meta.env.VITE_DATA_SOURCE !== 'api' || !RECURSOS_NA_API.includes(caminho.split(/[/?]/)[1])
 }
 
-const latencia = Number(import.meta.env.VITE_MOCK_LATENCY ?? 450)
+const latencia = Number(import.meta.env.VITE_MOCK_LATENCY ?? 0)
 const falhar = import.meta.env.VITE_MOCK_FAIL === 'true'
 const baseApi = import.meta.env.VITE_API_URL ?? '/api'
 

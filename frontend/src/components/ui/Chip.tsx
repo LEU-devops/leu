@@ -1,5 +1,4 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { cx } from '../../lib/cx'
 
 const chip = 'box-border inline-flex min-h-(--tap-min) cursor-pointer items-center gap-1.5 rounded-full border border-leu-gray-200 bg-leu-paper px-[18px] py-2 text-sm font-semibold whitespace-nowrap text-leu-black no-underline transition-colors duration-160 ease-leu hover:border-leu-black aria-pressed:border-leu-black aria-pressed:bg-leu-black aria-pressed:text-leu-paper'
@@ -29,7 +28,3 @@ export function GrupoChips({ rotulo, children, className }: { rotulo: string; ch
     )
 }
 
-/** Link that looks like a chip (e.g. a modality leading to its team). */
-export function ChipLink({ to, children, className }: { to: string; children: ReactNode; className?: string }) {
-    return <Link to={to} className={cx(chip, className)}>{children}</Link>
-}
