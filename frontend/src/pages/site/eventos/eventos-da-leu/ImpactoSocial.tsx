@@ -1,4 +1,6 @@
-import { IconBottle, IconGift, IconHandSanitizer, IconHeartHandshake, IconShirt, IconSoup, type Icon } from '@tabler/icons-react'
+import { IconGift, IconHandSanitizer, IconHeartHandshake, IconShirt, IconSoup } from '@tabler/icons-react'
+import type { IconeEsporte } from '../../../../data/iconesEsportes'
+import IconeTampinha from '../../../../data/IconeTampinha'
 import { cx } from '../../../../lib/cx'
 import { eventosJson } from '../dados'
 import Secao from './Secao'
@@ -6,9 +8,9 @@ import Secao from './Secao'
 /** What was done in the last edition (the social2026 data), each number with the symbol of what it counts, on the red block of the page. The colour is a shadow cut at the sides, so it does not widen the page. */
 export default function ImpactoSocial({ copa }: { copa: 'copa-bixe' | 'copa-eng' }) {
     const s = eventosJson.social2026[copa === 'copa-eng' ? 'copa-eng-2026' : 'copa-bixe-2026'] as Record<string, number>
-    const itens: [Icon, number, string, string][] =
+    const itens: [IconeEsporte, number, string, string][] =
         copa === 'copa-eng'
-            ? [[IconSoup, s.alimentos_kg, 'kg', 'de alimentos'], [IconBottle, s.tampinhas_L, 'L', 'de tampinhas'], [IconGift, s.criancas_apadrinhadas, '', 'crianças apadrinhadas'], [IconHeartHandshake, s.participacoes_sociais, '', 'participações sociais']]
+            ? [[IconSoup, s.alimentos_kg, 'kg', 'de alimentos'], [IconeTampinha, s.tampinhas_L, 'L', 'de tampinhas'], [IconGift, s.criancas_apadrinhadas, '', 'crianças apadrinhadas'], [IconHeartHandshake, s.participacoes_sociais, '', 'participações sociais']]
             : [[IconSoup, s.alimentos_kg, 'kg', 'de alimentos'], [IconShirt, s.roupas_kg, 'kg', 'de roupas'], [IconHandSanitizer, s.kits_higiene_itens, '', 'itens de kits de higiene']]
     return (
         <div data-faixa className="on-dark bg-leu-red text-leu-paper shadow-[0_0_0_100vmax_var(--color-leu-red)] [clip-path:inset(0_-100vmax)]">
