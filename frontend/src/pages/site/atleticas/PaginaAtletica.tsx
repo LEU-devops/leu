@@ -41,9 +41,9 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
                         {cursos && <p className="m-0 mt-3 max-w-[60ch] text-lg font-semibold">{cursos}</p>}
                         {(instagram || linkedin || cheers) && (
                             <div className="mt-4 -ml-2 flex items-center gap-3">
-                                {instagram && <LinkRede href={urlInstagram(instagram)} nome="Instagram" descricao={`Instagram @${instagram}`} icone={<IconeInstagram tamanho={34} />} />}
-                                {linkedin && <LinkRede href={linkedin} nome="LinkedIn" descricao={`LinkedIn da ${atletica.siglaCompleta}`} icone={<IconeLinkedin tamanho={34} />} />}
-                                {cheers && <LinkRede href={cheers} nome="Cheers" descricao={`Loja e eventos da ${atletica.siglaCompleta} na Cheers`} icone={<IconeCheers tamanho={34} />} />}
+                                {instagram && <LinkRede href={urlInstagram(instagram)} nome="Instagram" descricao={`Instagram @${instagram}`} icone={<IconeInstagram tamanho={34} />} posicao="abaixo" />}
+                                {linkedin && <LinkRede href={linkedin} nome="LinkedIn" descricao={`LinkedIn da ${atletica.siglaCompleta}`} icone={<IconeLinkedin tamanho={34} />} posicao="abaixo" />}
+                                {cheers && <LinkRede href={cheers} nome="Cheers" descricao={`Loja e eventos da ${atletica.siglaCompleta} na Cheers`} icone={<IconeCheers tamanho={34} />} posicao="abaixo" />}
                             </div>
                         )}
                     </div>

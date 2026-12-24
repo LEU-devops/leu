@@ -19,7 +19,8 @@ interface Props {
 }
 
 const destaque = 'portrait:hover:text-[#C10000] landscape:hover:text-leu-red-on-dark'
-const icone = cx('-my-3 ml-1 align-middle sm:ml-2', destaque)
+/** Icons of the networks. On portrait screens they are over white, so the label is black. */
+const rede = { posicao: 'acima', className: cx('-my-3 ml-1 align-middle sm:ml-2', destaque), classeEtiqueta: 'portrait:bg-leu-black portrait:text-leu-paper' } as const
 
 /** Darkens only the base of the photo, in eased steps, so that it has no visible edge. */
 const sombra = 'landscape:bg-[linear-gradient(0deg,rgb(14_14_14/0.86)_0%,rgb(14_14_14/0.72)_28%,rgb(14_14_14/0.42)_55%,rgb(14_14_14/0.14)_80%,transparent_100%)]'
@@ -69,8 +70,8 @@ export default function AberturaTime({ time, nome, instagram, cheers }: Props) {
                         {palavras.slice(0, -1).join(' ')}{' '}
                         <span className="whitespace-nowrap">
                             {palavras.at(-1)}
-                            {instagram && <LinkRede href={urlInstagram(instagram)} nome="Ver perfil no Instagram" descricao={`Perfil no Instagram @${instagram}`} icone={<IconeInstagram tamanho={34} />} className={icone} />}
-                            {cheers && <LinkRede href={cheers} nome="Loja na Cheers" descricao="Loja do time na Cheers" icone={<IconeCheers tamanho={34} />} className={icone} />}
+                            {instagram && <LinkRede href={urlInstagram(instagram)} nome="Ver perfil no Instagram" descricao={`Perfil no Instagram @${instagram}`} icone={<IconeInstagram tamanho={34} />} {...rede} />}
+                            {cheers && <LinkRede href={cheers} nome="Loja na Cheers" descricao="Loja do time na Cheers" icone={<IconeCheers tamanho={34} />} {...rede} />}
                         </span>
                     </h1>
                 </div>
