@@ -21,6 +21,12 @@ export interface Imagem {
     variantes?: VarianteImagem[]
 }
 
+/** Photo of a carousel. */
+export interface FotoGaleria extends Imagem {
+    /** CSS object-position: what stays in view when the photo does not have the exact shape of its frame. */
+    foco?: string
+}
+
 /** One crop of an image, used on screens up to `larguraMax` px wide. */
 export interface VarianteImagem {
     larguraMax: number
@@ -165,7 +171,7 @@ export interface Time {
     tecnico?: string | null
     treinos: Treino[]
     /** Photos of the carousel in the team page; without any, the section is hidden. */
-    fotos?: Imagem[]
+    fotos?: FotoGaleria[][]
     /** Sponsors of the team; without any, the section is hidden. */
     patrocinadores?: PatrocinadorTime[]
     competicoes: ResultadoCompeticao[]

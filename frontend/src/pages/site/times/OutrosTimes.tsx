@@ -1,7 +1,6 @@
 import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useFilaArrastavel } from '../../../hooks/useFilaArrastavel'
-import { cx } from '../../../lib/cx'
 import type { Time } from '../../../types/site'
 import FotoTime from './FotoTime'
 import { subtituloDoTime } from './naipes'
@@ -13,11 +12,11 @@ const seta = 'inline-flex size-(--tap-min) cursor-pointer items-center justify-c
  * apart from the content of this team. In the side column (wide landscape screens) it is a list; everywhere else, a
  * row to drag sideways.
  */
-export default function OutrosTimes({ times, className }: { times: Time[]; className?: string }) {
+export default function OutrosTimes({ times }: { times: Time[] }) {
     const { search } = useLocation()
     const { fila, ponta, andar, eventos } = useFilaArrastavel<HTMLUListElement>()
     return (
-        <nav aria-labelledby="outros-times" className={cx('on-dark min-w-0 overflow-hidden rounded-[24px] bg-leu-black py-5 text-leu-paper leu-md:landscape:self-start', className)}>
+        <nav aria-labelledby="outros-times" className="on-dark min-w-0 overflow-hidden rounded-[24px] bg-leu-black py-5 text-leu-paper">
             <div className="flex min-h-8 items-center justify-between gap-4 px-5">
                 <h2 id="outros-times" className="m-0 text-[length:20px]">Outros times</h2>
                 {!(ponta.inicio && ponta.fim) && (

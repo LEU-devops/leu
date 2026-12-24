@@ -13,7 +13,7 @@ Direção visual do site público da LEU: profissional e premium, com energia de
 
 ## Proibido
 
-- Ícone dentro de círculo. Exceção: logo de patrocinador e escudo de time podem ficar em círculo; ícone genérico, nunca.
+- Ícone dentro de círculo. Exceção: logo de patrocinador e escudo de time podem ficar em círculo; ícone genérico, nunca. As setas do carrossel de fotos também ficam em círculo, quase transparente, porque estão em cima da foto.
 - Gradiente decorativo.
 - Sombra em cartão.
 - Emoji.
@@ -56,7 +56,7 @@ Uma só família, Archivo (sem Archivo Black), em dois papéis:
 
 ## Forma
 
-- Fotos e blocos: canto reto. Exceção: o bloco "Outros times" tem canto de 24px, como o dos botões.
+- Fotos e blocos: canto reto. Exceções: o bloco "Outros times" tem canto de 24px, como o dos botões, e as fotos do carrossel do time têm canto de 16px.
 - Botões e filtros: pílula.
 - Campos de formulário: 6px.
 
@@ -85,13 +85,27 @@ Nos dois, a foto vai de ponta a ponta e começa no topo da página, atrás do me
 
 Nenhum rosto pode ser cortado nem coberto. Se acontecer, ajuste só o valor daquele time.
 
+## Ordem da página de time
+
+- Os treinos são a última frase do Sobre, com só "Treinos:" em negrito. Não têm seção própria.
+- Apoio: sem fotos no carrossel, embaixo dos troféus em todas as telas. Com fotos, em tela horizontal fica embaixo de "Outros times"; em tela vertical, embaixo das fotos.
+
+## Fotos na página de time
+
+Carrossel (`FotosTime.tsx`, `data/fotosTimes.ts`) no jeito de uma publicação com várias fotos do Instagram: uma tela 3:2 por vez, em ciclo, que se arrasta ou avança pelas setas.
+
+- **Setas:** dentro da foto, uma de cada lado, no meio da altura. Círculo preto a 30%, mais escuro com o mouse em cima; a área de toque tem no mínimo 44px.
+- **Pontos:** embaixo da foto, no centro. O da tela atual é preto. Sem número.
+- **Canto:** 16px em cada foto, também quando são duas na mesma tela.
+- Nada troca sozinho.
+
 ## Conquistas na página de time
 
 Estante de troféus (`ConquistasTime.tsx`, `Trofeu.tsx`): um troféu por item de `conquistas`, do mais recente para o mais antigo. Nenhum de enfeite.
 
-- **Prateleira:** uma linha preta de 2px, sem interrupção, de uma ponta à outra da coluna, que sobe como um pódio: três degraus para campeão, dois para vice, um para 3º lugar. Sem preenchimento, sombra ou segunda camada. Se os troféus não cabem em uma fileira, cada uma tem a sua linha.
+- **Prateleira:** um pódio preto em uma peça só, com três degraus para campeão, dois para vice e um para 3º lugar. Sem linha, borda ou sombra. A base some aos poucos no branco da página, sempre abaixo do texto; esse degradê é exceção pedida só para a estante. Se os troféus não cabem em uma fileira, cada uma tem o seu pódio.
 - **Troféu:** desenho próprio em SVG, de frente, em uma peça só. A forma muda com a colocação, não só a cor: campeão é o mais alto e tem alças, vice é uma coluna, 3º lugar é baixo e largo. O degradê é só o do metal.
-- **Placa:** competição, colocação e ano sempre escritos abaixo do degrau. Em uma fileira, os anos ficam na mesma altura. Se o ano não é conhecido, a placa não fala dele. Com um troféu só, ele e a placa são maiores.
-- **Simetria:** troféu e placa centralizados na coluna. Fileira incompleta fica no centro da linha. Fileiras com a mesma altura.
+- **Placa:** competição, colocação e ano sempre escritos em branco no pódio, embaixo do troféu. Em uma fileira, os anos ficam na mesma altura. Se o ano não é conhecido, a placa não fala dele. Com um troféu só, ele e a placa são maiores.
+- **Simetria:** troféu e placa centralizados na coluna. Fileira incompleta fica no centro da coluna. Fileiras com a mesma altura.
 - **Contagem:** na linha do título, na outra ponta, na mesma letra condensada e em um tamanho só. Títulos em vermelho. Não aparece com um troféu só.
-- **Movimento:** uma vez por visita, os troféus assentam na linha em sequência e uma luz passa pelo metal, em até 2 segundos no total. Só `transform` e `opacity`. Com `prefers-reduced-motion` ou sem JavaScript da animação, já aparecem prontos.
+- **Movimento:** uma vez por visita, os troféus assentam no pódio em sequência e uma luz passa pelo metal, em até 2 segundos no total. Só `transform` e `opacity`. Com `prefers-reduced-motion` ou sem JavaScript da animação, já aparecem prontos.

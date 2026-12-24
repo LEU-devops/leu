@@ -2,6 +2,7 @@ import { IconSend } from '@tabler/icons-react'
 import Secao from '../../../components/site/Secao'
 import { corpoPagina, tituloSecao } from '../../../components/site/estilosPagina'
 import { Button } from '../../../components/ui'
+import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { urlDmInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
 import type { Time } from '../../../types/site'
@@ -19,20 +20,28 @@ interface Props {
     todos: Time[]
 }
 
-/** Team page (/times/:id): opening with photo, shield and name, then two columns: the team's sections, split by thin lines, and the contact with the way out to the other teams below it. On small or portrait screens the other teams are a row at the end. */
+/** Team page (/times/:id): opening with photo, shield and name, then two columns: the team's sections, split by thin lines, and the contact with the way out to the other teams below it. On small or portrait screens the other teams are a row at the end. The sponsors close the team's sections, right after the trophies when there are no photos; with photos, on landscape screens, they go below the other teams. */
 export default function PaginaTime({ time, todos }: Props) {
     const nome = time.naipe === 'misto' ? time.modalidade : `${time.modalidade} ${subtituloDoTime(time)}`
     const sobre = temDado(time.sobre) ? time.sobre! : ''
     const conquistas = (time.conquistas ?? []).filter((c) => temDado(c.competicao) && temDado(c.colocacao))
     const fotos = time.fotos ?? []
-    const treinos = time.treinos.filter(temDado)
+    const treinos = time.treinos.map((tr) => [tr.dias, tr.horario, tr.local].filter(temDado).join(', ')).filter(temDado).map((tr) => tr.charAt(0).toLowerCase() + tr.slice(1)).join('; ')
     const patrocinadores = time.patrocinadores ?? []
     const instagram = temDado(time.instagram) ? time.instagram!.replace(/^@/, '') : undefined
     const cheers = temDado(time.cheers) ? time.cheers : undefined
     const linkTreinar = temDado(time.linkTreinar) ? time.linkTreinar : undefined
     // Every other team, one per naipe, with the naipes of a sport side by side.
     const outros = agruparPorEsporte(todos).flatMap((e) => e.times).filter((t) => t.id !== time.id)
-    const temSecoes = conquistas.length > 0 || fotos.length > 0 || treinos.length > 0 || patrocinadores.length > 0
+    // Rendered in one place or the other, so that the reading and keyboard order is the one on screen.
+    const deitada = useMediaQuery('(orientation: landscape)')
+    const apoioNoFim = deitada && fotos.length > 0
+    const temSecoes = conquistas.length > 0 || fotos.length > 0 || (!apoioNoFim && patrocinadores.length > 0)
+    const apoio = patrocinadores.length > 0 && (
+        <Secao empilhada titulo="Apoio" id="patrocinadores-time">
+            <PatrocinadoresTime patrocinadores={patrocinadores} />
+        </Secao>
+    )
 
     return (
         <article>
@@ -40,10 +49,13 @@ export default function PaginaTime({ time, todos }: Props) {
 
             <div className={corpoPagina}>
                 <div className="grid gap-10 leu-md:grid-cols-[minmax(0,1fr)_320px] leu-md:gap-16">
-                    {sobre && (
+                    {(sobre || treinos) && (
                         <section aria-labelledby="sobre-time">
                             <h2 id="sobre-time" className={tituloSecao}>Sobre</h2>
-                            <p className="m-0 mt-4 max-w-none text-lg leading-[1.6] text-pretty leu-md:text-[22px]">{sobre}</p>
+                            <div className="mt-4 grid gap-4 text-lg leading-[1.6] text-pretty leu-md:text-[22px]">
+                                {sobre && <p className="m-0 max-w-none">{sobre}</p>}
+                                {treinos && <p className="m-0 max-w-none"><strong>Treinos:</strong> {treinos}.</p>}
+                            </div>
                         </section>
                     )}
                     {(instagram || linkTreinar) && (
@@ -72,27 +84,20 @@ export default function PaginaTime({ time, todos }: Props) {
 
                             {fotos.length > 0 && (
                                 <Secao empilhada titulo="Fotos" id="fotos-time">
-                                    <FotosTime key={time.id} fotos={fotos} idTitulo="fotos-time" />
+                                    <FotosTime key={time.id} telas={fotos} idTitulo="fotos-time" />
                                 </Secao>
                             )}
 
-                            {treinos.length > 0 && (
-                                <Secao empilhada titulo="Treinos" id="treinos-time">
-                                    <ul className="m-0 grid list-none gap-1 p-0">
-                                        {treinos.map((tr, i) => <li key={i}>{[tr.dias, tr.horario, tr.local].filter(temDado).join(', ')}</li>)}
-                                    </ul>
-                                </Secao>
-                            )}
-
-                            {patrocinadores.length > 0 && (
-                                <Secao empilhada titulo="Apoio" id="patrocinadores-time">
-                                    <PatrocinadoresTime patrocinadores={patrocinadores} />
-                                </Secao>
-                            )}
+                            {!apoioNoFim && apoio}
                         </div>
                     )}
 
-                    {outros.length > 0 && <OutrosTimes times={outros} className="leu-md:landscape:col-start-2 leu-md:portrait:col-span-full" />}
+                    {(outros.length > 0 || (apoioNoFim && apoio)) && (
+                        <div className="grid min-w-0 content-start gap-10 leu-md:landscape:col-start-2 leu-md:portrait:col-span-full">
+                            {outros.length > 0 && <OutrosTimes times={outros} />}
+                            {apoioNoFim && apoio}
+                        </div>
+                    )}
                 </div>
             </div>
         </article>
