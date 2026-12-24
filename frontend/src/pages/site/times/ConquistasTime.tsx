@@ -66,9 +66,12 @@ const altura = (n: number) => `calc(${n} * var(--degrau))`
 /** Up to this many, each trophy has its own plate; from there on, they are grouped by placing. */
 const MAXIMO_COM_PLACA = 4
 
+/** The shelf writes the placings in the masculine for every team: "Campeã" → "Campeão", "Vice-campeã" → "Vice-campeão". */
+const noMasculino = (colocacao: string) => colocacao.replace(/campeã(?!o)/gi, (palavra) => `${palavra}o`)
+
 /** Results of a team as a shelf of trophies, one for each, newest first. */
 export default function ConquistasTime({ conquistas }: { conquistas: ConquistaTime[] }) {
-    const emOrdem = [...conquistas].sort((a, b) => (b.ano ?? 0) - (a.ano ?? 0))
+    const emOrdem = conquistas.map((c) => ({ ...c, colocacao: noMasculino(c.colocacao) })).sort((a, b) => (b.ano ?? 0) - (a.ano ?? 0))
     return emOrdem.length > MAXIMO_COM_PLACA ? <PodioPorColocacao conquistas={emOrdem} /> : <EstanteComPlacas emOrdem={emOrdem} />
 }
 
