@@ -185,11 +185,11 @@ export function RankingAtleticas({ evento, online }: { evento: Evento; online?: 
 function Mural({ itens }: { itens: { ano: number; codigo: string; online?: Evento }[] }) {
     const atleticas = useAsync(listarAtleticas, [])
     return (
-        <ol className="m-0 grid list-none grid-cols-3 gap-x-1.5 gap-y-8 p-0 min-[390px]:grid-cols-4 sm:grid-cols-5 sm:gap-x-3 leu-md:gap-y-10 leu-lg:grid-cols-7">
+        <ol className="m-0 grid list-none grid-cols-3 gap-x-1.5 gap-y-8 p-0 min-[390px]:grid-cols-4 sm:grid-cols-6 sm:gap-x-3 leu-md:mt-4 leu-md:gap-y-10 leu-lg:grid-cols-8">
             {[...itens].sort((a, b) => b.ano - a.ano).map(({ ano, codigo, online }) => (
                 <li key={ano}>
                     <Link to={`/atleticas/${nomeDaAtletica(codigo)}`} className="group flex flex-col items-start text-leu-black">
-                        <EscudoAtletica atletica={escudoDe(nomeDaAtletica(codigo), atleticas.dados)} semMoldura decorativo className={cx('[--tamanho:64px] sm:[--tamanho:76px] leu-lg:[--tamanho:96px]', escudoReage)} />
+                        <EscudoAtletica atletica={escudoDe(nomeDaAtletica(codigo), atleticas.dados)} semMoldura decorativo className={cx('[--tamanho:64px] sm:[--tamanho:76px] leu-lg:[--tamanho:112px]', escudoReage)} />
                         <span className="num mt-3 text-[22px] leading-none font-extrabold leu-lg:text-[28px]">{ano}</span>
                         <span className="mt-1 text-sm">{siglaNasCopas(nomeDaAtletica(codigo))}</span>
                         {online && <strong className="mt-1 text-sm leading-tight"><NomeOnline evento={online} /></strong>}
