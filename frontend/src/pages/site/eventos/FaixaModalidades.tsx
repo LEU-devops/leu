@@ -1,6 +1,5 @@
 import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react'
 import { useState } from 'react'
-import type { Modalidade } from '../../../data/paginasEventos'
 import { cx } from '../../../lib/cx'
 import IconeDoEsporte from '../times/IconeDoEsporte'
 
@@ -9,12 +8,11 @@ const MINIMO = 14
 /** Seconds each item takes to cross its own width: the speed is the same in every event. */
 const SEGUNDOS_POR_ITEM = 4
 
-function Item({ m }: { m: Modalidade }) {
+function Item({ nome }: { nome: string }) {
     return (
         <>
-            <span className="[&>svg]:size-14 leu-md:[&>svg]:size-16"><IconeDoEsporte modalidade={m.nome} size={64} stroke={1.25} /></span>
-            <span className="condensada mt-4 text-[22px] leading-none whitespace-nowrap motion-reduce:whitespace-normal">{m.nome}</span>
-            {(m.naipe || m.obs) && <span className="mt-2 max-w-[22ch] text-sm leading-tight text-balance text-leu-gray-700">{[m.naipe, m.obs].filter(Boolean).join(', ')}</span>}
+            <span className="[&>svg]:size-14 leu-md:[&>svg]:size-16"><IconeDoEsporte modalidade={nome} size={64} stroke={1.25} /></span>
+            <span className="condensada mt-4 text-[22px] leading-none whitespace-nowrap motion-reduce:whitespace-normal">{nome}</span>
         </>
     )
 }
@@ -24,7 +22,7 @@ function Item({ m }: { m: Modalidade }) {
  * edge of the screen. It stops with the mouse over it and with the button (WCAG 2.2.2). With reduced motion nothing
  * moves: the copies go away and the list breaks into lines. Screen readers get each modality once.
  */
-export default function FaixaModalidades({ modalidades }: { modalidades: Modalidade[] }) {
+export default function FaixaModalidades({ modalidades }: { modalidades: string[] }) {
     const [parada, setParada] = useState(false)
     const vezes = Math.ceil(MINIMO / modalidades.length)
     // Two equal halves: the strip walks exactly one of them and starts again, so the seam does not show.
@@ -39,8 +37,8 @@ export default function FaixaModalidades({ modalidades }: { modalidades: Modalid
                 >
                     {copias.map((copia) => (
                         <ul key={copia} aria-hidden={copia > 0 || undefined} className={cx('m-0 flex shrink-0 list-none p-0 motion-reduce:grid motion-reduce:w-full motion-reduce:grid-cols-2 motion-reduce:gap-y-8 sm:motion-reduce:grid-cols-3 leu-md:motion-reduce:grid-cols-5', copia > 0 && 'motion-reduce:hidden')}>
-                            {modalidades.map((m) => (
-                                <li key={m.nome} className="flex min-w-[176px] flex-col items-center px-5 text-center motion-reduce:min-w-0 motion-reduce:px-2 leu-md:min-w-[208px]"><Item m={m} /></li>
+                            {modalidades.map((nome) => (
+                                <li key={nome} className="flex min-w-[176px] flex-col items-center px-5 text-center motion-reduce:min-w-0 motion-reduce:px-2 leu-md:min-w-[208px]"><Item nome={nome} /></li>
                             ))}
                         </ul>
                     ))}

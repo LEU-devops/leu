@@ -5,13 +5,14 @@ import EscudoAtletica from '../../../components/site/EscudoAtletica'
 import Secao from '../../../components/site/Secao'
 import { corpoPagina } from '../../../components/site/estilosPagina'
 import { escudosMonocromaticos } from '../../../data/atleticas'
-import { edicoesDoEvento, nomeEvento, rankingDeTitulos, type Evento } from '../../../data/historicoCampeoes'
+import { edicoesDoEvento, nomeEvento, rankingDeTitulos, torcidaDoEvento, type Evento } from '../../../data/historicoCampeoes'
 import type { TextoEvento } from '../../../data/paginasEventos'
 import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { ehTitulo } from '../../../lib/conquistas'
 import { listarAtleticas } from '../../../services/leu'
 import { campeaAtualDe, escudoDe, FONTE_PAGINA, listarItensEventos, nomeDaAtletica, type EventoComCampea } from './dados'
+import ComNegrito from './ComNegrito'
 import FaixaModalidades from './FaixaModalidades'
 
 /** Logo of an event (public/eventos/<slug>.webp), square corners, sized by className; renders nothing when the file is missing. */
@@ -91,14 +92,19 @@ export function ComoFunciona({ texto, children }: { texto: string; children?: Re
     )
 }
 
+/** In the Copas the AAAFEE also represents Engenharia de Computação, so there it goes by AAAFEEC. The page and the shield are the same. */
+function siglaNasCopas(id: string): string {
+    return id === 'AAAFEE' ? 'AAAFEEC' : id
+}
+
 /** Atlética with its shield, linked to its page. */
-export function AtleticaComEscudo({ codigo, grande }: { codigo: string; grande?: boolean }) {
+function AtleticaComEscudo({ codigo, nasCopas, grande }: { codigo: string; nasCopas?: boolean; grande?: boolean }) {
     const atleticas = useAsync(listarAtleticas, [])
     const id = nomeDaAtletica(codigo)
     return (
         <Link to={`/atleticas/${id}`} className={cx('inline-flex min-h-(--tap-min) items-center gap-2 font-semibold hover:text-[#C10000] sm:gap-3', grande && 'num gap-4! text-[24px] leading-none font-extrabold leu-md:text-[28px]')}>
             <EscudoAtletica atletica={escudoDe(id, atleticas.dados)} semMoldura decorativo className={grande ? '[--tamanho:48px] leu-md:[--tamanho:56px]' : 'max-sm:hidden [--tamanho:32px]'} />
-            {id}
+            {nasCopas ? siglaNasCopas(id) : id}
         </Link>
     )
 }
@@ -122,7 +128,7 @@ export function RankingAtleticas({ evento, online }: { evento: Evento; online?: 
             {linhas.map((r) => (
                 <li key={r.evento + r.codigo} className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 border-b border-leu-gray-200 py-4 first:pt-0 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] leu-md:grid-cols-[3.5rem_14rem_minmax(0,1fr)_auto]">
                     <span className="num text-[24px] leading-none text-leu-gray-700 leu-md:text-[28px]">{linhas.findIndex((x) => x.titulos === r.titulos) + 1}º</span>
-                    <AtleticaComEscudo codigo={r.codigo} grande />
+                    <AtleticaComEscudo codigo={r.codigo} nasCopas={evento !== 'jubileu'} grande />
                     <span className="text-leu-gray-700 max-leu-md:order-4 max-leu-md:col-span-2 max-leu-md:col-start-2">
                         {r.evento === online && <><strong className="text-leu-black"><NomeOnline evento={r.evento} /></strong>{' '}</>}
                         <span className="num">{r.anos.join(', ')}</span>
@@ -134,27 +140,19 @@ export function RankingAtleticas({ evento, online }: { evento: Evento; online?: 
     )
 }
 
-/**
- * Every edition as a wall of shields, newest first. The years of the `online` event come with its name under the
- * atlética; a year without any edition keeps its place, empty.
- */
-export function CampeasPorAno({ evento, online, semEdicao = [] }: { evento: Evento; online?: Evento; semEdicao?: { ano: number; motivo: string }[] }) {
+/** Wall of shields of the Copas, one per year, newest first. Without an atlética the year keeps its place, empty. `online` writes the name of the event under it. */
+function Mural({ itens }: { itens: { ano: number; codigo: string | null; online?: Evento }[] }) {
     const atleticas = useAsync(listarAtleticas, [])
-    const edicoes = [...edicoesDoEvento(evento), ...(online ? edicoesDoEvento(online) : [])]
-    const anos = [
-        ...edicoes.map((e) => ({ ano: e.ano, id: nomeDaAtletica(e.podio[0]), online: e.evento === online })),
-        ...semEdicao.filter((a) => !edicoes.some((e) => e.ano === a.ano)).map((a) => ({ ano: a.ano, id: null, online: false })),
-    ].sort((a, b) => b.ano - a.ano)
     return (
         <ol className="m-0 grid list-none grid-cols-3 gap-x-3 gap-y-8 p-0 min-[430px]:grid-cols-4 sm:grid-cols-5 leu-md:grid-cols-7">
-            {anos.map(({ ano, id, online: foiOnline }) => (
+            {[...itens].sort((a, b) => b.ano - a.ano).map(({ ano, codigo, online }) => (
                 <li key={ano}>
-                    {id ? (
-                        <Link to={`/atleticas/${id}`} className="group flex flex-col items-start text-leu-black">
-                            <EscudoAtletica atletica={escudoDe(id, atleticas.dados)} semMoldura decorativo className="[--tamanho:64px] transition-transform duration-200 group-hover:-translate-y-0.5 leu-md:[--tamanho:76px]" />
+                    {codigo ? (
+                        <Link to={`/atleticas/${nomeDaAtletica(codigo)}`} className="group flex flex-col items-start text-leu-black">
+                            <EscudoAtletica atletica={escudoDe(nomeDaAtletica(codigo), atleticas.dados)} semMoldura decorativo className="[--tamanho:64px] transition-transform duration-200 group-hover:-translate-y-0.5 leu-md:[--tamanho:76px]" />
                             <span className="num mt-3 text-[22px] leading-none font-extrabold">{ano}</span>
-                            <span className="mt-1 text-sm group-hover:underline group-hover:underline-offset-4">{id}</span>
-                            {foiOnline && <strong className="mt-1 text-sm leading-tight"><NomeOnline evento={online!} /></strong>}
+                            <span className="mt-1 text-sm group-hover:underline group-hover:underline-offset-4">{siglaNasCopas(nomeDaAtletica(codigo))}</span>
+                            {online && <strong className="mt-1 text-sm leading-tight"><NomeOnline evento={online} /></strong>}
                         </Link>
                     ) : (
                         <span className="flex flex-col items-start text-leu-gray-700">
@@ -169,20 +167,34 @@ export function CampeasPorAno({ evento, online, semEdicao = [] }: { evento: Even
     )
 }
 
-/** The nine atléticas, side by side, each one linked to its page. */
-function AsAtleticas() {
+/** Champion of every edition of a Copa. The years of the `online` event come with its name. */
+export function CampeasPorAno({ evento, online, semEdicao }: { evento: 'copa-bixe' | 'copa-eng'; online?: Evento; semEdicao: { ano: number }[] }) {
+    const edicoes = [...edicoesDoEvento(evento), ...(online ? edicoesDoEvento(online) : [])]
+    const vazios = semEdicao.filter((a) => !edicoes.some((e) => e.ano === a.ano))
+    return <Mural itens={[...edicoes.map((e) => ({ ano: e.ano, codigo: e.podio[0], online: e.evento === online ? online : undefined })), ...vazios.map((a) => ({ ano: a.ano, codigo: null }))]} />
+}
+
+/** Winner of the Troféu Torcida of every year, in the same wall as the champions. */
+export function TorcidaPorAno({ evento }: { evento: 'copa-bixe' | 'copa-eng' }) {
+    return <Mural itens={torcidaDoEvento(evento).map((t) => ({ ano: t.ano, codigo: t.atletica }))} />
+}
+
+/** The nine atléticas, side by side, only the shields: each one is a link, named for screen readers and in the browser's tip. */
+function AsAtleticas({ nasCopas }: { nasCopas?: boolean }) {
     const atleticas = useAsync(listarAtleticas, [])
     if (!atleticas.dados?.length) return null
     return (
-        <ul className="m-0 mt-8 grid list-none grid-cols-3 gap-x-2 gap-y-6 p-0 sm:grid-cols-5 leu-md:grid-cols-9">
-            {atleticas.dados.map((a) => (
-                <li key={a.siglaCompleta}>
-                    <Link to={`/atleticas/${a.siglaCompleta}`} className="group flex flex-col items-start gap-2 text-sm font-semibold text-leu-black">
-                        <EscudoAtletica atletica={a} semMoldura decorativo className="[--tamanho:64px] transition-transform duration-200 group-hover:-translate-y-0.5" />
-                        <span className="group-hover:underline group-hover:underline-offset-4">{a.siglaCompleta}</span>
-                    </Link>
-                </li>
-            ))}
+        <ul className="m-0 grid list-none grid-cols-3 justify-items-start gap-x-2 gap-y-6 p-0 sm:grid-cols-5 leu-md:grid-cols-9">
+            {atleticas.dados.map((a) => {
+                const sigla = nasCopas ? siglaNasCopas(a.siglaCompleta) : a.siglaCompleta
+                return (
+                    <li key={a.siglaCompleta}>
+                        <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={sigla} title={sigla} className="block transition-transform duration-200 hover:-translate-y-0.5">
+                            <EscudoAtletica atletica={a} semMoldura decorativo className="[--tamanho:80px]" />
+                        </Link>
+                    </li>
+                )
+            })}
         </ul>
     )
 }
@@ -193,11 +205,11 @@ const paragrafo = 'm-0 max-w-[65ch] text-lg leading-[1.6] text-pretty'
  * Opening of every event page, always in this order: about (with who organises it), who takes part, how it works and the
  * modalities (or the kinds of challenge). The text is in data/paginasEventos.ts. `children` goes under the opening text.
  */
-export function AberturaEvento({ texto, children }: { texto: TextoEvento; children?: ReactNode }) {
+export function AberturaEvento({ texto, nasCopas, children }: { texto: TextoEvento; nasCopas?: boolean; children?: ReactNode }) {
     return (
         <>
             <Secao titulo="Sobre" id="sobre">
-                <p className="m-0 max-w-[46ch] text-[22px] leading-[1.4] font-medium text-pretty leu-md:text-[28px] leu-md:leading-[1.35]">{texto.sobre}</p>
+                <p className="m-0 max-w-[46ch] text-[22px] leading-[1.4] font-medium text-pretty leu-md:text-[28px] leu-md:leading-[1.35]"><ComNegrito texto={texto.sobre} /></p>
                 <div className="mt-8 flex items-center gap-4 leu-md:mt-10">
                     {texto.organizacao.simbolo && <img src={texto.organizacao.simbolo} alt="" width={80} height={80} decoding="async" className="block size-[72px] shrink-0 object-contain leu-md:size-20" />}
                     <dl className="m-0 flex flex-wrap items-start gap-x-14 gap-y-6">
@@ -216,8 +228,8 @@ export function AberturaEvento({ texto, children }: { texto: TextoEvento; childr
                 {children}
             </Secao>
             <Secao titulo="Quem participa" id="quem-participa">
-                <p className={paragrafo}>{texto.quemParticipa}</p>
-                {texto.mostrarAtleticas && <AsAtleticas />}
+                {texto.quemParticipa && <p className={paragrafo}>{texto.quemParticipa}</p>}
+                {texto.mostrarAtleticas && <AsAtleticas nasCopas={nasCopas} />}
             </Secao>
             <Secao titulo="Como funciona" id="como-funciona">
                 <p className={paragrafo}>{texto.comoFunciona}</p>

@@ -4,31 +4,24 @@
  * regulations of each event; `fontes` names them and shows at the end of the page. Update it when a new regulation comes
  * out, without completing anything that is not in the source.
  */
-export interface Modalidade {
-    nome: string
-    /** "Masculino e feminino", "Misto"… ("absoluto" in the regulations is "Sem divisão por naipe"). Left out when the source does not say. */
-    naipe?: string
-    /** Condition, e.g. "nos anos pares". */
-    obs?: string
-}
-
 export interface TextoEvento {
+    /** What is between ** ** shows in bold. */
     sobre: string
     /** Who organises it, with the symbol when the site has the file. No dates here: the page does not say when it happens. */
     organizacao: { nome: string; simbolo?: string }
     onde?: string
-    quemParticipa: string
+    /** Left out when the shields of the atléticas say it all. */
+    quemParticipa?: string
     /** The nine atléticas of the LEU, shown as shields. */
     mostrarAtleticas?: boolean
     comoFunciona: string
     /** JubiLEU: kinds of challenge, in the place of the modalities. */
     provas?: { nome: string; texto: string }[]
-    modalidades?: Modalidade[]
+    /** Names as in data/iconesEsportes.ts, which has the symbol of each one. */
+    modalidades?: string[]
     notaModalidades?: string
     fontes: string
 }
-
-const MF = 'Masculino e feminino'
 
 const LEU = { nome: 'LEU - Liga das Engenharias da UNICAMP', simbolo: '/LEU/preto_transparente.webp' }
 
@@ -36,45 +29,23 @@ export const paginasEventos: Record<string, TextoEvento> = {
     'copa-bixe': {
         sobre: 'A Copa Bixe abre o calendário esportivo da LEU e é só dos calouros. É nela que quem acabou de entrar em uma engenharia da Unicamp joga pela sua atlética.',
         organizacao: LEU,
-        quemParticipa: 'As nove atléticas das engenharias, com os calouros que entraram na Unicamp no ano da competição. Vale qualquer forma de ingresso: vestibular, Enem, Provão Paulista, ProFIS, vestibular indígena, vagas olímpicas ou remanescentes. Intercambistas do primeiro semestre também podem jogar.',
         mostrarAtleticas: true,
         comoFunciona: 'As atléticas se enfrentam em chaves, uma por modalidade e naipe. A colocação em todas as modalidades define a campeã geral. Em paralelo, o Troféu Torcida premia a atlética que mais se destaca na torcida e nas ações sociais.',
-        modalidades: [
-            { nome: 'Basquete', naipe: MF },
-            { nome: 'Futsal', naipe: MF },
-            { nome: 'Handebol', naipe: MF },
-            { nome: 'Vôlei', naipe: MF },
-            { nome: 'Tênis', naipe: MF },
-            { nome: 'Tênis de mesa', naipe: MF },
-            { nome: 'Natação', naipe: MF, obs: 'nos anos pares' },
-            { nome: 'Atletismo', naipe: MF, obs: 'nos anos ímpares' },
-            { nome: 'Xadrez', naipe: 'Sem divisão por naipe' },
-        ],
+        modalidades: ['Basquete', 'Futsal', 'Handebol', 'Vôlei', 'Tênis', 'Tênis de mesa', 'Natação', 'Atletismo', 'Xadrez'],
+        notaModalidades: 'A natação entra nos anos pares e o atletismo, nos anos ímpares.',
         fontes: 'Regulamento da Copa Bixe 2026 e Histórico de Campeãs da LEU',
     },
     'copa-eng': {
-        sobre: 'A Copa Engenharia é o principal campeonato entre as atléticas das engenharias da Unicamp. Reúne calouros e veteranos uma vez por ano e já foi sediada em Campinas e em Limeira.',
+        sobre: 'Mais conhecida como **COPA ENG**, a Copa Engenharia é o principal campeonato entre as atléticas das engenharias da Unicamp. Reúne calouros e veteranos uma vez por ano e já foi sediada em Campinas e em Limeira.',
         organizacao: LEU,
-        quemParticipa: 'As nove atléticas das engenharias, com alunos de graduação, mestrado e doutorado dos seus cursos. No basquete, no futsal, no handebol e no vôlei, cada time pode ter até dois formados por jogo. Atletas trans competem pelo gênero de sua escolha.',
         mostrarAtleticas: true,
         comoFunciona: 'As atléticas se enfrentam em chaves, uma por modalidade e naipe. A colocação em todas as modalidades define a campeã geral. Em paralelo, o Troféu Torcida premia a atlética que mais se destaca na torcida e nas ações sociais, como a arrecadação de alimentos e tampinhas e o apadrinhamento de crianças na Operação Natal.',
-        modalidades: [
-            { nome: 'Basquete', naipe: MF },
-            { nome: 'Futsal', naipe: MF },
-            { nome: 'Handebol', naipe: MF },
-            { nome: 'Vôlei', naipe: MF },
-            { nome: 'Tênis', naipe: MF },
-            { nome: 'Tênis de mesa', naipe: MF },
-            { nome: 'Atletismo', naipe: MF },
-            { nome: 'Natação', naipe: 'Masculino, feminino e provas sem divisão por naipe' },
-            { nome: 'Xadrez', naipe: 'Sem divisão por naipe' },
-        ],
+        modalidades: ['Basquete', 'Futsal', 'Handebol', 'Vôlei', 'Tênis', 'Tênis de mesa', 'Atletismo', 'Natação', 'Xadrez'],
         fontes: 'Regulamentos da Copa Engenharia 2026 e do Troféu Torcida 2026 e Histórico de Campeãs da LEU',
     },
     jubileu: {
         sobre: 'O JubiLEU, Jogos Universitários Boêmios de Integração da LEU, é a gincana que abre o ano. Durante algumas semanas, calouros e veteranos cumprem provas juntos por sua atlética, até a AAAFesta, a festa de encerramento.',
         organizacao: LEU,
-        quemParticipa: 'As nove atléticas das engenharias. Podem competir alunos de graduação, mestrado e doutorado, intercambistas, alunos especiais e formados há no máximo dois anos. As atléticas de Limeira têm uma prova própria, no lugar das provas presenciais de Barão Geraldo.',
         mostrarAtleticas: true,
         comoFunciona: 'São seis tipos de prova, e o resultado de todas define a campeã. Em caso de empate, decidem as provas sociais.',
         provas: [
@@ -101,25 +72,10 @@ export const paginasEventos: Record<string, TextoEvento> = {
         quemParticipa: 'O Grupo Central, em que a LEU joga, reúne CAASO, UFSCar e quatro entidades convidadas. Podem competir alunos de graduação e de pós-graduação das instituições participantes. A LEU organiza o pacote de alojamento e transporte da delegação.',
         comoFunciona: 'O resultado em todas as modalidades define a campeã geral. No Grupo Central, as duas últimas colocadas vão para o grupo de acesso no ano seguinte. Além da disputa geral, há desafios de bateria, cheerleading, e-sports, futebol americano, futebol feminino e rugby feminino.',
         modalidades: [
-            { nome: 'Atletismo', naipe: MF },
-            { nome: 'Basquete', naipe: MF },
-            { nome: 'Beisebol', naipe: 'Masculino' },
-            { nome: 'Futebol de campo', naipe: 'Masculino' },
-            { nome: 'Futsal', naipe: MF },
-            { nome: 'Handebol', naipe: MF },
-            { nome: 'Jiu-jitsu', naipe: MF },
-            { nome: 'Judô', naipe: MF },
-            { nome: 'Karatê', naipe: MF },
-            { nome: 'Natação', naipe: MF },
-            { nome: 'Polo aquático', naipe: 'Misto' },
-            { nome: 'Rugby sevens', naipe: 'Masculino' },
-            { nome: 'Softbol', naipe: 'Feminino' },
-            { nome: 'Taekwondo', naipe: MF },
-            { nome: 'Tênis', naipe: MF },
-            { nome: 'Tênis de mesa', naipe: MF },
-            { nome: 'Vôlei', naipe: MF },
-            { nome: 'Vôlei de areia', naipe: MF },
-            { nome: 'Xadrez', naipe: 'Sem divisão por naipe' },
+            'Atletismo', 'Basquete', 'Beisebol', 'Futebol de campo', 'Futsal', 'Handebol',
+            'Jiu-jitsu', 'Judô', 'Karatê', 'Natação', 'Polo aquático', 'Rugby sevens',
+            'Softbol', 'Taekwondo', 'Tênis', 'Tênis de mesa', 'Vôlei', 'Vôlei de areia',
+            'Xadrez',
         ],
         fontes: 'Regulamento da XLV TUSCA, Grupo Central (2026), arquivo da LEU e Instagram dos times',
     },
@@ -129,14 +85,7 @@ export const paginasEventos: Record<string, TextoEvento> = {
         onde: 'Campinas, SP',
         quemParticipa: 'Atléticas e ligas universitárias. Em 2026, participaram equipes da Unicamp, da PUC-Campinas, da Facamp e da Unimax, de Indaiatuba. A LEU joga com alunos de todas as engenharias em um time só por modalidade.',
         comoFunciona: 'Cada modalidade coletiva tem uma primeira fase, semifinais e final. Em 2026, os jogos decisivos foram no Ginásio Multidisciplinar da Unicamp, e o atletismo e a natação passaram a acontecer no mesmo período dos esportes coletivos.',
-        modalidades: [
-            { nome: 'Basquete', naipe: MF },
-            { nome: 'Futsal', naipe: MF },
-            { nome: 'Handebol', naipe: MF },
-            { nome: 'Vôlei', naipe: MF },
-            { nome: 'Atletismo' },
-            { nome: 'Natação' },
-        ],
+        modalidades: ['Basquete', 'Futsal', 'Handebol', 'Vôlei', 'Atletismo', 'Natação'],
         notaModalidades: 'Modalidades da edição de 2026. A de 2024 também teve tênis, tênis de mesa e xadrez.',
         fontes: 'Portal da Unicamp, Prefeitura de Campinas, arquivo da LEU e Instagram dos times',
     },
@@ -146,16 +95,8 @@ export const paginasEventos: Record<string, TextoEvento> = {
         quemParticipa: 'Associações atléticas, instituições de ensino superior e outras entidades esportivas universitárias. Cada uma inscreve, em geral, uma equipe por modalidade e naipe, com alunos matriculados na graduação ou na pós-graduação.',
         comoFunciona: 'As modalidades com muitos inscritos são divididas em séries. No fim da disputa, as três melhores equipes de uma série sobem para a de cima, e as três últimas caem. Na fase final, cada confronto é em jogo único.',
         modalidades: [
-            { nome: 'Basquete', naipe: MF },
-            { nome: 'Futsal', naipe: MF },
-            { nome: 'Futebol de campo', naipe: MF },
-            { nome: 'Handebol', naipe: MF },
-            { nome: 'Vôlei', naipe: MF },
-            { nome: 'Beisebol', naipe: MF },
-            { nome: 'Softbol', naipe: MF },
-            { nome: 'Rugby sevens', naipe: MF },
-            { nome: 'Rugby XV', naipe: MF },
-            { nome: 'Cheerleading', naipe: MF },
+            'Basquete', 'Futsal', 'Futebol de campo', 'Handebol', 'Vôlei', 'Beisebol',
+            'Softbol', 'Rugby sevens', 'Rugby XV', 'Cheerleading',
         ],
         notaModalidades: 'Estas são as coletivas. Há também modalidades individuais por equipes, como atletismo, natação, judô, tênis, tênis de mesa, xadrez e e-sports.',
         fontes: 'Regulamento geral do NDU 2027, arquivo da LEU e Instagram dos times',
