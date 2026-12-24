@@ -37,11 +37,12 @@ export default function AberturaTime({ time, nome, instagram, cheers }: Props) {
     const palavras = nome.split(' ')
 
     return (
-        // -mt-px: the bottom line of the header, transparent here, would leave a white pixel above the photo.
-        <header className="relative -mt-px landscape:bg-leu-black landscape:[&_:focus-visible]:shadow-(--focus-ring-dark)">
+        <header className="relative landscape:bg-leu-black landscape:[&_:focus-visible]:shadow-(--focus-ring-dark)">
             {temCapa
                 ? <CapaTime id={time.id} capa={time.capa!} alt={`Foto da equipe de ${nome}`} onError={() => setFalhou(true)} />
-                : <div className="h-[calc(var(--header-h)+100px)] bg-leu-black md:h-[calc(var(--header-h)+116px)] landscape:h-(--header-h)" />}
+                : <div data-capa className="h-[calc(var(--header-h)+100px)] bg-leu-black md:h-[calc(var(--header-h)+116px)] landscape:h-(--header-h)" />}
+            {/* Without a photo, on landscape screens, the black goes down to the name: the header stays clear until its end. */}
+            {!temCapa && <span data-capa aria-hidden="true" className="absolute bottom-0 portrait:hidden" />}
             <div
                 className={cx(
                     'relative portrait:text-leu-black landscape:py-8 landscape:text-leu-paper landscape:[@media(max-height:499px)]:py-5',

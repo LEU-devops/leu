@@ -35,7 +35,7 @@ interface Props {
     colunaTexto?: boolean
     /**
      * The whole photo, edge to edge and uncropped, with the title in a black band right below it,
-     * so the title never covers a face.
+     * so the title never covers a face. The photo starts at the very top, behind the header.
      */
     tituloAbaixo?: boolean
     /**
@@ -44,7 +44,7 @@ interface Props {
      * and the faces above stay clear.
      */
     sobreposicao?: string
-    /** With `tituloAbaixo`, from 768px up: the text sits over the bottom of the photo, which starts behind the header. */
+    /** With `tituloAbaixo`, from 768px up: the text sits over the bottom of the photo, always. */
     sobreFotoLarga?: boolean
 }
 
@@ -56,7 +56,7 @@ interface Props {
 export default function Hero({ tom, titulo, texto, abaixoDoTitulo, acoes, lateral, foto, idTitulo, telaCheia, fixo, classeFoto, colunaTexto, tituloAbaixo, sobreposicao, sobreFotoLarga }: Props) {
     if (foto === undefined || tituloAbaixo) {
         return (
-            <section className={cx('on-dark pt-(--header-h) text-leu-paper', fundos[tom], sobreFotoLarga && 'relative md:pt-0')} aria-labelledby={idTitulo}>
+            <section data-capa className={cx('on-dark text-leu-paper', fundos[tom], foto === undefined && 'pt-(--header-h)', sobreFotoLarga && 'relative')} aria-labelledby={idTitulo}>
                 {foto !== undefined && (
                     <div aria-hidden={foto ? undefined : true}>
                         {foto
@@ -79,6 +79,7 @@ export default function Hero({ tom, titulo, texto, abaixoDoTitulo, acoes, latera
     }
     return (
         <section
+            data-capa
             className={cx('on-dark relative overflow-hidden pt-[calc(var(--section-y)+var(--header-h))] pb-[calc(var(--section-y)+8px)] text-leu-paper', fundos[tom], telaCheia && 'flex min-h-svh items-end pb-14 leu-md:pb-20', telaCheia && colunaTexto && 'leu-md:items-center', fixo && '[clip-path:inset(0)]')}
             aria-labelledby={idTitulo}
         >

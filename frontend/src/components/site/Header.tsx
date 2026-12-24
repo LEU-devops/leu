@@ -137,7 +137,9 @@ function Abas({ sobreCapa }: { sobreCapa: boolean }) {
     )
 }
 
-/** Header: logo, tabs, account. Over the cover photo at the top of the page, solid white once it scrolls. */
+const sombraLeve = 'before:bg-[linear-gradient(180deg,rgb(14_14_14/0.62)_0%,rgb(14_14_14/0.42)_55%,rgb(14_14_14/0)_100%)]'
+
+/** Header: logo, tabs, account. Over the cover photo at the top of the page, solid white once the whole cover is above it. */
 export default function Header() {
     const idMenu = useId()
     const { pathname } = useLocation()
@@ -145,26 +147,43 @@ export default function Header() {
     const [menuAbertoEm, setMenuAbertoEm] = useState<string | null>(null)
     const menuAberto = menuAbertoEm === pathname
     const [rolou, setRolou] = useState(false)
+    const headerRef = useRef<HTMLElement>(null)
     const comCapa = temCapa(pathname)
     const sobreCapa = comCapa && !rolou
 
+    // The dark opening of the page is marked with data-capa. A page without one turns the header white as soon as it scrolls.
     useEffect(() => {
-        const atualizar = () => setRolou(window.scrollY > 24)
+        const atualizar = () => {
+            const header = headerRef.current
+            if (!header) return
+            const capas = [...document.querySelectorAll('[data-capa]')]
+            const fim = Math.max(...capas.map((c) => c.getBoundingClientRect().bottom))
+            setRolou(capas.length > 0 ? fim <= header.offsetHeight : window.scrollY > 24)
+            // The shade goes only as far as the cover, never over the white page below it.
+            header.style.setProperty('--fim-capa', capas.length > 0 ? `${fim}px` : '100%')
+        }
         atualizar()
+        // The cover arrives with the data and changes size with the screen, without any scroll.
+        const observador = new ResizeObserver(atualizar)
+        observador.observe(document.body)
         window.addEventListener('scroll', atualizar, { passive: true })
-        return () => window.removeEventListener('scroll', atualizar)
-    }, [])
+        return () => {
+            observador.disconnect()
+            window.removeEventListener('scroll', atualizar)
+        }
+    }, [pathname])
 
     return (
         <header
+            ref={headerRef}
             className={cx(
                 'sticky top-0 z-50',
-                // The cover starts at the very top: the header takes no space of its own there.
-                comCapa && '-mb-(--header-h)',
-                sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-leu-paper before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[calc(100%+48px)]' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',
-                // On team pages the shade is lighter, so the photo shows behind the tabs.
+                // The cover starts at the very top: the header, with its 1px line, takes no space of its own there.
+                comCapa && '-mb-[calc(var(--header-h)+1px)]',
+                sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-leu-paper before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[calc(100%+48px)] before:[clip-path:inset(0_0_calc(100%-var(--fim-capa,100%))_0)]' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',
+                // On team pages and on portrait screens the shade is lighter, so the photo shows behind the header.
                 // Atlética pages open on a black strip: no shade, which would stain the colour below it.
-                sobreCapa && !pathname.startsWith('/atleticas/') && (pathname.startsWith('/times/') ? 'before:bg-[linear-gradient(180deg,rgb(14_14_14/0.62)_0%,rgb(14_14_14/0.42)_55%,rgb(14_14_14/0)_100%)]' : 'before:bg-[linear-gradient(180deg,rgb(14_14_14/0.94)_0%,rgb(14_14_14/0.82)_55%,rgb(14_14_14/0)_100%)]'),
+                sobreCapa && !pathname.startsWith('/atleticas/') && (pathname.startsWith('/times/') ? sombraLeve : cx('landscape:before:bg-[linear-gradient(180deg,rgb(14_14_14/0.94)_0%,rgb(14_14_14/0.82)_55%,rgb(14_14_14/0)_100%)]', 'portrait:before:bg-[linear-gradient(180deg,rgb(14_14_14/0.62)_0%,rgb(14_14_14/0.42)_55%,rgb(14_14_14/0)_100%)]')),
             )}
         >
             <div className={'container-site flex h-(--header-h) items-center justify-between gap-6'}>

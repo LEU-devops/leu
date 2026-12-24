@@ -60,6 +60,11 @@ Uma só família, Archivo (sem Archivo Black), em dois papéis:
 - Botões e filtros: pílula.
 - Campos de formulário: 6px.
 
+## Menu sobre a capa
+
+- Vale para todas as páginas e telas: a capa começa no topo, atrás do menu transparente, com um escurecimento leve que só cobre a capa.
+- O menu fica branco só quando a capa inteira passou por ele, não na primeira rolagem. A área da capa é marcada com `data-capa`.
+
 ## Abertura da página de time
 
 Vale para todos os times em `/times/:id` (`AberturaTime.tsx`, `CapaTime.tsx`, `data/capasTimes.ts`). São dois modelos, escolhidos pela orientação da tela (`landscape:` e `portrait:`), nunca só pela largura.
@@ -79,7 +84,7 @@ Nos dois, a foto vai de ponta a ponta e começa no topo da página, atrás do me
 - Foto inteira em cima e fundo branco embaixo. Nenhum texto sobre a foto.
 - Escudo à esquerda, metade na foto e metade no branco, com contorno branco de 4px: 96px no celular, 128px no tablet. Escudo de fundo branco (`escudosBrancos`) ganha uma linha fina cinza.
 - "Voltar para os times" à direita, na altura do escudo. Nome em preto abaixo dele, com as redes ao lado.
-- Foto de fundo escuro desce 30px e o topo se funde ao preto com `mask-image`, para o menu não cair sobre os rostos. Esse degradê é funcional, não decorativo. Foto clara usa um recorte próprio com espaço em cima (`emPe`, `-cel.webp`), como a do futebol de campo.
+- A foto começa no topo da tela, atrás do menu, sem faixa preta. Para os ícones do menu não caírem sobre os rostos, a parede do topo da foto continua por mais 30px acima dela, espelhada. Foto clara usa um recorte próprio com espaço em cima (`emPe`, `-cel.webp`), como a do futebol de campo.
 
 **Sem foto:** o preto ocupa o lugar dela nos dois modelos, com o mesmo alinhamento.
 

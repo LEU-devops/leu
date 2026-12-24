@@ -41,7 +41,7 @@ function CampeaAtual({ evento }: { evento: EventoComCampea }) {
  */
 export function CabecalhoEvento({ nome, logo, organizacao, campea }: { nome: string; logo?: string; organizacao?: string; campea?: EventoComCampea }) {
     return (
-        <header className="on-dark bg-leu-black text-leu-paper">
+        <header data-capa className="on-dark bg-leu-black text-leu-paper">
             <div className="container-site pt-[calc(var(--header-h)+24px)]">
                 <Link to="/eventos" className="inline-flex min-h-(--tap-min) items-center gap-2 font-semibold text-leu-paper hover:underline hover:underline-offset-4">
                     <IconArrowLeft size={20} stroke={1.5} aria-hidden="true" /> Voltar para os eventos

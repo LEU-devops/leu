@@ -18,7 +18,7 @@ export default function PaginaPlaceholder({ titulo, descricao, rotulo, sobMenu, 
     usePageMeta(titulo, descricao)
     return (
         <>
-            <section className={cx('bg-leu-black py-(--section-y) text-leu-paper', sobMenu && 'pt-[calc(var(--section-y)+var(--header-h))]')}>
+            <section data-capa className={cx('bg-leu-black py-(--section-y) text-leu-paper', sobMenu && 'pt-[calc(var(--section-y)+var(--header-h))]')}>
                 <div className="container-site">
                     <SectionTitle nivel={1} rotulo={rotulo} sobreEscuro className="">{titulo}</SectionTitle>
                 </div>
