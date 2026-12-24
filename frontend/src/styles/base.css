@@ -133,6 +133,21 @@
 	text-transform: uppercase;
 }
 
+/* Podium of the trophy shelf: black that fades into the page over the last --pe, with a soft start and end. */
+@utility podio-esmaecido {
+	--preto: var(--color-leu-black);
+	background-image: linear-gradient(
+		to top,
+		transparent,
+		color-mix(in srgb, var(--preto) 4%, transparent) calc(var(--pe) * 0.125),
+		color-mix(in srgb, var(--preto) 16%, transparent) calc(var(--pe) * 0.25),
+		color-mix(in srgb, var(--preto) 50%, transparent) calc(var(--pe) * 0.5),
+		color-mix(in srgb, var(--preto) 84%, transparent) calc(var(--pe) * 0.75),
+		color-mix(in srgb, var(--preto) 96%, transparent) calc(var(--pe) * 0.875),
+		var(--preto) var(--pe)
+	);
+}
+
 /* Light that passes over a trophy (Trofeu.tsx). At rest it is outside the metal; with the mouse or a tap on the trophy it passes again. */
 @utility luz-trofeu {
 	transform: translateX(-50px);

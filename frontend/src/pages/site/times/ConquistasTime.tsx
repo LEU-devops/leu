@@ -60,15 +60,13 @@ export function ContagemConquistas({ conquistas }: { conquistas: ConquistaTime[]
     )
 }
 
-const linha = 'absolute bg-leu-black'
-
 /** `n` steps of the podium, in px. */
 const altura = (n: number) => `calc(${n} * var(--degrau))`
 
 /**
- * Results of a team as a shelf of trophies, one for each, newest first. The shelf is one line that goes from edge to
- * edge and climbs like a podium: three steps for a champion, two for a runner-up, one for a third place. The plate of
- * each trophy is written under its step.
+ * Results of a team as a shelf of trophies, one for each, newest first. The shelf is a black podium, in one piece: three
+ * steps for a champion, two for a runner-up, one for a third place. The plate of each trophy is written on it, in white,
+ * and the foot of the podium fades into the page.
  */
 export default function ConquistasTime({ conquistas }: { conquistas: ConquistaTime[] }) {
     const { ref, espera } = useEntradaNaTela<HTMLOListElement>()
@@ -84,18 +82,15 @@ export default function ConquistasTime({ conquistas }: { conquistas: ConquistaTi
     return (
         <div className="@container relative">
             <DesenhosTrofeus />
-            <ol ref={ref} role="list" className="m-0 flex list-none flex-wrap justify-center gap-y-10 overflow-x-clip px-3 pt-4 pb-0 [--degrau:14px] @xl:gap-y-14 @xl:px-6 @xl:pt-6 @xl:[--degrau:20px]">
+            <ol ref={ref} role="list" className="m-0 flex list-none flex-wrap justify-center gap-y-6 p-0 pt-4 [--degrau:16px] @xl:gap-y-8 @xl:pt-6 @xl:[--degrau:24px]">
                 {emOrdem.map((c, i) => {
                     const medalha = medalhas[i]
                     const degrau = degraus[medalha ?? 'outra']
-                    const primeiro = i % porFileira === 0
-                    const ultimo = i % porFileira === porFileira - 1 || i === emOrdem.length - 1
-                    const anterior = primeiro ? 0 : degraus[medalhas[i - 1] ?? 'outra']
                     const atraso = espera === null ? undefined : espera + i * passo
                     const anima = atraso !== undefined
                     return (
                         <li key={`${c.ano}-${c.competicao}-${c.colocacao}`} className={cx('group/trofeu flex flex-col', unico && 'w-[200px] @xl:w-[320px]')} style={unico ? undefined : { width: `${100 / porFileira}%` }}>
-                            <div className="relative" style={{ paddingTop: altura(degraus[maior] - degrau), paddingBottom: `calc(${altura(degrau)} + 2px)` }}>
+                            <div style={{ paddingTop: altura(degraus[maior] - degrau) }}>
                                 <div className={cx('flex items-end justify-center', alturas[maior][tamanho], anima && 'animate-assentar')} style={{ animationDelay: anima ? `${atraso}ms` : undefined }}>
                                     <Trofeu
                                         medalha={medalha}
@@ -103,17 +98,11 @@ export default function ConquistasTime({ conquistas }: { conquistas: ConquistaTi
                                         luz={{ className: cx('luz-trofeu', anima && 'animate-reluzir'), atraso: anima ? `${atraso + ATRASO_LUZ}ms` : undefined }}
                                     />
                                 </div>
-                                {/* The line: the step of this trophy, the way up or down from the one before and, at the ends of the row, the floor up to the edge. */}
-                                <span aria-hidden="true" className={cx(linha, '-inset-x-px h-[2px]')} style={{ bottom: altura(degrau) }} />
-                                <span aria-hidden="true" className={cx(linha, '-left-px w-[2px]')} style={{ bottom: altura(Math.min(degrau, anterior)), height: `calc(${altura(Math.abs(degrau - anterior))} + 2px)` }} />
-                                {primeiro && <span aria-hidden="true" className={cx(linha, 'right-full bottom-0 h-[2px] w-[100vw]')} />}
-                                {ultimo && <span aria-hidden="true" className={cx(linha, '-right-px bottom-0 w-[2px]')} style={{ height: `calc(${altura(degrau)} + 2px)` }} />}
-                                {ultimo && <span aria-hidden="true" className={cx(linha, 'bottom-0 left-full h-[2px] w-[100vw]')} />}
                             </div>
-                            {/* The plate starts right under the step. The year goes to the bottom of it: in a row, all the years are on the same line. An unknown year is not mentioned. */}
-                            <div className="relative flex grow flex-col items-center px-1 pt-3 text-center @xl:px-3 @xl:pt-4" style={{ marginTop: altura(-degrau) }}>
+                            {/* The podium. Its foot (pb) is where the black fades, below the text. The year goes to the bottom: in a row, all the years are on the same line. An unknown year is not mentioned. */}
+                            <div className="flex grow flex-col items-center podio-esmaecido px-1 pt-4 pb-[72px] [--pe:64px] text-center text-leu-paper @xl:px-3 @xl:pt-5 @xl:pb-[96px] @xl:[--pe:88px]">
                                 <strong className={cx('leading-tight text-balance', unico && 'text-[24px] @xl:text-[30px]')}>{comParenteses(c.competicao)}</strong>
-                                <span className={cx('mt-1 leading-snug text-balance text-leu-gray-700', unico ? 'text-lg @xl:text-xl' : 'text-[15px] @xl:text-base')}>{comParenteses(c.colocacao)}</span>
+                                <span className={cx('mt-1 leading-snug text-balance', unico ? 'text-lg @xl:text-xl' : 'text-[15px] @xl:text-base')}>{comParenteses(c.colocacao)}</span>
                                 {c.ano !== null && <span className={cx('num mt-auto pt-2 leading-none font-bold', unico ? 'text-[28px] @xl:text-[32px]' : 'text-[20px] @xl:text-[22px]')}>{c.ano}</span>}
                             </div>
                         </li>
