@@ -97,6 +97,18 @@ export const perfisTimes: Record<string, PerfilTime> = {
             c(2023, 'Calouríadas', 'Campeã'), c(2023, 'JUC', 'Vice-campeã'), c(2022, 'TUC', 'Vice-campeã'), c(2019, 'Olimpíadas', 'Campeã'), c(2019, 'TUC', 'Campeã'),
         ],
     },
+    'beisebol-e-softbol': {
+        instagram: 'bs_unicamp',
+        sobre: 'Seleção da LEU e da LAU no beisebol e no softbol, campeã da TUSCA nas duas modalidades em 2019 e 2023. O beisebol também venceu a TUSCA em 2025 e 2026, e o softbol, em 2024. Não é preciso saber jogar para começar a treinar, e o time empresta o material.',
+        conquistas: [
+            c(2026, 'TUSCA (beisebol)', 'Campeã'), c(2026, 'Tunicamps (Chave Ouro)', '3º lugar'), c(2025, 'TUSCA (beisebol)', 'Campeã'), c(2025, 'TUSCA (softbol)', 'Vice-campeã'),
+            c(2024, 'TUSCA (softbol)', 'Campeã'), c(2023, 'TUSCA (beisebol)', 'Campeã'), c(2023, 'TUSCA (softbol)', 'Campeã'), c(2023, 'FUPE (softbol)', 'Campeã'),
+            c(2019, 'TUSCA (beisebol)', 'Campeã'), c(2019, 'TUSCA (softbol)', 'Campeã'), c(2019, 'FUPE 2019.1 (softbol)', 'Campeã'), c(2019, 'FUPE 2019.2 (softbol)', '3º lugar'),
+            c(2019, 'LAAI (beisebol)', 'Campeã'), c(2019, 'LAAI (softbol)', 'Campeã'), c(2019, 'LPB (beisebol, Chave Ouro)', 'Vice-campeã'), c(2019, 'Torneio Mitsumori (softbol, veteranas)', 'Campeã'),
+            c(2018, 'TUSCA (beisebol)', 'Campeã'), c(2018, 'LAAI (beisebol)', 'Vice-campeã'), c(2009, 'Intersoft (softbol)', 'Vice-campeã'),
+        ],
+        treinos: [{ dias: 'Segundas, quartas e sextas', horario: 'das 12h às 14h', local: 'no campo da FEF ou no gramado do IB' }],
+    },
     tenis: {
         instagram: 'tenisleu',
         sobre: 'Equipe de tênis da LEU, com atletas no masculino e no feminino. Ficou em 3º lugar nos dois naipes na TUSCA 2026 e foi vice-campeã da TUSCA em 2024.',
