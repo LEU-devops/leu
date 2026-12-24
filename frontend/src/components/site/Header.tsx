@@ -15,6 +15,11 @@ function temCapa(pathname: string) {
     return !ROTAS_SEM_CAPA.includes(pathname.split('/')[1])
 }
 
+/** Pages that open with a photo of their own, which shows behind the header. */
+function comFotoNoTopo(pathname: string) {
+    return pathname.startsWith('/times/') || /^\/campeonatos\/(copa-eng|copa-bixe|jubileu)\/?$/.test(pathname)
+}
+
 function Itens({ itens, evento }: { itens: ItemMenu[]; evento?: boolean }) {
     return (
         <ul className="m-0 flex list-none gap-0.5 p-0">
@@ -180,9 +185,9 @@ export default function Header() {
                 // The cover starts at the very top: the header, with its 1px line, takes no space of its own there.
                 comCapa && '-mb-[calc(var(--header-h)+1px)]',
                 sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-leu-paper before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[calc(100%+48px)] before:[clip-path:inset(0_0_calc(100%-var(--fim-capa,100%))_0)]' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',
-                // On team pages and on portrait screens the shade is lighter, so the photo shows behind the header.
+                // On team pages, LEU events and on portrait screens the shade is lighter, so the photo shows behind the header.
                 // Atlética pages open on a black strip: no shade, which would stain the colour below it.
-                sobreCapa && !pathname.startsWith('/atleticas/') && (pathname.startsWith('/times/') ? sombraLeve : cx('landscape:before:bg-[linear-gradient(180deg,rgb(14_14_14/0.94)_0%,rgb(14_14_14/0.82)_55%,rgb(14_14_14/0)_100%)]', 'portrait:before:bg-[linear-gradient(180deg,rgb(14_14_14/0.62)_0%,rgb(14_14_14/0.42)_55%,rgb(14_14_14/0)_100%)]')),
+                sobreCapa && !pathname.startsWith('/atleticas/') && (comFotoNoTopo(pathname) ? sombraLeve : cx('landscape:before:bg-[linear-gradient(180deg,rgb(14_14_14/0.94)_0%,rgb(14_14_14/0.82)_55%,rgb(14_14_14/0)_100%)]', 'portrait:before:bg-[linear-gradient(180deg,rgb(14_14_14/0.62)_0%,rgb(14_14_14/0.42)_55%,rgb(14_14_14/0)_100%)]')),
             )}
         >
             <div className={'container-site flex h-(--header-h) items-center justify-between gap-6'}>

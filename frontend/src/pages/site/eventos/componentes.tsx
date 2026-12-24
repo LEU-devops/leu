@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom'
 import EscudoAtletica from '../../../components/site/EscudoAtletica'
 import Secao from '../../../components/site/Secao'
 import { escudosMonocromaticos } from '../../../data/atleticas'
+import { capasEventos } from '../../../data/capasEventos'
+import { capaCelular } from '../../../data/capasTimes'
 import { edicoesDoEvento, nomeEvento, rankingDeTitulos, torcidaDoEvento, type Evento } from '../../../data/historicoCampeoes'
 import type { TextoEvento } from '../../../data/paginasEventos'
 import { useAsync } from '../../../hooks/useAsync'
@@ -24,20 +26,38 @@ export function LogoEvento({ src, className }: { src?: string; className?: strin
     return <img src={src} alt="" width={160} height={160} decoding="async" className={cx('block shrink-0 object-contain', className)} onError={() => setFalhou(true)} />
 }
 
-/** Current champion of an event, on the black top: shield (a one-colour one is drawn in white, which reads on black), sigla and year. Links to the atlética. */
-function CampeaAtual({ evento }: { evento: EventoComCampea }) {
+/** Current champion of an event, on the black top: shield (a one-colour one is drawn in white, which reads on black), sigla and year; what it is stays only for screen readers. Links to the atlética. */
+function CampeaAtual({ evento, sobreFoto }: { evento: EventoComCampea; sobreFoto?: boolean }) {
     const atleticas = useAsync(listarAtleticas, [])
     const campea = campeaAtualDe(evento)
     if (!campea) return null
     return (
-        <Link to={`/atleticas/${campea.id}`} className="group flex items-center gap-5 text-leu-paper">
+        <Link to={`/atleticas/${campea.id}`} className={cx('group flex items-center gap-5 text-leu-paper', sobreFoto && 'portrait:hidden')}>
             <EscudoAtletica atletica={escudoDe(campea.id, atleticas.dados)} semMoldura decorativo className={cx('[--tamanho:72px] leu-md:[--tamanho:104px]', escudoReage, escudosMonocromaticos.has(campea.id) && 'brightness-0 invert')} />
             <span className="min-w-0">
-                <span className="block text-base text-leu-gray-400">Atual campeã</span>
-                <span className="num mt-1 block text-[36px] leading-none font-extrabold leu-md:text-[44px]">{campea.id}</span>
-                <span className="mt-1 block text-sm text-leu-gray-400">Edição <span className="num">{campea.ano}</span></span>
+                <span className="sr-only">Atual campeã: </span>
+                <span className="num block text-[36px] leading-none font-extrabold leu-md:text-[44px]">{campea.id}</span>
+                <span className="mt-1 block text-sm text-leu-gray-200">Edição <span className="num">{campea.ano}</span></span>
             </span>
         </Link>
+    )
+}
+
+/** Portrait screens: shield of the current champion with the year under it, inside the photo, at its bottom right. The sigla is not written: it stays for screen readers. */
+function EscudoNaFoto({ evento }: { evento: EventoComCampea }) {
+    const atleticas = useAsync(listarAtleticas, [])
+    const campea = campeaAtualDe(evento)
+    if (!campea) return null
+    return (
+        <div className="absolute inset-0 bg-[radial-gradient(circle_130px_at_calc(100%-56px)_calc(100%-34px),rgb(14_14_14/0.78)_0%,rgb(14_14_14/0.56)_45%,transparent_100%)] md:bg-[radial-gradient(circle_230px_at_calc(100%-90px)_calc(100%-80px),rgb(14_14_14/0.78)_0%,rgb(14_14_14/0.56)_45%,transparent_100%)] landscape:hidden">
+            <div className="container-site absolute inset-x-0 bottom-3 flex justify-end md:bottom-8">
+                <Link to={`/atleticas/${campea.id}`} className="flex flex-col items-center gap-1.5 text-leu-paper focus-visible:shadow-(--focus-ring-dark)">
+                    <EscudoAtletica atletica={escudoDe(campea.id, atleticas.dados)} semMoldura decorativo className={cx('[--tamanho:68px] md:[--tamanho:120px]', escudosMonocromaticos.has(campea.id) && 'brightness-0 invert')} />
+                    <span className="sr-only">Atual campeã: {campea.id}, </span>
+                    <span className="block text-sm leading-tight font-semibold md:text-lg">Edição <span className="num">{campea.ano}</span></span>
+                </Link>
+            </div>
+        </div>
     )
 }
 
@@ -51,11 +71,50 @@ function TitulosDaLeu({ total, ultimo }: { total: number; ultimo: number }) {
     )
 }
 
+/** Darkens only the base of the photo, in eased steps, so that it has no visible edge. */
+const sombraDaCapa = 'landscape:bg-[linear-gradient(0deg,rgb(14_14_14/0.8)_0%,rgb(14_14_14/0.64)_32%,rgb(14_14_14/0.36)_60%,rgb(14_14_14/0.12)_82%,transparent_100%)]'
+
+/**
+ * Opening of a LEU event with its cover photo, chosen by the orientation of the screen like the team pages.
+ * Landscape: name and current champion inside the photo, at its base. Portrait: whole photo on top, with only the shield and year of the champion over it, and the name on white below.
+ * The logo only shows over the photo: its file has a black background.
+ */
+function CapaEvento({ nome, logo, evento, onError }: { nome: string; logo?: string; evento: EventoComCampea; onError: () => void }) {
+    const { url, larga, emPe, enquadramento, alt } = capasEventos[evento]
+    return (
+        <header className="relative portrait:text-leu-black landscape:bg-leu-black landscape:text-leu-paper landscape:[&_:focus-visible]:shadow-(--focus-ring-dark)">
+            <div data-capa className="relative bg-leu-black">
+                <picture className="block">
+                    <source media="(orientation: portrait)" srcSet={capaCelular(url)} width={emPe[0]} height={emPe[1]} />
+                    <img src={url} alt={alt} width={larga[0]} height={larga[1]} fetchPriority="high" className="block h-auto w-full object-cover landscape:max-h-svh" style={{ objectPosition: `50% ${enquadramento}%` }} onError={onError} />
+                </picture>
+                <EscudoNaFoto evento={evento} />
+            </div>
+            {/* Landscape: a light shade that keeps the menu readable on bright photos. */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[calc(var(--header-h)+40px)] bg-[linear-gradient(180deg,rgb(14_14_14/0.5)_0%,rgb(14_14_14/0.42)_50%,transparent_100%)] portrait:hidden" />
+            <div className={cx('landscape:pb-8 landscape:absolute landscape:inset-x-0 landscape:bottom-0 landscape:pt-24 landscape:[@media(max-height:499px)]:pt-14 landscape:[@media(max-height:499px)]:pb-5', sombraDaCapa)}>
+                <div className="container-site">
+                    <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-8 portrait:pt-8">
+                        <div className="flex min-w-0 items-center gap-5 sm:gap-8">
+                            <LogoEvento src={logo} className="size-20 mix-blend-lighten sm:size-24 portrait:hidden landscape:[@media(max-height:499px)]:size-16" />
+                            <h1 className="m-0">{nome}</h1>
+                        </div>
+                        <CampeaAtual evento={evento} sobreFoto />
+                    </div>
+                </div>
+            </div>
+        </header>
+    )
+}
+
 /**
  * Black top of an event page: back link (same icon as the team and atlética pages), logo, the name in the
- * h1 size and optional organiser; Copa Eng, Copa Bixe and JubiLEU also show the current champion.
+ * h1 size and optional organiser; Copa Eng, Copa Bixe and JubiLEU open with their cover photo (CapaEvento) and
+ * only fall back to this one when it does not load.
  */
 export function CabecalhoEvento({ nome, logo, organizacao, campea, titulos }: { nome: string; logo?: string; organizacao?: string; campea?: EventoComCampea; titulos?: { total: number; ultimo: number } }) {
+    const [fotoFalhou, setFotoFalhou] = useState(false)
+    if (campea && !fotoFalhou) return <CapaEvento nome={nome} logo={logo} evento={campea} onError={() => setFotoFalhou(true)} />
     return (
         <header data-capa className="on-dark bg-leu-black text-leu-paper">
             <div className="container-site pt-[calc(var(--header-h)+24px)]">

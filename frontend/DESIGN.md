@@ -123,7 +123,8 @@ Estante de troféus (`ConquistasTime.tsx`, `PodioPorColocacao.tsx`, `Trofeu.tsx`
 
 Valem para `/campeonatos/:slug` (`pages/site/eventos`).
 
-- **Capa preta:** nome à esquerda. À direita, nos eventos da LEU, a atual campeã; nas competições, o número de títulos da LEU, calculado dos dados. Logo que só repete o nome (NDU) não aparece.
+- **Capa com foto** (`CapaEvento`, `data/capasEventos.ts`): só nos eventos da LEU (Copa Eng, Copa Bixe e JubiLEU). Na horizontal, a foto começa atrás do menu, com no máximo uma tela; o nome fica no canto inferior esquerdo e a última campeã no direito, só com escudo, sigla e edição. Na vertical, a foto fica em cima, com o escudo da última campeã no canto inferior direito e a edição embaixo dele; fora da foto fica só o nome do evento, em preto no fundo branco, sem repetir a campeã, sem bloco preto e sem a logo. Sem "Voltar para os campeonatos": a volta é pelo menu. Se a foto não carrega, volta a capa preta.
+- **Capa preta:** nome à esquerda. À direita, nas competições, o número de títulos da LEU, calculado dos dados. Logo que só repete o nome (NDU) não aparece.
 - **Nomes:** no site é sempre "Copa Eng". O nome oficial, Copa Engenharia, aparece só no Sobre da página dela.
 - **Abertura:** igual em todas as páginas e nesta ordem: Sobre (texto grande e quem organiza, com o símbolo da LEU ou da organização), Quem participa, Como funciona e Modalidades (no JubiLEU, Provas). A página não diz quando o evento acontece. O texto fica em `data/paginasEventos.ts`, tirado dos regulamentos, com a fonte no fim da página.
 - **Quem participa:** nos eventos da LEU, só os escudos das nove atléticas, sem texto. Nas Copas, a AAAFEE aparece como AAAFEEC, porque também representa a Engenharia de Computação (`siglaNasCopas`); no resto do site continua AAAFEE.
