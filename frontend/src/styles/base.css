@@ -156,3 +156,25 @@
 		transition: transform 700ms var(--ease-leu);
 	}
 }
+
+/*
+ * Footer parallax (components/site/Footer): while the footer enters the screen its content rises slower than the page,
+ * as if it were behind the white, and it is in place at the end of the scroll. overflow must be clip: hidden would make
+ * the footer a scroll container and break the timeline. Without support, or with reduced motion, the footer stays still.
+ */
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.rodape-parallax {
+			overflow: clip;
+			view-timeline: --rodape block;
+		}
+		.rodape-parallax > * {
+			animation: rodape-parallax linear both;
+			animation-timeline: --rodape;
+			animation-range: entry-crossing 0% entry-crossing 100%;
+		}
+	}
+}
+@keyframes rodape-parallax {
+	from { transform: translateY(-45%); }
+}

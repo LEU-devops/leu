@@ -25,6 +25,8 @@ Direção visual do site público da LEU: profissional e premium, com energia de
 
 Exceção, só na estante de troféus da página de time (seção "Sala de troféus", abaixo): animação ao entrar na tela e degradê para representar o metal.
 
+Exceção a "Animação ao rolar", só no rodapé: o parallax do conteúdo do rodapé, no fim de todas as páginas do site. É só CSS (`.rodape-parallax`, em `styles/base.css`), sem JavaScript de rolagem, e fica desligado com `prefers-reduced-motion`. No fim da rolagem, tudo está no lugar normal.
+
 ## Não mexer em
 
 - Menu do cabeçalho (itens, pílula e animação).

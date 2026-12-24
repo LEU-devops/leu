@@ -43,55 +43,58 @@ export default function Footer() {
     const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoBusca)}`
 
     return (
-        <footer className={'on-dark border-t border-leu-graphite bg-leu-black pt-12 text-leu-paper leu-md:pt-16'}>
-            <div className="container-site flex flex-col gap-8 pb-10 md:flex-row md:items-center md:justify-between">
-                <div className="flex items-center gap-5">
-                    <img src="/LEU/branco_transparente.webp" alt="" width={72} height={72} className="size-[72px] shrink-0" />
+        <footer className="rodape-parallax on-dark border-t border-leu-graphite bg-leu-black text-leu-paper">
+            {/* One wrapper with everything, top space included: it is what moves in the parallax (styles/base.css). */}
+            <div className="pt-12 leu-md:pt-16">
+                <div className="container-site flex flex-col gap-8 pb-10 md:flex-row md:items-center md:justify-between">
+                    <div className="flex items-center gap-5">
+                        <img src="/LEU/branco_transparente.webp" alt="" width={72} height={72} className="size-[72px] shrink-0" />
+                        <div>
+                            <p className="m-0 font-display text-[28px] font-extrabold leading-none">{textos.liga.nome}</p>
+                            <p className={cx(texto, 'mt-2 max-w-[38ch]')}>{razaoSocial}</p>
+                        </div>
+                    </div>
                     <div>
-                        <p className="m-0 font-display text-[28px] font-extrabold leading-none">{textos.liga.nome}</p>
-                        <p className={cx(texto, 'mt-2 max-w-[38ch]')}>{razaoSocial}</p>
+                        <p className={cx(titulo, 'md:text-right')}>Siga a LEU</p>
+                        <Redes />
                     </div>
                 </div>
-                <div>
-                    <p className={cx(titulo, 'md:text-right')}>Siga a LEU</p>
-                    <Redes />
-                </div>
-            </div>
 
-            <div className="container-site">
-                <div className="grid grid-cols-2 gap-x-8 gap-y-8 border-t border-white/10 pt-10 pb-8 md:grid-cols-3">
-                    <div className="col-span-2 md:col-span-1">
-                        <h2 className={titulo}>Endereço</h2>
-                        <address className={texto}>
-                            <a href={mapa} target="_blank" rel="noopener noreferrer" className="group inline-flex items-start gap-3 text-leu-paper underline-offset-4 hover:underline" title="Ver no Google Maps">
-                                <span className="mt-0.5 shrink-0 text-leu-red-on-dark"><IconeMapa /></span>
-                                <span className="text-base leading-[1.6]">
-                                    {endereco.map((linha) => <span key={linha} className="block">{linha}</span>)}
-                                    <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-leu-red-on-dark">Ver no Google Maps</span>
-                                    <span className="sr-only"> (abre em nova aba)</span>
-                                </span>
+                <div className="container-site">
+                    <div className="grid grid-cols-2 gap-x-8 gap-y-8 border-t border-white/10 pt-10 pb-8 md:grid-cols-3">
+                        <div className="col-span-2 md:col-span-1">
+                            <h2 className={titulo}>Endereço</h2>
+                            <address className={texto}>
+                                <a href={mapa} target="_blank" rel="noopener noreferrer" className="group inline-flex items-start gap-3 text-leu-paper underline-offset-4 hover:underline" title="Ver no Google Maps">
+                                    <span className="mt-0.5 shrink-0 text-leu-red-on-dark"><IconeMapa /></span>
+                                    <span className="text-base leading-[1.6]">
+                                        {endereco.map((linha) => <span key={linha} className="block">{linha}</span>)}
+                                        <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-leu-red-on-dark">Ver no Google Maps</span>
+                                        <span className="sr-only"> (abre em nova aba)</span>
+                                    </span>
+                                </a>
+                            </address>
+                        </div>
+
+                        <nav aria-labelledby="rodape-navegacao">
+                            <h2 id="rodape-navegacao" className={titulo}>Navegação</h2>
+                            <ul className="m-0 grid list-none grid-flow-col grid-rows-4 gap-x-6 p-0 pointer-coarse:[&_a]:min-w-(--tap-min) pointer-fine:gap-y-3 pointer-fine:[&_a]:min-h-0">
+                                {[...menuInstitucional, ...menuEventos].map((i) => <li key={i.para}><Link to={i.para} className={link}>{i.rotulo}</Link></li>)}
+                            </ul>
+                        </nav>
+
+                        <div>
+                            <h2 className={titulo}>Dados da liga</h2>
+                            <p className={cx(texto, 'num')}>CNPJ</p>
+                            <p className="num m-0 text-lg font-bold">{cnpj}</p>
+                            <a href="https://cheers.com.br/pagina/leu-liga-das-engenharias-da-unicamp~101" target="_blank" rel="noopener noreferrer" className={cx(link, 'mt-3 inline-flex')}>
+                                LEU na Cheers<span className="sr-only"> (abre em nova aba)</span>
                             </a>
-                        </address>
+                        </div>
                     </div>
 
-                    <nav aria-labelledby="rodape-navegacao">
-                        <h2 id="rodape-navegacao" className={titulo}>Navegação</h2>
-                        <ul className="m-0 grid list-none grid-flow-col grid-rows-4 gap-x-6 p-0 pointer-coarse:[&_a]:min-w-(--tap-min) pointer-fine:gap-y-3 pointer-fine:[&_a]:min-h-0">
-                            {[...menuInstitucional, ...menuEventos].map((i) => <li key={i.para}><Link to={i.para} className={link}>{i.rotulo}</Link></li>)}
-                        </ul>
-                    </nav>
-
-                    <div>
-                        <h2 className={titulo}>Dados da liga</h2>
-                        <p className={cx(texto, 'num')}>CNPJ</p>
-                        <p className="num m-0 text-lg font-bold">{cnpj}</p>
-                        <a href="https://cheers.com.br/pagina/leu-liga-das-engenharias-da-unicamp~101" target="_blank" rel="noopener noreferrer" className={cx(link, 'mt-3 inline-flex')}>
-                            LEU na Cheers<span className="sr-only"> (abre em nova aba)</span>
-                        </a>
-                    </div>
+                    <p className="m-0 max-w-none border-t border-white/10 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-[#B8B2A7]">© {new Date().getFullYear()} LEU – Liga das Engenharias da Unicamp</p>
                 </div>
-
-                <p className="m-0 max-w-none border-t border-white/10 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-[#B8B2A7]">© {new Date().getFullYear()} LEU – Liga das Engenharias da Unicamp</p>
             </div>
         </footer>
     )
