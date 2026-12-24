@@ -4,7 +4,7 @@ import Secao from '../../../components/site/Secao'
 import { anosSemEdicao } from '../../../data/historicoCampeoes'
 import { paginasEventos } from '../../../data/paginasEventos'
 import { cx } from '../../../lib/cx'
-import { AberturaEvento, CabecalhoEvento, CampeasPorAno, CorpoEvento, FaixaDeCor, OutrosEventos, RankingAtleticas, RodapeFonte, TorcidaPorAno } from './componentes'
+import { AberturaEvento, CabecalhoEvento, CampeasPorAno, CorpoEvento, FaixaVermelha, OutrosEventos, RankingAtleticas, RodapeFonte, TorcidaPorAno } from './componentes'
 import { eventosJson } from './dados'
 
 type Copa = 'copa-bixe' | 'copa-eng'
@@ -30,7 +30,7 @@ function ImpactoSocial({ copa }: { copa: Copa }) {
             </ul>
         </Secao>
     )
-    return noBranco ? secao : <FaixaDeCor cor="vermelho">{secao}</FaixaDeCor>
+    return noBranco ? secao : <FaixaVermelha>{secao}</FaixaVermelha>
 }
 
 /** Copa Bixe and Copa Engenharia: opening, ranking and champions of every year, Troféu Torcida and 2026 social impact. Champions only: 2nd and 3rd places do not show here. */
@@ -43,14 +43,13 @@ export default function PaginaCopa({ copa }: { copa: Copa }) {
             <CabecalhoEvento nome={nome} campea={copa} />
             <CorpoEvento>
                 <AberturaEvento texto={texto} nasCopas />
-                <FaixaDeCor cor="bege">
-                    <Secao titulo="Ranking das atléticas" id="ranking">
-                        <RankingAtleticas evento={copa} online={online} />
-                    </Secao>
-                </FaixaDeCor>
+                <Secao titulo="Ranking das atléticas" id="ranking" empilhada>
+                    <RankingAtleticas evento={copa} online={online} />
+                </Secao>
                 <Secao titulo="Campeãs por ano" id="campeas">
-                    <CampeasPorAno evento={copa} online={online} semEdicao={anosSemEdicao[copa]} />
-                    {copa === 'copa-eng' && <p className="m-0 mt-8 max-w-[65ch] text-leu-gray-700">Em 2020 e 2021, a Copa Engenharia foi online, com o nome de Copa E-ngenharia. A AAAFEEC também venceu a Cyber Cup, em 2021.</p>}
+                    <CampeasPorAno evento={copa} nome={nome} online={online} semEdicao={anosSemEdicao[copa]}>
+                        {copa === 'copa-eng' && 'Em 2020 e 2021, a Copa Engenharia foi online, com o nome de Copa E-ngenharia. A AAAFEEC também venceu a Cyber Cup, em 2021.'}
+                    </CampeasPorAno>
                 </Secao>
                 <Secao titulo="Troféu Torcida" id="torcida">
                     <TorcidaPorAno evento={copa} />
