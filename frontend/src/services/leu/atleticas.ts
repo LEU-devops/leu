@@ -18,12 +18,12 @@ const PROVISORIAS: Record<string, string> = {
     AAAXD: '#0f172a',
 }
 
-/** Fills what the database does not have yet: official colours, Instagram and Cheers. */
+/** Fills what the database does not have yet: official colours, Instagram, Cheers and LinkedIn. */
 function comOficiais(a: Atletica): Atletica {
     const oficial = atleticasMock.find((m) => m.siglaCompleta === a.siglaCompleta)
     if (!oficial) return a
     const provisoria = a.paleta.primaria.toLowerCase() === PROVISORIAS[a.siglaCompleta]
-    return { ...a, paleta: provisoria ? oficial.paleta : a.paleta, instagram: a.instagram || oficial.instagram, cheers: a.cheers || oficial.cheers }
+    return { ...a, paleta: provisoria ? oficial.paleta : a.paleta, instagram: a.instagram || oficial.instagram, cheers: a.cheers || oficial.cheers, linkedin: a.linkedin || oficial.linkedin }
 }
 
 /** The uploaded shield, or the default one in public/logos. */

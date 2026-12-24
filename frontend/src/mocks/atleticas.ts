@@ -1,4 +1,4 @@
-import { cheersAtleticas, instagramAtleticas } from '../data/atleticas'
+import { cheersAtleticas, instagramAtleticas, linkedinAtleticas } from '../data/atleticas'
 import type { Atletica } from '../types/site'
 
 /** Mock data. Courses are stored without "Engenharia" (shown as "Eng. X"). Names, courses and colours in brackets are placeholders until the backend has the real ones. */
@@ -13,6 +13,7 @@ export const atleticasMock: Atletica[] = [
         sobre: '[Texto de apresentação escrito pela atlética.]',
         instagram: instagramAtleticas.FEEC,
         cheers: cheersAtleticas.FEEC,
+        linkedin: linkedinAtleticas.FEEC,
         anoFundacao: undefined,
         titulosCopaEngenharia: null,
         titulosCopaBixo: null,
@@ -29,6 +30,7 @@ export const atleticasMock: Atletica[] = [
         sobre: '[Texto de apresentação escrito pela atlética.]',
         instagram: instagramAtleticas.FEA,
         cheers: cheersAtleticas.FEA,
+        linkedin: linkedinAtleticas.FEA,
         anoFundacao: undefined,
         titulosCopaEngenharia: null,
         titulosCopaBixo: null,
@@ -45,6 +47,7 @@ export const atleticasMock: Atletica[] = [
         sobre: '[Texto de apresentação escrito pela atlética.]',
         instagram: instagramAtleticas.FEAGRI,
         cheers: cheersAtleticas.FEAGRI,
+        linkedin: linkedinAtleticas.FEAGRI,
         anoFundacao: undefined,
         titulosCopaEngenharia: null,
         titulosCopaBixo: null,
@@ -61,6 +64,7 @@ export const atleticasMock: Atletica[] = [
         sobre: '[Texto de apresentação escrito pela atlética.]',
         instagram: instagramAtleticas.FEQ,
         cheers: cheersAtleticas.FEQ,
+        linkedin: linkedinAtleticas.FEQ,
         anoFundacao: undefined,
         titulosCopaEngenharia: null,
         titulosCopaBixo: null,
@@ -77,6 +81,7 @@ export const atleticasMock: Atletica[] = [
         sobre: '[Texto de apresentação escrito pela atlética.]',
         instagram: instagramAtleticas.MEC,
         cheers: cheersAtleticas.MEC,
+        linkedin: linkedinAtleticas.MEC,
         anoFundacao: undefined,
         titulosCopaEngenharia: null,
         titulosCopaBixo: null,
@@ -93,6 +98,7 @@ export const atleticasMock: Atletica[] = [
         sobre: '[Texto de apresentação escrito pela atlética.]',
         instagram: instagramAtleticas.ECA,
         cheers: cheersAtleticas.ECA,
+        linkedin: linkedinAtleticas.ECA,
         anoFundacao: undefined,
         titulosCopaEngenharia: null,
         titulosCopaBixo: null,
@@ -109,6 +115,7 @@ export const atleticasMock: Atletica[] = [
         sobre: '[Texto de apresentação escrito pela atlética.]',
         instagram: instagramAtleticas.ETA,
         cheers: cheersAtleticas.ETA,
+        linkedin: linkedinAtleticas.ETA,
         anoFundacao: undefined,
         titulosCopaEngenharia: null,
         titulosCopaBixo: null,
@@ -125,6 +132,7 @@ export const atleticasMock: Atletica[] = [
         sobre: '[Texto de apresentação escrito pela atlética.]',
         instagram: instagramAtleticas.AKI,
         cheers: cheersAtleticas.AKI,
+        linkedin: linkedinAtleticas.AKI,
         anoFundacao: undefined,
         titulosCopaEngenharia: null,
         titulosCopaBixo: null,
@@ -141,6 +149,7 @@ export const atleticasMock: Atletica[] = [
         sobre: '[Texto de apresentação escrito pela atlética.]',
         instagram: instagramAtleticas.XD,
         cheers: cheersAtleticas.XD,
+        linkedin: linkedinAtleticas.XD,
         anoFundacao: undefined,
         titulosCopaEngenharia: null,
         titulosCopaBixo: null,

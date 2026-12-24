@@ -2,7 +2,7 @@ import { IconArrowLeft } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
 import Secao from '../../../components/site/Secao'
 import { corpoPagina } from '../../../components/site/estilosPagina'
-import { IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
+import { IconeCheers, IconeInstagram, IconeLinkedin, LinkRede } from '../../../components/ui'
 import { escudosMonocromaticos } from '../../../data/atleticas'
 import { textoSobre } from '../../../lib/contraste'
 import { urlInstagram } from '../../../lib/formato'
@@ -20,6 +20,7 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
     const filtro = escudosMonocromaticos.has(atletica.sigla) ? (texto === '#FFFFFF' ? 'brightness(0) invert(1)' : 'brightness(0)') : undefined
     const cursos = cursosDaAtletica(atletica)
     const instagram = temDado(atletica.instagram) ? atletica.instagram!.replace(/^@/, '') : undefined
+    const linkedin = temDado(atletica.linkedin) ? atletica.linkedin! : undefined
     const cheers = temDado(atletica.cheers) ? atletica.cheers! : undefined
     const sobre = temDado(atletica.sobre) ? atletica.sobre : textoSobrePadrao(atletica, total)
 
@@ -38,9 +39,10 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
                     <div className="min-w-0">
                         <h1 className="m-0 text-[length:clamp(2.25rem,5vw,4rem)] leading-none" style={{ viewTransitionName: 'atl-nome' }} data-transicao-destino>{atletica.siglaCompleta}</h1>
                         {cursos && <p className="m-0 mt-3 max-w-[60ch] text-lg font-semibold">{cursos}</p>}
-                        {(instagram || cheers) && (
+                        {(instagram || linkedin || cheers) && (
                             <div className="mt-4 -ml-2 flex items-center gap-3">
                                 {instagram && <LinkRede href={urlInstagram(instagram)} nome="Instagram" descricao={`Instagram @${instagram}`} icone={<IconeInstagram tamanho={34} />} />}
+                                {linkedin && <LinkRede href={linkedin} nome="LinkedIn" descricao={`LinkedIn da ${atletica.siglaCompleta}`} icone={<IconeLinkedin tamanho={34} />} />}
                                 {cheers && <LinkRede href={cheers} nome="Cheers" descricao={`Loja e eventos da ${atletica.siglaCompleta} na Cheers`} icone={<IconeCheers tamanho={34} />} />}
                             </div>
                         )}

@@ -24,6 +24,19 @@ export const cheersAtleticas: Record<string, string> = {
     XD: 'https://cheers.com.br/pagina/aaaxd~381',
 }
 
+/** LinkedIn page of each atlética, by sigla. Optional: an atlética without an entry shows no link. */
+export const linkedinAtleticas: Record<string, string> = {
+    FEEC: 'https://www.linkedin.com/company/aaafee/',
+    FEA: 'https://www.linkedin.com/company/associa%C3%A7%C3%A3o-acad%C3%AAmica-atl%C3%A9tica-da-faculdade-de-engenharia-de-alimentos/',
+    FEAGRI: 'https://www.linkedin.com/company/aaafeagri-unicamp/',
+    FEQ: 'https://www.linkedin.com/company/aaafeq/',
+    MEC: 'https://www.linkedin.com/company/associa%C3%A7%C3%A3o-atl%C3%A9tica-acad%C3%AAmica-da-engenharia-mec%C3%A2nica-unicamp/',
+    ECA: 'https://www.linkedin.com/company/aaaeca-associa%C3%A7%C3%A3o-atl%C3%A9tica-e-acad%C3%AAmica-da-engenharia-de-controle-e-automa-ao/',
+    ETA: 'https://www.linkedin.com/company/aaaeta-unicamp/',
+    AKI: 'https://www.linkedin.com/company/aaaki/',
+    XD: 'https://www.linkedin.com/company/aaaxd/',
+}
+
 /** Course text written by hand, when the automatic one (from the course list) does not say it right. By sigla. */
 export const cursosEscritos: Record<string, string> = {
     FEEC: 'Engenharia Elétrica',

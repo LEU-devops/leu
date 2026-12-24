@@ -69,6 +69,8 @@ export interface FichaEditavelAtletica {
     instagram?: string | null
     /** Cheers page (store and events); the link only shows when there is one. */
     cheers?: string | null
+    /** LinkedIn page; the link only shows when there is one. */
+    linkedin?: string | null
     cursos: string[]
 }
 
