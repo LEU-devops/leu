@@ -1,7 +1,7 @@
 import Secao from '../../../components/site/Secao'
 import { IconBrandInstagram, IconShoppingBag } from '@tabler/icons-react'
 import { paginasEventos } from '../../../data/paginasEventos'
-import { AberturaEvento, CabecalhoEvento, CorpoEvento, OutrosEventos, RankingAtleticas, RodapeFonte } from './componentes'
+import { AberturaEvento, CabecalhoEvento, CorpoEvento, FaixaDeCor, OutrosEventos, RankingAtleticas, RodapeFonte } from './componentes'
 import { eventosJson } from './dados'
 
 /** JubiLEU: opening with Instagram and Cheers, and the ranking of the champions on record. */
@@ -21,10 +21,12 @@ export default function PaginaJubileu() {
                         </a>
                     </p>
                 </AberturaEvento>
-                <Secao titulo="Ranking das atléticas" id="ranking">
-                    <RankingAtleticas evento="jubileu" />
-                    <p className="m-0 mt-6 text-leu-gray-700">O arquivo da LEU ainda não tem as campeãs das outras edições.</p>
-                </Secao>
+                <FaixaDeCor cor="bege">
+                    <Secao titulo="Ranking das atléticas" id="ranking">
+                        <RankingAtleticas evento="jubileu" />
+                        <p className="m-0 mt-6 text-leu-gray-700">O arquivo da LEU ainda não tem as campeãs das outras edições.</p>
+                    </Secao>
+                </FaixaDeCor>
                 <OutrosEventos atual="jubileu" />
                 <RodapeFonte fontes={texto.fontes} />
             </CorpoEvento>

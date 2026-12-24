@@ -6,13 +6,13 @@ import IconeDoEsporte from '../times/IconeDoEsporte'
 /** Fewest items in one half of the strip, so it covers a very wide screen even when the event has few modalities. */
 const MINIMO = 14
 /** Seconds each item takes to cross its own width: the speed is the same in every event. */
-const SEGUNDOS_POR_ITEM = 4
+const SEGUNDOS_POR_ITEM = 4.5
 
 function Item({ nome }: { nome: string }) {
     return (
         <>
-            <span className="[&>svg]:size-14 leu-md:[&>svg]:size-16"><IconeDoEsporte modalidade={nome} size={64} stroke={1.25} /></span>
-            <span className="condensada mt-4 text-[22px] leading-none whitespace-nowrap motion-reduce:whitespace-normal">{nome}</span>
+            <span className="[&>svg]:size-14 leu-md:[&>svg]:size-20"><IconeDoEsporte modalidade={nome} size={80} stroke={1.25} /></span>
+            <span className="condensada mt-4 text-[22px] leading-none whitespace-nowrap leu-md:mt-5 leu-md:text-[26px] motion-reduce:whitespace-normal">{nome}</span>
         </>
     )
 }
@@ -30,7 +30,7 @@ export default function FaixaModalidades({ modalidades }: { modalidades: string[
     const Icone = parada ? IconPlayerPlay : IconPlayerPause
     return (
         <>
-            <div className="group/faixa mx-[calc(50%-50vw)] overflow-clip motion-reduce:mx-0">
+            <div className="group/faixa mx-[calc(50%-50vw)] overflow-clip leu-md:mt-4 motion-reduce:mx-0">
                 <div
                     className={cx('flex w-max animate-faixa group-hover/faixa:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:animate-none', parada && '[animation-play-state:paused]')}
                     style={{ animationDuration: `${modalidades.length * vezes * SEGUNDOS_POR_ITEM}s` }}
@@ -38,7 +38,7 @@ export default function FaixaModalidades({ modalidades }: { modalidades: string[
                     {copias.map((copia) => (
                         <ul key={copia} aria-hidden={copia > 0 || undefined} className={cx('m-0 flex shrink-0 list-none p-0 motion-reduce:grid motion-reduce:w-full motion-reduce:grid-cols-2 motion-reduce:gap-y-8 sm:motion-reduce:grid-cols-3 leu-md:motion-reduce:grid-cols-5', copia > 0 && 'motion-reduce:hidden')}>
                             {modalidades.map((nome) => (
-                                <li key={nome} className="flex min-w-[176px] flex-col items-center px-5 text-center motion-reduce:min-w-0 motion-reduce:px-2 leu-md:min-w-[208px]"><Item nome={nome} /></li>
+                                <li key={nome} className="flex min-w-[176px] flex-col items-center px-5 text-center motion-reduce:min-w-0 motion-reduce:px-2 leu-md:min-w-[232px]"><Item nome={nome} /></li>
                             ))}
                         </ul>
                     ))}

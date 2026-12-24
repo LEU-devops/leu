@@ -18,8 +18,8 @@ export default function PaginaRoleu() {
                 <Secao titulo="Edições" id="edicoes">
                     <ul className="m-0 list-none p-0">
                         {edicoes.map((e) => (
-                            <li key={`${e.ano}-${e.data ?? ''}`} className="grid grid-cols-[3rem_1fr] border-b border-leu-gray-200 py-4 first:pt-0 sm:grid-cols-[6rem_1fr]">
-                                <span className="num">{e.ano}</span>
+                            <li key={`${e.ano}-${e.data ?? ''}`} className="grid grid-cols-[4.5rem_1fr] items-baseline border-b border-leu-gray-200 py-4 first:pt-0 last:border-b-0 last:pb-0 sm:grid-cols-[6rem_1fr]">
+                                <span className="num text-[22px] leading-none font-extrabold leu-md:text-[28px]">{e.ano}</span>
                                 <span className="text-leu-gray-700">{[e.nome, e.data && dataCurta(e.data), e.obs && e.obs[0].toUpperCase() + e.obs.slice(1)].filter(Boolean).join(', ') || 'Data não registrada'}</span>
                             </li>
                         ))}

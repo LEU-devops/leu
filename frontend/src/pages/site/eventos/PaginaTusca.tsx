@@ -4,7 +4,7 @@ import { VerTodos } from '../../../components/ui'
 import { paginasEventos } from '../../../data/paginasEventos'
 import { useAsync } from '../../../hooks/useAsync'
 import { listarTimes } from '../../../services/leu'
-import { AberturaEvento, CabecalhoEvento, Colocacao, CorpoEvento, OutrosEventos, RodapeFonte } from './componentes'
+import { AberturaEvento, CabecalhoEvento, Colocacao, ColocacaoGeral, CorpoEvento, OutrosEventos, RodapeFonte } from './componentes'
 import { colocacaoPorExtenso, eventosJson, posicaoNumerica, resumoDeTitulos, type ResultadoTusca } from './dados'
 import NomeDoTime from './ResultadoComLink'
 
@@ -52,7 +52,7 @@ export default function PaginaTusca() {
                                 <h3 className="num m-0 mb-1 text-[28px] leading-none font-extrabold">{ano}</h3>
                                 <ul className="m-0 list-none p-0">
                                     {resultadosDoAno(resultados, ano).map((r) => (
-                                        <li key={r.modalidade + r.colocacao} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 border-b border-leu-gray-200 py-3">
+                                        <li key={r.modalidade + r.colocacao} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 border-b border-leu-gray-200 py-3 last:border-b-0 last:pb-0">
                                             <span>
                                                 <NomeDoTime nome={r.modalidade} times={times} />
                                                 {(r.provas.length > 0 || r.obs) && <span className="block text-sm leading-normal text-leu-gray-700">{[maiuscula(r.provas.join(', ')), r.obs && maiuscula(r.obs)].filter(Boolean).join('. ')}</span>}
@@ -67,11 +67,7 @@ export default function PaginaTusca() {
                     {!todos && anos.length > RECENTES && <VerTodos controla="anos-tusca" rotulo={`Ver todos os ${anos.length} anos`} onClick={() => setTodos(true)} className="mt-8 leu-md:max-w-[320px]" />}
                 </Secao>
                 <Secao titulo="Colocação geral da LEU" id="geral">
-                    <ul className="m-0 grid list-none gap-1 p-0">
-                        {[...geral].sort((a, b) => b.ano - a.ano).map((g) => (
-                            <li key={g.ano}><span className="num mr-3 font-semibold">{g.ano}</span><Colocacao texto={g.colocacao} /></li>
-                        ))}
-                    </ul>
+                    <ColocacaoGeral geral={geral} />
                 </Secao>
                 <OutrosEventos atual="tusca" />
                 <RodapeFonte fontes={texto.fontes} />

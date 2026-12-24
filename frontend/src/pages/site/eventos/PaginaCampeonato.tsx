@@ -2,7 +2,7 @@ import Secao from '../../../components/site/Secao'
 import { paginasEventos } from '../../../data/paginasEventos'
 import { useAsync } from '../../../hooks/useAsync'
 import { listarTimes } from '../../../services/leu'
-import { AberturaEvento, CabecalhoEvento, Colocacao, ComoFunciona, CorpoEvento, OutrosEventos, RodapeFonte } from './componentes'
+import { AberturaEvento, CabecalhoEvento, Colocacao, ColocacaoGeral, ComoFunciona, CorpoEvento, OutrosEventos, RodapeFonte } from './componentes'
 import { colocacaoPorExtenso, posicaoNumerica, resumoDeTitulos, titulosDe, type Campeonato, type ResultadoCampeonato } from './dados'
 import NomeDoTime from './ResultadoComLink'
 
@@ -49,17 +49,13 @@ export default function PaginaCampeonato({ campeonato }: { campeonato: Campeonat
                 {texto ? <AberturaEvento texto={texto} /> : campeonato.comoFunciona && <ComoFunciona texto={campeonato.comoFunciona} />}
                 {campeonato.geral && campeonato.geral.length > 0 && (
                     <Secao titulo="Colocação geral da LEU" id="geral">
-                        <ul className="m-0 grid list-none gap-1 p-0">
-                            {[...campeonato.geral].sort((a, b) => b.ano - a.ano).map((g) => (
-                                <li key={g.ano}><span className="num mr-3 font-semibold">{g.ano}</span><Colocacao texto={g.colocacao} /></li>
-                            ))}
-                        </ul>
+                        <ColocacaoGeral geral={campeonato.geral} />
                     </Secao>
                 )}
                 <Secao titulo="Resultados da LEU" id="resultados">
                     <ul className="m-0 list-none p-0">
                         {porTime.map(({ nome, resultados }) => (
-                            <li key={nome} className="grid gap-x-8 gap-y-3 border-b border-leu-gray-200 py-5 first:pt-0 leu-md:grid-cols-[13rem_minmax(0,1fr)]">
+                            <li key={nome} className="grid gap-x-8 gap-y-3 border-b border-leu-gray-200 py-5 first:pt-0 last:border-b-0 last:pb-0 leu-md:grid-cols-[13rem_minmax(0,1fr)]">
                                 <h3 className="m-0 text-lg leading-snug"><NomeDoTime nome={nome} times={times} /></h3>
                                 <ResultadosDoTime resultados={resultados} />
                             </li>
