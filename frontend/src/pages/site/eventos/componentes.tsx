@@ -3,6 +3,7 @@ import { Fragment, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import EscudoAtletica from '../../../components/site/EscudoAtletica'
 import Secao from '../../../components/site/Secao'
+import { IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
 import { escudosMonocromaticos } from '../../../data/atleticas'
 import { capasEventos } from '../../../data/capasEventos'
 import { capaCelular } from '../../../data/capasTimes'
@@ -11,6 +12,7 @@ import type { TextoEvento } from '../../../data/paginasEventos'
 import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { ehTitulo } from '../../../lib/conquistas'
+import { urlInstagram } from '../../../lib/formato'
 import { listarAtleticas } from '../../../services/leu'
 import { campeaAtualDe, escudoDe, FONTE_PAGINA, listarItensEventos, nomeDaAtletica, siglaNasCopas, type EventoComCampea } from './dados'
 import ComNegrito from './ComNegrito'
@@ -71,6 +73,26 @@ function TitulosDaLeu({ total, ultimo }: { total: number; ultimo: number }) {
     )
 }
 
+/** Networks of an event of its own (JubiLEU): the Instagram handle, without the @, and the page on Cheers. */
+export interface RedesDoEvento { instagram: string; cheers: string }
+
+/** Name of the event, with the icons of its networks beside it, tied to the name like on the team pages. `sobreFoto`: on portrait screens the name is over white. */
+function NomeDoEvento({ nome, redes, sobreFoto }: { nome: string; redes?: RedesDoEvento; sobreFoto?: boolean }) {
+    if (!redes) return <h1 className="m-0">{nome}</h1>
+    const rede = {
+        posicao: 'acima',
+        className: cx('-my-3 ml-1 align-middle sm:ml-2', sobreFoto ? 'portrait:hover:text-[#C10000] landscape:hover:text-leu-red-on-dark' : 'hover:text-leu-red-on-dark'),
+        classeEtiqueta: sobreFoto ? 'portrait:bg-leu-black portrait:text-leu-paper' : undefined,
+    } as const
+    return (
+        <h1 aria-label={nome} className="m-0 whitespace-nowrap">
+            {nome}
+            <LinkRede href={urlInstagram(redes.instagram)} nome="Ver perfil no Instagram" descricao={`Perfil no Instagram @${redes.instagram}`} icone={<IconeInstagram tamanho={34} />} {...rede} />
+            <LinkRede href={redes.cheers} nome="Página na Cheers" descricao={`${nome} na Cheers`} icone={<IconeCheers tamanho={34} />} {...rede} />
+        </h1>
+    )
+}
+
 /** Darkens only the base of the photo, in eased steps, so that it has no visible edge. */
 const sombraDaCapa = 'landscape:bg-[linear-gradient(0deg,rgb(14_14_14/0.8)_0%,rgb(14_14_14/0.64)_32%,rgb(14_14_14/0.36)_60%,rgb(14_14_14/0.12)_82%,transparent_100%)]'
 
@@ -79,7 +101,7 @@ const sombraDaCapa = 'landscape:bg-[linear-gradient(0deg,rgb(14_14_14/0.8)_0%,rg
  * Landscape: name and current champion inside the photo, at its base. Portrait: whole photo on top, with only the shield and year of the champion over it, and the name on white below.
  * The logo only shows over the photo: its file has a black background.
  */
-function CapaEvento({ nome, logo, evento, onError }: { nome: string; logo?: string; evento: EventoComCampea; onError: () => void }) {
+function CapaEvento({ nome, logo, redes, evento, onError }: { nome: string; logo?: string; redes?: RedesDoEvento; evento: EventoComCampea; onError: () => void }) {
     const { url, larga, emPe, enquadramento, alt } = capasEventos[evento]
     return (
         <header className="relative portrait:text-leu-black landscape:bg-leu-black landscape:text-leu-paper landscape:[&_:focus-visible]:shadow-(--focus-ring-dark)">
@@ -97,7 +119,7 @@ function CapaEvento({ nome, logo, evento, onError }: { nome: string; logo?: stri
                     <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-8 portrait:pt-8">
                         <div className="flex min-w-0 items-center gap-5 sm:gap-8">
                             <LogoEvento src={logo} className="size-20 mix-blend-lighten sm:size-24 portrait:hidden landscape:[@media(max-height:499px)]:size-16" />
-                            <h1 className="m-0">{nome}</h1>
+                            <NomeDoEvento nome={nome} redes={redes} sobreFoto />
                         </div>
                         <CampeaAtual evento={evento} sobreFoto />
                     </div>
@@ -112,9 +134,9 @@ function CapaEvento({ nome, logo, evento, onError }: { nome: string; logo?: stri
  * h1 size and optional organiser; Copa Eng, Copa Bixe and JubiLEU open with their cover photo (CapaEvento) and
  * only fall back to this one when it does not load.
  */
-export function CabecalhoEvento({ nome, logo, organizacao, campea, titulos }: { nome: string; logo?: string; organizacao?: string; campea?: EventoComCampea; titulos?: { total: number; ultimo: number } }) {
+export function CabecalhoEvento({ nome, logo, redes, organizacao, campea, titulos }: { nome: string; logo?: string; redes?: RedesDoEvento; organizacao?: string; campea?: EventoComCampea; titulos?: { total: number; ultimo: number } }) {
     const [fotoFalhou, setFotoFalhou] = useState(false)
-    if (campea && !fotoFalhou) return <CapaEvento nome={nome} logo={logo} evento={campea} onError={() => setFotoFalhou(true)} />
+    if (campea && !fotoFalhou) return <CapaEvento nome={nome} logo={logo} redes={redes} evento={campea} onError={() => setFotoFalhou(true)} />
     return (
         <header data-capa className="on-dark bg-leu-black text-leu-paper">
             <div className="container-site pt-[calc(var(--header-h)+24px)]">
@@ -127,7 +149,7 @@ export function CabecalhoEvento({ nome, logo, organizacao, campea, titulos }: { 
                     {/* The files with their own background (JubiLEU on black, NDU on white) blend into the black top. */}
                     <LogoEvento src={logo} className={cx('size-20 sm:size-24 leu-md:size-[140px]', logo?.includes('jubileu') && 'mix-blend-lighten', logo?.includes('ndu') && 'brightness-200 grayscale invert mix-blend-lighten')} />
                     <div className="min-w-0">
-                        <h1 className="m-0">{nome}</h1>
+                        <NomeDoEvento nome={nome} redes={redes} />
                         {organizacao && <p className="m-0 mt-4 text-lg text-leu-gray-400">{organizacao}</p>}
                     </div>
                 </div>

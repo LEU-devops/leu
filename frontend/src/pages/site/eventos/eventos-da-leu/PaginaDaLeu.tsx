@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { paginasEventos } from '../../../../data/paginasEventos'
 import ComNegrito from '../ComNegrito'
-import { AsAtleticas, CabecalhoEvento, RodapeFonte } from '../componentes'
+import { AsAtleticas, CabecalhoEvento, RodapeFonte, type RedesDoEvento } from '../componentes'
 import type { EventoComCampea } from '../dados'
 import FaixaModalidades from '../FaixaModalidades'
 import OutrosCampeonatos from './OutrosCampeonatos'
@@ -15,13 +15,13 @@ const corpo = 'container-site [&>*+*]:border-t [&>*+*]:border-leu-gray-200 [&>[d
 /**
  * Page of a competition organised by the LEU (Copa Eng, Copa Bixe and JubiLEU), the same for the three: cover, about, who
  * takes part, how it works, modalities (or the kinds of challenge), the results of each one (`children`) and the way out.
- * `links` goes under the text of Sobre.
+ * `redes` shows beside the name.
  */
-export default function PaginaDaLeu({ evento, nome, logo, nasCopas, links, children }: { evento: EventoComCampea; nome: string; logo?: string; nasCopas?: boolean; links?: ReactNode; children: ReactNode }) {
+export default function PaginaDaLeu({ evento, nome, logo, nasCopas, redes, children }: { evento: EventoComCampea; nome: string; logo?: string; nasCopas?: boolean; redes?: RedesDoEvento; children: ReactNode }) {
     const texto = paginasEventos[evento]
     return (
         <div className={letras}>
-            <CabecalhoEvento nome={nome} logo={logo} campea={evento} />
+            <CabecalhoEvento nome={nome} logo={logo} redes={redes} campea={evento} />
             <div className={corpo}>
                 <Secao id="sobre" titulo="Sobre">
                     <p className="m-0 max-w-[56ch] text-[24px] leading-[1.4] font-medium text-pretty"><ComNegrito texto={texto.sobre} /></p>
@@ -32,7 +32,6 @@ export default function PaginaDaLeu({ evento, nome, logo, nasCopas, links, child
                             <dd className="m-0 mt-1 max-w-[30ch] text-lg leading-snug font-semibold text-pretty">{texto.organizacao.nome}</dd>
                         </dl>
                     </div>
-                    {links}
                 </Secao>
                 <Secao id="quem-participa" titulo="Quem participa"><AsAtleticas nasCopas={nasCopas} /></Secao>
                 <Secao id="como-funciona" titulo="Como funciona">
