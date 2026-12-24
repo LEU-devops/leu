@@ -7,6 +7,7 @@ import { temDado } from '../../../lib/temDado'
 import type { Time } from '../../../types/site'
 import AberturaTime from './AberturaTime'
 import ConquistasTime from './ConquistasTime'
+import FotosTime from './FotosTime'
 import OutrosTimes from './OutrosTimes'
 import PatrocinadoresTime from './PatrocinadoresTime'
 import { agruparPorEsporte } from './esportes'
@@ -23,6 +24,7 @@ export default function PaginaTime({ time, todos }: Props) {
     const nome = time.naipe === 'misto' ? time.modalidade : `${time.modalidade} ${subtituloDoTime(time)}`
     const sobre = temDado(time.sobre) ? time.sobre! : ''
     const conquistas = (time.conquistas ?? []).filter((c) => temDado(c.competicao) && temDado(c.colocacao))
+    const fotos = time.fotos ?? []
     const treinos = time.treinos.filter(temDado)
     const patrocinadores = time.patrocinadores ?? []
     const instagram = temDado(time.instagram) ? time.instagram!.replace(/^@/, '') : undefined
@@ -30,7 +32,7 @@ export default function PaginaTime({ time, todos }: Props) {
     const linkTreinar = temDado(time.linkTreinar) ? time.linkTreinar : undefined
     // Every other team, one per naipe, with the naipes of a sport side by side.
     const outros = agruparPorEsporte(todos).flatMap((e) => e.times).filter((t) => t.id !== time.id)
-    const temSecoes = conquistas.length > 0 || treinos.length > 0 || patrocinadores.length > 0
+    const temSecoes = conquistas.length > 0 || fotos.length > 0 || treinos.length > 0 || patrocinadores.length > 0
 
     return (
         <article>
@@ -65,6 +67,12 @@ export default function PaginaTime({ time, todos }: Props) {
                             {conquistas.length > 0 && (
                                 <Secao empilhada titulo="Conquistas" id="conquistas-time">
                                     <ConquistasTime conquistas={conquistas} />
+                                </Secao>
+                            )}
+
+                            {fotos.length > 0 && (
+                                <Secao empilhada titulo="Fotos" id="fotos-time">
+                                    <FotosTime key={time.id} fotos={fotos} idTitulo="fotos-time" />
                                 </Secao>
                             )}
 

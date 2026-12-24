@@ -164,6 +164,8 @@ export interface Time {
     diretorModalidade?: { apelido: string; curso: string } | null
     tecnico?: string | null
     treinos: Treino[]
+    /** Photos of the carousel in the team page; without any, the section is hidden. */
+    fotos?: Imagem[]
     /** Sponsors of the team; without any, the section is hidden. */
     patrocinadores?: PatrocinadorTime[]
     competicoes: ResultadoCompeticao[]

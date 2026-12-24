@@ -1,4 +1,5 @@
 import { capasTimes } from '../data/capasTimes'
+import { fotosTimes } from '../data/fotosTimes'
 import { perfisTimes } from '../data/times'
 import type { Naipe, Time } from '../types/site'
 
@@ -18,6 +19,7 @@ function time(modalidade: string, naipe: Naipe, instagram?: string): Time {
         sobre: perfisTimes[id]?.sobre,
         conquistas: perfisTimes[id]?.conquistas ?? [],
         capa: capasTimes[id],
+        fotos: fotosTimes[id],
         instagram: perfisTimes[id]?.instagram ?? instagram,
         cheers: perfisTimes[id]?.cheers,
         diretorModalidade: { apelido: '[Apelido]', curso: '[Curso]' },
