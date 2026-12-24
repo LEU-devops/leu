@@ -11,6 +11,7 @@ import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { ehTitulo } from '../../../lib/conquistas'
 import { listarAtleticas } from '../../../services/leu'
+import IconeDoEsporte from '../times/IconeDoEsporte'
 import { campeaAtualDe, escudoDe, FONTE_PAGINA, listarItensEventos, nomeDaAtletica, type EventoComCampea } from './dados'
 
 /** Logo of an event (public/eventos/<slug>.webp), square corners, sized by className; renders nothing when the file is missing. */
@@ -169,13 +170,15 @@ function AsAtleticas() {
     )
 }
 
-function ListaModalidades({ modalidades }: { modalidades: Modalidade[] }) {
+/** Same look as the sport pops of /times (red, white symbol, condensed name), smaller and still: these are not links. Three columns when they fill the rows, four otherwise. */
+function CartoesModalidades({ modalidades }: { modalidades: Modalidade[] }) {
     return (
-        <ul className="m-0 grid list-none grid-cols-2 gap-x-5 p-0 sm:gap-x-10 leu-md:grid-cols-3">
+        <ul className={cx('m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 sm:gap-3', modalidades.length % 3 > 0 && 'leu-md:grid-cols-4')}>
             {modalidades.map((m) => (
-                <li key={m.nome} className="border-b border-leu-gray-200 py-3">
-                    <p className="m-0 text-lg leading-snug font-semibold">{m.nome}</p>
-                    {(m.naipe || m.obs) && <p className="m-0 mt-0.5 leading-snug text-leu-gray-700">{[m.naipe, m.obs].filter(Boolean).join(', ')}</p>}
+                <li key={m.nome} className="flex flex-col items-center rounded-xl bg-leu-red px-2 pt-6 pb-4 text-center text-white max-sm:last:odd:col-span-2">
+                    <span className="[&>svg]:size-12 leu-md:[&>svg]:size-14"><IconeDoEsporte modalidade={m.nome} size={56} stroke={1.25} /></span>
+                    <span className="condensada mt-4 text-lg leading-none text-balance sm:text-xl">{m.nome}</span>
+                    {(m.naipe || m.obs) && <span className="mt-2 text-sm leading-tight text-balance text-white/85">{[m.naipe, m.obs].filter(Boolean).join(', ')}</span>}
                 </li>
             ))}
         </ul>
@@ -185,7 +188,7 @@ function ListaModalidades({ modalidades }: { modalidades: Modalidade[] }) {
 const paragrafo = 'm-0 max-w-[65ch] text-lg leading-[1.6] text-pretty'
 
 /**
- * Opening of every event page, always in this order: about (with the quick facts), who takes part, how it works and the
+ * Opening of every event page, always in this order: about (with who organises it), who takes part, how it works and the
  * modalities (or the kinds of challenge). The text is in data/paginasEventos.ts. `children` goes under the opening text.
  */
 export function AberturaEvento({ texto, children }: { texto: TextoEvento; children?: ReactNode }) {
@@ -193,13 +196,20 @@ export function AberturaEvento({ texto, children }: { texto: TextoEvento; childr
         <>
             <Secao titulo="Sobre" id="sobre">
                 <p className="m-0 max-w-[46ch] text-[22px] leading-[1.4] font-medium text-pretty leu-md:text-[28px] leu-md:leading-[1.35]">{texto.sobre}</p>
-                <dl className="m-0 mt-8 grid gap-x-10 gap-y-3 sm:grid-cols-2 sm:gap-y-5 leu-md:mt-10 leu-md:grid-cols-3">
-                    {texto.resumo.map((r) => (
-                        <div key={r.rotulo} className="max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:gap-x-3">
-                            <dt className="text-leu-gray-700">{r.rotulo}</dt>
-                            <dd className="m-0 max-w-[28ch] leading-snug sm:mt-1 sm:text-lg font-semibold text-pretty">{r.valor}</dd>
+                <dl className="m-0 mt-8 flex flex-wrap items-start gap-x-14 gap-y-6 leu-md:mt-10">
+                    <div className="flex items-center gap-4">
+                        {texto.organizacao.simbolo && <img src={texto.organizacao.simbolo} alt="" width={80} height={80} decoding="async" className="block size-[72px] shrink-0 object-contain leu-md:size-20" />}
+                        <div>
+                            <dt className="text-leu-gray-700">Organização</dt>
+                            <dd className="m-0 mt-1 max-w-[30ch] text-lg leading-snug font-semibold text-pretty">{texto.organizacao.nome}</dd>
                         </div>
-                    ))}
+                    </div>
+                    {texto.onde && (
+                        <div>
+                            <dt className="text-leu-gray-700">Onde</dt>
+                            <dd className="m-0 mt-1 text-lg leading-snug font-semibold">{texto.onde}</dd>
+                        </div>
+                    )}
                 </dl>
                 {children}
             </Secao>
@@ -224,7 +234,7 @@ export function AberturaEvento({ texto, children }: { texto: TextoEvento; childr
             )}
             {texto.modalidades && (
                 <Secao titulo="Modalidades" id="modalidades">
-                    <ListaModalidades modalidades={texto.modalidades} />
+                    <CartoesModalidades modalidades={texto.modalidades} />
                     {texto.notaModalidades && <p className="m-0 mt-6 max-w-[65ch] text-leu-gray-700">{texto.notaModalidades}</p>}
                 </Secao>
             )}

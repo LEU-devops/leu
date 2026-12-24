@@ -8,11 +8,15 @@ import {
     IconDeviceGamepad2,
     IconKarate,
     IconPingPong,
+    IconRugby,
     IconRun,
+    IconSpeakerphone,
     IconSwimming,
+    IconWaterpolo,
 } from '@tabler/icons-react'
 import type { ComponentType } from 'react'
 import { normalizar } from '../lib/busca'
+import IconeFaixa from './IconeFaixa'
 import IconeHandebol from './IconeHandebol'
 
 export type IconeEsporte = ComponentType<{ size?: number | string; stroke?: number; className?: string; 'aria-hidden'?: boolean | 'true' }>
@@ -42,6 +46,16 @@ export const esportes: Record<string, Esporte> = {
     atletismo: { icone: IconRun, apelidos: ['corrida', 'correr', 'pista', 'running'] },
     judo: { icone: IconKarate, apelidos: ['luta', 'artes marciais', 'tatame'] },
     fifa: { icone: IconDeviceGamepad2, apelidos: ['games', 'game', 'videogame', 'video game', 'esports', 'jogo'] },
+    // Only on the event pages: modalities without a team page of their own.
+    beisebol: { icone: IconBallBaseball, apelidos: [] },
+    softbol: { icone: IconBallBaseball, apelidos: [] },
+    'jiu-jitsu': { icone: IconeFaixa, apelidos: [] },
+    karate: { icone: IconKarate, apelidos: [] },
+    taekwondo: { icone: IconKarate, apelidos: [] },
+    'polo-aquatico': { icone: IconWaterpolo, apelidos: [] },
+    'rugby-sevens': { icone: IconRugby, apelidos: [] },
+    'rugby-xv': { icone: IconRugby, apelidos: [] },
+    cheerleading: { icone: IconSpeakerphone, apelidos: [] },
     cybears: { icone: IconDeviceGamepad2, apelidos: ['e-sports', 'esports', 'games', 'jogos', 'videogame'] },
 }
 
