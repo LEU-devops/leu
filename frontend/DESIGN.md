@@ -106,11 +106,12 @@ Carrossel (`FotosTime.tsx`, `data/fotosTimes.ts`) no jeito de uma publicação c
 
 ## Sala de troféus na página de time
 
-Estante de troféus (`ConquistasTime.tsx`, `Trofeu.tsx`): um troféu por item de `conquistas`, do mais recente para o mais antigo. Nenhum de enfeite.
+Estante de troféus (`ConquistasTime.tsx`, `PodioPorColocacao.tsx`, `Trofeu.tsx`): um troféu por item de `conquistas`, do mais recente para o mais antigo. Nenhum de enfeite.
 
 - **Prateleira:** um pódio preto em uma peça só, com três degraus para campeão, dois para vice e um para 3º lugar. Sem linha, borda ou sombra. A base some aos poucos no branco da página, sempre abaixo do texto; esse degradê é exceção pedida só para a estante. Se os troféus não cabem em uma fileira, cada uma tem o seu pódio.
+- **Mais de 4 troféus:** agrupados por colocação, para ocupar o espaço de 4. Campeão no meio e mais alto, vice à esquerda, 3º lugar à direita; no celular, campeão em cima e os outros embaixo. Os troféus de um grupo ficam lado a lado no mesmo degrau e se sobrepõem quando não cabem. Embaixo, a colocação como título e uma linha por competição, com os anos juntos ("TUC 2026, 2025, 2024").
 - **Troféu:** desenho próprio em SVG, de frente, em uma peça só. A forma muda com a colocação, não só a cor: campeão é o mais alto e tem alças, vice é uma coluna, 3º lugar é baixo e largo. O degradê é só o do metal.
-- **Placa:** competição, colocação e ano sempre escritos em branco no pódio, embaixo do troféu. Em uma fileira, os anos ficam na mesma altura. Se o ano não é conhecido, a placa não fala dele. Com um troféu só, ele e a placa são maiores.
+- **Placa:** competição, colocação e ano sempre escritos em branco no pódio, embaixo do troféu. Em uma fileira, os anos ficam na mesma altura. Se o ano não é conhecido, a placa não fala dele. Com um troféu só, ele e a placa são maiores. O nome da competição é em negrito; o ano ou semestre entre parênteses, "(2026.2)", não.
 - **Simetria:** troféu e placa centralizados na coluna. Fileira incompleta fica no centro da coluna. Fileiras com a mesma altura.
 - **Contagem:** na linha do título, na outra ponta, na mesma letra condensada e em um tamanho só. Títulos em vermelho. Não aparece com um troféu só.
 - **Movimento:** uma vez por visita, os troféus assentam no pódio em sequência e uma luz passa pelo metal, em até 2 segundos no total. Só `transform` e `opacity`. Com `prefers-reduced-motion` ou sem JavaScript da animação, já aparecem prontos.

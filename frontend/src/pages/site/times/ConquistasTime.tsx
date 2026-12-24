@@ -3,6 +3,8 @@ import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { medalhaDaColocacao, type Medalha } from '../../../lib/conquistas'
 import { cx } from '../../../lib/cx'
 import type { ConquistaTime } from '../../../types/site'
+import NomeCompeticao from './NomeCompeticao'
+import PodioPorColocacao from './PodioPorColocacao'
 import Trofeu, { DesenhosTrofeus } from './Trofeu'
 
 const rotulos: Record<Medalha, [um: string, varios: string]> = {
@@ -22,25 +24,23 @@ const alturas: Record<Medalha | 'outra', { tres: string; dois: string; um: strin
 /** Steps of the podium that each placing stands on. */
 const degraus: Record<Medalha | 'outra', number> = { ouro: 3, prata: 2, bronze: 1, outra: 0 }
 
-/** Trophies per row: full rows first, and never one trophy alone on the last one when there is a way around it. */
+/** Trophies per row, for up to 4 of them: all in one where they fit; on phones, 4 are two rows of 2. */
 function useTrofeusPorFileira(n: number): number {
     // Where the column of the page has at least 576px (@xl below).
     const larga = useMediaQuery('(min-width: 1024px), (min-width: 640px) and (max-width: 959px), (min-width: 640px) and (orientation: portrait)')
     const media = useMediaQuery('(min-width: 360px)')
-    if (n <= 2) return n
-    if (larga) return n % 3 === 0 || n === 5 ? 3 : 4
+    if (n <= 2 || larga) return n
     return n === 4 || !media ? 2 : 3
 }
 
-/** "NDU Série C (2026.2)": when it does not fit, the line breaks before the parentheses, not in the middle of the name. */
+/** "3º lugar (acesso à Série C)": when it does not fit, the line breaks before the parentheses, not in the middle of the name. */
 function comParenteses(texto: string) {
     const i = texto.indexOf(' (')
     return i < 0 ? texto : <><span className="inline-block">{texto.slice(0, i)}</span> <span className="inline-block">{texto.slice(i + 1)}</span></>
 }
 
-/** The whole entrance fits in 2 s, whatever the number of trophies: up to 450 ms of waiting, 550 ms between the first and the last, 900 ms for each. */
+/** The whole entrance fits in 2 s: up to 450 ms of waiting, 90 ms between one trophy and the next, 900 ms for each. */
 const ENTRE_TROFEUS = 90
-const ENTRE_TODOS = 550
 const ATRASO_LUZ = 380
 
 /** How many of each placing, in the voice of the titles: goes beside the title of the section. One result alone needs no count. */
@@ -63,18 +63,24 @@ export function ContagemConquistas({ conquistas }: { conquistas: ConquistaTime[]
 /** `n` steps of the podium, in px. */
 const altura = (n: number) => `calc(${n} * var(--degrau))`
 
-/**
- * Results of a team as a shelf of trophies, one for each, newest first. The shelf is a black podium, in one piece: three
- * steps for a champion, two for a runner-up, one for a third place. The plate of each trophy is written on it, in white,
- * and the foot of the podium fades into the page.
- */
+/** Up to this many, each trophy has its own plate; from there on, they are grouped by placing. */
+const MAXIMO_COM_PLACA = 4
+
+/** Results of a team as a shelf of trophies, one for each, newest first. */
 export default function ConquistasTime({ conquistas }: { conquistas: ConquistaTime[] }) {
-    const { ref, espera } = useEntradaNaTela<HTMLOListElement>()
     const emOrdem = [...conquistas].sort((a, b) => (b.ano ?? 0) - (a.ano ?? 0))
+    return emOrdem.length > MAXIMO_COM_PLACA ? <PodioPorColocacao conquistas={emOrdem} /> : <EstanteComPlacas emOrdem={emOrdem} />
+}
+
+/**
+ * The shelf is a black podium, in one piece: three steps for a champion, two for a runner-up, one for a third place. The
+ * plate of each trophy is written on it, in white, and the foot of the podium fades into the page.
+ */
+function EstanteComPlacas({ emOrdem }: { emOrdem: ConquistaTime[] }) {
+    const { ref, espera } = useEntradaNaTela<HTMLOListElement>()
     const porFileira = useTrofeusPorFileira(emOrdem.length)
     const unico = emOrdem.length === 1
     const tamanho = unico ? 'um' : emOrdem.length === 2 || emOrdem.length === 4 ? 'dois' : 'tres'
-    const passo = Math.min(ENTRE_TROFEUS, ENTRE_TODOS / Math.max(emOrdem.length - 1, 1))
     // Every row has the height of the tallest trophy of the team, so the shelves are evenly spaced.
     const medalhas = emOrdem.map((c) => medalhaDaColocacao(c.colocacao))
     const maior = (['ouro', 'prata', 'bronze'] as const).find((m) => medalhas.includes(m)) ?? 'outra'
@@ -86,7 +92,7 @@ export default function ConquistasTime({ conquistas }: { conquistas: ConquistaTi
                 {emOrdem.map((c, i) => {
                     const medalha = medalhas[i]
                     const degrau = degraus[medalha ?? 'outra']
-                    const atraso = espera === null ? undefined : espera + i * passo
+                    const atraso = espera === null ? undefined : espera + i * ENTRE_TROFEUS
                     const anima = atraso !== undefined
                     return (
                         <li key={`${c.ano}-${c.competicao}-${c.colocacao}`} className={cx('group/trofeu flex flex-col', unico && 'w-[200px] @xl:w-[320px]')} style={unico ? undefined : { width: `${100 / porFileira}%` }}>
@@ -101,7 +107,7 @@ export default function ConquistasTime({ conquistas }: { conquistas: ConquistaTi
                             </div>
                             {/* The podium. Its foot (pb) is where the black fades, below the text. The year goes to the bottom: in a row, all the years are on the same line. An unknown year is not mentioned. */}
                             <div className="flex grow flex-col items-center podio-esmaecido px-1 pt-4 pb-[72px] [--pe:64px] text-center text-leu-paper @xl:px-3 @xl:pt-5 @xl:pb-[96px] @xl:[--pe:88px]">
-                                <strong className={cx('leading-tight text-balance', unico && 'text-[24px] @xl:text-[30px]')}>{comParenteses(c.competicao)}</strong>
+                                <NomeCompeticao nome={c.competicao} className={cx('leading-tight text-balance', unico && 'text-[24px] @xl:text-[30px]')} />
                                 <span className={cx('mt-1 leading-snug text-balance', unico ? 'text-lg @xl:text-xl' : 'text-[15px] @xl:text-base')}>{comParenteses(c.colocacao)}</span>
                                 {c.ano !== null && <span className={cx('num mt-auto pt-2 leading-none font-bold', unico ? 'text-[28px] @xl:text-[32px]' : 'text-[20px] @xl:text-[22px]')}>{c.ano}</span>}
                             </div>
