@@ -12,7 +12,7 @@ const bm = 'basquete-masculino'
 export const fotosTimes: Record<string, FotoGaleria[][]> = {
     [bm]: [
         [foto(bm, '01-taca-cuc-2026', 'Time reunido erguendo a taça de campeão do Campeonato Universitário de Campinas 2026')],
-        [foto(bm, '08-homenagem-media-day-2025', 'Atletas ajoelhados estendem as mãos para o camisa 12, de pé no centro')],
+        [foto(bm, '12-quatro-atletas-media-day', 'Quatro atletas lado a lado em quadra, com o camisa 23 segurando a bola')],
         [
             foto(bm, '02-arremesso', 'Atleta da Engenharia Unicamp arremessa por cima da marcação de dois adversários', '50% 97%'),
             foto(bm, '05-camisa-1', 'Atleta de costas com a camisa 1 da Engenharia Unicamp', '50% 45%'),
