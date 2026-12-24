@@ -18,7 +18,7 @@ export default function ImpactoSocial() {
                     {itens.map(([Icone, valor, unidade, rotulo]) => (
                         <li key={rotulo}>
                             <Icone stroke={1.25} aria-hidden="true" className="-ml-1 block size-14 leu-md:size-20" />
-                            <p className="num m-0 mt-4 flex items-baseline gap-1.5 leading-none font-extrabold leu-md:mt-5"><span className="text-[clamp(34px,11.3vw,44px)] leu-md:text-[56px] leu-lg:text-[72px]">{valor.toLocaleString('pt-BR')}</span>{unidade && <span className="text-[clamp(16px,5.6vw,22px)] leu-lg:text-[32px]">{unidade}</span>}</p>
+                            <p className="num m-0 mt-4 flex items-baseline gap-1.5 leading-none font-extrabold leu-md:mt-5"><span className="text-[36px] leu-md:text-[56px]">{valor.toLocaleString('pt-BR')}</span>{unidade && <span className="text-[18px] leu-md:text-[32px]">{unidade}</span>}</p>
                             <p className="m-0 mt-2 leu-md:text-lg">{rotulo}</p>
                         </li>
                     ))}

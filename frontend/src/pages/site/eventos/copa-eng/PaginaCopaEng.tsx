@@ -10,7 +10,10 @@ import Torcida from './Torcida'
 
 const texto = paginasEventos['copa-eng']
 
-const textoDoSobre = 'm-0 max-w-[46ch] text-[22px] leading-[1.4] font-medium text-pretty leu-md:text-[28px] leu-md:leading-[1.35] leu-lg:text-[32px] leu-lg:leading-[1.3]'
+const textoDoSobre = 'm-0 max-w-[56ch] text-[24px] leading-[1.4] font-medium text-pretty'
+
+/** The strip of modalities, the last line and the top come from shared components: only here their small letters follow the scale of the page. */
+const letras = '[&_header_.text-sm]:text-base [&_section:has(>#modalidades)_.condensada]:text-[24px] [&_section:has(>#modalidades)_button]:text-base [&_p.text-sm]:text-base'
 
 const corpo = 'container-site [&>*+*]:border-t [&>*+*]:border-leu-gray-200 [&>[data-faixa]]:border-t-0 [&>[data-faixa]+*]:border-t-0'
 
@@ -40,7 +43,7 @@ function ComoFunciona() {
 /** Copa Eng: opening, ranking and champions of every year, Troféu Torcida and the social impact of the last edition. Champions only: 2nd and 3rd places do not show here. */
 export default function PaginaCopaEng() {
     return (
-        <>
+        <div className={letras}>
             <CabecalhoEvento nome="Copa Eng" campea="copa-eng" />
             <div className={corpo}>
                 <Sobre />
@@ -53,6 +56,6 @@ export default function PaginaCopaEng() {
                 <OutrosCampeonatos />
                 <RodapeFonte fontes={texto.fontes} />
             </div>
-        </>
+        </div>
     )
 }
