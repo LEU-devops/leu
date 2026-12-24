@@ -5,11 +5,13 @@ import EscudoAtletica from '../../../components/site/EscudoAtletica'
 import Secao from '../../../components/site/Secao'
 import { corpoPagina } from '../../../components/site/estilosPagina'
 import { escudosMonocromaticos } from '../../../data/atleticas'
+import { edicoesDoEvento, rankingDeTitulos, type Evento } from '../../../data/historicoCampeoes'
+import type { Modalidade, TextoEvento } from '../../../data/paginasEventos'
 import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { ehTitulo } from '../../../lib/conquistas'
 import { listarAtleticas } from '../../../services/leu'
-import { campeaAtualDe, escudoDe, FONTE_PAGINA, nomeDaAtletica, type EventoComCampea } from './dados'
+import { campeaAtualDe, escudoDe, FONTE_PAGINA, listarItensEventos, nomeDaAtletica, type EventoComCampea } from './dados'
 
 /** Logo of an event (public/eventos/<slug>.webp), square corners, sized by className; renders nothing when the file is missing. */
 export function LogoEvento({ src, className }: { src?: string; className?: string }) {
@@ -35,11 +37,21 @@ function CampeaAtual({ evento }: { evento: EventoComCampea }) {
     )
 }
 
+/** Titles of the LEU in a competition, in the place where the LEU events show the current champion. */
+function TitulosDaLeu({ total, ultimo }: { total: number; ultimo: number }) {
+    return (
+        <p className="m-0">
+            <span className="flex items-baseline gap-3"><span className="num text-[64px] leading-[0.9] font-extrabold leu-md:text-[88px]">{total}</span><span className="num text-[24px] leading-none font-extrabold leu-md:text-[28px]">{total === 1 ? 'título da LEU' : 'títulos da LEU'}</span></span>
+            <span className="mt-2 block text-sm text-leu-gray-400">O mais recente em <span className="num">{ultimo}</span></span>
+        </p>
+    )
+}
+
 /**
  * Black top of an event page: back link (same icon as the team and atlética pages), logo, the name in the
  * h1 size and optional organiser; Copa Eng, Copa Bixe and JubiLEU also show the current champion.
  */
-export function CabecalhoEvento({ nome, logo, organizacao, campea }: { nome: string; logo?: string; organizacao?: string; campea?: EventoComCampea }) {
+export function CabecalhoEvento({ nome, logo, organizacao, campea, titulos }: { nome: string; logo?: string; organizacao?: string; campea?: EventoComCampea; titulos?: { total: number; ultimo: number } }) {
     return (
         <header data-capa className="on-dark bg-leu-black text-leu-paper">
             <div className="container-site pt-[calc(var(--header-h)+24px)]">
@@ -57,6 +69,7 @@ export function CabecalhoEvento({ nome, logo, organizacao, campea }: { nome: str
                     </div>
                 </div>
                 {campea && <CampeaAtual evento={campea} />}
+                {titulos && <TitulosDaLeu {...titulos} />}
             </div>
         </header>
     )
@@ -77,31 +90,167 @@ export function ComoFunciona({ texto, children }: { texto: string; children?: Re
     )
 }
 
-/** Podium of one edition: three columns, so each atlética is an easy tap and the list stays short on phones. */
-export function Podio({ codigos }: { codigos: string[] }) {
+/** Atlética with its shield, linked to its page. */
+export function AtleticaComEscudo({ codigo, grande }: { codigo: string; grande?: boolean }) {
+    const atleticas = useAsync(listarAtleticas, [])
+    const id = nomeDaAtletica(codigo)
     return (
-        <ol className="m-0 grid max-w-[640px] list-none grid-cols-3 gap-x-2 p-0">
-            {codigos.map((codigo, i) => (
-                <li key={codigo}>
-                    <Link to={`/atleticas/${nomeDaAtletica(codigo)}`} className="flex min-h-(--tap-min) flex-col justify-center leading-tight hover:text-[#C10000]">
-                        <span className="num text-sm text-[#4D483F]">{i + 1}º</span>
-                        <span className="font-semibold">{nomeDaAtletica(codigo)}</span>
-                    </Link>
+        <Link to={`/atleticas/${id}`} className={cx('inline-flex min-h-(--tap-min) items-center gap-2 font-semibold hover:text-[#C10000] sm:gap-3', grande && 'num gap-4! text-[24px] leading-none font-extrabold leu-md:text-[28px]')}>
+            <EscudoAtletica atletica={escudoDe(id, atleticas.dados)} semMoldura decorativo className={grande ? '[--tamanho:48px] leu-md:[--tamanho:56px]' : 'max-sm:hidden [--tamanho:32px]'} />
+            {id}
+        </Link>
+    )
+}
+
+/**
+ * Atléticas by number of titles, champions only: position, shield, the years it won and the total. A tie shares the
+ * position, and the one with the latest title comes first.
+ */
+export function RankingAtleticas({ evento }: { evento: Evento }) {
+    const linhas = rankingDeTitulos(evento)
+        .map((r) => ({ ...r, anos: edicoesDoEvento(evento).filter((e) => e.podio[0] === r.codigo).map((e) => e.ano) }))
+        .sort((a, b) => b.titulos - a.titulos || b.anos[0] - a.anos[0])
+    return (
+        <ol className="m-0 list-none p-0">
+            {linhas.map((r) => (
+                <li key={r.codigo} className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 border-b border-leu-gray-200 py-4 first:pt-0 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] leu-md:grid-cols-[3.5rem_14rem_minmax(0,1fr)_auto]">
+                    <span className="num text-[24px] leading-none text-leu-gray-700 leu-md:text-[28px]">{linhas.findIndex((x) => x.titulos === r.titulos) + 1}º</span>
+                    <AtleticaComEscudo codigo={r.codigo} grande />
+                    <span className="num text-leu-gray-700 max-leu-md:order-4 max-leu-md:col-span-2 max-leu-md:col-start-2">{r.anos.join(', ')}</span>
+                    <span className="num text-[24px] leading-none font-extrabold text-[#C10000] leu-md:text-[28px]">{r.titulos === 1 ? '1 título' : `${r.titulos} títulos`}</span>
                 </li>
             ))}
         </ol>
     )
 }
 
-export function RodapeFonte() {
-    return <p className="m-0 max-w-none py-6! text-sm text-[#4D483F]">{FONTE_PAGINA}</p>
+/** Every edition as a wall of shields, newest first; a year without an edition keeps its place, empty. */
+export function CampeasPorAno({ evento, semEdicao = [] }: { evento: Evento; semEdicao?: { ano: number; motivo: string }[] }) {
+    const atleticas = useAsync(listarAtleticas, [])
+    const anos = [...edicoesDoEvento(evento).map((e) => ({ ano: e.ano, id: nomeDaAtletica(e.podio[0]) })), ...semEdicao.map((a) => ({ ano: a.ano, id: null }))].sort((a, b) => b.ano - a.ano)
+    return (
+        <ol className="m-0 grid list-none grid-cols-3 gap-x-3 gap-y-8 p-0 min-[430px]:grid-cols-4 sm:grid-cols-5 leu-md:grid-cols-7">
+            {anos.map(({ ano, id }) => (
+                <li key={ano}>
+                    {id ? (
+                        <Link to={`/atleticas/${id}`} className="group flex flex-col items-start text-leu-black">
+                            <EscudoAtletica atletica={escudoDe(id, atleticas.dados)} semMoldura decorativo className="[--tamanho:64px] transition-transform duration-200 group-hover:-translate-y-0.5 leu-md:[--tamanho:76px]" />
+                            <span className="num mt-3 text-[22px] leading-none font-extrabold">{ano}</span>
+                            <span className="mt-1 text-sm group-hover:underline group-hover:underline-offset-4">{id}</span>
+                        </Link>
+                    ) : (
+                        <span className="flex flex-col items-start text-leu-gray-700">
+                            <span className="h-16 leu-md:h-[76px]" aria-hidden="true" />
+                            <span className="num mt-3 text-[22px] leading-none">{ano}</span>
+                            <span className="mt-1 text-sm">Não teve</span>
+                        </span>
+                    )}
+                </li>
+            ))}
+        </ol>
+    )
+}
+
+/** The nine atléticas, side by side, each one linked to its page. */
+function AsAtleticas() {
+    const atleticas = useAsync(listarAtleticas, [])
+    if (!atleticas.dados?.length) return null
+    return (
+        <ul className="m-0 mt-8 grid list-none grid-cols-3 gap-x-2 gap-y-6 p-0 sm:grid-cols-5 leu-md:grid-cols-9">
+            {atleticas.dados.map((a) => (
+                <li key={a.siglaCompleta}>
+                    <Link to={`/atleticas/${a.siglaCompleta}`} className="group flex flex-col items-start gap-2 text-sm font-semibold text-leu-black">
+                        <EscudoAtletica atletica={a} semMoldura decorativo className="[--tamanho:64px] transition-transform duration-200 group-hover:-translate-y-0.5" />
+                        <span className="group-hover:underline group-hover:underline-offset-4">{a.siglaCompleta}</span>
+                    </Link>
+                </li>
+            ))}
+        </ul>
+    )
+}
+
+function ListaModalidades({ modalidades }: { modalidades: Modalidade[] }) {
+    return (
+        <ul className="m-0 grid list-none grid-cols-2 gap-x-5 p-0 sm:gap-x-10 leu-md:grid-cols-3">
+            {modalidades.map((m) => (
+                <li key={m.nome} className="border-b border-leu-gray-200 py-3">
+                    <p className="m-0 text-lg leading-snug font-semibold">{m.nome}</p>
+                    {(m.naipe || m.obs) && <p className="m-0 mt-0.5 leading-snug text-leu-gray-700">{[m.naipe, m.obs].filter(Boolean).join(', ')}</p>}
+                </li>
+            ))}
+        </ul>
+    )
+}
+
+const paragrafo = 'm-0 max-w-[65ch] text-lg leading-[1.6] text-pretty'
+
+/**
+ * Opening of every event page, always in this order: about (with the quick facts), who takes part, how it works and the
+ * modalities (or the kinds of challenge). The text is in data/paginasEventos.ts. `children` goes under the opening text.
+ */
+export function AberturaEvento({ texto, children }: { texto: TextoEvento; children?: ReactNode }) {
+    return (
+        <>
+            <Secao titulo="Sobre" id="sobre">
+                <p className="m-0 max-w-[46ch] text-[22px] leading-[1.4] font-medium text-pretty leu-md:text-[28px] leu-md:leading-[1.35]">{texto.sobre}</p>
+                <dl className="m-0 mt-8 grid gap-x-10 gap-y-3 sm:grid-cols-2 sm:gap-y-5 leu-md:mt-10 leu-md:grid-cols-3">
+                    {texto.resumo.map((r) => (
+                        <div key={r.rotulo} className="max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:gap-x-3">
+                            <dt className="text-leu-gray-700">{r.rotulo}</dt>
+                            <dd className="m-0 max-w-[28ch] leading-snug sm:mt-1 sm:text-lg font-semibold text-pretty">{r.valor}</dd>
+                        </div>
+                    ))}
+                </dl>
+                {children}
+            </Secao>
+            <Secao titulo="Quem participa" id="quem-participa">
+                <p className={paragrafo}>{texto.quemParticipa}</p>
+                {texto.mostrarAtleticas && <AsAtleticas />}
+            </Secao>
+            <Secao titulo="Como funciona" id="como-funciona">
+                <p className={paragrafo}>{texto.comoFunciona}</p>
+            </Secao>
+            {texto.provas && (
+                <Secao titulo="Provas" id="provas">
+                    <ul className="m-0 grid list-none gap-x-10 p-0 sm:grid-cols-2 leu-md:grid-cols-3">
+                        {texto.provas.map((p) => (
+                            <li key={p.nome} className="border-b border-leu-gray-200 py-4">
+                                <p className="m-0 text-lg leading-snug font-semibold">{p.nome}</p>
+                                <p className="m-0 mt-1 text-leu-gray-700">{p.texto}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </Secao>
+            )}
+            {texto.modalidades && (
+                <Secao titulo="Modalidades" id="modalidades">
+                    <ListaModalidades modalidades={texto.modalidades} />
+                    {texto.notaModalidades && <p className="m-0 mt-6 max-w-[65ch] text-leu-gray-700">{texto.notaModalidades}</p>}
+                </Secao>
+            )}
+        </>
+    )
+}
+
+/** Way out to the other events, at the end of every event page. */
+export function OutrosEventos({ atual }: { atual: string }) {
+    return (
+        <Secao titulo="Outros eventos" id="outros-eventos">
+            <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-2 p-0 sm:grid-cols-3">
+                {listarItensEventos().filter((i) => i.slug !== atual).map((i) => (
+                    <li key={i.slug}><Link to={`/eventos/${i.slug}`} className="condensada inline-flex min-h-(--tap-min) items-center text-[28px] leading-none hover:text-[#C10000] leu-md:text-[36px]">{i.nome}</Link></li>
+                ))}
+            </ul>
+        </Secao>
+    )
+}
+
+/** Last line of the page: where the information comes from. */
+export function RodapeFonte({ fontes }: { fontes?: string }) {
+    return <p className="m-0 max-w-none py-6! text-sm text-leu-gray-700">{fontes ? `Fontes: ${fontes}.` : FONTE_PAGINA}</p>
 }
 
 /** Placing text: red for titles, neutral for the rest. */
 export function Colocacao({ texto }: { texto: string }) {
     return <span className={ehTitulo(texto) ? 'font-bold text-[#C10000]' : 'text-[#4D483F]'}>{texto}</span>
-}
-
-export function Ano({ ano }: { ano: number | null }) {
-    return ano === null ? <span className="text-[#4D483F]">Ano não informado</span> : <span className="num">{ano}</span>
 }

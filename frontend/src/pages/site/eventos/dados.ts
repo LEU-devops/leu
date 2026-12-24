@@ -13,17 +13,18 @@ export interface Campeonato {
     organizacao?: string
     descricao_fonte?: string
     geral?: ColocacaoGeral[]
-    comoFunciona: string
+    /** Only for the ones without a page in data/paginasEventos.ts. */
+    comoFunciona?: string
     resultados: ResultadoCampeonato[]
 }
 export interface EdicaoRoleu { ano: number; nome?: string; data?: string; obs?: string; fonte: string }
 
 export const eventosJson = dados as unknown as {
-    jubileu: { descricao_fonte: string; instagram: string; frase: string; comoFunciona: string }
-    copas: Record<'copa-bixe' | 'copa-eng', { frase: string; comoFunciona: string }>
+    jubileu: { descricao_fonte: string; instagram: string; frase: string }
+    copas: Record<'copa-bixe' | 'copa-eng', { frase: string }>
     social2026: Record<'copa-eng-2026' | 'copa-bixe-2026', Record<string, number | string>>
-    tusca: { slug: string; nome: string; comoFunciona: string; instagramOficial: string; geral: (ColocacaoGeral & { fonte: string })[]; resultados: ResultadoTusca[] }
-    roleu: { slug: string; nome: string; frase: string; comoFunciona: string; descricao_fonte: string; edicoes_registradas: EdicaoRoleu[] }
+    tusca: { slug: string; nome: string; instagramOficial: string; geral: (ColocacaoGeral & { fonte: string })[]; resultados: ResultadoTusca[] }
+    roleu: { slug: string; nome: string; frase: string; descricao_fonte: string; edicoes_registradas: EdicaoRoleu[] }
     campeonatos: Campeonato[]
 }
 
@@ -35,6 +36,20 @@ export function posicaoNumerica(colocacao: string): number {
     if (/^vice/i.test(colocacao.trim())) return 2
     const n = /^(\d+)/.exec(colocacao.trim())
     return n ? Number(n[1]) : 99
+}
+
+/** Placing as written on the site, the same way as the trophy shelf of the teams: always "Campeão" and "Vice-campeão", also for "1º lugar" and "2º lugar"; the rest stays as in the file. */
+export function colocacaoPorExtenso(colocacao: string): string {
+    return colocacao
+        .replace(/^1º lugar$/i, 'Campeão')
+        .replace(/^2º lugar$/i, 'Vice-campeão')
+        .replace(/campeã(?!o)/gi, (palavra) => `${palavra}o`)
+}
+
+/** Titles of the LEU in a competition and the year of the latest one. */
+export function resumoDeTitulos(resultados: { ano: number | null; colocacao: string }[]): { total: number; ultimo: number } | undefined {
+    const titulos = resultados.filter((r) => ehTitulo(r.colocacao))
+    return titulos.length ? { total: titulos.length, ultimo: Math.max(...titulos.map((r) => r.ano ?? 0)) } : undefined
 }
 
 export function titulosDe(resultados: { colocacao: string }[]): number {
@@ -97,7 +112,6 @@ export function listarItensEventos(): ItemEvento[] {
         { slug: 'jubileu', nome: 'JubiLEU', grupo: 'organizados', linha: '', logo: '/eventos/jubileu.webp', frase: eventosJson.jubileu.frase, campeaAtual: campeaDe('jubileu') },
         { slug: 'roleu', nome: 'RoLEU', grupo: 'organizados', linha: '', frase: eventosJson.roleu.frase },
     ]
-    const geralTusca = [...eventosJson.tusca.geral].sort((a, b) => b.ano - a.ano)[0]
     const campeonatos = eventosJson.campeonatos
         .filter((c) => EVENTOS_EXIBIDOS.includes(c.slug))
         .map((c) => {
@@ -108,7 +122,7 @@ export function listarItensEventos(): ItemEvento[] {
         })
         .sort((a, b) => b.titulos - a.titulos || b.recente - a.recente)
         .map((x) => x.item)
-    const tusca: ItemEvento = { slug: 'tusca', nome: eventosJson.tusca.nome, grupo: 'disputa', linha: `${geralTusca.colocacao} em ${geralTusca.ano}`, logo: '/eventos/tusca.webp' }
+    const tusca: ItemEvento = { slug: 'tusca', nome: eventosJson.tusca.nome, grupo: 'disputa', linha: `${plural(titulosDe(eventosJson.tusca.resultados), 'título', 'títulos')} da LEU`, logo: '/eventos/tusca.webp' }
     return [...organizados, tusca, ...campeonatos]
 }
 

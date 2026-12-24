@@ -118,3 +118,13 @@ Estante de troféus (`ConquistasTime.tsx`, `PodioPorColocacao.tsx`, `Trofeu.tsx`
 - **Simetria:** troféu e placa centralizados na coluna. Fileira incompleta fica no centro da coluna. Fileiras com a mesma altura.
 - **Contagem:** na linha do título, na outra ponta, na mesma letra condensada e em um tamanho só. Títulos em vermelho. Não aparece com um troféu só.
 - **Movimento:** uma vez por visita, os troféus assentam no pódio em sequência e uma luz passa pelo metal, em até 2 segundos no total. Só `transform` e `opacity`. Com `prefers-reduced-motion` ou sem JavaScript da animação, já aparecem prontos.
+
+## Páginas de evento
+
+Valem para `/eventos/:slug` (`pages/site/eventos`).
+
+- **Capa preta:** nome à esquerda. À direita, nos eventos da LEU, a atual campeã; nas competições, o número de títulos da LEU, calculado dos dados. Logo que só repete o nome (NDU) não aparece.
+- **Abertura:** igual em todas as páginas e nesta ordem: Sobre (texto grande e dados rápidos), Quem participa, Como funciona e Modalidades (no JubiLEU, Provas). O texto fica em `data/paginasEventos.ts`, tirado dos regulamentos, com a fonte no fim da página.
+- **Eventos da LEU:** só campeãs, nunca 2º e 3º lugar. "Ranking das atléticas" com posição, escudo, anos e títulos; empate divide a posição. Nas Copas, "Campeãs por ano" é um mural de escudos, do mais recente ao mais antigo. As edições online ficam à parte e não somam.
+- **Competições:** uma linha por colocação, com os anos juntos, como na sala de troféus. Provas da mesma modalidade com a mesma colocação dividem a linha. Sempre "Campeão" e "Vice-campeão".
+- **Fim da página:** "Outros eventos", com os nomes na letra condensada.
