@@ -15,6 +15,8 @@ export interface TextoEvento {
     /** The nine atléticas of the LEU, shown as shields. */
     mostrarAtleticas?: boolean
     comoFunciona: string
+    /** What the Troféu Torcida awards, when the page tells it beside its champions and not in comoFunciona. */
+    trofeuTorcida?: string
     /** JubiLEU: kinds of challenge, in the place of the modalities. */
     provas?: { nome: string; texto: string }[]
     /** Names as in data/iconesEsportes.ts, which has the symbol of each one. */
@@ -39,7 +41,8 @@ export const paginasEventos: Record<string, TextoEvento> = {
         sobre: 'A Copa Eng, de nome oficial **COPA ENGENHARIA**, é o principal campeonato entre as atléticas das engenharias da Unicamp. Reúne calouros e veteranos uma vez por ano e já foi sediada em Campinas e em Limeira.',
         organizacao: LEU,
         mostrarAtleticas: true,
-        comoFunciona: 'As atléticas se enfrentam em chaves, uma por modalidade e naipe. A colocação em todas as modalidades define a campeã geral. Em paralelo, o Troféu Torcida premia a atlética que mais se destaca na torcida e nas ações sociais, como a arrecadação de alimentos e tampinhas e o apadrinhamento de crianças na Operação Natal.',
+        comoFunciona: 'As atléticas se enfrentam em chaves, uma por modalidade e naipe. A colocação em todas as modalidades define a campeã geral.',
+        trofeuTorcida: 'O Troféu Torcida premia a atlética que mais se destaca na torcida e nas ações sociais, como a arrecadação de alimentos e tampinhas e o apadrinhamento de crianças na Operação Natal.',
         modalidades: ['Basquete', 'Futsal', 'Handebol', 'Vôlei', 'Tênis', 'Tênis de mesa', 'Atletismo', 'Natação', 'Xadrez'],
         fontes: 'Regulamentos da Copa Eng 2026 e do Troféu Torcida 2026 e Histórico de Campeãs da LEU',
     },
