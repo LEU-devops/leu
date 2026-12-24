@@ -119,8 +119,7 @@ function Abas({ sobreCapa }: { sobreCapa: boolean }) {
             <span
                 aria-hidden="true"
                 className={cx(
-                    'pointer-events-none absolute bottom-1 left-0 z-0 h-0.5 rounded-full',
-                    sobreCapa ? 'bg-leu-red-on-dark' : 'bg-leu-red',
+                    'pointer-events-none absolute bottom-1 left-0 z-0 h-0.5 rounded-full bg-leu-red-vivo',
                     marca.pronta && 'transition-[transform,width,opacity] duration-500 ease-elastico',
                     marca.w > 0 ? 'opacity-100' : 'opacity-0',
                 )}

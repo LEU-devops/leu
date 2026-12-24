@@ -114,7 +114,7 @@ function EstanteComPlacas({ emOrdem }: { emOrdem: ConquistaTime[] }) {
                             <div className="flex grow flex-col items-center podio-esmaecido px-1 pt-4 pb-[72px] [--pe:64px] text-center text-leu-paper @xl:px-3 @xl:pt-5 @xl:pb-[96px] @xl:[--pe:88px]">
                                 <NomeCompeticao nome={c.competicao} className={cx('leading-snug text-balance', letra)} />
                                 <span className={cx('mt-1 leading-snug text-balance', unico ? 'text-lg @xl:text-xl' : 'text-[15px] @xl:text-base')}>{comParenteses(c.colocacao)}</span>
-                                {c.ano !== null && <span className={cx('mt-auto pt-2 leading-snug', letra)}>{c.ano}</span>}
+                                {c.ano !== null && <span className={cx('mt-auto pt-2 leading-snug text-leu-gray-200', letra)}>{c.ano}</span>}
                             </div>
                         </li>
                     )

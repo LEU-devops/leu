@@ -14,6 +14,7 @@
 	--color-leu-red: #c10000; /* marca, botões primários, rótulos. 6,4:1 sobre branco */
 	--color-leu-red-hover: #8a0000; /* hover e pressionado */
 	--color-leu-red-on-dark: #ff6b6b; /* texto e links sobre preto */
+	--color-leu-red-vivo: #ff2626; /* só a marca da aba atual no menu, sobre a capa e sobre branco; nunca em texto */
 	--color-leu-red-soft: #f3dcd3; /* fundo de selos e destaques claros */
 	--color-leu-paper: #ffffff; /* o "branco" da interface */
 	--color-leu-black: #0e0e0e; /* cabeçalho, rodapé, seções escuras */

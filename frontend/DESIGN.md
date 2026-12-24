@@ -43,6 +43,7 @@ Exceção, só na estante de troféus da página de time (seção "Sala de trof�
 | `--color-leu-gray-200` | `#D9D2C4` | Linhas finas |
 | `--color-leu-black` | `#0E0E0E` | Áreas de foto, cabeçalho, rodapé, bloco "Outros times" |
 | `--color-leu-red` | `#C10000` | Ações, títulos conquistados, um bloco por página |
+| `--color-leu-red-vivo` | `#FF2626` | Só a marca da aba atual no menu; nunca em texto |
 
 ## Tipografia
 
@@ -111,7 +112,7 @@ Estante de troféus (`ConquistasTime.tsx`, `PodioPorColocacao.tsx`, `Trofeu.tsx`
 - **Prateleira:** um pódio preto em uma peça só, com três degraus para campeão, dois para vice e um para 3º lugar. Sem linha, borda ou sombra. A base some aos poucos no branco da página, sempre abaixo do texto; esse degradê é exceção pedida só para a estante. Se os troféus não cabem em uma fileira, cada uma tem o seu pódio.
 - **Mais de 4 troféus:** agrupados por colocação, para ocupar o espaço de 4. Campeão no meio e mais alto, vice à esquerda, 3º lugar à direita; no celular, campeão em cima e os outros embaixo. Os troféus de um grupo ficam lado a lado no mesmo degrau e se sobrepõem quando não cabem. Embaixo, a colocação como título e uma linha por competição, com os anos juntos ("TUC 2026, 2025, 2024").
 - **Troféu:** desenho próprio em SVG, de frente, em uma peça só. A forma muda com a colocação, não só a cor: campeão é o mais alto e tem alças, vice é uma coluna, 3º lugar é baixo e largo. O degradê é só o do metal.
-- **Placa:** competição, colocação e ano sempre escritos em branco no pódio, embaixo do troféu. Em uma fileira, os anos ficam na mesma altura. Se o ano não é conhecido, a placa não fala dele. Com um troféu só, ele e a placa são maiores. Competição e ano têm a mesma fonte (Archivo normal, sem condensar) e o mesmo tamanho em todas as equipes. Só o nome da competição é em negrito; o ano e o semestre, não. O semestre aparece sem parênteses ("NDU Série C 2026.2"). A colocação é sempre "Campeão" e "Vice-campeão", em todas as equipes.
+- **Placa:** competição, colocação e ano sempre escritos em branco no pódio, embaixo do troféu. Em uma fileira, os anos ficam na mesma altura. Se o ano não é conhecido, a placa não fala dele. Com um troféu só, ele e a placa são maiores. Competição e ano têm a mesma fonte (Archivo normal, sem condensar) e o mesmo tamanho em todas as equipes. O nome da competição é em negrito e branco; o ano e o semestre, sem negrito e um pouco mais escuros (`leu-gray-200`), para o nome ter mais peso. O semestre aparece sem parênteses ("NDU Série C 2026.2"). A colocação é sempre "Campeão" e "Vice-campeão", em todas as equipes.
 - **Simetria:** troféu e placa centralizados na coluna. Fileira incompleta fica no centro da coluna. Fileiras com a mesma altura.
 - **Contagem:** na linha do título, na outra ponta, na mesma letra condensada e em um tamanho só. Títulos em vermelho. Não aparece com um troféu só.
 - **Movimento:** uma vez por visita, os troféus assentam no pódio em sequência e uma luz passa pelo metal, em até 2 segundos no total. Só `transform` e `opacity`. Com `prefers-reduced-motion` ou sem JavaScript da animação, já aparecem prontos.
