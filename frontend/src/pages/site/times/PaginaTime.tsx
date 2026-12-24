@@ -77,7 +77,7 @@ export default function PaginaTime({ time, todos }: Props) {
                     {temSecoes && (
                         <div className="grid content-start gap-10 leu-md:gap-16 leu-md:landscape:col-start-1 leu-md:portrait:col-span-full [&>*]:border-t [&>*]:border-leu-gray-200 [&>*]:pt-10 leu-md:[&>*]:pt-16">
                             {conquistas.length > 0 && (
-                                <Secao empilhada titulo="Conquistas" id="conquistas-time" aoLado={<ContagemConquistas conquistas={conquistas} />}>
+                                <Secao empilhada titulo="Sala de troféus" id="conquistas-time" aoLado={<ContagemConquistas conquistas={conquistas} />}>
                                     <ConquistasTime key={time.id} conquistas={conquistas} />
                                 </Secao>
                             )}

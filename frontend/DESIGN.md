@@ -23,7 +23,7 @@ Direção visual do site público da LEU: profissional e premium, com energia de
 - Numeração 01/02/03.
 - Imagem gerada por IA.
 
-Exceção, só na estante de troféus da página de time (seção "Conquistas", abaixo): animação ao entrar na tela e degradê para representar o metal.
+Exceção, só na estante de troféus da página de time (seção "Sala de troféus", abaixo): animação ao entrar na tela e degradê para representar o metal.
 
 ## Não mexer em
 
@@ -99,7 +99,7 @@ Carrossel (`FotosTime.tsx`, `data/fotosTimes.ts`) no jeito de uma publicação c
 - **Canto:** 16px em cada foto, também quando são duas na mesma tela.
 - Nada troca sozinho.
 
-## Conquistas na página de time
+## Sala de troféus na página de time
 
 Estante de troféus (`ConquistasTime.tsx`, `Trofeu.tsx`): um troféu por item de `conquistas`, do mais recente para o mais antigo. Nenhum de enfeite.
 
