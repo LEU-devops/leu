@@ -18,7 +18,7 @@ export const atleticasMock: Atletica[] = [
         titulosCopaBixo: null,
         conquistas: [],
         nome: '[Atlética FEEC]',
-        cursos: ['Elétrica', 'Computação'],
+        cursos: ['Elétrica'],
         escudo: { url: '/logos/AAAFEE.webp', alt: 'Escudo da atlética FEEC', proporcao: 1 },
         paleta: { primaria: '#0A2FC0', secundaria: '#F2C200', textoSobrePrimaria: '#FFFFFF', gradiente: gradiente('#0A2FC0', '#061A6B') },
         timeIds: ['futsal-masculino', 'volei-feminino', 'basquete-masculino', 'fifa'],

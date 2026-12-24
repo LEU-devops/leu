@@ -1,4 +1,4 @@
-/** Name of a competition, in bold; the year or semester in parentheses, "(2026.2)", is not. When it does not fit, the line breaks before the parentheses. */
+/** Name of a competition, in bold. A year or semester at the end, "(2026.2)" in the data, shows without the parentheses and not in bold. When it does not fit, the line breaks before what was in parentheses. */
 export default function NomeCompeticao({ nome, className }: { nome: string; className?: string }) {
     const i = nome.indexOf(' (')
     const parenteses = i < 0 ? '' : nome.slice(i + 1)
@@ -6,7 +6,7 @@ export default function NomeCompeticao({ nome, className }: { nome: string; clas
     return (
         <span className={className}>
             <strong className={parenteses && 'inline-block'}>{parenteses ? nome.slice(0, i) : nome}</strong>
-            {parenteses && <> {ehAno ? <span className="inline-block">{parenteses}</span> : <strong className="inline-block">{parenteses}</strong>}</>}
+            {parenteses && <> {ehAno ? <span className="inline-block">{parenteses.slice(1, -1)}</span> : <strong className="inline-block">{parenteses}</strong>}</>}
         </span>
     )
 }

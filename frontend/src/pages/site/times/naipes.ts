@@ -6,7 +6,7 @@ const rotuloNaipe: Record<Naipe, string> = {
     misto: 'Misto',
 }
 
-/** Subtitle of a team: its naipe, except the e-sports team, which is shown as "E-Sports". */
-export function subtituloDoTime(time: { modalidade: string; naipe: Naipe }): string {
-    return time.modalidade.trim().toLowerCase() === 'cybears' ? 'E-Sports' : rotuloNaipe[time.naipe]
+/** Subtitle of a team: its naipe. */
+export function subtituloDoTime(time: { naipe: Naipe }): string {
+    return rotuloNaipe[time.naipe]
 }

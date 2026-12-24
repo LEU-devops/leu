@@ -81,6 +81,8 @@ function EstanteComPlacas({ emOrdem }: { emOrdem: ConquistaTime[] }) {
     const porFileira = useTrofeusPorFileira(emOrdem.length)
     const unico = emOrdem.length === 1
     const tamanho = unico ? 'um' : emOrdem.length === 2 || emOrdem.length === 4 ? 'dois' : 'tres'
+    // The competition and its year are in the same size, which is also the one of PodioPorColocacao.
+    const letra = unico ? 'text-[24px] @xl:text-[30px]' : 'text-[15px] @xl:text-base'
     // Every row has the height of the tallest trophy of the team, so the shelves are evenly spaced.
     const medalhas = emOrdem.map((c) => medalhaDaColocacao(c.colocacao))
     const maior = (['ouro', 'prata', 'bronze'] as const).find((m) => medalhas.includes(m)) ?? 'outra'
@@ -107,9 +109,9 @@ function EstanteComPlacas({ emOrdem }: { emOrdem: ConquistaTime[] }) {
                             </div>
                             {/* The podium. Its foot (pb) is where the black fades, below the text. The year goes to the bottom: in a row, all the years are on the same line. An unknown year is not mentioned. */}
                             <div className="flex grow flex-col items-center podio-esmaecido px-1 pt-4 pb-[72px] [--pe:64px] text-center text-leu-paper @xl:px-3 @xl:pt-5 @xl:pb-[96px] @xl:[--pe:88px]">
-                                <NomeCompeticao nome={c.competicao} className={cx('leading-tight text-balance', unico && 'text-[24px] @xl:text-[30px]')} />
+                                <NomeCompeticao nome={c.competicao} className={cx('leading-snug text-balance', letra)} />
                                 <span className={cx('mt-1 leading-snug text-balance', unico ? 'text-lg @xl:text-xl' : 'text-[15px] @xl:text-base')}>{comParenteses(c.colocacao)}</span>
-                                {c.ano !== null && <span className={cx('num mt-auto pt-2 leading-none font-bold', unico ? 'text-[28px] @xl:text-[32px]' : 'text-[20px] @xl:text-[22px]')}>{c.ano}</span>}
+                                {c.ano !== null && <span className={cx('mt-auto pt-2 leading-snug', letra)}>{c.ano}</span>}
                             </div>
                         </li>
                     )

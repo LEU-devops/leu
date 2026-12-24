@@ -8,6 +8,8 @@ function time(modalidade: string, naipe: Naipe, instagram?: string): Time {
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
+        .replace(/\(.*?\)/g, '')
+        .trim()
         .replace(/&/g, 'e')
         .replace(/\s+/g, '-')
     const id = naipe === 'misto' ? slug : `${slug}-${naipe}`
@@ -42,5 +44,5 @@ export const timesMock: Time[] = [
     time('Xadrez', 'misto', 'xadrez_leu'),
     time('Atletismo', 'misto', 'atletismoleu'), time('Natação', 'misto', 'natacao.leu'),
     time('Judô', 'misto', 'judo.leu'),
-    time('Cybears', 'misto', 'leu.cybears'),
+    time('Cybears (E-Sports)', 'misto', 'leu.cybears'),
 ]

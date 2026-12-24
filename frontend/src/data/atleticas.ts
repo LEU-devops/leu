@@ -26,7 +26,7 @@ export const cheersAtleticas: Record<string, string> = {
 
 /** Course text written by hand, when the automatic one (from the course list) does not say it right. By sigla. */
 export const cursosEscritos: Record<string, string> = {
-    FEEC: 'Engenharia Elétrica (e Engenharia de Computação nas Copas)',
+    FEEC: 'Engenharia Elétrica',
 }
 
 /**

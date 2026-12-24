@@ -21,16 +21,16 @@ const c = (ano: number | null, competicao: string, colocacao: string): Conquista
 
 /** Sponsors of the teams, each written once and reused in the teams below. */
 const patrocinadores = {
-    norven: { nome: 'Norven', area: 'Consultoria de dados e software', link: 'https://www.instagram.com/norven_br/', logo: '/parceiros/times/norven.webp', fundo: '#4D1894', preenche: true },
-    lavateriaFast: { nome: 'Lavateria Fast Barão Geraldo', area: 'Lavanderia de autosserviço', link: 'https://www.instagram.com/lavateriafast.baraogeraldo/', logo: '/parceiros/times/lavateria-fast.webp', fundo: '#FFFFFF' },
+    norven: { nome: 'Norven', area: 'Consultoria de dados e software', logo: '/parceiros/times/norven.webp', fundo: '#4D1894', preenche: true },
+    lavateriaFast: { nome: 'Lavateria Fast Barão Geraldo', area: 'Lavanderia de autosserviço', logo: '/parceiros/times/lavateria-fast.webp', fundo: '#FFFFFF' },
     dessotti: { nome: 'Dessotti & Dessotti', area: 'Automação industrial', logo: '/parceiros/times/dessotti.webp', fundo: '#000000', preenche: true },
-    efecta: { nome: 'Efecta Engenharia', area: 'Projetos de engenharia e arquitetura', link: 'https://www.instagram.com/efectaengenharia/', logo: '/parceiros/times/efecta.webp', fundo: '#6D6D6D', preenche: true },
-    kacyumara: { nome: 'Kacyumara', area: 'Cama, mesa e banho', link: 'https://www.instagram.com/kacyumara/', logo: '/parceiros/times/kacyumara.webp', fundo: '#000000', preenche: true },
-    buritiTech: { nome: 'BuritiTech Solutions', area: 'Consultoria e soluções de TI', link: 'https://www.instagram.com/burititechsolutions/', logo: '/parceiros/times/buriti-tech.webp', fundo: '#561917', preenche: true },
-    joinT: { nome: 'Join-T Corpo e Movimento', area: 'Treinos e aulas', link: 'https://www.instagram.com/jointtreinamento/', logo: '/parceiros/times/join-t.webp', fundo: '#F4B11D', preenche: true },
+    efecta: { nome: 'Efecta Engenharia', area: 'Projetos de engenharia e arquitetura', logo: '/parceiros/times/efecta.webp', fundo: '#6D6D6D', preenche: true },
+    kacyumara: { nome: 'Kacyumara', area: 'Cama, mesa e banho', logo: '/parceiros/times/kacyumara.webp', fundo: '#000000', preenche: true },
+    buritiTech: { nome: 'BuritiTech Solutions', area: 'Consultoria e soluções de TI', logo: '/parceiros/times/buriti-tech.webp', fundo: '#561917', preenche: true },
+    joinT: { nome: 'Join-T Corpo e Movimento', area: 'Treinos e aulas', logo: '/parceiros/times/join-t.webp', fundo: '#F4B11D', preenche: true },
     beltrame: { nome: 'Beltrame Engenharia', area: 'Engenharia', logo: '/parceiros/times/beltrame.webp', fundo: '#FFFFFF' },
     arcoponte: { nome: 'Arcoponte', area: 'Consultoria e projetos', logo: '/parceiros/times/arcoponte.webp', fundo: '#FFFFFF' },
-    redePimenta: { nome: 'Rede Pimenta', area: 'Moradia em Barão Geraldo', link: 'https://www.instagram.com/redepimenta/', logo: '/parceiros/times/rede-pimenta.webp', fundo: '#FAF8EC' },
+    redePimenta: { nome: 'Rede Pimenta', area: 'Moradia em Barão Geraldo', logo: '/parceiros/times/rede-pimenta.webp', fundo: '#FAF8EC' },
 } satisfies Record<string, PatrocinadorTime>
 
 export const perfisTimes: Record<string, PerfilTime> = {
@@ -158,12 +158,11 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
     atletismo: {
         instagram: 'atletismoleu',
-        sobre: 'Equipe de atletismo da LEU, bicampeã da LAAI (2018 e 2019). Na TUSCA 2026, trouxe um ouro e seis pratas no feminino.',
+        sobre: 'Equipe de atletismo da LEU, bicampeã da LAAI (2018 e 2019).',
+        // Only the overall placings of the team: medals of single events, relays included, are not trophies here.
         conquistas: [
-            c(2026, 'TUSCA (salto triplo feminino)', 'Campeã'), c(2026, 'TUSCA (revezamento 4x100 m feminino)', 'Vice-campeã'), c(2026, 'TUSCA (revezamento 4x400 m feminino)', 'Vice-campeã'), c(2026, 'TUSCA (salto em distância feminino)', 'Vice-campeã'),
-            c(2026, 'TUSCA (100 m feminino)', 'Vice-campeã'), c(2026, 'TUSCA (1500 m feminino)', 'Vice-campeã'), c(2026, 'TUSCA (5000 m feminino)', 'Vice-campeã'), c(2019, 'LAAI', 'Campeã'),
-            c(2018, 'LAAI', 'Campeã'), c(2018, 'Olimpíadas da Unicamp (feminino)', 'Campeã'), c(2018, 'Olimpíadas da Unicamp (masculino)', 'Campeã'), c(2018, 'TUSCA (masculino)', 'Vice-campeã'),
-            c(2018, 'TUSCA (feminino)', '3º lugar'),
+            c(2019, 'LAAI', 'Campeã'), c(2018, 'LAAI', 'Campeã'), c(2018, 'Olimpíadas da Unicamp (feminino)', 'Campeã'), c(2018, 'Olimpíadas da Unicamp (masculino)', 'Campeã'),
+            c(2018, 'TUSCA (masculino)', 'Vice-campeã'), c(2018, 'TUSCA (feminino)', '3º lugar'),
         ],
         treinos: [{ dias: 'Segundas e quartas', horario: 'das 20h20 às 22h', local: '' }],
     },

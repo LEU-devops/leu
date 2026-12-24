@@ -9,10 +9,10 @@ function corClara(cor: string) {
 }
 
 /** Logo in a circle with the company's name below. Without a logo, or when it fails to load, only the name. */
-function Patrocinador({ nome, link, logo, fundo = '#FFFFFF', preenche }: PatrocinadorTime) {
+function Patrocinador({ nome, logo, fundo = '#FFFFFF', preenche }: PatrocinadorTime) {
     const [falhou, setFalhou] = useState(false)
-    const conteudo = (
-        <>
+    return (
+        <div className="flex w-full flex-col items-center text-center text-base text-leu-black">
             {logo && !falhou && (
                 <span
                     className={cx('mb-3 block size-24 shrink-0 overflow-hidden rounded-full border sm:size-28', corClara(fundo) ? 'border-leu-gray-200' : 'border-transparent')}
@@ -23,17 +23,8 @@ function Patrocinador({ nome, link, logo, fundo = '#FFFFFF', preenche }: Patroci
                 </span>
             )}
             {/* Slightly wider than the circle, so that long names fit in two lines. */}
-            <span className="-mx-2 block self-stretch leading-tight font-semibold text-balance group-hover:text-[#C10000]">{nome}</span>
-        </>
-    )
-    const coluna = 'flex w-full flex-col items-center text-center text-base text-leu-black'
-
-    if (!link) return <div className={coluna}>{conteudo}</div>
-    return (
-        <a href={link} target="_blank" rel="noopener noreferrer" className={cx('group', coluna)}>
-            {conteudo}
-            <span className="sr-only"> (abre em nova aba)</span>
-        </a>
+            <span className="-mx-2 block self-stretch leading-tight font-semibold text-balance">{nome}</span>
+        </div>
     )
 }
 

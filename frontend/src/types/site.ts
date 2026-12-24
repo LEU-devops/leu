@@ -139,12 +139,11 @@ export interface ConquistaTime {
     colocacao: string
 }
 
-/** Company that sponsors a team; without a link, it is not clickable. */
+/** Company that sponsors a team. */
 export interface PatrocinadorTime {
     nome: string
     /** Line of business, kept for reference: the site does not show it. */
     area: string
-    link?: string
     /** Path of the logo (public/parceiros/times/<id>.webp); without one, only the name shows. */
     logo?: string
     /** Colour of the circle, #rrggbb: the logo's own background, or one it stands out on. White when missing. */

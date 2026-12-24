@@ -25,7 +25,7 @@ interface Esporte {
 
 /**
  * Sport → icon (Tabler Icons, 1.5px stroke; handball is drawn in the same style) and search nicknames.
- * Key = modality name without accents, lowercase, "&" as "e", words joined by "-".
+ * Key = modality name without accents, lowercase, "&" as "e", words joined by "-", nothing in parentheses.
  */
 export const esportes: Record<string, Esporte> = {
     basquete: { icone: IconBallBasketball, apelidos: ['basket', 'basketball', 'cesta'] },
@@ -46,7 +46,7 @@ export const esportes: Record<string, Esporte> = {
 }
 
 export function chaveEsporte(modalidade: string): string {
-    return normalizar(modalidade).replace(/&/g, 'e').replace(/\s+/g, '-')
+    return normalizar(modalidade).replace(/\(.*?\)/g, '').trim().replace(/&/g, 'e').replace(/\s+/g, '-')
 }
 
 export function apelidosDoEsporte(modalidade: string): string[] {

@@ -94,7 +94,7 @@ export default function PodioPorColocacao({ conquistas }: { conquistas: Conquist
                                         <li key={chave} className="text-balance">
                                             <NomeCompeticao nome={nome} />
                                             {detalhe && ` ${detalhe}`}
-                                            {anos.length > 0 && <> <span className="num whitespace-nowrap">{anos.join(', ')}</span></>}
+                                            {anos.length > 0 && <> <span className="whitespace-nowrap">{anos.join(', ')}</span></>}
                                         </li>
                                     ))}
                                 </ul>
