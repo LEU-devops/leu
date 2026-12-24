@@ -38,6 +38,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
         patrocinadores: [patrocinadores.norven, patrocinadores.lavateriaFast],
         sobre: 'Equipe masculina de basquete da Engenharia Unicamp, campeã do CUC 2026.1 e da Série E do NDU em 2025. Em 2026, garantiu o acesso à Série C do NDU com o 3º lugar na Série D.',
         conquistas: [c(2026, 'NDU Série D', '3º lugar (acesso à Série C)'), c(2026, 'CUC 2026.1', 'Campeão'), c(2025, 'NDU Série E', 'Campeão'), c(2025, 'CUC 2025.1', 'Vice-campeão')],
+        treinos: [{ dias: 'Segundas e quartas', horario: 'das 20h30 às 22h', local: '' }],
     },
     'basquete-feminino': {
         instagram: 'bascatsleu',
