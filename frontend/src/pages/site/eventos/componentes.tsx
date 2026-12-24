@@ -1,18 +1,18 @@
 import { IconArrowLeft } from '@tabler/icons-react'
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import EscudoAtletica from '../../../components/site/EscudoAtletica'
 import Secao from '../../../components/site/Secao'
 import { corpoPagina } from '../../../components/site/estilosPagina'
 import { escudosMonocromaticos } from '../../../data/atleticas'
-import { edicoesDoEvento, rankingDeTitulos, type Evento } from '../../../data/historicoCampeoes'
-import type { Modalidade, TextoEvento } from '../../../data/paginasEventos'
+import { edicoesDoEvento, nomeEvento, rankingDeTitulos, type Evento } from '../../../data/historicoCampeoes'
+import type { TextoEvento } from '../../../data/paginasEventos'
 import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { ehTitulo } from '../../../lib/conquistas'
 import { listarAtleticas } from '../../../services/leu'
-import IconeDoEsporte from '../times/IconeDoEsporte'
 import { campeaAtualDe, escudoDe, FONTE_PAGINA, listarItensEventos, nomeDaAtletica, type EventoComCampea } from './dados'
+import FaixaModalidades from './FaixaModalidades'
 
 /** Logo of an event (public/eventos/<slug>.webp), square corners, sized by className; renders nothing when the file is missing. */
 export function LogoEvento({ src, className }: { src?: string; className?: string }) {
@@ -103,21 +103,30 @@ export function AtleticaComEscudo({ codigo, grande }: { codigo: string; grande?:
     )
 }
 
+/** "Copa E-ngenharia (online)": the line never breaks at the hyphen of the name. */
+function NomeOnline({ evento }: { evento: Evento }) {
+    return <>{nomeEvento[evento].split(' ').map((p) => <Fragment key={p}><span className="whitespace-nowrap">{p}</span> </Fragment>)}(online)</>
+}
+
 /**
  * Atléticas by number of titles, champions only: position, shield, the years it won and the total. A tie shares the
- * position, and the one with the latest title comes first.
+ * position, and the one with the latest title comes first. `online`: event held online in the place of this one (Copa
+ * E-ngenharia); its champions enter in lines of their own, always with the name of the event before the years.
  */
-export function RankingAtleticas({ evento }: { evento: Evento }) {
-    const linhas = rankingDeTitulos(evento)
-        .map((r) => ({ ...r, anos: edicoesDoEvento(evento).filter((e) => e.podio[0] === r.codigo).map((e) => e.ano) }))
+export function RankingAtleticas({ evento, online }: { evento: Evento; online?: Evento }) {
+    const linhas = [evento, ...(online ? [online] : [])]
+        .flatMap((ev) => rankingDeTitulos(ev).map((r) => ({ ...r, evento: ev, anos: edicoesDoEvento(ev).filter((e) => e.podio[0] === r.codigo).map((e) => e.ano) })))
         .sort((a, b) => b.titulos - a.titulos || b.anos[0] - a.anos[0])
     return (
         <ol className="m-0 list-none p-0">
             {linhas.map((r) => (
-                <li key={r.codigo} className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 border-b border-leu-gray-200 py-4 first:pt-0 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] leu-md:grid-cols-[3.5rem_14rem_minmax(0,1fr)_auto]">
+                <li key={r.evento + r.codigo} className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 border-b border-leu-gray-200 py-4 first:pt-0 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] leu-md:grid-cols-[3.5rem_14rem_minmax(0,1fr)_auto]">
                     <span className="num text-[24px] leading-none text-leu-gray-700 leu-md:text-[28px]">{linhas.findIndex((x) => x.titulos === r.titulos) + 1}º</span>
                     <AtleticaComEscudo codigo={r.codigo} grande />
-                    <span className="num text-leu-gray-700 max-leu-md:order-4 max-leu-md:col-span-2 max-leu-md:col-start-2">{r.anos.join(', ')}</span>
+                    <span className="text-leu-gray-700 max-leu-md:order-4 max-leu-md:col-span-2 max-leu-md:col-start-2">
+                        {r.evento === online && <><strong className="text-leu-black"><NomeOnline evento={r.evento} /></strong>{' '}</>}
+                        <span className="num">{r.anos.join(', ')}</span>
+                    </span>
                     <span className="num text-[24px] leading-none font-extrabold text-[#C10000] leu-md:text-[28px]">{r.titulos === 1 ? '1 título' : `${r.titulos} títulos`}</span>
                 </li>
             ))}
@@ -125,19 +134,27 @@ export function RankingAtleticas({ evento }: { evento: Evento }) {
     )
 }
 
-/** Every edition as a wall of shields, newest first; a year without an edition keeps its place, empty. */
-export function CampeasPorAno({ evento, semEdicao = [] }: { evento: Evento; semEdicao?: { ano: number; motivo: string }[] }) {
+/**
+ * Every edition as a wall of shields, newest first. The years of the `online` event come with its name under the
+ * atlética; a year without any edition keeps its place, empty.
+ */
+export function CampeasPorAno({ evento, online, semEdicao = [] }: { evento: Evento; online?: Evento; semEdicao?: { ano: number; motivo: string }[] }) {
     const atleticas = useAsync(listarAtleticas, [])
-    const anos = [...edicoesDoEvento(evento).map((e) => ({ ano: e.ano, id: nomeDaAtletica(e.podio[0]) })), ...semEdicao.map((a) => ({ ano: a.ano, id: null }))].sort((a, b) => b.ano - a.ano)
+    const edicoes = [...edicoesDoEvento(evento), ...(online ? edicoesDoEvento(online) : [])]
+    const anos = [
+        ...edicoes.map((e) => ({ ano: e.ano, id: nomeDaAtletica(e.podio[0]), online: e.evento === online })),
+        ...semEdicao.filter((a) => !edicoes.some((e) => e.ano === a.ano)).map((a) => ({ ano: a.ano, id: null, online: false })),
+    ].sort((a, b) => b.ano - a.ano)
     return (
         <ol className="m-0 grid list-none grid-cols-3 gap-x-3 gap-y-8 p-0 min-[430px]:grid-cols-4 sm:grid-cols-5 leu-md:grid-cols-7">
-            {anos.map(({ ano, id }) => (
+            {anos.map(({ ano, id, online: foiOnline }) => (
                 <li key={ano}>
                     {id ? (
                         <Link to={`/atleticas/${id}`} className="group flex flex-col items-start text-leu-black">
                             <EscudoAtletica atletica={escudoDe(id, atleticas.dados)} semMoldura decorativo className="[--tamanho:64px] transition-transform duration-200 group-hover:-translate-y-0.5 leu-md:[--tamanho:76px]" />
                             <span className="num mt-3 text-[22px] leading-none font-extrabold">{ano}</span>
                             <span className="mt-1 text-sm group-hover:underline group-hover:underline-offset-4">{id}</span>
+                            {foiOnline && <strong className="mt-1 text-sm leading-tight"><NomeOnline evento={online!} /></strong>}
                         </Link>
                     ) : (
                         <span className="flex flex-col items-start text-leu-gray-700">
@@ -164,21 +181,6 @@ function AsAtleticas() {
                         <EscudoAtletica atletica={a} semMoldura decorativo className="[--tamanho:64px] transition-transform duration-200 group-hover:-translate-y-0.5" />
                         <span className="group-hover:underline group-hover:underline-offset-4">{a.siglaCompleta}</span>
                     </Link>
-                </li>
-            ))}
-        </ul>
-    )
-}
-
-/** Same look as the sport pops of /times (red, white symbol, condensed name), smaller and still: these are not links. Three columns when they fill the rows, four otherwise. */
-function CartoesModalidades({ modalidades }: { modalidades: Modalidade[] }) {
-    return (
-        <ul className={cx('m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 sm:gap-3', modalidades.length % 3 > 0 && 'leu-md:grid-cols-4')}>
-            {modalidades.map((m) => (
-                <li key={m.nome} className="flex flex-col items-center rounded-xl bg-leu-red px-2 pt-6 pb-4 text-center text-white max-sm:last:odd:col-span-2">
-                    <span className="[&>svg]:size-12 leu-md:[&>svg]:size-14"><IconeDoEsporte modalidade={m.nome} size={56} stroke={1.25} /></span>
-                    <span className="condensada mt-4 text-lg leading-none text-balance sm:text-xl">{m.nome}</span>
-                    {(m.naipe || m.obs) && <span className="mt-2 text-sm leading-tight text-balance text-white/85">{[m.naipe, m.obs].filter(Boolean).join(', ')}</span>}
                 </li>
             ))}
         </ul>
@@ -233,9 +235,9 @@ export function AberturaEvento({ texto, children }: { texto: TextoEvento; childr
                 </Secao>
             )}
             {texto.modalidades && (
-                <Secao titulo="Modalidades" id="modalidades">
-                    <CartoesModalidades modalidades={texto.modalidades} />
-                    {texto.notaModalidades && <p className="m-0 mt-6 max-w-[65ch] text-leu-gray-700">{texto.notaModalidades}</p>}
+                <Secao titulo="Modalidades" id="modalidades" empilhada>
+                    <FaixaModalidades modalidades={texto.modalidades} />
+                    {texto.notaModalidades && <p className="m-0 mt-2 max-w-[65ch] text-leu-gray-700">{texto.notaModalidades}</p>}
                 </Secao>
             )}
         </>

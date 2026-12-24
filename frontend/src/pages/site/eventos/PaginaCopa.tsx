@@ -1,5 +1,5 @@
 import Secao from '../../../components/site/Secao'
-import { anosSemEdicao, edicoesDoEvento, nomeEvento, torcidaDoEvento } from '../../../data/historicoCampeoes'
+import { anosSemEdicao, torcidaDoEvento } from '../../../data/historicoCampeoes'
 import { paginasEventos } from '../../../data/paginasEventos'
 import { AberturaEvento, AtleticaComEscudo, CabecalhoEvento, CampeasPorAno, CorpoEvento, OutrosEventos, RankingAtleticas, RodapeFonte } from './componentes'
 import { eventosJson } from './dados'
@@ -26,40 +26,24 @@ function ImpactoSocial({ copa }: { copa: Copa }) {
     )
 }
 
-/** The online editions of 2020 and 2021, apart from the ranking of the Copa Engenharia. */
-function EdicoesOnline() {
-    return (
-        <Secao titulo="Edições online" id="online">
-            <ul className="m-0 list-none p-0">
-                {(['copa-e-ng', 'cyber-cup'] as const).flatMap((evento) => edicoesDoEvento(evento).map((e) => (
-                    <li key={evento + e.ano} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 border-b border-leu-gray-200 py-2 first:pt-0">
-                        <span className="text-lg"><span className="font-semibold">{nomeEvento[evento]}</span> <span className="num text-leu-gray-700">{e.ano}</span></span>
-                        <AtleticaComEscudo codigo={e.podio[0]} />
-                    </li>
-                )))}
-            </ul>
-            <p className="m-0 mt-6 text-leu-gray-700">Disputadas online em 2020 e 2021, não somam no ranking da Copa Engenharia.</p>
-        </Secao>
-    )
-}
-
 /** Copa Bixe and Copa Engenharia: opening, ranking and champions of every year, Troféu Torcida and 2026 social impact. Champions only: 2nd and 3rd places do not show here. */
 export default function PaginaCopa({ copa }: { copa: Copa }) {
     const nome = copa === 'copa-bixe' ? 'Copa Bixe' : 'Copa Engenharia'
     const torcida = torcidaDoEvento(copa)
     const texto = paginasEventos[copa]
+    const online = copa === 'copa-eng' ? 'copa-e-ng' : undefined
     return (
         <>
             <CabecalhoEvento nome={nome} campea={copa} />
             <CorpoEvento>
                 <AberturaEvento texto={texto} />
                 <Secao titulo="Ranking das atléticas" id="ranking">
-                    <RankingAtleticas evento={copa} />
+                    <RankingAtleticas evento={copa} online={online} />
                 </Secao>
                 <Secao titulo="Campeãs por ano" id="campeas">
-                    <CampeasPorAno evento={copa} semEdicao={anosSemEdicao[copa]} />
+                    <CampeasPorAno evento={copa} online={online} semEdicao={anosSemEdicao[copa]} />
+                    {copa === 'copa-eng' && <p className="m-0 mt-8 max-w-[65ch] text-leu-gray-700">Em 2020 e 2021, a Copa Engenharia foi online, com o nome de Copa E-ngenharia. A AAAFEE também venceu a Cyber Cup, em 2021.</p>}
                 </Secao>
-                {copa === 'copa-eng' && <EdicoesOnline />}
                 <Secao titulo="Troféu Torcida" id="torcida">
                     <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-6 p-0 leu-md:grid-cols-4">
                         {torcida.map((t) => (
