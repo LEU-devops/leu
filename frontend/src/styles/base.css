@@ -132,3 +132,12 @@
 	font-weight: 800;
 	text-transform: uppercase;
 }
+
+/* Light that passes over a trophy (Trofeu.tsx). At rest it is outside the metal; with the mouse or a tap on the trophy it passes again. */
+@utility luz-trofeu {
+	transform: translateX(-50px);
+	.group\/trofeu:hover & {
+		transform: translateX(240px);
+		transition: transform 700ms var(--ease-leu);
+	}
+}

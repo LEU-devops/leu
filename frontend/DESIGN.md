@@ -23,6 +23,8 @@ Direção visual do site público da LEU: profissional e premium, com energia de
 - Numeração 01/02/03.
 - Imagem gerada por IA.
 
+Exceção, só na estante de troféus da página de time (seção "Conquistas", abaixo): animação ao entrar na tela e degradê para representar o metal.
+
 ## Não mexer em
 
 - Menu do cabeçalho (itens, pílula e animação).
@@ -82,3 +84,14 @@ Nos dois, a foto vai de ponta a ponta e começa no topo da página, atrás do me
 **Sem foto:** o preto ocupa o lugar dela nos dois modelos, com o mesmo alinhamento.
 
 Nenhum rosto pode ser cortado nem coberto. Se acontecer, ajuste só o valor daquele time.
+
+## Conquistas na página de time
+
+Estante de troféus (`ConquistasTime.tsx`, `Trofeu.tsx`): um troféu por item de `conquistas`, do mais recente para o mais antigo. Nenhum de enfeite.
+
+- **Prateleira:** uma linha preta de 2px, sem interrupção, de uma ponta à outra da coluna, que sobe como um pódio: três degraus para campeão, dois para vice, um para 3º lugar. Sem preenchimento, sombra ou segunda camada. Se os troféus não cabem em uma fileira, cada uma tem a sua linha.
+- **Troféu:** desenho próprio em SVG, de frente, em uma peça só. A forma muda com a colocação, não só a cor: campeão é o mais alto e tem alças, vice é uma coluna, 3º lugar é baixo e largo. O degradê é só o do metal.
+- **Placa:** competição, colocação e ano sempre escritos abaixo do degrau. Em uma fileira, os anos ficam na mesma altura. Se o ano não é conhecido, a placa não fala dele. Com um troféu só, ele e a placa são maiores.
+- **Simetria:** troféu e placa centralizados na coluna. Fileira incompleta fica no centro da linha. Fileiras com a mesma altura.
+- **Contagem:** na linha do título, na outra ponta, na mesma letra condensada e em um tamanho só. Títulos em vermelho. Não aparece com um troféu só.
+- **Movimento:** uma vez por visita, os troféus assentam na linha em sequência e uma luz passa pelo metal, em até 2 segundos no total. Só `transform` e `opacity`. Com `prefers-reduced-motion` ou sem JavaScript da animação, já aparecem prontos.
