@@ -6,7 +6,7 @@ import Secao from '../../../components/site/Secao'
 import { escudosMonocromaticos } from '../../../data/atleticas'
 import { capasEventos } from '../../../data/capasEventos'
 import { capaCelular } from '../../../data/capasTimes'
-import { edicoesDoEvento, nomeEvento, rankingDeTitulos, torcidaDoEvento, type Evento } from '../../../data/historicoCampeoes'
+import { edicoesDoEvento, nomeEvento, rankingDeTitulos, type Evento } from '../../../data/historicoCampeoes'
 import type { TextoEvento } from '../../../data/paginasEventos'
 import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
@@ -146,15 +146,6 @@ export function CorpoEvento({ children }: { children: ReactNode }) {
     return <div className={corpoEvento}>{children}</div>
 }
 
-/** Section on the red block of the page, from edge to edge of the screen. The colour is a shadow cut at the sides, so it does not widen the page. */
-export function FaixaVermelha({ children }: { children: ReactNode }) {
-    return (
-        <div data-faixa className="on-dark bg-leu-red text-leu-paper shadow-[0_0_0_100vmax_var(--color-leu-red)] [clip-path:inset(0_-100vmax)] leu-md:py-20!">
-            {children}
-        </div>
-    )
-}
-
 /** "Como funciona": the text of the event (comoFunciona in eventos.json). */
 export function ComoFunciona({ texto, children }: { texto: string; children?: ReactNode }) {
     return (
@@ -282,11 +273,6 @@ export function CampeasPorAno({ evento, nome, online, semEdicao, children }: { e
     )
 }
 
-/** Winner of the Troféu Torcida of every year, in the same wall as the champions. */
-export function TorcidaPorAno({ evento }: { evento: 'copa-bixe' | 'copa-eng' }) {
-    return <Mural itens={torcidaDoEvento(evento).map((t) => ({ ano: t.ano, codigo: t.atletica }))} />
-}
-
 /** The nine atléticas, side by side, only the shields: each one is a link, named for screen readers and in the browser's tip. */
 export function AsAtleticas({ nasCopas }: { nasCopas?: boolean }) {
     const atleticas = useAsync(listarAtleticas, [])
@@ -310,10 +296,10 @@ export function AsAtleticas({ nasCopas }: { nasCopas?: boolean }) {
 const paragrafo = 'm-0 max-w-[65ch] text-lg leading-[1.6] text-pretty'
 
 /**
- * Opening of every event page, always in this order: about (with who organises it), who takes part, how it works and the
- * modalities (or the kinds of challenge). The text is in data/paginasEventos.ts. `children` goes under the opening text.
+ * Opening of the pages of the competitions the LEU takes part in, always in this order: about (with who organises it), who
+ * takes part, how it works and the modalities. The LEU events have the same order in eventos-da-leu/PaginaDaLeu.tsx. The text is in data/paginasEventos.ts. `children` goes under the opening text.
  */
-export function AberturaEvento({ texto, nasCopas, children }: { texto: TextoEvento; nasCopas?: boolean; children?: ReactNode }) {
+export function AberturaEvento({ texto, children }: { texto: TextoEvento; children?: ReactNode }) {
     return (
         <>
             <Secao titulo="Sobre" id="sobre">
@@ -336,24 +322,11 @@ export function AberturaEvento({ texto, nasCopas, children }: { texto: TextoEven
                 {children}
             </Secao>
             <Secao titulo="Quem participa" id="quem-participa">
-                {texto.quemParticipa && <p className={paragrafo}>{texto.quemParticipa}</p>}
-                {texto.mostrarAtleticas && <AsAtleticas nasCopas={nasCopas} />}
+                <p className={paragrafo}>{texto.quemParticipa}</p>
             </Secao>
             <Secao titulo="Como funciona" id="como-funciona">
                 <p className={paragrafo}>{texto.comoFunciona}</p>
             </Secao>
-            {texto.provas && (
-                <Secao titulo="Provas" id="provas">
-                    <ul className="m-0 -mt-4 grid list-none gap-x-10 p-0 sm:grid-cols-2 leu-md:grid-cols-3">
-                        {texto.provas.map((p) => (
-                            <li key={p.nome} className="border-b border-leu-gray-200 py-4 last:border-b-0 last:pb-0 sm:nth-last-[-n+2]:border-b-0 leu-md:py-6 leu-md:nth-last-[-n+3]:border-b-0">
-                                <p className="m-0 text-lg leading-snug font-semibold">{p.nome}</p>
-                                <p className="m-0 mt-1 text-leu-gray-700">{p.texto}</p>
-                            </li>
-                        ))}
-                    </ul>
-                </Secao>
-            )}
             {texto.modalidades && (
                 <Secao titulo="Modalidades" id="modalidades" empilhada>
                     <FaixaModalidades modalidades={texto.modalidades} />

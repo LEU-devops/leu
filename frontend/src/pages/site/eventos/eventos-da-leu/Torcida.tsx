@@ -10,14 +10,14 @@ import { escudoDe, nomeDaAtletica, siglaNasCopas } from '../dados'
 import Secao from './Secao'
 
 /** What it awards on the left and who won it on the right, newest first, the year as plain text. */
-export default function Torcida() {
+export default function Torcida({ evento }: { evento: 'copa-bixe' | 'copa-eng' }) {
     const atleticas = useAsync(listarAtleticas, [])
     return (
         <Secao id="torcida" titulo="Troféu Torcida" principal>
             <div className="grid gap-10 leu-md:mt-4 leu-md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] leu-md:gap-16">
-                <p className="m-0 max-w-[52ch] text-lg leading-[1.6] text-pretty">{paginasEventos['copa-eng'].trofeuTorcida}</p>
+                <p className="m-0 max-w-[52ch] text-lg leading-[1.6] text-pretty">{paginasEventos[evento].trofeuTorcida}</p>
                 <ol className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-8 p-0 sm:grid-cols-4">
-                    {torcidaDoEvento('copa-eng').map(({ ano, atletica }) => {
+                    {torcidaDoEvento(evento).map(({ ano, atletica }) => {
                         const id = nomeDaAtletica(atletica)
                         return (
                             <li key={ano}>

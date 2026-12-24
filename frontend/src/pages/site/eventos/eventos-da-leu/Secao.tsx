@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { cx } from '../../../../lib/cx'
 
 /**
- * Section of the page. `principal`: the ones that carry the results, with the 56px title and 96px of air (36px and 64px
+ * Section of the page of a LEU event. `principal`: the ones that carry the results, with the 56px title and 96px of air (36px and 64px
  * below leu-md). The others have 32px and 56px (28px and 40px), with the title on the left. The whole page uses at most
  * seven sizes of letter: h1, 56, 44, 32, 24, 18 and 16.
  */

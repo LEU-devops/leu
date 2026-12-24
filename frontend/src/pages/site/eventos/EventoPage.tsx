@@ -3,9 +3,8 @@ import { usePageMeta } from '../../../hooks/usePageMeta'
 import { NaoEncontradaPage } from '../paginas'
 import { eventosJson } from './dados'
 import PaginaCampeonato from './PaginaCampeonato'
-import PaginaCopa from './PaginaCopa'
-import PaginaCopaEng from './copa-eng/PaginaCopaEng'
-import PaginaJubileu from './PaginaJubileu'
+import PaginaCopa from './eventos-da-leu/PaginaCopa'
+import PaginaJubileu from './eventos-da-leu/PaginaJubileu'
 import PaginaTusca from './PaginaTusca'
 
 const NOMES: Record<string, string> = { jubileu: 'JubiLEU', 'copa-bixe': 'Copa Bixe', 'copa-eng': 'Copa Eng', tusca: 'TUSCA' }
@@ -21,8 +20,7 @@ export default function EventoPage() {
     return (
         <article>
             {slug === 'jubileu' && <PaginaJubileu />}
-            {slug === 'copa-bixe' && <PaginaCopa copa="copa-bixe" />}
-            {slug === 'copa-eng' && <PaginaCopaEng />}
+            {(slug === 'copa-bixe' || slug === 'copa-eng') && <PaginaCopa copa={slug} />}
             {slug === 'tusca' && <PaginaTusca />}
             {campeonato && <PaginaCampeonato campeonato={campeonato} />}
         </article>

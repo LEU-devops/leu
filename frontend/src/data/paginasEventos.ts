@@ -10,12 +10,10 @@ export interface TextoEvento {
     /** Who organises it, with the symbol when the site has the file. No dates here: the page does not say when it happens. */
     organizacao: { nome: string; simbolo?: string }
     onde?: string
-    /** Left out when the shields of the atléticas say it all. */
+    /** Left out in the LEU events, where the shields of the atléticas say it all. */
     quemParticipa?: string
-    /** The nine atléticas of the LEU, shown as shields. */
-    mostrarAtleticas?: boolean
     comoFunciona: string
-    /** What the Troféu Torcida awards, when the page tells it beside its champions and not in comoFunciona. */
+    /** Copas: what the Troféu Torcida awards, beside its champions. */
     trofeuTorcida?: string
     /** JubiLEU: kinds of challenge, in the place of the modalities. */
     provas?: { nome: string; texto: string }[]
@@ -31,8 +29,8 @@ export const paginasEventos: Record<string, TextoEvento> = {
     'copa-bixe': {
         sobre: 'A Copa Bixe abre o calendário esportivo da LEU e é só dos calouros. É nela que quem acabou de entrar em uma engenharia da Unicamp joga pela sua atlética.',
         organizacao: LEU,
-        mostrarAtleticas: true,
-        comoFunciona: 'As atléticas se enfrentam em chaves, uma por modalidade e naipe. A colocação em todas as modalidades define a campeã geral. Em paralelo, o Troféu Torcida premia a atlética que mais se destaca na torcida e nas ações sociais.',
+        comoFunciona: 'As atléticas se enfrentam em chaves, uma por modalidade e naipe. A colocação em todas as modalidades define a campeã geral.',
+        trofeuTorcida: 'O Troféu Torcida premia a atlética que mais se destaca na torcida e nas ações sociais.',
         modalidades: ['Basquete', 'Futsal', 'Handebol', 'Vôlei', 'Tênis', 'Tênis de mesa', 'Natação', 'Atletismo', 'Xadrez'],
         notaModalidades: 'A natação entra nos anos pares e o atletismo, nos anos ímpares.',
         fontes: 'Regulamento da Copa Bixe 2026 e Histórico de Campeãs da LEU',
@@ -40,7 +38,6 @@ export const paginasEventos: Record<string, TextoEvento> = {
     'copa-eng': {
         sobre: 'A Copa Eng, de nome oficial **COPA ENGENHARIA**, é o principal campeonato entre as atléticas das engenharias da Unicamp. Reúne calouros e veteranos uma vez por ano e já foi sediada em Campinas e em Limeira.',
         organizacao: LEU,
-        mostrarAtleticas: true,
         comoFunciona: 'As atléticas se enfrentam em chaves, uma por modalidade e naipe. A colocação em todas as modalidades define a campeã geral.',
         trofeuTorcida: 'O Troféu Torcida premia a atlética que mais se destaca na torcida e nas ações sociais, como a arrecadação de alimentos e tampinhas e o apadrinhamento de crianças na Operação Natal.',
         modalidades: ['Basquete', 'Futsal', 'Handebol', 'Vôlei', 'Tênis', 'Tênis de mesa', 'Atletismo', 'Natação', 'Xadrez'],
@@ -49,7 +46,6 @@ export const paginasEventos: Record<string, TextoEvento> = {
     jubileu: {
         sobre: 'O JubiLEU, Jogos Universitários Boêmios de Integração da LEU, é a gincana que abre o ano. Durante algumas semanas, calouros e veteranos cumprem provas juntos por sua atlética, até a AAAFesta, a festa de encerramento.',
         organizacao: LEU,
-        mostrarAtleticas: true,
         comoFunciona: 'São seis tipos de prova, e o resultado de todas define a campeã. Em caso de empate, decidem as provas sociais.',
         provas: [
             { nome: 'Presenciais', texto: 'Disputas no campus, como cabo de guerra, batalha naval e torre de copos.' },
