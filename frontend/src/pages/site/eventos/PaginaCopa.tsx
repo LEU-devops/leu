@@ -32,9 +32,9 @@ function ImpactoSocial({ copa }: { copa: Copa }) {
     )
 }
 
-/** Copa Bixe and Copa Engenharia: opening, ranking and champions of every year, Troféu Torcida and the social impact of the last edition. Champions only: 2nd and 3rd places do not show here. */
+/** Copa Bixe and Copa Eng: opening, ranking and champions of every year, Troféu Torcida and the social impact of the last edition. Champions only: 2nd and 3rd places do not show here. */
 export default function PaginaCopa({ copa }: { copa: Copa }) {
-    const nome = copa === 'copa-bixe' ? 'Copa Bixe' : 'Copa Engenharia'
+    const nome = copa === 'copa-bixe' ? 'Copa Bixe' : 'Copa Eng'
     const texto = paginasEventos[copa]
     const online = copa === 'copa-eng' ? 'copa-e-ng' : undefined
     return (
@@ -47,7 +47,7 @@ export default function PaginaCopa({ copa }: { copa: Copa }) {
                 </Secao>
                 <Secao titulo="Campeãs por ano" id="campeas" empilhada>
                     <CampeasPorAno evento={copa} nome={nome} online={online} semEdicao={anosSemEdicao[copa]}>
-                        {copa === 'copa-eng' && 'Em 2020 e 2021, a Copa Engenharia foi online, com o nome de Copa E-ngenharia. A AAAFEEC também venceu a Cyber Cup, em 2021.'}
+                        {copa === 'copa-eng' && <>Em 2020 e 2021, a Copa Eng foi online, com o nome de Copa <span className="whitespace-nowrap">E-ngenharia</span>. A AAAFEEC também venceu a Cyber Cup, em 2021.</>}
                     </CampeasPorAno>
                 </Secao>
                 <Secao titulo="Troféu Torcida" id="torcida" empilhada>

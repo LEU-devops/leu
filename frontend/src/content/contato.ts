@@ -10,7 +10,7 @@ export const assuntos: { id: AssuntoContato; rotulo: string }[] = [
     { id: 'outros', rotulo: 'Imprensa e outros assuntos' },
 ]
 
-export const interessesPatrocinio = ['Copa Engenharia', 'Copa Bixe', 'JubiLEU', 'TUSCA', 'Produtos e uniformes', 'Benefícios para alunos (Club LEU)', 'Ainda não sei'] as const
+export const interessesPatrocinio = ['Copa Eng', 'Copa Bixe', 'JubiLEU', 'TUSCA', 'Produtos e uniformes', 'Benefícios para alunos (Club LEU)', 'Ainda não sei'] as const
 export const temasAluno = ['Entrar num time', 'Copas', 'JubiLEU', 'Produtos', 'Outro'] as const
 
 export const MIN_MENSAGEM = 20

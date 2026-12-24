@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import RotaProtegida from './auth/RotaProtegida'
 import { rotasConta } from './config/navegacao'
 import SiteLayout from './layouts/SiteLayout'
@@ -38,6 +38,12 @@ function RedirecionaConta({ para }: { para: string }) {
     return <Navigate to={{ pathname: para, search }} replace />
 }
 
+/** Old addresses of the championship pages (/eventos/:slug). */
+function RedirecionaEvento() {
+    const { slug } = useParams()
+    return <Navigate to={`/campeonatos/${slug}`} replace />
+}
+
 export default function App() {
     return (
         <Suspense fallback={null}>
@@ -52,11 +58,13 @@ export default function App() {
                 <Route path="/contato" element={<ContatoPage />} />
                 <Route path="/privacidade" element={<PrivacidadePage />} />
 
-                <Route path="/eventos" element={<EventosPage />} />
-                <Route path="/eventos/:slug" element={<EventoPage />} />
-                <Route path="/jubileu" element={<Navigate to="/eventos/jubileu" replace />} />
-                <Route path="/copas" element={<Navigate to="/eventos" replace />} />
-                <Route path="/tusca" element={<Navigate to="/eventos/tusca" replace />} />
+                <Route path="/campeonatos" element={<EventosPage />} />
+                <Route path="/campeonatos/:slug" element={<EventoPage />} />
+                <Route path="/eventos" element={<Navigate to="/campeonatos" replace />} />
+                <Route path="/eventos/:slug" element={<RedirecionaEvento />} />
+                <Route path="/jubileu" element={<Navigate to="/campeonatos/jubileu" replace />} />
+                <Route path="/copas" element={<Navigate to="/campeonatos" replace />} />
+                <Route path="/tusca" element={<Navigate to="/campeonatos/tusca" replace />} />
 
                 <Route path="/entrar" element={<PaginaConta key="entrar" modo="entrar" />} />
                 <Route path="/criar-conta" element={<PaginaConta key="criar" modo="criar" />} />

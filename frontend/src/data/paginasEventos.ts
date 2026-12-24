@@ -1,6 +1,6 @@
 // Regra do site: nunca exibir ou armazenar pontuação de competições. Apenas campeãs e colocação.
 /**
- * Text of the event pages (/eventos/:slug): about, who takes part, how it works and the modalities. Written from the
+ * Text of the event pages (/campeonatos/:slug): about, who takes part, how it works and the modalities. Written from the
  * regulations of each event; `fontes` names them and shows at the end of the page. Update it when a new regulation comes
  * out, without completing anything that is not in the source.
  */
@@ -36,12 +36,12 @@ export const paginasEventos: Record<string, TextoEvento> = {
         fontes: 'Regulamento da Copa Bixe 2026 e Histórico de Campeãs da LEU',
     },
     'copa-eng': {
-        sobre: 'Mais conhecida como **COPA ENG**, a Copa Engenharia é o principal campeonato entre as atléticas das engenharias da Unicamp. Reúne calouros e veteranos uma vez por ano e já foi sediada em Campinas e em Limeira.',
+        sobre: 'A Copa Eng, de nome oficial **COPA ENGENHARIA**, é o principal campeonato entre as atléticas das engenharias da Unicamp. Reúne calouros e veteranos uma vez por ano e já foi sediada em Campinas e em Limeira.',
         organizacao: LEU,
         mostrarAtleticas: true,
         comoFunciona: 'As atléticas se enfrentam em chaves, uma por modalidade e naipe. A colocação em todas as modalidades define a campeã geral. Em paralelo, o Troféu Torcida premia a atlética que mais se destaca na torcida e nas ações sociais, como a arrecadação de alimentos e tampinhas e o apadrinhamento de crianças na Operação Natal.',
         modalidades: ['Basquete', 'Futsal', 'Handebol', 'Vôlei', 'Tênis', 'Tênis de mesa', 'Atletismo', 'Natação', 'Xadrez'],
-        fontes: 'Regulamentos da Copa Engenharia 2026 e do Troféu Torcida 2026 e Histórico de Campeãs da LEU',
+        fontes: 'Regulamentos da Copa Eng 2026 e do Troféu Torcida 2026 e Histórico de Campeãs da LEU',
     },
     jubileu: {
         sobre: 'O JubiLEU, Jogos Universitários Boêmios de Integração da LEU, é a gincana que abre o ano. Durante algumas semanas, calouros e veteranos cumprem provas juntos por sua atlética, até a AAAFesta, a festa de encerramento.',
@@ -57,13 +57,6 @@ export const paginasEventos: Record<string, TextoEvento> = {
             { nome: 'Da festa', texto: 'As últimas provas, na AAAFesta.' },
         ],
         fontes: 'Regulamento do JubiLEU 2026 e arquivo da LEU',
-    },
-    roleu: {
-        sobre: 'O RoLEU é o encontro de integração da LEU. É o momento de aproximar quem faz o esporte das engenharias acontecer ao longo do ano.',
-        organizacao: LEU,
-        quemParticipa: 'As gestões das atléticas, os times da LEU e a diretoria da liga.',
-        comoFunciona: 'É um dia de confraternização, com dinâmicas e desafios entre as equipes.',
-        fontes: 'Arquivo da LEU e Instagram @leu.unicamp',
     },
     tusca: {
         sobre: 'A TUSCA, Taça Universitária de São Carlos, é uma das maiores competições universitárias multiesportivas do país. Todos os anos, a LEU leva seus times e sua torcida para representar as engenharias da Unicamp.',

@@ -16,7 +16,7 @@ interface Props {
 /**
  * One full-width row per event: name in the condensed face, its short sentence and, on the right, the current
  * champion (shield and sigla). The whole row is the link; on hover or focus it turns black with white text.
- * Used on the home and on /eventos.
+ * Used on the home and on /campeonatos.
  */
 export default function ListaEventos({ itens, nivel = 3, className }: Props) {
     const atleticas = useAsync(listarAtleticas, [])
@@ -28,7 +28,7 @@ export default function ListaEventos({ itens, nivel = 3, className }: Props) {
                 return (
                     <li key={item.slug} className="border-t border-leu-gray-200">
                         <Link
-                            to={`/eventos/${item.slug}`}
+                            to={`/campeonatos/${item.slug}`}
                             className="group block text-leu-black transition-colors duration-150 ease-leu hover:bg-leu-black hover:text-leu-paper focus-visible:rounded-none focus-visible:bg-leu-black focus-visible:text-leu-paper"
                         >
                             <div className="container-site grid gap-5 py-7 leu-md:grid-cols-[minmax(0,1fr)_auto] leu-md:items-center leu-md:gap-12 leu-md:py-9">

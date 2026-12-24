@@ -80,7 +80,12 @@ export const edicoes: Edicao[] = [
 
     ed('cyber-cup', 2021, ['FEE'], HC),
 
+    ed('jubileu', 2016, ['FEQ'], 'Confirmado pela AAAFEQ'),
+    ed('jubileu', 2017, ['FEQ'], 'Confirmado pela AAAFEQ'),
     ed('jubileu', 2020, ['FEQ', 'FEA', 'FEE'], 'Planilha JubiLEU 2020'),
+    ed('jubileu', 2022, ['FEE', 'FEA', 'FEQ'], 'Instagram @aaafea.unicamp'),
+    ed('jubileu', 2023, ['FEQ', 'FEA'], 'Instagram @aaafeq'),
+    ed('jubileu', 2024, ['FEA'], 'Instagram @aaafea.unicamp'),
     ed('jubileu', 2025, ['FEQ', 'FEE', 'FEA'], 'Planilha JubiLEU 2025'),
     ed('jubileu', 2026, ['FEE', 'FEQ', 'FEA'], 'Informado pela LEU'),
 ]

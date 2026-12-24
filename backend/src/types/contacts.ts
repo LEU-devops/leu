@@ -12,7 +12,7 @@ export const SUBJECT_LABELS: Record<ContactSubject, string> = {
 };
 
 export const SPONSOR_INTERESTS = [
-    "Copa Engenharia",
+    "Copa Eng",
     "Copa Bixe",
     "JubiLEU",
     "TUSCA",

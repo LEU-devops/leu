@@ -17,7 +17,7 @@ function ListaCompeticoes({ itens }: { itens: ItemEvento[] }) {
             {itens.map((item) => (
                 <li key={item.slug} className="border-t border-leu-gray-200">
                     <Link
-                        to={`/eventos/${item.slug}`}
+                        to={`/campeonatos/${item.slug}`}
                         className="group block text-leu-black transition-colors duration-150 ease-leu hover:bg-leu-black hover:text-leu-paper focus-visible:rounded-none focus-visible:bg-leu-black focus-visible:text-leu-paper"
                     >
                         <div className="container-site grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 py-6 leu-md:gap-12 leu-md:py-7">
@@ -34,16 +34,16 @@ function ListaCompeticoes({ itens }: { itens: ItemEvento[] }) {
     )
 }
 
-/** /eventos: the events the LEU organises (same list as the home) and the competitions it plays. */
+/** /campeonatos: the championships the LEU organises (same list as the home) and the competitions it plays. */
 export default function EventosPage() {
-    usePageMeta('Eventos', 'O que a LEU organiza e as competições que ela disputa, com o histórico de resultados.')
+    usePageMeta('Campeonatos', 'O que a LEU organiza e as competições que ela disputa, com o histórico de resultados.')
     const itens = listarItensEventos()
     return (
         <>
-            <Hero tom="preto" idTitulo="hero-eventos" titulo="Eventos" texto="O que a LEU organiza e as competições que ela disputa, com o histórico de resultados." />
+            <Hero tom="preto" idTitulo="hero-eventos" titulo="Campeonatos" texto="O que a LEU organiza e as competições que ela disputa, com o histórico de resultados." />
             <section className="pt-(--section-y)" aria-labelledby="organizados">
                 <div className="container-site">
-                    <h2 id="organizados" className="m-0 mb-10 leu-md:mb-14">Eventos que a LEU organiza</h2>
+                    <h2 id="organizados" className="m-0 mb-10 leu-md:mb-14">Campeonatos que a LEU organiza</h2>
                 </div>
                 <ListaEventos itens={itens.filter((i) => i.grupo === 'organizados')} />
             </section>

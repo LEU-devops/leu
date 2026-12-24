@@ -408,44 +408,6 @@
    }
   ]
  },
- "roleu": {
-  "slug": "roleu",
-  "nome": "RoLEU",
-  "frase": "O encontro de integração da LEU, a cada semestre.",
-  "descricao_fonte": "Atas da LEU: rolê de integração semestral para as gestões das atléticas da LEU e para os times, em república, com dinâmicas entre as equipes (ex.: flip cup, tábua da Feagri, competição entre áreas) e open de sucão; quem leva sucão ganha VIP.",
-  "edicoes_registradas": [
-   {
-    "ano": 2017,
-    "nome": "RoLEU 4.0",
-    "data": "2017-12-02",
-    "fonte": "Relatório de evento RoLEU 4.0"
-   },
-   {
-    "ano": 2019,
-    "fonte": "Planilha RoLEU 2019"
-   },
-   {
-    "ano": 2020,
-    "obs": "versão online durante a quarentena (InterTimes)",
-    "fonte": "Instagram @leu.unicamp"
-   },
-   {
-    "ano": 2022,
-    "obs": "1º semestre",
-    "fonte": "Instagram @leu.unicamp"
-   },
-   {
-    "ano": 2024,
-    "data": "2024-06-22",
-    "fonte": "Ata RI 06/06/2024 e post de divulgação"
-   },
-   {
-    "ano": 2026,
-    "data": "2026-05-16",
-    "fonte": "Ata RI 8 29/04/2026"
-   }
-  ]
- },
  "campeonatos": [
   {
    "slug": "ndu",

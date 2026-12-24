@@ -45,7 +45,7 @@ export const textos = {
             subtitulo: (ano: number) => `Os pódios dos times da LEU em ${ano}.`,
         },
         eventos: {
-            titulo: 'Eventos da LEU',
+            titulo: 'Campeonatos da LEU',
         },
         fazerParte: {
             titulo: 'Quer fazer parte?',
@@ -72,8 +72,8 @@ export const textos = {
         naoEncontrada: { titulo: 'Atlética não encontrada', texto: 'Escolha uma das atléticas abaixo.' },
         faixa: [
             { titulo: 'Como a atlética participa', texto: 'Cada atlética tem diretoria própria e participa das decisões da liga: seus presidentes e vices formam a Diretoria Interna da LEU.' },
-            { titulo: 'Competições internas', texto: 'Todo ano, as atléticas se enfrentam em duas copas: a Copa Engenharia, aberta a todos os alunos, e a Copa Bixe, só para calouros.', link: { rotulo: 'Ver as Copas', para: '/copas' } },
-            { titulo: 'Calouro?', texto: 'Encontre a atlética do seu curso, jogue a Copa Bixe e venha para o JubiLEU. Não precisa ser atleta: na torcida também tem lugar para você.', link: { rotulo: 'Conheça a Copa Bixe', para: '/eventos/copa-bixe' } },
+            { titulo: 'Competições internas', texto: 'Todo ano, as atléticas se enfrentam em duas copas: a Copa Eng, aberta a todos os alunos, e a Copa Bixe, só para calouros.', link: { rotulo: 'Ver as Copas', para: '/copas' } },
+            { titulo: 'Calouro?', texto: 'Encontre a atlética do seu curso, jogue a Copa Bixe e venha para o JubiLEU. Não precisa ser atleta: na torcida também tem lugar para você.', link: { rotulo: 'Conheça a Copa Bixe', para: '/campeonatos/copa-bixe' } },
         ],
     },
 

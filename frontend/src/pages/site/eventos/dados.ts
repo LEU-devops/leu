@@ -17,14 +17,12 @@ export interface Campeonato {
     comoFunciona?: string
     resultados: ResultadoCampeonato[]
 }
-export interface EdicaoRoleu { ano: number; nome?: string; data?: string; obs?: string; fonte: string }
 
 export const eventosJson = dados as unknown as {
     jubileu: { descricao_fonte: string; instagram: string; frase: string }
     copas: Record<'copa-bixe' | 'copa-eng', { frase: string }>
     social2026: Record<'copa-eng-2026' | 'copa-bixe-2026', Record<string, number | string>>
     tusca: { slug: string; nome: string; instagramOficial: string; geral: (ColocacaoGeral & { fonte: string })[]; resultados: ResultadoTusca[] }
-    roleu: { slug: string; nome: string; frase: string; descricao_fonte: string; edicoes_registradas: EdicaoRoleu[] }
     campeonatos: Campeonato[]
 }
 
@@ -77,7 +75,7 @@ export interface ItemEvento {
     logo?: string
     /** One-line description of an event the LEU organises (frase in eventos.json). */
     frase?: string
-    /** Site id (AAAMEC…) of the current champion, from the latest edition in data/historicoCampeoes.ts; the RoLEU has none. */
+    /** Site id (AAAMEC…) of the current champion, from the latest edition in data/historicoCampeoes.ts. */
     campeaAtual?: string
 }
 
@@ -103,14 +101,13 @@ function plural(n: number, singular: string, pluralForma: string) {
     return `${n} ${n === 1 ? singular : pluralForma}`
 }
 
-/** The events listed on /eventos: the ones the LEU organises (fixed order), then the competitions it plays (TUSCA first, the rest by number of titles). */
+/** The championships listed on /campeonatos: the ones the LEU organises (fixed order), then the competitions it plays (TUSCA first, the rest by number of titles). */
 export function listarItensEventos(): ItemEvento[] {
     const logos: Record<string, string> = { ndu: '/eventos/ndu.webp' }
     const organizados: ItemEvento[] = [
         { slug: 'copa-eng', nome: 'Copa Eng', grupo: 'organizados', linha: '', frase: eventosJson.copas['copa-eng'].frase, campeaAtual: campeaDe('copa-eng') },
         { slug: 'copa-bixe', nome: 'Copa Bixe', grupo: 'organizados', linha: '', frase: eventosJson.copas['copa-bixe'].frase, campeaAtual: campeaDe('copa-bixe') },
         { slug: 'jubileu', nome: 'JubiLEU', grupo: 'organizados', linha: '', logo: '/eventos/jubileu.webp', frase: eventosJson.jubileu.frase, campeaAtual: campeaDe('jubileu') },
-        { slug: 'roleu', nome: 'RoLEU', grupo: 'organizados', linha: '', frase: eventosJson.roleu.frase },
     ]
     const campeonatos = eventosJson.campeonatos
         .filter((c) => EVENTOS_EXIBIDOS.includes(c.slug))

@@ -23,7 +23,7 @@ export default function PaginaJubileu() {
                 </AberturaEvento>
                 <Secao titulo="Ranking das atléticas" id="ranking" empilhada>
                     <RankingAtleticas evento="jubileu" />
-                    <p className="m-0 mt-6 text-leu-gray-700">O arquivo da LEU ainda não tem as campeãs das outras edições.</p>
+                    <p className="m-0 mt-6 text-leu-gray-700">A edição de 2018 terminou sem campeã. Em 2019 e 2021 não houve JubiLEU.</p>
                 </Secao>
                 <OutrosEventos atual="jubileu" />
                 <RodapeFonte fontes={texto.fontes} />

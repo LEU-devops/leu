@@ -119,17 +119,19 @@ Estante de troféus (`ConquistasTime.tsx`, `PodioPorColocacao.tsx`, `Trofeu.tsx`
 - **Contagem:** na linha do título, na outra ponta, na mesma letra condensada e em um tamanho só. Títulos em vermelho. Não aparece com um troféu só.
 - **Movimento:** uma vez por visita, os troféus assentam no pódio em sequência e uma luz passa pelo metal, em até 2 segundos no total. Só `transform` e `opacity`. Com `prefers-reduced-motion` ou sem JavaScript da animação, já aparecem prontos.
 
-## Páginas de evento
+## Páginas de campeonato
 
-Valem para `/eventos/:slug` (`pages/site/eventos`).
+Valem para `/campeonatos/:slug` (`pages/site/eventos`).
 
 - **Capa preta:** nome à esquerda. À direita, nos eventos da LEU, a atual campeã; nas competições, o número de títulos da LEU, calculado dos dados. Logo que só repete o nome (NDU) não aparece.
+- **Nomes:** no site é sempre "Copa Eng". O nome oficial, Copa Engenharia, aparece só no Sobre da página dela.
 - **Abertura:** igual em todas as páginas e nesta ordem: Sobre (texto grande e quem organiza, com o símbolo da LEU ou da organização), Quem participa, Como funciona e Modalidades (no JubiLEU, Provas). A página não diz quando o evento acontece. O texto fica em `data/paginasEventos.ts`, tirado dos regulamentos, com a fonte no fim da página.
 - **Quem participa:** nos eventos da LEU, só os escudos das nove atléticas, sem texto. Nas Copas, a AAAFEE aparece como AAAFEEC, porque também representa a Engenharia de Computação (`siglaNasCopas`); no resto do site continua AAAFEE.
 - **Modalidades:** faixa de ponta a ponta, em uma linha só, com símbolos pretos no fundo branco e o nome embaixo, sem o naipe, que anda sem parar da direita para a esquerda (`FaixaModalidades.tsx`). Para com o mouse em cima e no botão "Pausar". Com `prefers-reduced-motion`, fica parada e quebra em linhas. Modalidade nova precisa de símbolo em `data/iconesEsportes.ts`.
-- **Eventos da LEU:** só campeãs, nunca 2º e 3º lugar. Nas Copas, "Campeãs por ano" é um mural de escudos embaixo do título, na largura toda do conteúdo, do mais recente ao mais antigo; o Troféu Torcida usa o mesmo mural. Ano em que não teve a Copa fica fora do mural e aparece na legenda embaixo ("Não teve Copa Bixe em 2020 e 2021."). Os títulos da Copa E-ngenharia (2020 e 2021) entram no ranking e no mural da Copa Engenharia, sempre com "Copa E-ngenharia (online)" escrito.
-- **Ranking das atléticas** (`RankingAtleticas`): fundo branco e uma linha por número de títulos, com todas as atléticas que têm esse número ao lado; empate divide a posição. À esquerda, na coluna dos títulos das seções, o número e a palavra "títulos" em negrito, com a posição embaixo. À direita, escudo, sigla e anos. Quem está em 1º aparece maior, e só o número de títulos dele é vermelho. Sem blocos, etiquetas, medalha, troféu ou barra.
+- **Eventos da LEU:** só campeãs, nunca 2º e 3º lugar. Nas Copas, "Campeãs por ano" é um mural de escudos embaixo do título, na largura toda do conteúdo, do mais recente ao mais antigo; o Troféu Torcida usa o mesmo mural. Ano em que não teve a Copa fica fora do mural e aparece na legenda embaixo ("Não teve Copa Bixe em 2020 e 2021."). Os títulos da Copa E-ngenharia (2020 e 2021) entram no ranking e no mural da Copa Eng, sempre com "Copa E-ngenharia" escrito. Que foi online aparece só na legenda embaixo do mural.
+- **Ranking e murais por ano:** fundo branco, sem caixa em volta e sem fundo bege. No ranking, uma linha preta de 2px abre cada número de títulos. No mural, cada ano fica em branco em um retângulo preto de canto reto, separado do vizinho, com o escudo e a sigla embaixo, no centro.
+- **Ranking das atléticas** (`RankingAtleticas`): um grupo por número de títulos; empate divide a posição. À esquerda, o número, a palavra "títulos" em negrito e a posição. À direita, uma linha para cada atlética com esse número, com linha fina entre elas: escudo e sigla, e os anos em coluna própria (embaixo, no celular). Quem está em 1º aparece maior, e só o número de títulos dele é vermelho. Sem etiqueta, medalha, troféu ou barra.
 - **Impacto social das Copas:** "Impacto social da última edição", no bloco vermelho da página, de ponta a ponta. Cada número com o ícone do que foi feito em cima, sem círculo, e o rótulo embaixo.
 - **Mouse nas atléticas:** só o escudo reage, crescendo para 110% em 300 ms com `--ease-elastico` (`escudoReage`), com o mouse em qualquer ponto do link. Nome, ano e números não mudam. Com `prefers-reduced-motion`, nada cresce. Nos times de "Resultados da LEU", só a cor do nome muda.
 - **Competições:** uma linha por colocação, com os anos juntos, como na sala de troféus. Provas da mesma modalidade com a mesma colocação dividem a linha. Sempre "Campeão" e "Vice-campeão".
-- **Fim da página:** "Outros eventos", com os nomes na letra condensada.
+- **Fim da página:** "Outros campeonatos", com os nomes na letra condensada.
