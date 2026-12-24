@@ -4,6 +4,7 @@ import { NaoEncontradaPage } from '../paginas'
 import { eventosJson } from './dados'
 import PaginaCampeonato from './PaginaCampeonato'
 import PaginaCopa from './PaginaCopa'
+import PaginaCopaEng from './copa-eng/PaginaCopaEng'
 import PaginaJubileu from './PaginaJubileu'
 import PaginaTusca from './PaginaTusca'
 
@@ -20,7 +21,8 @@ export default function EventoPage() {
     return (
         <article>
             {slug === 'jubileu' && <PaginaJubileu />}
-            {(slug === 'copa-bixe' || slug === 'copa-eng') && <PaginaCopa copa={slug} />}
+            {slug === 'copa-bixe' && <PaginaCopa copa="copa-bixe" />}
+            {slug === 'copa-eng' && <PaginaCopaEng />}
             {slug === 'tusca' && <PaginaTusca />}
             {campeonato && <PaginaCampeonato campeonato={campeonato} />}
         </article>

@@ -10,12 +10,12 @@ import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { ehTitulo } from '../../../lib/conquistas'
 import { listarAtleticas } from '../../../services/leu'
-import { campeaAtualDe, escudoDe, FONTE_PAGINA, listarItensEventos, nomeDaAtletica, type EventoComCampea } from './dados'
+import { campeaAtualDe, escudoDe, FONTE_PAGINA, listarItensEventos, nomeDaAtletica, siglaNasCopas, type EventoComCampea } from './dados'
 import ComNegrito from './ComNegrito'
 import FaixaModalidades from './FaixaModalidades'
 
 /** The only answer of an atlética to the mouse, on any point of its link (the `group`): the shield grows. Nothing else changes, and nothing around it moves. */
-const escudoReage = 'transition-transform duration-300 ease-elastico motion-safe:group-hover:scale-110'
+export const escudoReage = 'transition-transform duration-300 ease-elastico motion-safe:group-hover:scale-110'
 
 /** Logo of an event (public/eventos/<slug>.webp), square corners, sized by className; renders nothing when the file is missing. */
 export function LogoEvento({ src, className }: { src?: string; className?: string }) {
@@ -104,11 +104,6 @@ export function ComoFunciona({ texto, children }: { texto: string; children?: Re
             {children}
         </Secao>
     )
-}
-
-/** In the Copas the AAAFEE also represents Engenharia de Computação, so there it goes by AAAFEEC. The page and the shield are the same. */
-function siglaNasCopas(id: string): string {
-    return id === 'AAAFEE' ? 'AAAFEEC' : id
 }
 
 /** "Copa E-ngenharia": the line never breaks at the hyphen of the name. That it was online is said only in the note under the wall of years. */
@@ -234,7 +229,7 @@ export function TorcidaPorAno({ evento }: { evento: 'copa-bixe' | 'copa-eng' }) 
 }
 
 /** The nine atléticas, side by side, only the shields: each one is a link, named for screen readers and in the browser's tip. */
-function AsAtleticas({ nasCopas }: { nasCopas?: boolean }) {
+export function AsAtleticas({ nasCopas }: { nasCopas?: boolean }) {
     const atleticas = useAsync(listarAtleticas, [])
     if (!atleticas.dados?.length) return null
     return (

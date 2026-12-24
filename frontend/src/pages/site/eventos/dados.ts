@@ -59,6 +59,11 @@ export function nomeDaAtletica(codigo: string): string {
     return idDaAtletica(codigo)
 }
 
+/** In the Copas the AAAFEE also represents Engenharia de Computação, so there it goes by AAAFEEC. The page and the shield are the same. */
+export function siglaNasCopas(id: string): string {
+    return id === 'AAAFEE' ? 'AAAFEEC' : id
+}
+
 export const SLUGS_COPA = { 'copa-bixe': 'copa-bixe', 'copa-eng': 'copa-eng' } as const
 
 /** Events shown on the site for now (the rest of eventos.json is kept for later). */
