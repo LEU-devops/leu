@@ -1,7 +1,7 @@
 import type { Medalha } from '../../../lib/conquistas'
 
 /*
- * Trophies of the "Conquistas" shelf, drawn for the site: seen straight from the front, one single piece from the lip
+ * Trophies of the "Sala de troféus" shelf, drawn for the site: seen straight from the front, one single piece from the lip
  * to the foot, in satin metal. Three silhouettes, not just three colours.
  */
 
