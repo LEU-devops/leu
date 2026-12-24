@@ -16,8 +16,8 @@ export const capasTimes: Record<string, string> = {
 
 /**
  * Width and height of the crops of each cover: `fechada` (<id>-sm.webp, close to the athletes, for the home) and
- * `larga` (<id>.webp), for the team page. `emPe` (<id>-cel.webp) replaces `larga` on portrait screens, only for a
- * photo with a light background, which cannot melt into the black behind the header. Update them when a photo changes.
+ * `larga` (<id>.webp), for the team page. `emPe` (<id>-cel.webp) replaces `larga` on portrait screens, when
+ * the photo has more room above the heads for the header. Every crop is only the real photo, never extended. Update them when a photo changes.
  *
  * On landscape screens the team page crops `larga` to one screen: `enquadramento` is the vertical focus of that crop
  * (object-position: 50% Y%), and `fotoInteira` skips it.

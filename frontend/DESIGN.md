@@ -69,7 +69,7 @@ Uma só família, Archivo (sem Archivo Black), em dois papéis:
 
 Vale para todos os times em `/times/:id` (`AberturaTime.tsx`, `CapaTime.tsx`, `data/capasTimes.ts`). São dois modelos, escolhidos pela orientação da tela (`landscape:` e `portrait:`), nunca só pela largura.
 
-Nos dois, a foto vai de ponta a ponta e começa no topo da página, atrás do menu transparente. Sem barra lateral, sem `object-fit: contain`, sem linha entre o menu e a foto.
+Nos dois, a foto vai de ponta a ponta e começa no topo da página, atrás do menu transparente. Sem barra lateral, sem `object-fit: contain`, sem linha entre o menu e a foto. Só a própria foto preenche o topo e as laterais: nada de fundo estendido, espelhado ou criado por IA, mesmo que o menu cubra parte dela.
 
 **Horizontal** (computador, notebook, tablet e celular deitados)
 
@@ -84,11 +84,11 @@ Nos dois, a foto vai de ponta a ponta e começa no topo da página, atrás do me
 - Foto inteira em cima e fundo branco embaixo. Nenhum texto sobre a foto.
 - Escudo à esquerda, metade na foto e metade no branco, com contorno branco de 4px: 96px no celular, 128px no tablet. Escudo de fundo branco (`escudosBrancos`) ganha uma linha fina cinza.
 - "Voltar para os times" à direita, na altura do escudo. Nome em preto abaixo dele, com as redes ao lado.
-- A foto começa no topo da tela, atrás do menu, sem faixa preta. Para os ícones do menu não caírem sobre os rostos, a parede do topo da foto continua por mais 30px acima dela, espelhada. Foto clara usa um recorte próprio com espaço em cima (`emPe`, `-cel.webp`), como a do futebol de campo.
+- A foto começa no topo da tela, atrás do menu, sem faixa preta. Se a foto real tem mais espaço em cima, usa um recorte próprio (`emPe`, `-cel.webp`), como a do futebol de campo.
 
 **Sem foto:** o preto ocupa o lugar dela nos dois modelos, com o mesmo alinhamento.
 
-Nenhum rosto pode ser cortado nem coberto. Se acontecer, ajuste só o valor daquele time.
+Nenhum rosto pode ser cortado, nem coberto pelo nome do time. Se acontecer, ajuste só o valor daquele time.
 
 ## Ordem da página de time
 
