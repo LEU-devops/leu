@@ -61,8 +61,9 @@ export default function Footer() {
                 </div>
 
                 <div className="container-site">
-                    <div className="grid grid-cols-2 gap-x-8 gap-y-8 border-t border-white/10 pt-10 pb-8 md:grid-cols-3">
-                        <div className="col-span-2 md:col-span-1">
+                    {/* On phones each block has a line of its own: the names of the menu need the whole width. */}
+                    <div className="grid gap-x-8 gap-y-8 border-t border-white/10 pt-10 pb-8 md:grid-cols-3">
+                        <div>
                             <h2 className={titulo}>Endereço</h2>
                             <address className={texto}>
                                 <a href={mapa} target="_blank" rel="noopener noreferrer" className="group inline-flex items-start gap-3 text-leu-paper underline-offset-4 hover:underline" title="Ver no Google Maps">
