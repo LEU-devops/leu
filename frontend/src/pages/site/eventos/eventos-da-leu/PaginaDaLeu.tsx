@@ -3,12 +3,12 @@ import { paginasEventos } from '../../../../data/paginasEventos'
 import ComNegrito from '../ComNegrito'
 import { AsAtleticas, CabecalhoEvento, RodapeFonte, type RedesDoEvento } from '../componentes'
 import type { EventoComCampea } from '../dados'
-import FaixaModalidades from '../FaixaModalidades'
+import GradeModalidades from '../GradeModalidades'
 import OutrosCampeonatos from './OutrosCampeonatos'
 import Secao from './Secao'
 
-/** The strip of modalities, the last line and the top come from shared components: only here their small letters follow the scale of the page. */
-const letras = '[&_header_.text-sm]:text-base [&_section:has(>#modalidades)_.condensada]:text-[24px] [&_section:has(>#modalidades)_button]:text-base [&_p.text-sm]:text-base'
+/** The last line and the top come from shared components: only here their small letters follow the scale of the page. */
+const letras = '[&_header_.text-sm]:text-base [&_p.text-sm]:text-base'
 
 const corpo = 'container-site [&>*+*]:border-t [&>*+*]:border-leu-gray-200 [&>[data-faixa]]:border-t-0 [&>[data-faixa]+*]:border-t-0'
 
@@ -51,8 +51,8 @@ export default function PaginaDaLeu({ evento, nome, logo, nasCopas, redes, child
                 )}
                 {texto.modalidades && (
                     <Secao id="modalidades" titulo="Modalidades" empilhada>
-                        <FaixaModalidades modalidades={texto.modalidades} />
-                        {texto.notaModalidades && <p className="m-0 mt-2 max-w-[65ch] text-leu-gray-700 motion-reduce:mt-8">{texto.notaModalidades}</p>}
+                        <GradeModalidades modalidades={texto.modalidades} />
+                        {texto.notaModalidades && <p className="m-0 mt-8 max-w-[65ch] text-leu-gray-700 leu-md:mt-10">{texto.notaModalidades}</p>}
                     </Secao>
                 )}
                 {children}

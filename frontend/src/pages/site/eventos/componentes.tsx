@@ -16,7 +16,7 @@ import { urlInstagram } from '../../../lib/formato'
 import { listarAtleticas } from '../../../services/leu'
 import { campeaAtualDe, escudoDe, FONTE_PAGINA, listarItensEventos, nomeDaAtletica, siglaNasCopas, type EventoComCampea } from './dados'
 import ComNegrito from './ComNegrito'
-import FaixaModalidades from './FaixaModalidades'
+import GradeModalidades from './GradeModalidades'
 
 /** The only answer of an atlética to the mouse, on any point of its link (the `group`): the shield grows. Nothing else changes, and nothing around it moves. */
 export const escudoReage = 'transition-transform duration-300 ease-elastico motion-safe:group-hover:scale-110'
@@ -351,8 +351,8 @@ export function AberturaEvento({ texto, children }: { texto: TextoEvento; childr
             </Secao>
             {texto.modalidades && (
                 <Secao titulo="Modalidades" id="modalidades" empilhada>
-                    <FaixaModalidades modalidades={texto.modalidades} />
-                    {texto.notaModalidades && <p className="m-0 mt-2 max-w-[65ch] text-leu-gray-700 motion-reduce:mt-8">{texto.notaModalidades}</p>}
+                    <GradeModalidades modalidades={texto.modalidades} />
+                    {texto.notaModalidades && <p className="m-0 mt-8 max-w-[65ch] text-leu-gray-700 leu-md:mt-10">{texto.notaModalidades}</p>}
                 </Secao>
             )}
         </>
