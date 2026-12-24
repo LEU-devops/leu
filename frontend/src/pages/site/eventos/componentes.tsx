@@ -198,21 +198,21 @@ export function AberturaEvento({ texto, children }: { texto: TextoEvento; childr
         <>
             <Secao titulo="Sobre" id="sobre">
                 <p className="m-0 max-w-[46ch] text-[22px] leading-[1.4] font-medium text-pretty leu-md:text-[28px] leu-md:leading-[1.35]">{texto.sobre}</p>
-                <dl className="m-0 mt-8 flex flex-wrap items-start gap-x-14 gap-y-6 leu-md:mt-10">
-                    <div className="flex items-center gap-4">
-                        {texto.organizacao.simbolo && <img src={texto.organizacao.simbolo} alt="" width={80} height={80} decoding="async" className="block size-[72px] shrink-0 object-contain leu-md:size-20" />}
+                <div className="mt-8 flex items-center gap-4 leu-md:mt-10">
+                    {texto.organizacao.simbolo && <img src={texto.organizacao.simbolo} alt="" width={80} height={80} decoding="async" className="block size-[72px] shrink-0 object-contain leu-md:size-20" />}
+                    <dl className="m-0 flex flex-wrap items-start gap-x-14 gap-y-6">
                         <div>
                             <dt className="text-leu-gray-700">Organização</dt>
                             <dd className="m-0 mt-1 max-w-[30ch] text-lg leading-snug font-semibold text-pretty">{texto.organizacao.nome}</dd>
                         </div>
-                    </div>
-                    {texto.onde && (
-                        <div>
-                            <dt className="text-leu-gray-700">Onde</dt>
-                            <dd className="m-0 mt-1 text-lg leading-snug font-semibold">{texto.onde}</dd>
-                        </div>
-                    )}
-                </dl>
+                        {texto.onde && (
+                            <div>
+                                <dt className="text-leu-gray-700">Onde</dt>
+                                <dd className="m-0 mt-1 text-lg leading-snug font-semibold">{texto.onde}</dd>
+                            </div>
+                        )}
+                    </dl>
+                </div>
                 {children}
             </Secao>
             <Secao titulo="Quem participa" id="quem-participa">

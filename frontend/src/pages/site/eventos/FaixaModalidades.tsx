@@ -13,7 +13,7 @@ function Item({ m }: { m: Modalidade }) {
     return (
         <>
             <span className="[&>svg]:size-14 leu-md:[&>svg]:size-16"><IconeDoEsporte modalidade={m.nome} size={64} stroke={1.25} /></span>
-            <span className="condensada mt-4 text-[22px] leading-none whitespace-nowrap">{m.nome}</span>
+            <span className="condensada mt-4 text-[22px] leading-none whitespace-nowrap motion-reduce:whitespace-normal">{m.nome}</span>
             {(m.naipe || m.obs) && <span className="mt-2 max-w-[22ch] text-sm leading-tight text-balance text-leu-gray-700">{[m.naipe, m.obs].filter(Boolean).join(', ')}</span>}
         </>
     )
