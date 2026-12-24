@@ -6,7 +6,7 @@ import type { PropostaParceria } from '../../../types/site'
 import FormularioParceria from './FormularioParceria'
 
 const t = textos.parceiros.sejaParceiro
-const cota = 'rounded-card bg-white p-6 text-leu-black'
+const cota = 'rounded-card bg-leu-paper p-6 text-leu-black'
 
 /** Red block: reach numbers, sponsorship tiers, form and media kit. */
 export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<PropostaParceria> }) {
@@ -21,12 +21,12 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
     const cotas = proposta.dados?.cotas ?? []
 
     return (
-        <section id="seja-parceiro" className="on-dark scroll-mt-(--header-h) bg-leu-red py-(--section-y) text-white" aria-labelledby="seja-titulo">
+        <section id="seja-parceiro" className="on-dark scroll-mt-(--header-h) bg-leu-red py-(--section-y) text-leu-paper" aria-labelledby="seja-titulo">
             <div className="container-site">
                 <p className="m-0 mb-3 text-label font-bold tracking-label uppercase">{t.rotulo}</p>
                 <h2 id="seja-titulo" className="m-0 max-w-[22ch]">{t.titulo}</h2>
 
-                <ul className="mt-10 mb-12 grid list-none grid-cols-2 gap-x-5 gap-y-7 border-y border-white/35 px-0 py-8 leu-md:grid-cols-4" aria-busy={alcance.status === 'carregando'}>
+                <ul className="mt-10 mb-12 grid list-none grid-cols-2 gap-x-5 gap-y-7 border-y border-leu-paper/35 px-0 py-8 leu-md:grid-cols-4" aria-busy={alcance.status === 'carregando'}>
                     {itens.map((i) => (
                         <li key={i.rotulo}>
                             {alcance.status === 'carregando' ? (
@@ -56,7 +56,7 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
                     <div>
                         <FormularioParceria cotas={cotas} />
                         {proposta.dados?.midiaKitUrl && (
-                            <a href={proposta.dados.midiaKitUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-(--tap-min) items-center gap-1.5 font-bold text-white underline underline-offset-4">
+                            <a href={proposta.dados.midiaKitUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-(--tap-min) items-center gap-1.5 font-bold text-leu-paper underline underline-offset-4">
                                 {t.midiaKit} <IconeSetaDiagonal />
                                 <span className="sr-only"> (abre em nova aba)</span>
                             </a>

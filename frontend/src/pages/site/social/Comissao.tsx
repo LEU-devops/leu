@@ -11,7 +11,7 @@ export default function Comissao() {
     const contatos = useAsync(obterContatos, [])
     const { email, instagram } = contatos.dados?.comissaoAcolhedora ?? {}
     return (
-        <section id="comissao" className="on-dark bg-leu-black py-(--section-y) text-white" aria-labelledby="comissao-titulo">
+        <section id="comissao" className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-labelledby="comissao-titulo">
             <div className="container-site grid items-start gap-10 leu-md:grid-cols-[1.5fr_1fr] leu-md:gap-16">
                 <div>
                     <p className="m-0 mb-3 text-label font-bold tracking-label text-leu-red-on-dark uppercase">{t.rotulo}</p>

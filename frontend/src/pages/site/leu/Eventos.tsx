@@ -8,10 +8,11 @@ import type { Evento, SlugEvento } from '../../../types/site'
 
 const t = textos.eventos
 
-const evento = 'on-dark box-border flex min-h-[340px] flex-col gap-3 rounded-card px-7 py-8 text-white'
-const rotulo = 'm-0 text-label font-bold tracking-label uppercase'
+const poster = 'on-dark group relative isolate box-border flex min-h-[460px] flex-col justify-end gap-3 overflow-hidden px-6 py-7 text-leu-paper leu-md:min-h-[560px]'
+const foto = 'absolute inset-0 -z-10 size-full object-cover transition-transform duration-700 ease-elastico group-hover:scale-[1.06]'
+const veu = 'absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgb(14_14_14/0.88)_0%,rgb(14_14_14/0.2)_60%,rgb(14_14_14/0.05)_100%)]'
 
-/** Three big event cards. Dates and the current champion come from the backend. */
+/** Three tall event posters. Dates and the current champion come from the backend. */
 export default function Eventos() {
     const eventos = useAsync(listarEventos, [])
     const porSlug = (slug: SlugEvento): Evento | undefined => eventos.dados?.find((e) => e.slug === slug)
@@ -25,28 +26,31 @@ export default function Eventos() {
     return (
         <section className="py-(--section-y)" aria-labelledby="eventos-titulo">
             <div className="container-site">
-                <SectionTitle id="eventos-titulo" rotulo={textos.home.eventos.rotulo}>{textos.home.eventos.titulo}</SectionTitle>
-                <ul className="m-0 grid list-none gap-5 p-0 leu-md:grid-cols-3">
-                    <li className={cx(evento, 'bg-leu-black')}>
-                        <p className={cx(rotulo, 'text-leu-red-on-dark')}>{t.jubileu.rotulo}</p>
-                        <h3 className="m-0 text-[36px]">JubiLEU</h3>
-                        <p className="m-0 text-leu-gray-400">{t.jubileu.descricao}</p>
-                        <p className="m-0 flex flex-wrap items-center gap-1.5 font-bold">Próxima edição: {info(dataOuMarcador(jubileu?.proximaEdicao))}</p>
-                        <Button to="/jubileu" variante="contornoClaro" className="mt-auto self-start">{t.jubileu.botao}</Button>
+                <SectionTitle id="eventos-titulo">{textos.home.eventos.titulo}</SectionTitle>
+                <ul className="m-0 grid list-none gap-3 p-0 leu-md:grid-cols-3">
+                    <li className={cx(poster, 'bg-leu-black')}>
+                        <img src="/fotos/hero-leu-16x9.jpg" alt="" className={cx(foto, 'object-left')} loading="lazy" />
+                        <span className={veu} aria-hidden="true" />
+                        <h3 className="m-0">JubiLEU</h3>
+                        <p className="m-0 max-w-[36ch] text-leu-paper/90">{t.jubileu.descricao}</p>
+                        <p className="m-0 flex flex-wrap items-center gap-1.5 font-semibold">Próxima edição: {info(dataOuMarcador(jubileu?.proximaEdicao))}</p>
+                        <Button to="/jubileu" variante="branco" className="mt-3 self-start">{t.jubileu.botao}</Button>
                     </li>
-                    <li className={cx(evento, 'bg-leu-black')}>
-                        <p className={cx(rotulo, 'text-leu-red-on-dark')}>{t.copas.rotulo}</p>
-                        <h3 className="m-0 text-[36px]">Copas</h3>
-                        <p className="m-0 text-leu-gray-400">{t.copas.descricao}</p>
-                        <p className="m-0 flex flex-wrap items-center gap-1.5 font-bold">Atual campeã: {info(copas?.campeaAtual ?? '[ATLÉTICA]')}</p>
-                        <Button to="/copas" variante="contornoClaro" className="mt-auto self-start">{t.copas.botao}</Button>
+                    <li className={cx(poster, 'bg-leu-black')}>
+                        <img src="/fotos/hero-leu-16x9.jpg" alt="" className={cx(foto, 'object-center')} loading="lazy" />
+                        <span className={veu} aria-hidden="true" />
+                        <h3 className="m-0">Copas</h3>
+                        <p className="m-0 max-w-[36ch] text-leu-paper/90">{t.copas.descricao}</p>
+                        <p className="m-0 flex flex-wrap items-center gap-1.5 font-semibold">Atual campeã: {info(copas?.campeaAtual ?? '[ATLÉTICA]')}</p>
+                        <Button to="/copas" variante="branco" className="mt-3 self-start">{t.copas.botao}</Button>
                     </li>
-                    <li className={cx(evento, 'bg-leu-red')}>
-                        <p className={cx(rotulo, 'text-white')}>{t.tusca.rotulo}</p>
-                        <h3 className="m-0 text-[36px]">TUSCA</h3>
-                        <p className="m-0 text-white">{t.tusca.descricao}</p>
-                        <p className="m-0 flex flex-wrap items-center gap-1.5 font-bold">{info(`${dataOuMarcador(tusca?.proximaEdicao)} · ${tusca?.cidade ?? '[CIDADE]'}`)}</p>
-                        <Button to="/tusca" variante="branco" className="mt-auto self-start">{t.tusca.botao}</Button>
+                    <li className={cx(poster, 'bg-leu-red')}>
+                        <img src="/fotos/hero-leu-16x9.jpg" alt="" className={cx(foto, 'object-right mix-blend-multiply opacity-60')} loading="lazy" />
+                        <span className={veu} aria-hidden="true" />
+                        <h3 className="m-0">TUSCA</h3>
+                        <p className="m-0 max-w-[36ch] text-leu-paper">{t.tusca.descricao}</p>
+                        <p className="m-0 flex flex-wrap items-center gap-1.5 font-semibold">{info(`${dataOuMarcador(tusca?.proximaEdicao)} · ${tusca?.cidade ?? '[CIDADE]'}`)}</p>
+                        <Button to="/tusca" variante="branco" className="mt-3 self-start">{t.tusca.botao}</Button>
                     </li>
                 </ul>
             </div>

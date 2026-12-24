@@ -18,8 +18,8 @@ interface Props {
 export default function PainelTime({ id, time, onFechar, ref }: Props) {
     const tituloId = `${id}-titulo`
     return (
-        <div ref={ref} id={id} role="region" aria-labelledby={tituloId} tabIndex={-1} className="relative box-border grid animate-abrir gap-6 rounded-card border-2 border-leu-red bg-white p-5 focus:outline-none sm:p-7 leu-md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] leu-md:gap-10 leu-md:p-8">
-            <button type="button" className="absolute top-2.5 right-2.5 z-1 inline-flex size-(--tap-min) cursor-pointer items-center justify-center rounded-full border-0 bg-white text-leu-black hover:bg-leu-gray-100" aria-label={`${t.fechar}: ${time.modalidade} ${rotuloNaipe[time.naipe]}`} onClick={onFechar}>
+        <div ref={ref} id={id} role="region" aria-labelledby={tituloId} tabIndex={-1} className="relative box-border grid animate-abrir gap-6 rounded-card border-2 border-leu-red bg-leu-paper p-5 focus:outline-none sm:p-7 leu-md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] leu-md:gap-10 leu-md:p-8">
+            <button type="button" className="absolute top-2.5 right-2.5 z-1 inline-flex size-(--tap-min) cursor-pointer items-center justify-center rounded-full border-0 bg-leu-paper text-leu-black hover:bg-leu-gray-100" aria-label={`${t.fechar}: ${time.modalidade} ${rotuloNaipe[time.naipe]}`} onClick={onFechar}>
                 <IconeFechar />
             </button>
 
@@ -29,7 +29,7 @@ export default function PainelTime({ id, time, onFechar, ref }: Props) {
                 <Badge tom="suave">{rotuloNaipe[time.naipe]}</Badge>
                 <h2 id={tituloId} className="m-0 text-(length:--text-h2)">{time.modalidade}</h2>
 
-                <dl className="m-0 mt-2 grid w-full gap-x-8 gap-y-[18px] sm:grid-cols-2 [&_dd]:m-0 [&_dt]:m-0 [&_dt]:mb-1 [&_dt]:text-label [&_dt]:font-bold [&_dt]:tracking-label [&_dt]:text-leu-red [&_dt]:uppercase">
+                <dl className="m-0 mt-2 grid w-full gap-x-8 gap-y-[18px] sm:grid-cols-2 [&_dd]:m-0 [&_dt]:m-0 [&_dt]:mb-1 [&_dt]:num [&_dt]:text-label [&_dt]:font-bold [&_dt]:tracking-label [&_dt]:text-leu-red [&_dt]:uppercase">
                     <div>
                         <dt>{t.diretor}</dt>
                         <dd>

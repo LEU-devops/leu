@@ -11,9 +11,19 @@ export const textos = {
         /** Date the league was founded; used to compute the years of history. */
         fundacao: '2005-01-28',
         lema: 'Engenharia Unicamp',
-        endereco: 'Av. Albert Einstein, 400, Cidade Universitária, Campinas-SP',
+        razaoSocial: 'Liga das Engenharias da Universidade Estadual de Campinas – Unicamp',
+        cnpj: '08.018.379/0001-79',
+        /** Address as printed in the footer, one line per entry. */
+        endereco: ['Rua Sérgio Buarque de Holanda, Ciclo Básico II –', 'Cidade Universitária – Campinas / SP – CEP 13083-859'],
+        /** Same address as one line, used to build the Google Maps link. */
+        enderecoBusca: 'Rua Sérgio Buarque de Holanda, Ciclo Básico II, Cidade Universitária, Campinas, SP, 13083-859',
         estatuto: 'Estatuto LEU 2026',
         instagram: 'leu.unicamp',
+        redes: {
+            instagram: 'https://www.instagram.com/leu.unicamp',
+            linkedin: 'https://www.linkedin.com/company/liga-das-engenharias-unicamp',
+            cheers: 'https://cheers.com.br/pagina/leu-liga-das-engenharias-da-unicamp~101',
+        },
     },
 
     /* ------------------------------------------------------------ Página LEU */
@@ -60,15 +70,6 @@ export const textos = {
     },
 
     identidade: {
-        titulo: 'Nossa identidade',
-        texto: 'O brasão da LEU é a pata de um urso com os dizeres “Engenharia Unicamp”. O urso representa a força e a garra de quem joga e torce pela liga, e a pata é a marca que deixamos por onde passamos.',
-        cores: 'Vermelho, preto e branco são as cores oficiais da LEU. Elas estão nos uniformes, nas bandeiras e na arquibancada, e unem as atléticas quando todas jogam do mesmo lado.',
-        /** The three official colours (values come from the design tokens). */
-        paleta: [
-            { nome: 'Vermelho', token: '--red', valor: '#C10000' },
-            { nome: 'Preto', token: '--black', valor: '#0E0E0E' },
-            { nome: 'Branco', token: '--white', valor: '#FFFFFF' },
-        ],
         documentos: 'Documentos',
         comissaoLink: 'Comissão Acolhedora: como acionar',
     },

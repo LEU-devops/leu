@@ -1,30 +1,22 @@
 import Hero from '../../../components/site/Hero'
-import { Button } from '../../../components/ui'
 import { textos } from '../../../content/textos'
-import { useAsync } from '../../../hooks/useAsync'
-import { obterImagensSite } from '../../../services/leu'
 
 const t = textos.home.hero
 
+/** The cover photo is a fixed file (public/capa.jpg), positioned per screen: the athlete stays in view on phones and sits on the right of the text column on desktop. */
+const capa = { url: '/capa.jpg', webp: '/capa.webp', alt: 'Atleta de basquete da Engenharia Unicamp girando a bola no dedo' }
+
 export default function HeroLeu() {
-    const imagens = useAsync(obterImagensSite, [])
     return (
         <Hero
             tom="grafite"
             idTitulo="hero-leu"
             telaCheia
             fixo
-            rotulo={t.rotulo}
             titulo={t.titulo}
-            texto={t.texto}
-            foto={imagens.dados?.heroLeu ?? null}
-            legendaFoto="[Foto da torcida ou de um time]"
-            acoes={
-                <>
-                    <Button to="/atleticas">{t.botaoAtleticas}</Button>
-                    <Button to="/times" variante="contornoClaro">{t.botaoTimes}</Button>
-                </>
-            }
+            foto={capa}
+            classeFoto="object-[68%_center] leu-md:object-[57%_center] leu-lg:object-[25%_center] min-[1700px]:object-[0%_center]"
+            colunaTexto
         />
     )
 }

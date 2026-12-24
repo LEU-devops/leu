@@ -43,7 +43,7 @@ export default function Historia() {
                                 return (
                                     <li key={m.id} className="relative leu-md:snap-start leu-md:pt-9">
                                         <span className={cx('absolute top-1.5 -left-7 box-border size-4 rounded-full border-3 border-leu-gray-100 leu-md:top-0 leu-md:left-0', pontaVermelha ? 'bg-leu-red' : 'bg-leu-black')} aria-hidden="true" />
-                                        <p className="m-0 font-display text-[26px] leading-[1.1]">{m.ano}</p>
+                                        <p className="m-0 num text-(length:--text-title) leading-[1.1] font-extrabold">{m.ano}</p>
                                         <h3 className="m-0 mt-1.5 font-body text-base leading-[1.35] font-bold">{m.titulo}</h3>
                                         {m.descricao && <p className="m-0 mt-1 text-sm text-leu-gray-700">{m.descricao}</p>}
                                     </li>

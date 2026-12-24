@@ -10,7 +10,7 @@ export default function CtaTorcida() {
     const contatos = useAsync(obterContatos, [])
     const grupo = contatos.dados?.grupoTorcida
     return (
-        <section className="on-dark bg-leu-red py-(--section-y) text-white" aria-labelledby="cta-torcida-titulo">
+        <section className="on-dark bg-leu-red py-(--section-y) text-leu-paper" aria-labelledby="cta-torcida-titulo">
             <div className="container-site flex flex-col items-center gap-7 text-center">
                 <h2 id="cta-torcida-titulo">{t.titulo}</h2>
                 {grupo ? (

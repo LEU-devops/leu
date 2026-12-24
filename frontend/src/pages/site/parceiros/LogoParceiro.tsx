@@ -14,7 +14,7 @@ export default function LogoParceiro({ logo, nome, proporcao = 3 / 2, className 
             proporcao={proporcao}
             legenda="[Logo]"
             decorativa
-            className={cx('border border-leu-gray-200 bg-white', className)}
+            className={cx('border border-leu-gray-200 bg-leu-paper', className)}
         />
     )
 }

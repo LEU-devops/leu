@@ -12,6 +12,8 @@ export interface Imagem {
     alt: string
     /** Width / height, used to reserve space before the image loads. */
     proporcao?: number
+    /** Lighter WebP copy of `url`; browsers that support it download this one and `url` stays as the fallback. */
+    webp?: string
     /**
      * Other crops of the same photo for smaller screens (art direction). The browser picks the
      * first one whose larguraMax fits the screen; `url` is used above all of them.

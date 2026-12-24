@@ -24,9 +24,10 @@
 		background: var(--white);
 		color: var(--black);
 		font-family: var(--font-body);
-		font-size: 16px;
-		line-height: 1.55;
+		font-size: var(--text-body);
+		line-height: 1.5;
 		font-synthesis: none;
+		font-stretch: 100%;
 		text-rendering: optimizeLegibility;
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
@@ -44,14 +45,15 @@
 	/* Site headings */
 	.site :where(h1, h2, h3) {
 		font-family: var(--font-display);
-		font-weight: 400;
-		line-height: 1.08;
+		font-weight: 400; /* Archivo Black has a single weight */
+		line-height: 1;
 		letter-spacing: -0.01em;
+		text-wrap: balance;
 		margin: 0;
 	}
-	.site h1 { font-size: var(--text-h1); }
+	.site h1 { font-size: var(--text-h1); text-transform: uppercase; }
 	.site h2 { font-size: var(--text-h2); }
-	.site h3 { font-size: var(--text-h3); line-height: 1.2; }
+	.site h3 { font-size: var(--text-h3); line-height: 1; }
 
 	/* Focus ring; .on-dark marks dark areas */
 	.site :focus-visible {
@@ -79,4 +81,25 @@
 	max-width: calc(var(--content-max) + 2 * var(--gutter));
 	margin-inline: auto;
 	padding-inline: var(--gutter);
+}
+
+/* Elastic entrance of the sections (see SiteLayout). Visible by default; only JS adds .revelar. */
+.revelar {
+	opacity: 0;
+	transform: translateY(72px) scale(0.96);
+	transition: opacity 0.5s ease-out, transform 1s var(--ease-elastico);
+}
+.revelar-ok {
+	opacity: 1;
+	transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.revelar { opacity: 1; transform: none; transition: none; }
+}
+
+/* Scoreboard voice: Archivo at width 75 with tabular figures, for numbers, tables and labels. */
+@utility num {
+	font-family: var(--font-condensada);
+	font-stretch: var(--largura-condensada);
+	font-variant-numeric: tabular-nums;
 }

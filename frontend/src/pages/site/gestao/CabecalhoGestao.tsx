@@ -20,7 +20,7 @@ export function EscudoEntidade({ entidade: { short_name: sigla, logo_url: logo }
 export default function CabecalhoGestao({ titulo, detalhe, entidade, voltar }: { titulo: string; detalhe: ReactNode; entidade?: OrganizationIdentity; voltar?: string }) {
     return (
         <header
-            className="on-dark bg-leu-graphite text-white"
+            className="on-dark bg-leu-graphite text-leu-paper"
             style={entidade && { background: organizationBackground(entidade.gradient), color: textColorOn(entidade.gradient) }}
         >
             <div className="container-site flex items-center gap-3 py-3 sm:gap-4">
