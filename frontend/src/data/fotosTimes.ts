@@ -18,12 +18,15 @@ export const fotosTimes: Record<string, FotoGaleria[][]> = {
             foto(bm, '05-camisa-1', 'Atleta de costas com a camisa 1 da Engenharia Unicamp', '50% 45%'),
         ],
         [foto(bm, '09-time-media-day-2026', 'Oito atletas abraçados em quadra, com os uniformes preto e branco')],
-        [foto(bm, '11-roda', 'Time reunido em roda na quadra, visto de fora do círculo')],
         [
             foto(bm, '04-comemoracao', 'Atletas riem e batem palmas em volta do camisa 7', '15% 50%'),
             foto(bm, '07-medalhas-ndu-2025', 'Selfie do time com as medalhas e o troféu do NDU'),
         ],
-        [foto(bm, '03-drible', 'Atleta com o número 12 dribla entre dois marcadores')],
+        [foto(bm, '11-roda', 'Time reunido em roda na quadra, visto de fora do círculo')],
+        [
+            foto(bm, '13-camisa-12', 'Atleta com o uniforme branco número 12 em quadra, com a bola na mão', '50% 70%'),
+            foto(bm, '14-camisa-6', 'Atleta com o uniforme preto número 6 estende a bola em direção à câmera', '50% 30%'),
+        ],
         [foto(bm, '10-pose-media-day-2025', 'Time encena espanto enquanto um atleta ergue a bola com uma mão')],
         [foto(bm, '06-campeao-cuc-2026', 'Time posa em quadra com as medalhas e a taça de campeão')],
     ],
