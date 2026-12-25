@@ -112,13 +112,6 @@ export interface Resultado {
     fonte: string
 }
 
-export interface ResumoEvento {
-    evento: Evento
-    titulos: number
-    vices: number
-    terceiros: number
-}
-
 const ORDEM_EVENTOS: Evento[] = ['copa-bixe', 'copa-eng', 'jubileu', 'copa-e-ng', 'cyber-cup']
 
 /** Code used in the files -> id of the atlética on the site (route /atleticas/<id>). */
@@ -151,19 +144,7 @@ function todosResultados(): (Resultado & { codigo: string })[] {
     )
 }
 
-function contar(resultados: Resultado[], evento: Evento): ResumoEvento {
-    const doEvento = resultados.filter((r) => r.evento === evento)
-    return {
-        evento,
-        titulos: doEvento.filter((r) => r.posicao === 1).length,
-        vices: doEvento.filter((r) => r.posicao === 2).length,
-        terceiros: doEvento.filter((r) => r.posicao === 3).length,
-    }
-}
-
 export interface ConquistasDaAtletica {
-    /** One entry per event where the atlética has some result (titles, 2nd or 3rd). */
-    resumo: ResumoEvento[]
     /** Newest first (same year: by event order). */
     resultados: Resultado[]
     /** Troféu Torcida, newest first; counted apart from the titles. */
@@ -178,7 +159,6 @@ export function conquistasDaAtletica(id: string): ConquistasDaAtletica {
         .map((r) => ({ evento: r.evento, ano: r.ano, posicao: r.posicao, fonte: r.fonte }))
         .sort((a, b) => b.ano - a.ano || ORDEM_EVENTOS.indexOf(a.evento) - ORDEM_EVENTOS.indexOf(b.evento))
     return {
-        resumo: ORDEM_EVENTOS.filter((ev) => resultados.some((r) => r.evento === ev)).map((ev) => contar(resultados, ev)),
         resultados,
         torcida: trofeusTorcida.filter((t) => t.atletica === codigo).sort((a, b) => b.ano - a.ano),
     }

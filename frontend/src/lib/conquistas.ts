@@ -13,10 +13,3 @@ export function medalhaDaColocacao(colocacao: string): Medalha | null {
     if (/^3[ºo°]/i.test(texto)) return 'bronze'
     return null
 }
-
-/** Tailwind text colour of each trophy. */
-export const corMedalha: Record<Medalha, string> = {
-    ouro: 'text-[#C9971C]',
-    prata: 'text-[#9AA0A6]',
-    bronze: 'text-[#A8672D]',
-}

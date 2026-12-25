@@ -5,15 +5,16 @@ import TextoLongo from '../../../components/site/TextoLongo'
 import { corpoPagina } from '../../../components/site/estilosPagina'
 import { IconeCheers, IconeInstagram, IconeLinkedin, LinkRede } from '../../../components/ui'
 import { escudosMonocromaticos } from '../../../data/atleticas'
+import { conquistasDaAtletica } from '../../../data/historicoCampeoes'
 import { textoSobre } from '../../../lib/contraste'
 import { urlInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
 import type { Atletica } from '../../../types/site'
-import HistoricoAtletica from './HistoricoAtletica'
 import LogoAtletica from './LogoAtletica'
+import SalaDeTrofeus, { ContagemTitulos } from './SalaDeTrofeus'
 import { cursosDaAtletica, textoSobrePadrao } from './textoAtletica'
 
-/** Page of one atlética (/atleticas/:sigla): coloured top, about, results by year and modalities. */
+/** Page of one atlética (/atleticas/:sigla): coloured top, about and, for the ones with a title or a Troféu Torcida, the trophy room. */
 export default function PaginaAtletica({ atletica, total }: { atletica: Atletica; total: number }) {
     const { primaria } = atletica.paleta
     const texto = textoSobre(primaria)
@@ -24,6 +25,8 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
     const linkedin = temDado(atletica.linkedin) ? atletica.linkedin! : undefined
     const cheers = temDado(atletica.cheers) ? atletica.cheers! : undefined
     const sobre = temDado(atletica.sobre) ? atletica.sobre : textoSobrePadrao(atletica, total)
+    const { resultados, torcida } = conquistasDaAtletica(atletica.siglaCompleta)
+    const temTrofeu = torcida.length > 0 || resultados.some((r) => r.posicao === 1)
 
     return (
         <article>
@@ -56,9 +59,11 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
                     <TextoLongo className="max-w-none text-lg leading-[1.6] whitespace-pre-line leu-md:text-[22px]">{sobre}</TextoLongo>
                 </Secao>
 
-                <Secao titulo="Conquistas" id="conquistas-atletica">
-                    <HistoricoAtletica id={atletica.siglaCompleta} />
-                </Secao>
+                {temTrofeu && (
+                    <Secao empilhada titulo="Sala de troféus" id="conquistas-atletica" aoLado={<ContagemTitulos id={atletica.siglaCompleta} />}>
+                        <SalaDeTrofeus key={atletica.siglaCompleta} id={atletica.siglaCompleta} />
+                    </Secao>
+                )}
             </div>
         </article>
     )

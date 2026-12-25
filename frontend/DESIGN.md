@@ -120,6 +120,15 @@ Estante de troféus (`ConquistasTime.tsx`, `PodioPorColocacao.tsx`, `Trofeu.tsx`
 - **Contagem:** na linha do título, na outra ponta, na mesma letra condensada e em um tamanho só. Títulos em vermelho. Não aparece com um troféu só.
 - **Movimento:** uma vez por visita, os troféus assentam no pódio em sequência e uma luz passa pelo metal, em até 2 segundos no total. Só `transform` e `opacity`. Com `prefers-reduced-motion` ou sem JavaScript da animação, já aparecem prontos.
 
+## Sala de troféus na página de atlética
+
+Só os campeonatos que a LEU organiza (`SalaDeTrofeus.tsx`, `TrofeuDaLeu.tsx`), com os dados de `data/historicoCampeoes.ts`. Um troféu por título, do mais recente para o mais antigo. Nenhum de enfeite.
+
+- **Prateleiras:** uma por campeonato, sempre na ordem Copa Eng, Copa Bixe, JubiLEU, Copa E-ngenharia e Troféu Torcida. No computador, todas na mesma linha, mais larga a que tem mais troféus. No celular, as que têm até 3 troféus dividem a linha de duas em duas, e as outras ocupam a linha toda. Como nos times, os troféus de um campeonato ficam lado a lado e se sobrepõem quando não cabem. Embaixo, em branco no preto que some na página, o nome do campeonato, o número de títulos e os anos juntos.
+- **A forma diz o campeonato,** desenhada a partir do troféu real das fotos de capa: Copa Eng é alta e fina, com alças que passam da borda; Copa Bixe é prateada, com tampa, coroa de louros no topo e alças douradas; JubiLEU é uma taça grande, sem alças, na base de madeira. A Copa E-ngenharia usa a taça de campeão dos times. O dourado, cor de título, está em todas.
+- **Troféu Torcida:** um escudo, mais baixo, com os anos separados por Copa. É prêmio, não título, e tem contagem própria.
+- **Só campeãs:** vice e 3º lugar não aparecem. A seção só aparece para quem tem algum troféu; o Troféu Torcida conta.
+
 ## Páginas de campeonato
 
 Valem para `/campeonatos/:slug` (`pages/site/eventos`).
