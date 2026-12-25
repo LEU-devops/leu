@@ -1,5 +1,6 @@
 import { IconSend } from '@tabler/icons-react'
 import Secao from '../../../components/site/Secao'
+import TextoLongo from '../../../components/site/TextoLongo'
 import { corpoPagina, tituloSecao } from '../../../components/site/estilosPagina'
 import { Button } from '../../../components/ui'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
@@ -53,7 +54,7 @@ export default function PaginaTime({ time, todos }: Props) {
                         <section aria-labelledby="sobre-time">
                             <h2 id="sobre-time" className={tituloSecao}>Sobre</h2>
                             <div className="mt-4 grid gap-4 text-lg leading-[1.6] text-pretty leu-md:text-[22px]">
-                                {sobre && <p className="m-0 max-w-none">{sobre}</p>}
+                                {sobre && <TextoLongo className="max-w-none">{sobre}</TextoLongo>}
                                 {treinos && <p className="m-0 max-w-none"><strong>Treinos:</strong> {treinos}.</p>}
                             </div>
                         </section>

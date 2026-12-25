@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import EscudoAtletica from '../../../../components/site/EscudoAtletica'
+import TextoLongo from '../../../../components/site/TextoLongo'
 import { torcidaDoEvento } from '../../../../data/historicoCampeoes'
 import { paginasEventos } from '../../../../data/paginasEventos'
 import { useAsync } from '../../../../hooks/useAsync'
@@ -15,7 +16,7 @@ export default function Torcida({ evento }: { evento: 'copa-bixe' | 'copa-eng' }
     return (
         <Secao id="torcida" titulo="Troféu Torcida" principal>
             <div className="grid gap-10 leu-md:mt-4 leu-md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] leu-md:gap-16">
-                <p className="m-0 max-w-[52ch] text-lg leading-[1.6] text-pretty">{paginasEventos[evento].trofeuTorcida}</p>
+                <div><TextoLongo className="max-w-[52ch] text-lg leading-[1.6]">{paginasEventos[evento].trofeuTorcida}</TextoLongo></div>
                 <ol className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-8 p-0 sm:grid-cols-4">
                     {torcidaDoEvento(evento).map(({ ano, atletica }) => {
                         const id = nomeDaAtletica(atletica)

@@ -1,3 +1,4 @@
+import TextoLongo from '../../../components/site/TextoLongo'
 import { Esqueleto, SectionTitle, StatNumber } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
@@ -39,7 +40,7 @@ export default function NumerosMissao() {
                     {m.itens.map((item) => (
                         <li key={item.titulo} className="flex flex-col gap-4 [&_p]:m-0 [&_p]:max-w-[40ch] [&_p]:text-lg [&_p]:text-leu-gray-700">
                             <h3>{item.titulo}</h3>
-                            <p>{item.texto}</p>
+                            <TextoLongo>{item.texto}</TextoLongo>
                         </li>
                     ))}
                 </ul>

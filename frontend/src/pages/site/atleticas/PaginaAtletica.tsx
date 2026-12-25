@@ -1,6 +1,7 @@
 import { IconArrowLeft } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
 import Secao from '../../../components/site/Secao'
+import TextoLongo from '../../../components/site/TextoLongo'
 import { corpoPagina } from '../../../components/site/estilosPagina'
 import { IconeCheers, IconeInstagram, IconeLinkedin, LinkRede } from '../../../components/ui'
 import { escudosMonocromaticos } from '../../../data/atleticas'
@@ -52,7 +53,7 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
 
             <div className={corpoPagina}>
                 <Secao titulo="Sobre" id="sobre-atletica">
-                    <p className="m-0 max-w-none text-lg leading-[1.6] whitespace-pre-line text-pretty leu-md:text-[22px]">{sobre}</p>
+                    <TextoLongo className="max-w-none text-lg leading-[1.6] whitespace-pre-line leu-md:text-[22px]">{sobre}</TextoLongo>
                 </Secao>
 
                 <Secao titulo="Conquistas" id="conquistas-atletica">
