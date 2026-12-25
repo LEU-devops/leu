@@ -29,7 +29,7 @@ export default function BarraBusca({ valor, onMudar, filtro, onAlternar }: Props
     }, [])
 
     return (
-        <div role="search" className="flex flex-col rounded-md border border-[#B8B2A7] bg-white focus-within:outline-2 focus-within:outline-[#C10000] sm:h-[52px] sm:flex-row sm:items-center">
+        <div role="search" className="flex flex-col rounded-md border border-leu-gray-400 bg-white focus-within:outline-2 focus-within:outline-leu-red sm:h-[52px] sm:flex-row sm:items-center">
             <div className="flex h-[52px] min-w-0 shrink-0 items-center pr-2 pl-4 sm:flex-1">
                 <IconSearch size={20} stroke={1.5} className="shrink-0 text-leu-gray-700" aria-hidden="true" />
                 <input
@@ -55,8 +55,8 @@ export default function BarraBusca({ valor, onMudar, filtro, onAlternar }: Props
                     </button>
                 ) : null}
             </div>
-            <span className="hidden h-7 w-px bg-[#B8B2A7] sm:block" aria-hidden="true" />
-            <div className="flex gap-2 border-t border-[#B8B2A7] p-1 sm:border-t-0 sm:py-0 sm:pr-1 sm:pl-2" role="group" aria-label="Naipe">
+            <span className="hidden h-7 w-px bg-leu-gray-400 sm:block" aria-hidden="true" />
+            <div className="flex gap-2 border-t border-leu-gray-400 p-1 sm:border-t-0 sm:py-0 sm:pr-1 sm:pl-2" role="group" aria-label="Naipe">
                 <button type="button" aria-pressed={filtro.masculino} className={alternar} onClick={() => onAlternar('masculino')}>Masculino</button>
                 <button type="button" aria-pressed={filtro.feminino} className={alternar} onClick={() => onAlternar('feminino')}>Feminino</button>
             </div>

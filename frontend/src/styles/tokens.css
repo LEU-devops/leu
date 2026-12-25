@@ -1,5 +1,5 @@
 /*
- * LEU design tokens. Official colours: white, black and red #C10000.
+ * LEU design tokens. Official colours: white, black and red #C10000 (the one of the full logo). The greys are neutral, so red is the only colour of the interface.
  *
  * Static tokens live in @theme, so Tailwind generates utilities for them
  * (bg-leu-red, font-display, rounded-card, leu-md:…). They are prefixed with
@@ -12,17 +12,17 @@
 @theme {
 	/* Colours */
 	--color-leu-red: #c10000; /* marca, botões primários, rótulos. 6,4:1 sobre branco */
-	--color-leu-red-hover: #8a0000; /* hover e pressionado */
-	--color-leu-red-on-dark: #ff6b6b; /* texto e links sobre preto */
-	--color-leu-red-vivo: #ff2626; /* só a marca da aba atual no menu, sobre a capa e sobre branco; nunca em texto */
-	--color-leu-red-soft: #f3dcd3; /* fundo de selos e destaques claros */
+	--color-leu-red-hover: #930000; /* hover e pressionado */
+	--color-leu-red-on-dark: #ff6a63; /* texto e links sobre preto */
+	--color-leu-red-vivo: #ff2a22; /* só a marca da aba atual no menu, sobre a capa e sobre branco; nunca em texto */
+	--color-leu-red-soft: #fae8e6; /* fundo de selos e destaques claros */
 	--color-leu-paper: #ffffff; /* o "branco" da interface */
-	--color-leu-black: #0e0e0e; /* cabeçalho, rodapé, seções escuras */
-	--color-leu-graphite: #1c1c1c; /* cards sobre preto */
-	--color-leu-gray-700: #4d483f; /* texto secundário */
-	--color-leu-gray-400: #b8b2a7; /* cinza secundário quente, texto sobre preto */
-	--color-leu-gray-200: #d9d2c4; /* bordas */
-	--color-leu-gray-100: #ece6da; /* superfície alternativa */
+	--color-leu-black: #0a0a0a; /* cabeçalho, rodapé, seções escuras */
+	--color-leu-graphite: #1a1a1a; /* cards sobre preto */
+	--color-leu-gray-700: #474747; /* texto secundário */
+	--color-leu-gray-400: #b4b4b4; /* cinza secundário, texto sobre preto */
+	--color-leu-gray-200: #dcdcdc; /* bordas */
+	--color-leu-gray-100: #f2f2f2; /* superfície alternativa */
 
 	/* Typography */
 	--font-display: Archivo, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; /* quem usa define o peso */

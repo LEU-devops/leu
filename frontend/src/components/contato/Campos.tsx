@@ -1,8 +1,8 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { cx } from '../../lib/cx'
 
-const controle = 'box-border min-h-12 w-full rounded-md border bg-white px-4 py-3 font-body text-base text-leu-black focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#C10000] focus-visible:shadow-none!'
-const borda = (erro?: string) => (erro ? 'border-leu-red' : 'border-[#B8B2A7]')
+const controle = 'box-border min-h-12 w-full rounded-md border bg-white px-4 py-3 font-body text-base text-leu-black focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-leu-red focus-visible:shadow-none!'
+const borda = (erro?: string) => (erro ? 'border-leu-red' : 'border-leu-gray-400')
 
 interface Base {
     /** Visible label. */
@@ -68,7 +68,7 @@ export function GrupoMarcas({ rotulo, opcoes, valores, onAlternar }: { rotulo: s
             <legend className="mb-2 p-0 text-sm font-bold">{rotulo} <span className="font-normal text-leu-gray-700">(opcional)</span></legend>
             <div className="flex flex-wrap gap-2">
                 {opcoes.map((o) => (
-                    <label key={o} className="inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2 rounded-full border border-[#B8B2A7] bg-white px-4 py-2 text-sm font-semibold has-checked:border-leu-black has-checked:bg-leu-black has-checked:text-leu-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#C10000]">
+                    <label key={o} className="inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2 rounded-full border border-leu-gray-400 bg-white px-4 py-2 text-sm font-semibold has-checked:border-leu-black has-checked:bg-leu-black has-checked:text-leu-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-leu-red">
                         <input type="checkbox" className="sr-only" checked={valores.includes(o)} onChange={() => onAlternar(o)} />
                         {/* The server only knows the option by its old name; people see it without the retired club. */}
                         {o.replace(' (Club LEU)', '')}

@@ -4,7 +4,7 @@ import { textos } from '../../content/textos'
 import { cx } from '../../lib/cx'
 import { IconeCheers, IconeInstagram, IconeLinkedin, IconeMapa } from '../ui'
 
-const titulo = 'm-0 mb-3 font-body text-[15px] leading-[1.3] font-bold text-[#B8B2A7]'
+const titulo = 'm-0 mb-3 font-body text-[15px] leading-[1.3] font-bold text-leu-gray-400'
 const texto = 'm-0 text-base leading-[1.6] not-italic text-leu-gray-400'
 const link = 'inline-flex min-h-(--tap-min) items-center gap-2 text-base text-leu-paper underline-offset-4 hover:underline'
 
@@ -94,7 +94,7 @@ export default function Footer() {
                         </div>
                     </div>
 
-                    <p className="m-0 max-w-none border-t border-white/10 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-[#B8B2A7]">© {new Date().getFullYear()} LEU – Liga das Engenharias da Unicamp</p>
+                    <p className="m-0 max-w-none border-t border-white/10 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-leu-gray-400">© {new Date().getFullYear()} LEU – Liga das Engenharias da Unicamp</p>
                 </div>
             </div>
         </footer>

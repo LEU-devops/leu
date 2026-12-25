@@ -6,7 +6,7 @@ import { usePageMeta } from '../../../hooks/usePageMeta'
 import { listarContatos, marcarContatoRespondido, type ContatoRecebido } from '../../../services/leu/contato'
 import CabecalhoGestao from '../gestao/CabecalhoGestao'
 
-const select = 'min-h-11 rounded-lg border border-[#B8B2A7] bg-white px-3 font-body text-sm font-semibold text-leu-black'
+const select = 'min-h-11 rounded-lg border border-leu-gray-400 bg-white px-3 font-body text-sm font-semibold text-leu-black'
 const rotuloAssunto = Object.fromEntries(assuntos.map((a) => [a.id, a.rotulo]))
 
 /** /contatos-recebidos: messages sent through the site forms. Only the LEU board (the API answers 403 to anyone else). */

@@ -12,7 +12,7 @@ export function contraste(a: string, b: string): number {
     return (claro + 0.05) / (escuro + 0.05)
 }
 
-/** White text, or #0E0E0E when the background is too light for 4.5:1 with white. */
+/** White text, or #0A0A0A when the background is too light for 4.5:1 with white. */
 export function textoSobre(fundo: string): string {
-    return contraste('#FFFFFF', fundo) >= 4.5 ? '#FFFFFF' : '#0E0E0E'
+    return contraste('#FFFFFF', fundo) >= 4.5 ? '#FFFFFF' : '#0A0A0A'
 }

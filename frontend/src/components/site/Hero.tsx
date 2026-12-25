@@ -64,8 +64,8 @@ export default function Hero({ tom, titulo, texto, abaixoDoTitulo, acoes, latera
                             : <div className="aspect-[3/2] w-full bg-leu-graphite" />}
                     </div>
                 )}
-                {sobreFotoLarga && <div aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden h-[min(420px,75%)] bg-[linear-gradient(0deg,rgb(14_14_14/0.9)_0%,rgb(14_14_14/0.62)_50%,transparent_100%)] md:block" />}
-                <div className={cx('container-site grid items-center gap-10 pt-10 pb-12 leu-md:pt-14 leu-md:pb-16', sobreposicao && 'relative max-md:pt-0 max-md:pb-10 max-md:before:absolute max-md:before:inset-x-0 max-md:before:-top-24 max-md:before:bottom-0 max-md:before:bg-[linear-gradient(180deg,transparent_0,rgb(14_14_14/0.72)_96px,rgb(14_14_14/0.9)_100%)]', sobreposicao, sobreFotoLarga && 'md:absolute md:inset-x-0 md:bottom-0 md:pt-0 md:pb-10 leu-md:pb-14', lateral ? 'leu-md:grid-cols-[1.15fr_1fr] leu-md:gap-14' : undefined)}>
+                {sobreFotoLarga && <div aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden h-[min(420px,75%)] bg-[linear-gradient(0deg,rgb(10_10_10/0.9)_0%,rgb(10_10_10/0.62)_50%,transparent_100%)] md:block" />}
+                <div className={cx('container-site grid items-center gap-10 pt-10 pb-12 leu-md:pt-14 leu-md:pb-16', sobreposicao && 'relative max-md:pt-0 max-md:pb-10 max-md:before:absolute max-md:before:inset-x-0 max-md:before:-top-24 max-md:before:bottom-0 max-md:before:bg-[linear-gradient(180deg,transparent_0,rgb(10_10_10/0.72)_96px,rgb(10_10_10/0.9)_100%)]', sobreposicao, sobreFotoLarga && 'md:absolute md:inset-x-0 md:bottom-0 md:pt-0 md:pb-10 leu-md:pb-14', lateral ? 'leu-md:grid-cols-[1.15fr_1fr] leu-md:gap-14' : undefined)}>
                     <div className="relative max-w-[1040px]">
                         <h1 id={idTitulo} className="m-0">{titulo}</h1>
                         {texto && <p className="mt-4 mb-0 max-w-[60ch] leading-[1.5] font-normal text-leu-paper/85">{texto}</p>}
@@ -84,7 +84,7 @@ export default function Hero({ tom, titulo, texto, abaixoDoTitulo, acoes, latera
             aria-labelledby={idTitulo}
         >
             {foto !== undefined && (
-                <div className={cx('absolute inset-0 after:absolute after:inset-0 after:bg-[linear-gradient(180deg,rgb(14_14_14/0.55)_0%,transparent_22%),linear-gradient(0deg,rgb(14_14_14/0.82)_0%,rgb(14_14_14/0.3)_45%,rgb(14_14_14/0.05)_100%)]', colunaTexto && 'leu-md:after:bg-[linear-gradient(180deg,rgb(14_14_14/0.55)_0%,transparent_22%),linear-gradient(90deg,rgb(14_14_14/0.62)_0%,rgb(14_14_14/0.3)_42%,transparent_62%)]', fixo && 'fixed inset-x-0 top-0 bottom-auto h-svh')} aria-hidden={foto ? undefined : true}>
+                <div className={cx('absolute inset-0 after:absolute after:inset-0 after:bg-[linear-gradient(180deg,rgb(10_10_10/0.55)_0%,transparent_22%),linear-gradient(0deg,rgb(10_10_10/0.82)_0%,rgb(10_10_10/0.3)_45%,rgb(10_10_10/0.05)_100%)]', colunaTexto && 'leu-md:after:bg-[linear-gradient(180deg,rgb(10_10_10/0.55)_0%,transparent_22%),linear-gradient(90deg,rgb(10_10_10/0.62)_0%,rgb(10_10_10/0.3)_42%,transparent_62%)]', fixo && 'fixed inset-x-0 top-0 bottom-auto h-svh')} aria-hidden={foto ? undefined : true}>
                     {foto ? <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className={cx('size-full object-cover', classeFoto)} /> : <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_22px,rgb(255_255_255/0.025)_22px_44px)]" />}
                 </div>
             )}

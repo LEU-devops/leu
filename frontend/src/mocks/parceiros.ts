@@ -18,7 +18,7 @@ export const parceirosMock: Parceiro[] = [
         nome: 'Cinética Fitness',
         segmento: 'Academia',
         logo: { url: '/parceiros/cinetica.webp', alt: 'Logo da Cinética Fitness', proporcao: 480 / 172 },
-        fundo: '#0E0E0E',
+        fundo: '#0A0A0A',
         frase: 'Academia com musculação, aulas coletivas, treino funcional, bike e corrida, perto do campus da Unicamp.',
         detalhe: 'Barão Geraldo, Campinas',
         site: 'https://www.instagram.com/cineticafitness/',

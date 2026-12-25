@@ -32,7 +32,7 @@ export default function ContatoPage() {
                             <legend className="mb-4 p-0 text-(length:--text-h3) font-bold">{t.pagina.pergunta}</legend>
                             <div className="grid gap-3 sm:grid-cols-2">
                                 {assuntos.map((a) => (
-                                    <label key={a.id} className="flex min-h-16 cursor-pointer items-center rounded-lg border-2 border-[#B8B2A7] bg-white px-5 py-3 text-base font-semibold has-checked:border-leu-black has-checked:bg-leu-black has-checked:text-leu-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#C10000]">
+                                    <label key={a.id} className="flex min-h-16 cursor-pointer items-center rounded-lg border-2 border-leu-gray-400 bg-white px-5 py-3 text-base font-semibold has-checked:border-leu-black has-checked:bg-leu-black has-checked:text-leu-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-leu-red">
                                         <input type="radio" name="assunto" value={a.id} checked={escolhido === a.id} className="sr-only" onChange={() => escolher(a.id)} />
                                         {a.rotulo}
                                     </label>

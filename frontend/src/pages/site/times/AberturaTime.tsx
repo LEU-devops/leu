@@ -18,12 +18,12 @@ interface Props {
     cheers?: string
 }
 
-const destaque = 'portrait:hover:text-[#C10000] landscape:hover:text-leu-red-on-dark'
+const destaque = 'portrait:hover:text-leu-red landscape:hover:text-leu-red-on-dark'
 /** Icons of the networks. On portrait screens they are over white, so the label is black. */
 const rede = { posicao: 'acima', className: cx('-my-3 ml-1 align-middle sm:ml-2', destaque), classeEtiqueta: 'portrait:bg-leu-black portrait:text-leu-paper' } as const
 
 /** Darkens only the base of the photo, in eased steps, so that it has no visible edge. */
-const sombra = 'landscape:bg-[linear-gradient(0deg,rgb(14_14_14/0.86)_0%,rgb(14_14_14/0.72)_28%,rgb(14_14_14/0.42)_55%,rgb(14_14_14/0.14)_80%,transparent_100%)]'
+const sombra = 'landscape:bg-[linear-gradient(0deg,rgb(10_10_10/0.86)_0%,rgb(10_10_10/0.72)_28%,rgb(10_10_10/0.42)_55%,rgb(10_10_10/0.14)_80%,transparent_100%)]'
 
 /**
  * Opening of a team page, in two layouts chosen by the orientation of the screen, under the floating header.

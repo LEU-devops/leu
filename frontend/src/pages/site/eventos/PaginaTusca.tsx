@@ -40,7 +40,7 @@ export default function PaginaTusca() {
             <CorpoEvento>
                 <AberturaEvento texto={texto}>
                     <p className="m-0 mt-6">
-                        <a href={`https://www.instagram.com/${instagramOficial}/`} target="_blank" rel="noopener noreferrer" className="toque font-semibold underline underline-offset-4 hover:text-[#C10000]">
+                        <a href={`https://www.instagram.com/${instagramOficial}/`} target="_blank" rel="noopener noreferrer" className="toque font-semibold underline underline-offset-4 hover:text-leu-red">
                             @{instagramOficial}<span className="sr-only"> (abre em nova aba)</span>
                         </a>
                     </p>

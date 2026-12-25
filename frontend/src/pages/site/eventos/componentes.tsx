@@ -52,7 +52,7 @@ function EscudoNaFoto({ evento }: { evento: EventoComCampea }) {
     const campea = campeaAtualDe(evento)
     if (!campea) return null
     return (
-        <div className="absolute inset-0 bg-[radial-gradient(circle_130px_at_calc(100%-56px)_calc(100%-34px),rgb(14_14_14/0.78)_0%,rgb(14_14_14/0.56)_45%,transparent_100%)] md:bg-[radial-gradient(circle_230px_at_calc(100%-90px)_calc(100%-80px),rgb(14_14_14/0.78)_0%,rgb(14_14_14/0.56)_45%,transparent_100%)] landscape:hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_130px_at_calc(100%-56px)_calc(100%-34px),rgb(10_10_10/0.78)_0%,rgb(10_10_10/0.56)_45%,transparent_100%)] md:bg-[radial-gradient(circle_230px_at_calc(100%-90px)_calc(100%-80px),rgb(10_10_10/0.78)_0%,rgb(10_10_10/0.56)_45%,transparent_100%)] landscape:hidden">
             <div className="container-site absolute inset-x-0 bottom-3 flex justify-end md:bottom-8">
                 <Link to={`/atleticas/${campea.id}`} className="flex flex-col items-center gap-1.5 text-leu-paper focus-visible:shadow-(--focus-ring-dark)">
                     <EscudoAtletica atletica={escudoDe(campea.id, atleticas.dados)} semMoldura decorativo className={cx('[--tamanho:68px] md:[--tamanho:120px]', escudosMonocromaticos.has(campea.id) && 'brightness-0 invert')} />
@@ -82,7 +82,7 @@ function NomeDoEvento({ nome, redes, sobreFoto }: { nome: string; redes?: RedesD
     if (!redes) return <h1 className="m-0">{nome}</h1>
     const rede = {
         posicao: 'acima',
-        className: cx('-my-3 ml-1 align-middle sm:ml-2', sobreFoto ? 'portrait:hover:text-[#C10000] landscape:hover:text-leu-red-on-dark' : 'hover:text-leu-red-on-dark'),
+        className: cx('-my-3 ml-1 align-middle sm:ml-2', sobreFoto ? 'portrait:hover:text-leu-red landscape:hover:text-leu-red-on-dark' : 'hover:text-leu-red-on-dark'),
         classeEtiqueta: sobreFoto ? 'portrait:bg-leu-black portrait:text-leu-paper' : undefined,
     } as const
     return (
@@ -95,7 +95,7 @@ function NomeDoEvento({ nome, redes, sobreFoto }: { nome: string; redes?: RedesD
 }
 
 /** Darkens only the base of the photo, in eased steps, so that it has no visible edge. */
-const sombraDaCapa = 'landscape:bg-[linear-gradient(0deg,rgb(14_14_14/0.8)_0%,rgb(14_14_14/0.64)_32%,rgb(14_14_14/0.36)_60%,rgb(14_14_14/0.12)_82%,transparent_100%)]'
+const sombraDaCapa = 'landscape:bg-[linear-gradient(0deg,rgb(10_10_10/0.8)_0%,rgb(10_10_10/0.64)_32%,rgb(10_10_10/0.36)_60%,rgb(10_10_10/0.12)_82%,transparent_100%)]'
 
 /**
  * Opening of a LEU event with its cover photo, chosen by the orientation of the screen like the team pages.
@@ -114,7 +114,7 @@ function CapaEvento({ nome, logo, redes, evento, onError }: { nome: string; logo
                 <EscudoNaFoto evento={evento} />
             </div>
             {/* Landscape: a light shade that keeps the menu readable on bright photos. */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[calc(var(--header-h)+40px)] bg-[linear-gradient(180deg,rgb(14_14_14/0.5)_0%,rgb(14_14_14/0.42)_50%,transparent_100%)] portrait:hidden" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[calc(var(--header-h)+40px)] bg-[linear-gradient(180deg,rgb(10_10_10/0.5)_0%,rgb(10_10_10/0.42)_50%,transparent_100%)] portrait:hidden" />
             <div className={cx('landscape:pb-8 landscape:absolute landscape:inset-x-0 landscape:bottom-0 landscape:pt-24 landscape:[@media(max-height:499px)]:pt-14 landscape:[@media(max-height:499px)]:pb-5', sombraDaCapa)}>
                 <div className="container-site">
                     <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-8 portrait:pt-8">
@@ -366,7 +366,7 @@ export function OutrosEventos({ atual }: { atual: string }) {
         <Secao titulo="Outros campeonatos" id="outros-campeonatos">
             <ul className="m-0 -mt-2 grid list-none grid-cols-2 gap-x-6 gap-y-2 p-0 sm:grid-cols-3">
                 {listarItensEventos().filter((i) => i.slug !== atual).map((i) => (
-                    <li key={i.slug}><Link to={`/campeonatos/${i.slug}`} className="condensada inline-flex min-h-(--tap-min) items-center text-[28px] leading-none hover:text-[#C10000] leu-md:text-[36px]">{i.nome}</Link></li>
+                    <li key={i.slug}><Link to={`/campeonatos/${i.slug}`} className="condensada inline-flex min-h-(--tap-min) items-center text-[28px] leading-none hover:text-leu-red leu-md:text-[36px]">{i.nome}</Link></li>
                 ))}
             </ul>
         </Secao>
@@ -391,5 +391,5 @@ export function RodapeFonte({ fontes }: { fontes?: string }) {
 
 /** Placing text: red for titles, neutral for the rest. */
 export function Colocacao({ texto }: { texto: string }) {
-    return <span className={ehTitulo(texto) ? 'font-bold text-[#C10000]' : 'text-[#4D483F]'}>{texto}</span>
+    return <span className={ehTitulo(texto) ? 'font-bold text-leu-red' : 'text-leu-gray-700'}>{texto}</span>
 }

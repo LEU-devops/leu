@@ -8,7 +8,7 @@ Direção visual do site público da LEU: profissional e premium, com energia de
 - Um destaque por tela. O resto fica quieto.
 - Separe por espaço, linha fina ou bloco de cor, não por cartão branco com borda.
 - Vermelho `#C10000` só em ações, títulos conquistados e no máximo um bloco por página.
-- Fundo branco. Bege em no máximo uma faixa por página. Preto nas áreas de foto.
+- Fundo branco. Cinza claro em no máximo uma faixa por página. Preto nas áreas de foto.
 - Não inventar dados, textos, fotos, números ou depoimentos.
 
 ## Proibido
@@ -38,14 +38,22 @@ Exceção a "Animação ao rolar", só no rodapé: o parallax do conteúdo do ro
 
 ## Cores
 
+Paleta oficial: vermelho, preto e branco. O vermelho é um só, `#C10000`, o da logo completa. Os cinzas são neutros, sem amarelo nem azul, para o vermelho ser a única cor da interface; as outras cores vêm das fotos e dos escudos. No código, use sempre a variável, nunca o valor escrito.
+
 | Token | Valor | Uso |
 | --- | --- | --- |
 | `--color-leu-paper`, `--white` | `#FFFFFF` | Fundo da interface |
-| `--color-leu-gray-100` | `#ECE6DA` (bege) | Uma faixa por página, no máximo |
-| `--color-leu-gray-200` | `#D9D2C4` | Linhas finas |
-| `--color-leu-black` | `#0E0E0E` | Áreas de foto, cabeçalho, rodapé, bloco "Outros times" |
+| `--color-leu-gray-100` | `#F2F2F2` (cinza claro) | Uma faixa por página, no máximo |
+| `--color-leu-gray-200` | `#DCDCDC` | Linhas finas |
+| `--color-leu-black` | `#0A0A0A` | Áreas de foto, cabeçalho, rodapé, bloco "Outros times" |
 | `--color-leu-red` | `#C10000` | Ações, títulos conquistados, um bloco por página |
-| `--color-leu-red-vivo` | `#FF2626` | Só a marca da aba atual no menu; nunca em texto |
+| `--color-leu-red-vivo` | `#FF2A22` | Só a marca da aba atual no menu; nunca em texto |
+| `--color-leu-gray-700` | `#474747` | Texto secundário no branco |
+| `--color-leu-gray-400` | `#B4B4B4` | Texto secundário no preto e borda de campo |
+| `--color-leu-graphite` | `#1A1A1A` | Bloco sobre o preto |
+| `--color-leu-red-hover` | `#930000` | Vermelho com o mouse em cima ou pressionado |
+| `--color-leu-red-on-dark` | `#FF6A63` | Texto e link vermelho sobre o preto |
+| `--color-leu-red-soft` | `#FAE8E6` | Fundo de selo e de aviso |
 
 ## Tipografia
 
@@ -135,7 +143,7 @@ Valem para `/`, `/campeonatos` e `/social`. Exceções pedidas só para elas: h3
 
 - **LEU, nesta ordem:** O que é a LEU, Como a LEU atua, Campeonatos da LEU, Quer fazer parte?.
 - **O que é e Como atua** (`SobreLeu.tsx`, textos em `leu/sobre.ts`): definição direta logo depois da capa e uma quadra de prancheta em fundo preto, com as nove atléticas no círculo central e uma jogada para Times, Campeonatos, Social e Atléticas. No celular, as jogadas descem em uma linha à esquerda.
-- **Campeonatos da LEU** (`CampeonatosLeu.tsx`): três blocos de cor (preto, vermelho e bege), de ponta a ponta, com a atual campeã.
+- **Campeonatos da LEU** (`CampeonatosLeu.tsx`): três blocos de cor (preto, vermelho e cinza claro), de ponta a ponta, com a atual campeã.
 - **Campeonatos que a LEU organiza** (`Organizados.tsx`): um capítulo por campeonato, com foto até a borda da tela, alternando o lado, e o texto do Sobre.
 - **Campeãs ano a ano** (`MuralDasCampeas.tsx`): os três campeonatos juntos, um escudo por ano, com botões para destacar uma atlética. Os anos são colunas a partir de 1200px e linhas nas telas menores. O traço marca ano sem edição presencial; espaço vazio, sem registro.
 - **Competições que a LEU disputa** (`Disputadas.tsx`): a imagem de cada uma em um bloco de cor, o número de títulos e o resumo de `data/paginasEventos.ts`. O logo do TUC (`public/eventos/tuc.svg`) foi redesenhado em vetor a partir do original.
@@ -152,7 +160,7 @@ Valem para `/campeonatos/:slug` (`pages/site/eventos`).
 - **Quem participa:** nos eventos da LEU, só os escudos das nove atléticas, sem texto. Nas Copas, a AAAFEE aparece como AAAFEEC, porque também representa a Engenharia de Computação (`siglaNasCopas`); no resto do site continua AAAFEE.
 - **Modalidades:** grade parada, em ordem alfabética (`GradeModalidades.tsx`), com símbolo preto no fundo branco e o nome embaixo, alinhados à esquerda, sem o naipe. São 5 colunas no computador (6 quando há 6 modalidades) e 3 no celular. Nada se move. Modalidade nova precisa de símbolo em `data/iconesEsportes.ts`.
 - **Eventos da LEU:** só campeãs, nunca 2º e 3º lugar. Nas Copas, "Campeãs por ano" é um mural de escudos embaixo do título, na largura toda do conteúdo, do mais recente ao mais antigo. Ano em que não teve a Copa fica fora do mural e aparece na legenda embaixo ("Não teve Copa Bixe em 2020 e 2021."). Os títulos da Copa E-ngenharia (2020 e 2021) entram no ranking e no mural da Copa Eng, sempre com "Copa E-ngenharia" escrito. Que foi online aparece só na legenda embaixo do mural.
-- **Ranking e murais por ano:** fundo branco, sem caixa em volta e sem fundo bege. No ranking, uma linha preta de 2px abre cada número de títulos. No mural, cada ano fica em branco em um retângulo preto de canto reto, separado do vizinho, com o escudo e a sigla embaixo, no centro.
+- **Ranking e murais por ano:** fundo branco, sem caixa em volta e sem fundo cinza. No ranking, uma linha preta de 2px abre cada número de títulos. No mural, cada ano fica em branco em um retângulo preto de canto reto, separado do vizinho, com o escudo e a sigla embaixo, no centro.
 - **Ranking das atléticas** (`RankingAtleticas`): um grupo por número de títulos; empate divide a posição. À esquerda, o número, a palavra "títulos" em negrito e a posição. À direita, uma linha para cada atlética com esse número, com linha fina entre elas: escudo e sigla, e os anos em coluna própria (embaixo, no celular). Quem está em 1º aparece maior, e só o número de títulos dele é vermelho. Sem etiqueta, medalha, troféu ou barra.
 - **Medidas dos eventos da LEU** (`eventos-da-leu/`, a mesma base para Copa Eng, Copa Bixe e JubiLEU): título de 56px e 96px de espaço em Ranking, Troféu Torcida e Impacto social; 32px e 56px nas outras seções. No celular, 36px e 64px, e 28px e 40px. Texto do Sobre em 24px. As competições seguem as medidas de `estilosPagina.ts`.
 - **Troféu Torcida:** à esquerda, o que ele premia (`trofeuTorcida`), que não se repete em "Como funciona"; à direita, as campeãs, com escudo, sigla e o ano em texto.
