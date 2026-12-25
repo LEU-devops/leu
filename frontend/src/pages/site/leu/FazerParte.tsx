@@ -1,34 +1,16 @@
-import { Link } from 'react-router-dom'
-import EscudoAtletica from '../../../components/site/EscudoAtletica'
-import { Button, Esqueleto, listaVazia } from '../../../components/ui'
+import { Button } from '../../../components/ui'
 import { textos } from '../../../content/textos'
-import { useAsync } from '../../../hooks/useAsync'
-import { listarAtleticas } from '../../../services/leu'
 
-const t = textos.home.fazerParte
-
-/** Row of the atléticas' shields, without a circle behind them, leading to each card. On the page's beige band: the dark shields (MEC, FEA) do not read on black. */
 export default function FazerParte() {
-    const atleticas = useAsync(listarAtleticas, [])
+    const t = textos.home.fazerParte
     return (
-        <section className="bg-leu-gray-100 py-(--section-y) text-leu-black" aria-labelledby="fazer-parte-titulo">
-            <div className="container-site flex flex-col items-center text-center">
-                <h2 id="fazer-parte-titulo">{t.titulo}</h2>
-                <p className="mt-5 mb-10 max-w-[52ch] text-lg text-leu-gray-700">{t.texto}</p>
-                {!listaVazia(atleticas) && atleticas.status !== 'erro' && (
-                    <ul className="m-0 mb-12 flex list-none flex-wrap justify-center gap-x-6 gap-y-6 p-0 [--tamanho:80px] sm:gap-x-8 sm:[--tamanho:96px] leu-lg:[--tamanho:104px]" aria-label="Atléticas" aria-busy={atleticas.status === 'carregando'}>
-                        {atleticas.status === 'carregando'
-                            ? Array.from({ length: 9 }, (_, i) => <li key={i}><Esqueleto largura="var(--tamanho)" altura="var(--tamanho)" /></li>)
-                            : atleticas.dados?.map((a) => (
-                                  <li key={a.sigla}>
-                                      <Link to={`/atleticas/${a.siglaCompleta}`} className="inline-flex transition-transform duration-160 ease-leu hover:-translate-y-[3px]" aria-label={`${a.sigla}: ver ficha da atlética`}>
-                                          <EscudoAtletica atletica={a} semMoldura decorativo />
-                                      </Link>
-                                  </li>
-                              ))}
-                    </ul>
-                )}
-                <Button to="/atleticas">{t.botao}</Button>
+        <section className="on-dark relative flex min-h-[80svh] items-end bg-leu-black text-leu-paper" aria-labelledby="fazer-parte-titulo">
+            <img src="/times/fotos/basquete-masculino/11-roda.webp" alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover object-[50%_40%]" />
+            <span className="absolute inset-0 bg-[linear-gradient(0deg,rgb(14_14_14/0.92)_0%,rgb(14_14_14/0.7)_45%,rgb(14_14_14/0.1)_100%)]" />
+            <div className="container-site relative py-(--section-y)">
+                <h2 id="fazer-parte-titulo" className="text-[clamp(56px,11vw,160px)] leading-[0.85]">{t.titulo}</h2>
+                <p className="m-0 mt-6 mb-8 max-w-[44ch] text-lg leu-md:text-xl">{t.texto}</p>
+                <Button to="/atleticas" variante="branco">{t.botao}</Button>
             </div>
         </section>
     )

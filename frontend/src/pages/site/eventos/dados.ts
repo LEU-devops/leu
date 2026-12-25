@@ -108,7 +108,7 @@ function plural(n: number, singular: string, pluralForma: string) {
 
 /** The championships listed on /campeonatos: the ones the LEU organises (fixed order), then the competitions it plays (TUSCA first, the rest by number of titles). */
 export function listarItensEventos(): ItemEvento[] {
-    const logos: Record<string, string> = { ndu: '/eventos/ndu.webp' }
+    const logos: Record<string, string> = { ndu: '/eventos/ndu.webp', tuc: '/eventos/tuc.svg' }
     const organizados: ItemEvento[] = [
         { slug: 'copa-eng', nome: 'Copa Eng', grupo: 'organizados', linha: '', frase: eventosJson.copas['copa-eng'].frase, campeaAtual: campeaDe('copa-eng') },
         { slug: 'copa-bixe', nome: 'Copa Bixe', grupo: 'organizados', linha: '', frase: eventosJson.copas['copa-bixe'].frase, campeaAtual: campeaDe('copa-bixe') },

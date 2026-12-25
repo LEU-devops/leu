@@ -129,6 +129,18 @@ Só os campeonatos que a LEU organiza (`SalaDeTrofeus.tsx`, `TrofeuDaLeu.tsx`), 
 - **Troféu Torcida:** um escudo, mais baixo, com os anos separados por Copa. É prêmio, não título, e tem contagem própria.
 - **Só campeãs:** vice e 3º lugar não aparecem. A seção só aparece para quem tem algum troféu; o Troféu Torcida conta.
 
+## Páginas LEU, Campeonatos e Social
+
+Valem para `/`, `/campeonatos` e `/social`. Exceções pedidas só para elas: h3 na letra condensada, mais de um bloco de cor por página, símbolos no lugar de foto no Social e "Quer fazer parte?" sobre foto com escurecimento. As capas e o rodapé seguem as regras gerais. Página sem foto de capa fica com a capa preta.
+
+- **LEU, nesta ordem:** O que é a LEU, Como a LEU atua, Campeonatos da LEU, Quer fazer parte?.
+- **O que é e Como atua** (`SobreLeu.tsx`, textos em `leu/sobre.ts`): definição direta logo depois da capa e uma quadra de prancheta em fundo preto, com as nove atléticas no círculo central e uma jogada para Times, Campeonatos, Social e Atléticas. No celular, as jogadas descem em uma linha à esquerda.
+- **Campeonatos da LEU** (`CampeonatosLeu.tsx`): três blocos de cor (preto, vermelho e bege), de ponta a ponta, com a atual campeã.
+- **Campeonatos que a LEU organiza** (`Organizados.tsx`): um capítulo por campeonato, com foto até a borda da tela, alternando o lado, e o texto do Sobre.
+- **Campeãs ano a ano** (`MuralDasCampeas.tsx`): os três campeonatos juntos, um escudo por ano, com botões para destacar uma atlética. Os anos são colunas a partir de 1200px e linhas nas telas menores. O traço marca ano sem edição presencial; espaço vazio, sem registro.
+- **Competições que a LEU disputa** (`Disputadas.tsx`): a imagem de cada uma em um bloco de cor, o número de títulos e o resumo de `data/paginasEventos.ts`. O logo do TUC (`public/eventos/tuc.svg`) foi redesenhado em vetor a partir do original.
+- **Social** (`BalancoSocial.tsx`, `social/numeros.ts`): cada quantidade é desenhada com o símbolo do que foi doado. Um símbolo vale 10 kg nos alimentos e nas roupas, 1 litro nas tampinhas e nos lacres, e 1 nos outros; a legenda diz quanto vale. O último é cortado quando a conta não é exata.
+
 ## Páginas de campeonato
 
 Valem para `/campeonatos/:slug` (`pages/site/eventos`).

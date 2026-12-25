@@ -40,10 +40,6 @@ export const textos = {
             totalAtleticas: 9,
             totalCursos: 14,
         },
-        titulos: {
-            titulo: 'Títulos e pódios',
-            subtitulo: (ano: number) => `Os pódios dos times da LEU em ${ano}.`,
-        },
         eventos: {
             titulo: 'Campeonatos da LEU',
         },

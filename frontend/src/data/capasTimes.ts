@@ -1,5 +1,3 @@
-/** The 960px version of a cover (…-sm.webp), for thumbnails and blocks narrower than ~900px. */
-export const capaPequena = (url: string) => url.replace(/\.webp$/, '-sm.webp')
 /** The crop of a cover for portrait screens (…-cel.webp), for the teams that have `emPe`. */
 export const capaCelular = (url: string) => url.replace(/\.webp$/, '-cel.webp')
 

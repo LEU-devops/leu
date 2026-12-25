@@ -1,110 +1,110 @@
-import { IconDroplet, IconGift, IconHandSanitizer, IconHeartHandshake, IconShirt, IconSoup } from '@tabler/icons-react'
-import { EstadoAsync, Esqueleto } from '../../../components/ui'
+import { useId } from 'react'
+import { EstadoAsync } from '../../../components/ui'
 import { textos } from '../../../content/textos'
-import IconeLacre from '../../../data/IconeLacre'
-import IconeTampinha from '../../../data/IconeTampinha'
-import type { IconeEsporte } from '../../../data/iconesEsportes'
 import { useAsync } from '../../../hooks/useAsync'
-import { formatarNumero } from '../../../lib/numeros'
+import { useMediaQuery } from '../../../hooks/useMediaQuery'
+import { cx } from '../../../lib/cx'
 import { obterBalancoSocial } from '../../../services/leu'
 import type { BalancoSocial as Balanco } from '../../../types/site'
+import { numerosSociais, type NumeroSocial } from './numeros'
 
-const t = textos.social
-
-/** Symbol of what each number counts, the same ones as in the social impact of the Copas. */
-const icones: Record<(typeof t.grupos)[number]['itens'][number]['chave'], IconeEsporte> = {
-    roupasKg: IconShirt,
-    kitsHigiene: IconHandSanitizer,
-    tampinhasL: IconeTampinha,
-    lacresL: IconeLacre,
-    doacoesSangue: IconDroplet,
-    criancasApadrinhadas: IconGift,
-    eventosSociais: IconHeartHandshake,
-}
-
-function Esqueletos() {
+/** A quantity drawn with the symbol of what was given, `vale` units in each one; the last symbol is cut when the count is not exact. */
+function Campo({ n, vale, colunas }: { n: NumeroSocial; vale: number; colunas: number }) {
+    const id = useId()
+    const simbolos = n.valor / vale
+    const cheias = Math.floor(simbolos / colunas)
+    const resto = simbolos - cheias * colunas
+    const linhas = Math.ceil(simbolos / colunas)
     return (
-        <div className="container-site py-(--section-y)" aria-hidden="true">
-            <Esqueleto altura={160} />
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 leu-md:grid-cols-4">
-                {Array.from({ length: 4 }, (_, i) => <Esqueleto key={i} altura={96} />)}
-            </div>
-        </div>
+        <svg viewBox={`0 0 ${colunas * 24} ${linhas * 24}`} aria-hidden="true" className="block w-full">
+            <pattern id={id} width="24" height="24" patternUnits="userSpaceOnUse">
+                <g transform="translate(1.5 1.5) scale(0.875)"><n.Icone stroke={2} /></g>
+            </pattern>
+            <path fill={`url(#${id})`} d={`M0 0H${colunas * 24}V${cheias * 24}H${resto * 24}V${linhas * 24}H0Z`} />
+        </svg>
     )
 }
 
-/** The year's biggest number, alone on red. */
-function Destaque({ balanco }: { balanco: Balanco }) {
+function Texto({ n, grande }: { n: NumeroSocial; grande?: boolean }) {
     return (
-        <section className="on-dark bg-leu-red py-(--section-y) text-leu-paper" aria-label={`${formatarNumero(balanco.alimentosKg)} ${t.destaque.unidade} ${t.destaque.rotulo}`}>
-            <div className="container-site">
-                <IconSoup stroke={1.25} aria-hidden="true" className="mb-8 -ml-2 block size-20 leu-md:mb-10 leu-md:-ml-3 leu-md:size-32" />
-                <p className="num m-0 flex max-w-none flex-wrap items-baseline gap-x-5 leading-[0.85] font-extrabold" aria-hidden="true">
-                    <span className="text-[clamp(76px,19vw,240px)]">{formatarNumero(balanco.alimentosKg)}</span>
-                    <span className="text-[clamp(32px,6vw,72px)]">{t.destaque.unidade}</span>
-                </p>
-                <p className="m-0 mt-6 max-w-[28ch] text-[clamp(20px,2.6vw,32px)] leading-[1.15] font-semibold" aria-hidden="true">{t.destaque.rotulo}</p>
-            </div>
-        </section>
+        <p className="m-0 max-w-none">
+            <span className="num flex flex-wrap items-baseline gap-x-2 leading-[0.85] font-extrabold">
+                <span className={grande ? 'text-[clamp(72px,21vw,220px)]' : 'text-[clamp(56px,8vw,104px)]'}>{n.escrito}</span>
+                {n.unidade && <span className={grande ? 'text-[clamp(28px,5vw,64px)]' : 'text-[clamp(24px,3vw,40px)]'}>{n.unidade}</span>}
+            </span>
+            <span className={cx('mt-3 block font-semibold', grande ? 'text-2xl leu-md:text-3xl' : 'text-lg leu-md:text-xl')}>{n.rotulo}</span>
+        </p>
     )
 }
 
-/** The other numbers, in ruled rows: group name on the left, its figures on the right. */
-function Grupos({ balanco }: { balanco: Balanco }) {
+/** One symbol for each donation, item, child or event. */
+function Unidades({ n, classe }: { n: NumeroSocial; classe: string }) {
     return (
-        <section className="py-(--section-y)" aria-label="Demais números">
-            <div className="container-site">
-                <ul className="m-0 list-none border-t border-leu-gray-200 p-0">
-                    {t.grupos.map((grupo) => (
-                        <li key={grupo.id} className="grid gap-6 border-b border-leu-gray-200 py-8 leu-md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] leu-md:gap-12 leu-md:py-12">
-                            <h2 className="m-0">{grupo.titulo}</h2>
-                            <ul className="m-0 grid list-none grid-cols-2 gap-x-5 gap-y-8 p-0 sm:gap-x-10 leu-md:max-w-[760px]">
-                                {grupo.itens.map((item) => {
-                                    const Icone = icones[item.chave]
-                                    return (
-                                        <li key={item.chave}>
-                                            <Icone stroke={1.25} aria-hidden="true" className="mb-4 -ml-1 block size-14 leu-md:mb-5 leu-md:size-16" />
-                                            <p className="num m-0 flex items-baseline gap-2 leading-[0.95] font-extrabold text-leu-black">
-                                                <span className="text-[clamp(42px,7vw,84px)]">{formatarNumero(balanco[item.chave])}</span>
-                                                {'unidade' in item && <span className="text-[clamp(22px,2.6vw,32px)]">{item.unidade}</span>}
-                                            </p>
-                                            <p className="m-0 mt-3 max-w-[30ch] sm:text-lg leading-[1.4] text-leu-gray-700">{item.rotulo}</p>
-                                        </li>
-                                    )
-                                })}
-                            </ul>
-                        </li>
-                    ))}
-                </ul>
-                <p className="m-0 mt-6 text-sm text-leu-gray-700">{t.fonte}</p>
-            </div>
-        </section>
+        <span aria-hidden="true" className="flex flex-wrap content-start gap-1 leu-md:gap-1.5">
+            {Array.from({ length: n.valor }, (_, i) => <n.Icone key={i} stroke={1.6} className={cx('shrink-0', classe)} />)}
+        </span>
     )
 }
 
-/** Closing statement on black. */
-function Conquista({ texto }: { texto: string }) {
+function Linha({ n, classe }: { n: NumeroSocial; classe: string }) {
     return (
-        <section className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-labelledby="conquista-social">
-            <div className="container-site">
-                <h2 id="conquista-social" className="m-0 max-w-[22ch]">{texto}</h2>
-            </div>
-        </section>
+        <li className="grid gap-x-12 gap-y-6 border-t border-leu-gray-200 py-9 leu-md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] leu-md:items-center leu-md:py-12">
+            <Texto n={n} />
+            <Unidades n={n} classe={classe} />
+        </li>
     )
 }
 
-/** /social: the year's social balance (Área de Social da LEU). */
+function EmEscala({ balanco }: { balanco: Balanco }) {
+    const largo = useMediaQuery('(min-width: 60rem)')
+    const n = numerosSociais(balanco)
+    const [porPeso, porVolume] = largo ? [32, 44] : [14, 18]
+    return (
+        <>
+            <section className="bg-leu-red py-(--section-y) text-leu-paper" aria-label="Peso arrecadado">
+                <div className="container-site">
+                    <p className="m-0 mb-10 text-lg font-semibold">Cada símbolo vale 10 kg.</p>
+                    <Texto n={n.alimentosKg} grande />
+                    <div className="mt-8"><Campo n={n.alimentosKg} vale={10} colunas={porPeso} /></div>
+                    <div className="mt-14"><Texto n={n.roupasKg} /></div>
+                    <div className="mt-6"><Campo n={n.roupasKg} vale={10} colunas={porPeso} /></div>
+                </div>
+            </section>
+            <section className="bg-leu-black py-(--section-y) text-leu-paper" aria-label="Reciclagem">
+                <div className="container-site">
+                    <p className="m-0 mb-10 text-lg font-semibold">Cada símbolo vale 1 litro.</p>
+                    <Texto n={n.tampinhasL} />
+                    <div className="mt-6"><Campo n={n.tampinhasL} vale={1} colunas={porVolume} /></div>
+                    <div className="mt-14"><Texto n={n.lacresL} /></div>
+                    <div className="mt-6"><Campo n={n.lacresL} vale={1} colunas={porVolume} /></div>
+                </div>
+            </section>
+            <section className="py-(--section-y)" aria-label="Pessoas, doações e eventos">
+                <div className="container-site">
+                    <p className="m-0 mb-8 text-lg font-semibold">Cada símbolo vale um.</p>
+                    <ul className="m-0 list-none p-0">
+                        <Linha n={n.doacoesSangue} classe="size-6 text-leu-red [&_path]:fill-current leu-md:size-[30px]" />
+                        <Linha n={n.kitsHigiene} classe="size-6 leu-md:size-[30px]" />
+                        <Linha n={n.criancasApadrinhadas} classe="size-11 leu-md:size-[68px]" />
+                        <Linha n={n.eventosSociais} classe="size-11 leu-md:size-[68px]" />
+                    </ul>
+                    <p className="m-0 max-w-none border-t border-leu-gray-200 pt-6 text-sm text-leu-gray-700">{textos.social.fonte}</p>
+                </div>
+            </section>
+            <section className="bg-leu-black text-leu-paper" aria-labelledby="conquista-social">
+                <div className="container-site py-(--section-y)">
+                    <h2 id="conquista-social" className="max-w-[20ch] text-[clamp(40px,6.4vw,88px)]">{balanco.conquista}</h2>
+                </div>
+            </section>
+        </>
+    )
+}
+
 export default function BalancoSocial() {
     const balanco = useAsync(obterBalancoSocial, [])
     return (
-        <EstadoAsync estado={balanco} esqueleto={<Esqueletos />} mensagemErro="Não foi possível carregar o balanço social.">
-            {(dados) => (
-                <>
-                    <Destaque balanco={dados} />
-                    <Grupos balanco={dados} />
-                    <Conquista texto={dados.conquista} />
-                </>
-            )}
+        <EstadoAsync estado={balanco} mensagemErro="Não foi possível carregar o balanço social.">
+            {(dados) => <EmEscala balanco={dados} />}
         </EstadoAsync>
     )
 }
