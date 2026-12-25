@@ -4,7 +4,9 @@ import EscudoAtletica from '../../../components/site/EscudoAtletica'
 import TextoLongo from '../../../components/site/TextoLongo'
 import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
-import { listarAtleticas } from '../../../services/leu'
+import { listarAtleticas, obterBalancoSocial } from '../../../services/leu'
+import { numerosSociais } from '../social/numeros'
+import NumerosLeu from './NumerosLeu'
 import { sobre } from './sobre'
 
 /** Each area of the LEU on the board: its corner (computers) and the route of the play, from the circle to it, in the 1200 x 640 court. */
@@ -21,6 +23,8 @@ type Frente = (typeof jogadas)[number]['id']
 function Quadra() {
     const [ativa, setAtiva] = useState<Frente | null>(null)
     const atleticas = useAsync(listarAtleticas, [])
+    const balanco = useAsync(obterBalancoSocial, []).dados
+    const alimentos = balanco && numerosSociais(balanco).alimentosKg
     return (
         <div className="on-dark bg-leu-black text-leu-paper">
             <div className="container-site py-10 leu-md:py-16">
@@ -61,7 +65,7 @@ function Quadra() {
                         {jogadas.map((j) => {
                             const f = sobre.frentes[j.id]
                             return (
-                                <li key={j.id} className={cx('relative pt-9 max-leu-md:pl-9 leu-md:absolute leu-md:w-[265px] leu-md:pt-0', j.lugar)}>
+                                <li key={j.id} className={cx('relative pt-9 max-leu-md:pl-9 leu-md:absolute leu-md:w-[min(265px,23%)] leu-md:pt-0', j.lugar)}>
                                     {/* Phones: the play goes down along the left side. */}
                                     <span aria-hidden="true" className="absolute top-0 bottom-0 left-2 border-l-3 border-dotted border-white/70 leu-md:hidden" />
                                     <span aria-hidden="true" className="absolute top-11 left-[3px] size-3.5 rounded-full bg-leu-red outline-3 outline-white leu-md:hidden" />
@@ -73,8 +77,10 @@ function Quadra() {
                                         onFocus={() => setAtiva(j.id)}
                                         onBlur={() => setAtiva(null)}
                                     >
-                                        <h3 className="condensada text-[clamp(34px,10.4vw,42px)] leading-[0.95]">{f.nome}</h3>
-                                        <p className="m-0 mt-2 leading-snug">{f.texto}</p>
+                                        <h3 className="condensada text-[clamp(34px,10.4vw,42px)] leading-[0.95] leu-md:text-[clamp(28px,3.2vw,42px)]">{f.nome}</h3>
+                                        <p className="m-0 mt-2 leading-snug">
+                                            {j.id === 'social' && balanco && alimentos ? <>Arrecadou <strong className="whitespace-nowrap">{alimentos.escrito} {alimentos.unidade}</strong> de alimentos em {balanco.ano}, junto com as atléticas.</> : f.texto}
+                                        </p>
                                         <span className="mt-2 inline-flex min-h-8 items-center font-bold underline decoration-2 underline-offset-4 group-hover:decoration-4">{f.acao}</span>
                                     </Link>
                                 </li>
@@ -95,9 +101,10 @@ export default function SobreLeu() {
                 <h2 id="sobre-titulo">{sobre.titulo}</h2>
                 <div>
                     <p className="m-0 text-[clamp(24px,2.7vw,36px)] leading-[1.2] font-bold text-pretty">{sobre.definicao}</p>
-                    <TextoLongo className="mt-6 text-lg">{`${sobre.origem} ${sobre.reune}`}</TextoLongo>
+                    <TextoLongo className="mt-6 text-lg">{sobre.origem}</TextoLongo>
                     <TextoLongo className="mt-4 text-lg">{sobre.paraQue}</TextoLongo>
                 </div>
+                <NumerosLeu />
             </div>
             <Quadra />
         </section>

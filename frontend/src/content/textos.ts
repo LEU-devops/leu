@@ -45,8 +45,12 @@ export const textos = {
         },
         fazerParte: {
             titulo: 'Quer fazer parte?',
-            texto: 'Todo aluno de engenharia da Unicamp é representado por uma atlética. Encontre a sua.',
-            botao: 'Ver todas as atléticas',
+            /** Engenharia Física has no atlética, but its students can play in the teams. */
+            caminhos: [
+                { titulo: 'Sou calouro', texto: 'Jogue a Copa Bixe, a copa só para calouros, e venha para o JubiLEU.', acao: 'Conhecer a Copa Bixe', para: '/campeonatos/copa-bixe' },
+                { titulo: 'Quero jogar', texto: 'Escolha a modalidade e fale com o time. Vale para todos os cursos, inclusive Engenharia Física.', acao: 'Ver os times', para: '/times' },
+                { titulo: 'Minha atlética', texto: 'Encontre a atlética do seu curso e conheça quem faz parte dela.', acao: 'Ver as atléticas', para: '/atleticas' },
+            ],
         },
     },
 

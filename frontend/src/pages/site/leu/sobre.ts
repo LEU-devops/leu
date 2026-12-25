@@ -14,7 +14,7 @@ export const sobre = {
     frentes: {
         times: { nome: 'Times', para: '/times', texto: 'Mantém times que jogam como Engenharia Unicamp em competições como TUSCA, NDU e TUC.', acao: 'Ver os times' },
         campeonatos: { nome: 'Campeonatos', para: '/campeonatos', texto: 'Organiza a Copa Eng, a Copa Bixe e o JubiLEU.', acao: 'Ver os campeonatos' },
-        social: { nome: 'Social', para: '/social', texto: 'Promove ações sociais com as atléticas. Os resultados estão na página Social.', acao: 'Ver o balanço social' },
+        social: { nome: 'Social', para: '/social', texto: 'Promove ações sociais com as atléticas.', acao: 'Ver o balanço social' },
         atleticas: { nome: 'Atléticas', para: '/atleticas', texto: 'Cada uma tem representantes na diretoria da liga e participa das decisões.', acao: 'Ver as atléticas' },
     },
 }

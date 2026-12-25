@@ -142,6 +142,8 @@ Só os campeonatos que a LEU organiza (`SalaDeTrofeus.tsx`, `TrofeuDaLeu.tsx`), 
 Valem para `/`, `/campeonatos` e `/social`. Exceções pedidas só para elas: h3 na letra condensada, mais de um bloco de cor por página, símbolos no lugar de foto no Social e "Quer fazer parte?" sobre foto com escurecimento. As capas e o rodapé seguem as regras gerais. Página sem foto de capa fica com a capa preta.
 
 - **LEU, nesta ordem:** O que é a LEU, Como a LEU atua, Campeonatos da LEU, Quer fazer parte?.
+- **Números** (`NumerosLeu.tsx`): embaixo da definição, anos, atléticas, cursos e modalidades em uma linha, condensados e em preto, sem caixa nem contagem animada. Anos e modalidades são calculados dos dados; atléticas e cursos vêm de `content/textos.ts`. São 14 cursos porque Engenharia Física entra, mesmo sem atlética.
+- **Quer fazer parte?** (`FazerParte.tsx`): três caminhos sobre a foto (Sou calouro, Quero jogar, Minha atlética), cada um com um link. Não dizer que todo curso tem atlética.
 - **O que é e Como atua** (`SobreLeu.tsx`, textos em `leu/sobre.ts`): definição direta logo depois da capa e uma quadra de prancheta em fundo preto, com as nove atléticas no círculo central e uma jogada para Times, Campeonatos, Social e Atléticas. No celular, as jogadas descem em uma linha à esquerda.
 - **Campeonatos da LEU** (`CampeonatosLeu.tsx`): três blocos de cor (preto, vermelho e cinza claro), de ponta a ponta, com a atual campeã.
 - **Campeonatos que a LEU organiza** (`Organizados.tsx`): um capítulo por campeonato, com foto até a borda da tela, alternando o lado, e o texto do Sobre.
