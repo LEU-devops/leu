@@ -1,11 +1,12 @@
 import { IconArrowLeft } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
+import Paragrafos from '../../../components/site/Paragrafos'
 import Secao from '../../../components/site/Secao'
-import TextoLongo from '../../../components/site/TextoLongo'
-import { corpoPagina } from '../../../components/site/estilosPagina'
+import { corpoPagina, textoCorrido } from '../../../components/site/estilosPagina'
 import { IconeCheers, IconeInstagram, IconeLinkedin, LinkRede } from '../../../components/ui'
 import { escudosMonocromaticos } from '../../../data/atleticas'
 import { conquistasDaAtletica } from '../../../data/historicoCampeoes'
+import { cx } from '../../../lib/cx'
 import { textoSobre } from '../../../lib/contraste'
 import { urlInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
@@ -56,7 +57,7 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
 
             <div className={corpoPagina}>
                 <Secao titulo="Sobre" id="sobre-atletica">
-                    <TextoLongo className="max-w-none text-lg leading-[1.6] whitespace-pre-line leu-md:text-[22px]">{sobre}</TextoLongo>
+                    <Paragrafos texto={sobre} className={cx(textoCorrido, 'max-w-none whitespace-pre-line')} />
                 </Secao>
 
                 {temTrofeu && (

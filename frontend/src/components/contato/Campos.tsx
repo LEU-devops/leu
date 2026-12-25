@@ -1,4 +1,5 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { rotulosOpcao } from '../../content/contato'
 import { cx } from '../../lib/cx'
 
 const controle = 'box-border min-h-12 w-full rounded-md border bg-white px-4 py-3 font-body text-base text-leu-black focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-leu-red focus-visible:shadow-none!'
@@ -55,7 +56,7 @@ export function CampoLista({ id, rotulo, obrigatorio, dica, erro, opcoes, vazio,
         <Envoltorio id={id} rotulo={rotulo} obrigatorio={obrigatorio} dica={dica} erro={erro}>
             <select {...ligacao(id, dica, erro)} aria-required={obrigatorio || undefined} className={cx(controle, borda(erro))} {...resto}>
                 <option value="">{vazio}</option>
-                {opcoes.map((o) => <option key={o} value={o}>{o}</option>)}
+                {opcoes.map((o) => <option key={o} value={o}>{rotulosOpcao[o] ?? o}</option>)}
             </select>
         </Envoltorio>
     )
@@ -71,7 +72,7 @@ export function GrupoMarcas({ rotulo, opcoes, valores, onAlternar }: { rotulo: s
                     <label key={o} className="inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2 rounded-full border border-leu-gray-400 bg-white px-4 py-2 text-sm font-semibold has-checked:border-leu-black has-checked:bg-leu-black has-checked:text-leu-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-leu-red">
                         <input type="checkbox" className="sr-only" checked={valores.includes(o)} onChange={() => onAlternar(o)} />
                         {/* The server only knows the option by its old name; people see it without the retired club. */}
-                        {o.replace(' (Club LEU)', '')}
+                        {rotulosOpcao[o] ?? o.replace(' (Club LEU)', '')}
                     </label>
                 ))}
             </div>

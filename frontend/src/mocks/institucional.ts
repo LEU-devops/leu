@@ -1,7 +1,7 @@
 import type { ContatosLeu, Evento, ImagensSite, NumerosAlcance } from '../types/site'
 
 export const eventosMock: Evento[] = [
-    { slug: 'jubileu', nome: 'JubiLEU', proximaEdicao: '2027-03-08' },
+    { slug: 'jubileu', nome: 'JUBILEU', proximaEdicao: '2027-03-08' },
     { slug: 'copas', nome: 'Copas', campeaAtual: 'AAAMEC' },
     { slug: 'tusca', nome: 'TUSCA', proximaEdicao: '2027-10-01', cidade: 'São Carlos' },
 ]

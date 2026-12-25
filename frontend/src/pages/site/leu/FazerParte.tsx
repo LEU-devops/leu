@@ -10,6 +10,7 @@ export default function FazerParte() {
             <span className="absolute inset-0 bg-[linear-gradient(0deg,rgb(10_10_10/0.96)_0%,rgb(10_10_10/0.86)_78%,rgb(10_10_10/0.35)_100%)] leu-md:bg-[linear-gradient(0deg,rgb(10_10_10/0.96)_0%,rgb(10_10_10/0.84)_50%,rgb(10_10_10/0.15)_100%)]" />
             <div className="container-site relative py-(--section-y)">
                 <h2 id="fazer-parte-titulo" className="text-[clamp(56px,11vw,160px)] leading-[0.85]">{t.titulo}</h2>
+                <p className="m-0 mt-6 max-w-[44ch] text-lg leu-md:text-xl">{t.texto}</p>
                 <ul className="m-0 mt-10 grid list-none gap-x-12 gap-y-9 p-0 leu-md:mt-14 leu-md:grid-cols-3">
                     {t.caminhos.map((c) => (
                         <li key={c.para}>

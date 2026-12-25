@@ -7,7 +7,7 @@ import PaginaCopa from './eventos-da-leu/PaginaCopa'
 import PaginaJubileu from './eventos-da-leu/PaginaJubileu'
 import PaginaTusca from './PaginaTusca'
 
-const NOMES: Record<string, string> = { jubileu: 'JubiLEU', 'copa-bixe': 'Copa Bixe', 'copa-eng': 'Copa Eng', tusca: 'TUSCA' }
+const NOMES: Record<string, string> = { jubileu: 'JUBILEU', 'copa-bixe': 'COPA BIXE', 'copa-eng': 'COPA ENG', tusca: 'TUSCA' }
 
 /** /campeonatos/:slug: one subpage per championship; an unknown slug shows the site's 404. */
 export default function EventoPage() {

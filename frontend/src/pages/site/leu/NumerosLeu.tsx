@@ -14,7 +14,7 @@ export default function NumerosLeu() {
         { valor: times && contarModalidades(times), rotulo: t.modalidades },
     ]
     return (
-        <ul className="m-0 mt-8 grid list-none grid-cols-2 gap-x-6 gap-y-10 p-0 leu-md:col-span-2 leu-md:mt-14 leu-md:grid-cols-4">
+        <ul className="m-0 mt-14 grid list-none grid-cols-2 gap-x-6 gap-y-10 p-0 leu-md:mt-20 leu-md:grid-cols-4">
             {numeros.map((n) => (
                 <li key={n.rotulo}>
                     <span className="num -ml-[0.03em] block text-[clamp(88px,26vw,120px)] leading-[0.8] font-extrabold leu-md:text-[clamp(110px,13vw,190px)]">{n.valor ?? '\u00a0'}</span>

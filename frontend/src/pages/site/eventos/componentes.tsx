@@ -3,7 +3,9 @@ import { Fragment, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import EscudoAtletica from '../../../components/site/EscudoAtletica'
 import Secao from '../../../components/site/Secao'
+import Paragrafos from '../../../components/site/Paragrafos'
 import TextoLongo from '../../../components/site/TextoLongo'
+import { textoCorrido } from '../../../components/site/estilosPagina'
 import { IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
 import { escudosMonocromaticos } from '../../../data/atleticas'
 import { capasEventos } from '../../../data/capasEventos'
@@ -316,7 +318,7 @@ export function AsAtleticas({ nasCopas }: { nasCopas?: boolean }) {
     )
 }
 
-const paragrafo = 'max-w-[65ch] text-lg leading-[1.6] leu-md:max-w-[77ch]'
+const paragrafo = cx(textoCorrido, 'max-w-none')
 
 /**
  * Opening of the pages of the competitions the LEU takes part in, always in this order: about (with who organises it), who
@@ -326,7 +328,7 @@ export function AberturaEvento({ texto, children }: { texto: TextoEvento; childr
     return (
         <>
             <Secao titulo="Sobre" id="sobre">
-                <TextoLongo className="max-w-[46ch] text-[22px] leading-[1.4] font-medium leu-md:max-w-none leu-md:text-[28px] leu-md:leading-[1.35] leu-lg:text-[32px] leu-lg:leading-[1.3]"><ComNegrito texto={texto.sobre} /></TextoLongo>
+                <Paragrafos texto={texto.sobre} className={paragrafo}>{(p) => <ComNegrito texto={p} />}</Paragrafos>
                 <div className="mt-8 flex items-center gap-4 leu-md:mt-10">
                     {texto.organizacao.simbolo && <img src={texto.organizacao.simbolo} alt="" width={80} height={80} decoding="async" className="block size-[72px] shrink-0 object-contain leu-md:size-20" />}
                     <dl className="m-0 flex flex-wrap items-start gap-x-14 gap-y-6">

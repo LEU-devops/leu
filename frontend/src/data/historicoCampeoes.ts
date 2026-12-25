@@ -18,11 +18,11 @@ export type Edicao = {
 export type TrofeuTorcida = { evento: 'copa-bixe' | 'copa-eng'; ano: number; atletica: string }
 
 export const nomeEvento: Record<Evento, string> = {
-    'copa-bixe': 'Copa Bixe',
-    'copa-eng': 'Copa Eng',
+    'copa-bixe': 'COPA BIXE',
+    'copa-eng': 'COPA ENG',
     'copa-e-ng': 'Copa E-ngenharia',
     'cyber-cup': 'Cyber Cup',
-    jubileu: 'JubiLEU',
+    jubileu: 'JUBILEU',
 }
 
 const ed = (evento: Evento, ano: number, podio: string[], fonte: string): Edicao => ({ evento, ano, podio, fonte })

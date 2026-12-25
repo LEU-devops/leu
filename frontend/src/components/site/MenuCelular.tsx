@@ -44,7 +44,7 @@ export default function MenuCelular({ id, aberto, onFechar }: Props) {
 
     const item = (para: string, rotulo: string, evento = false) => (
         <li key={para}>
-            <NavLink to={para} end={para === '/'} onClick={onFechar} className={({ isActive }) => cx('-ml-[15px] flex min-h-[52px] items-center border-l-3 pl-3 font-display text-[34px] font-extrabold', rotulo === 'JubiLEU' ? 'normal-case' : 'uppercase', evento ? 'text-leu-red' : 'text-leu-black', isActive ? 'border-leu-black' : 'border-transparent')}>
+            <NavLink to={para} end={para === '/'} onClick={onFechar} className={({ isActive }) => cx('-ml-[15px] flex min-h-[52px] items-center border-l-3 pl-3 font-display text-[34px] font-extrabold uppercase', evento ? 'text-leu-red' : 'text-leu-black', isActive ? 'border-leu-black' : 'border-transparent')}>
                 {rotulo}
             </NavLink>
         </li>

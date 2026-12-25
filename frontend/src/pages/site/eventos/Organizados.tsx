@@ -28,7 +28,7 @@ export default function Organizados() {
                         <div className={cx('px-(--gutter)', aEsquerda ? 'leu-md:pr-[max(var(--gutter),calc((100vw-var(--content-max))/2))] leu-md:pl-14' : 'leu-md:pr-14 leu-md:pl-[max(var(--gutter),calc((100vw-var(--content-max))/2))]')}>
                             <h3 id={`capitulo-${e.slug}`} className="condensada text-[clamp(60px,7.6vw,112px)] leading-[0.88]">{e.nome}</h3>
                             <p className="m-0 mt-5 text-xl leading-snug font-bold">{e.frase}</p>
-                            <TextoLongo className="mt-4 text-lg"><ComNegrito texto={paginasEventos[e.slug].sobre} /></TextoLongo>
+                            <TextoLongo className="mt-4 text-lg"><ComNegrito texto={paginasEventos[e.slug].previa!} /></TextoLongo>
                             <Link to={`/atleticas/${e.campeaAtual}`} className="group mt-6 inline-flex min-h-11 items-center gap-4 text-lg text-leu-black">
                                 <Escudo id={e.campeaAtual} className="[--tamanho:64px]" />
                                 <span>Campeã de <span className="num">{campeaAtualDe(e.slug)!.ano}</span>: <strong className="underline-offset-4 group-hover:underline">{e.campeaAtual}</strong></span>

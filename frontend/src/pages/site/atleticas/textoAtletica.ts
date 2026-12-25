@@ -16,5 +16,5 @@ export function cursosDaAtletica(atletica: Atletica): string {
 
 export function textoSobrePadrao(atletica: Atletica, total: number): string {
     const cursos = cursosDaAtletica(atletica)
-    return `A ${atletica.siglaCompleta} representa os alunos de ${cursos || 'engenharia'} da Unicamp e é uma das ${total} atléticas associadas à LEU.`
+    return `A ${atletica.siglaCompleta} é a atlética dos alunos de ${cursos || 'engenharia'} da Unicamp. É ela que monta os times para a COPA ENG e a COPA BIXE, leva a torcida para os jogos e reúne calouros e veteranos no JUBILEU, a gincana que abre o ano.\n\nCom outras ${total - 1} atléticas, ela forma a LEU, a liga das engenharias. Por isso, quem joga pela ${atletica.siglaCompleta} contra os outros cursos também pode jogar ao lado deles, no time da Engenharia Unicamp.`
 }

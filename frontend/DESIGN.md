@@ -63,7 +63,8 @@ Uma só família, Archivo (sem Archivo Black), em dois papéis:
 - **h3 e títulos pequenos:** Archivo normal, peso 700, sem caixa alta.
 - h1 `clamp(44px, 7vw, 104px)`; h2 `clamp(32px, 4.5vw, 60px)`.
 - Texto de 16 a 18px, com até 65 caracteres por linha.
-- **Texto longo** (`TextoLongo`): no computador (a partir de 960px), o texto corrido com mais de duas linhas é justificado: todas as linhas começam e terminam no mesmo lugar, menos a última, que fica à esquerda. Nenhuma linha termina em hífen. O componente conta as linhas e escolhe a largura, até 12% menor que o espaço, que deixa os espaços entre as palavras mais iguais. Nas páginas de campeonato, a linha pode ir até 77 caracteres. Com até duas linhas e no celular, à esquerda. Nunca em título, texto de capa, botão, menu, lista, legenda, nota curta, número, formulário ou rodapé.
+- **Texto longo** (`TextoLongo`): no computador (a partir de 960px), o texto corrido com mais de uma linha é justificado na largura inteira da coluna: todas as linhas de todos os parágrafos começam e terminam no mesmo lugar. A última vai até o fim só quando está quase cheia. Nenhuma linha termina em hífen. O componente mede as palavras e escolhe um ajuste mínimo no espaço entre palavras e letras, que deixa os vãos mais iguais. No celular, à esquerda. Nunca em título, texto de capa, botão, menu, lista, legenda, nota curta, número, formulário ou rodapé.
+- **Texto com vários parágrafos** (`Paragrafos`): linha em branco separa os parágrafos, todos com a mesma letra, tamanho e largura, a 20px um do outro. Nas páginas da LEU, dos times, das atléticas e dos campeonatos, o texto corrido usa `textoCorrido` (`estilosPagina.ts`): 18px, e 22px a partir de 1200px, `line-height` 1,6.
 - A classe `font-display` é Archivo; quem a usa define o peso (nunca fino).
 
 ## Forma

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import TextoLongo from '../../../components/site/TextoLongo'
 import { paginasEventos } from '../../../data/paginasEventos'
+import { separarParagrafos } from '../../../lib/paragrafos'
 import { LogoEvento } from './componentes'
 import { disputadas } from './listas'
 
@@ -13,7 +14,7 @@ export default function Disputadas() {
         <section className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-labelledby="disputa">
             <div className="container-site">
                 <h2 id="disputa">Competições que a LEU disputa</h2>
-                <p className="m-0 mt-4 text-lg leu-md:text-xl">Nelas, os times das engenharias jogam juntos, como Engenharia Unicamp.</p>
+                <p className="m-0 mt-4 text-lg leu-md:text-xl">Contra outras universidades, as nove atléticas jogam como um time só: a Engenharia Unicamp.</p>
                 <ul className="m-0 mt-10 grid list-none gap-x-8 gap-y-14 p-0 leu-md:mt-14 leu-md:grid-cols-3 leu-lg:gap-x-12">
                     {disputadas().map((c) => (
                         <li key={c.slug}>
@@ -24,7 +25,7 @@ export default function Disputadas() {
                                 <h3 className="condensada mt-6 text-[clamp(56px,5.6vw,80px)] leading-[0.88] group-hover:underline group-hover:decoration-4">{c.nome}</h3>
                                 <span className="mt-2 block text-xl font-bold">{c.linha}</span>
                             </Link>
-                            <TextoLongo className="mt-4 text-lg text-leu-gray-200">{paginasEventos[c.slug].sobre}</TextoLongo>
+                            <TextoLongo className="mt-4 text-lg text-leu-gray-200 leu-md:text-base">{separarParagrafos(paginasEventos[c.slug].sobre)[0]}</TextoLongo>
                         </li>
                     ))}
                 </ul>

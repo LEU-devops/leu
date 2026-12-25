@@ -1,9 +1,10 @@
 import { IconSend } from '@tabler/icons-react'
 import Secao from '../../../components/site/Secao'
-import TextoLongo from '../../../components/site/TextoLongo'
-import { corpoPagina, tituloSecao } from '../../../components/site/estilosPagina'
+import Paragrafos from '../../../components/site/Paragrafos'
+import { corpoPagina, textoCorrido, tituloSecao } from '../../../components/site/estilosPagina'
 import { Button } from '../../../components/ui'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
+import { cx } from '../../../lib/cx'
 import { urlDmInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
 import type { Time } from '../../../types/site'
@@ -53,9 +54,9 @@ export default function PaginaTime({ time, todos }: Props) {
                     {(sobre || treinos) && (
                         <section aria-labelledby="sobre-time">
                             <h2 id="sobre-time" className={tituloSecao}>Sobre</h2>
-                            <div className="mt-4 grid gap-4 text-lg leading-[1.6] text-pretty leu-md:text-[22px]">
-                                {sobre && <TextoLongo className="max-w-none">{sobre}</TextoLongo>}
-                                {treinos && <p className="m-0 max-w-none"><strong>Treinos:</strong> {treinos}.</p>}
+                            <div className={cx('mt-4', textoCorrido)}>
+                                {sobre && <Paragrafos texto={sobre} className="max-w-none" />}
+                                {treinos && <p className="m-0 mt-5 max-w-none first:mt-0"><strong>Treinos:</strong> {treinos}.</p>}
                             </div>
                         </section>
                     )}

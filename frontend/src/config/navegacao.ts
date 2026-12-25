@@ -28,7 +28,7 @@ export const eventosPublicados: Record<'jubileu' | 'copas' | 'tusca', boolean> =
 }
 
 const todosEventos: ItemMenu[] = [
-    { rotulo: 'JubiLEU', para: '/jubileu' },
+    { rotulo: 'JUBILEU', para: '/jubileu' },
     { rotulo: 'Copas', para: '/copas' },
     { rotulo: 'TUSCA', para: '/tusca' },
 ]

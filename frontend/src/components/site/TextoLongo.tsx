@@ -1,17 +1,23 @@
 import { Children, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { cx } from '../../lib/cx'
 
-/** How much narrower than its place the text may get, looking for lines that close well. */
-const MENOR_LARGURA = 0.88
-const PASSO = 0.01
-/** Extra space between the words, in em, that goes unnoticed: up to it, the text keeps the whole width. */
-const FOLGA_BOA = 0.2
+/** Changes to the space between the words and between the letters, in em: too small to notice, enough to move the line breaks. */
+const ENTRE_PALAVRAS = Array.from({ length: 13 }, (_, i) => (i - 2) / 100)
+const ENTRE_LETRAS = [0, -0.004, 0.004, 0.008, 0.012]
+/** Extra space between the words, in em, up to which the last line also goes to the end. */
+const FOLGA_DA_ULTIMA = 0.15
+/** What a last line with a lone word costs, in em of extra space in the others. */
+const PALAVRA_SOLTA = 0.12
+/** Tight words read worse than loose ones: each em taken from the space costs this many. */
+const CUSTO_DO_APERTO = 3
 
-interface Linha { base: number; inicio: number; fim: number; espacos: number }
+interface Palavra { largura: number; letras: number }
 
-/** The lines of the paragraph, as it breaks now, with the number of spaces in each one. */
-function lerLinhas(p: HTMLElement): Linha[] {
-    const linhas: Linha[] = []
+/** Width of each word, and of the space between them, with no adjustment. */
+function medir(p: HTMLElement): { palavras: Palavra[]; espaco: number } {
+    const palavras: Palavra[] = []
+    let espaco = 0
+    let nova = true
     const trecho = document.createRange()
     const textos = document.createTreeWalker(p, NodeFilter.SHOW_TEXT)
     while (textos.nextNode()) {
@@ -19,35 +25,69 @@ function lerLinhas(p: HTMLElement): Linha[] {
         for (const { index, 0: parte } of no.data.matchAll(/\s+|\S+/g)) {
             trecho.setStart(no, index)
             trecho.setEnd(no, index + parte.length)
-            for (const { left, right, bottom, width } of trecho.getClientRects()) {
-                if (!width) continue
-                let linha = linhas.find((l) => Math.abs(l.base - bottom) < 6)
-                if (!linha) linhas.push((linha = { base: bottom, inicio: left, fim: right, espacos: 0 }))
-                linha.inicio = Math.min(linha.inicio, left)
-                linha.fim = Math.max(linha.fim, right)
-                if (!parte.trim()) linha.espacos++
+            const largura = [...trecho.getClientRects()].reduce((soma, r) => soma + r.width, 0)
+            if (!parte.trim()) {
+                espaco ||= largura
+                nova = true
+                continue
             }
+            // A word may be in two pieces, as when only part of it is bold.
+            if (nova) palavras.push({ largura: 0, letras: 0 })
+            const palavra = palavras[palavras.length - 1]
+            palavra.largura += largura
+            palavra.letras += parte.length
+            nova = false
         }
     }
-    return linhas
+    return { palavras, espaco }
 }
 
-/** Justifies the paragraph if it has more than two lines, in the width that adds the least space between the words. */
+/** Extra space between the words, in px, that each line gets when it is stretched to the whole width. */
+function folgasPorLinha(palavras: Palavra[], espaco: number, total: number, entrePalavras: number, entreLetras: number): number[] {
+    const folgas: number[] = []
+    const vao = espaco + entrePalavras + entreLetras
+    let largura = 0
+    let espacos = -1
+    const fechar = () => folgas.push(entrePalavras + entreLetras + (total - largura) / Math.max(1, espacos))
+    for (const palavra of palavras) {
+        const cheia = palavra.largura + palavra.letras * entreLetras
+        if (espacos >= 0 && largura + vao + cheia > total) {
+            fechar()
+            largura = cheia
+            espacos = 0
+        } else {
+            largura += espacos >= 0 ? vao + cheia : cheia
+            espacos++
+        }
+    }
+    fechar()
+    return folgas
+}
+
+/**
+ * Justifies the paragraph if it has more than one line, always in the whole width of its place, so that every paragraph of a
+ * column starts and ends together. Of the possible line breaks, it keeps the one with the smallest holes between the words.
+ */
 function ajustar(p: HTMLElement) {
     p.removeAttribute('data-justificado')
-    p.style.maxWidth = ''
-    if (!window.matchMedia('(min-width: 60rem)').matches || lerLinhas(p).length <= 2) return
+    p.style.wordSpacing = p.style.letterSpacing = ''
+    if (!window.matchMedia('(min-width: 60rem)').matches) return
     const total = p.getBoundingClientRect().width
-    const boa = FOLGA_BOA * parseFloat(getComputedStyle(p).fontSize)
-    let melhor = { largura: total, folga: Infinity }
-    for (let parte = 1; parte >= MENOR_LARGURA && melhor.folga > boa; parte -= PASSO) {
-        const largura = total * parte
-        p.style.maxWidth = `${largura}px`
-        const folga = Math.max(...lerLinhas(p).slice(0, -1).map((l) => (largura - (l.fim - l.inicio)) / Math.max(1, l.espacos)))
-        if (folga < melhor.folga) melhor = { largura, folga }
+    const letra = parseFloat(getComputedStyle(p).fontSize)
+    const { palavras, espaco } = medir(p)
+    if (folgasPorLinha(palavras, espaco, total, 0, 0).length < 2) return
+    let melhor = { palavras: 0, letras: 0, folga: Infinity, ultima: Infinity }
+    for (const letras of ENTRE_LETRAS) {
+        for (const entre of ENTRE_PALAVRAS) {
+            const folgas = folgasPorLinha(palavras, espaco, total, entre * letra, letras * letra)
+            const ultima = folgas.pop()! / letra
+            const folga = Math.max(...folgas) / letra + (ultima * letra > total * 0.85 ? PALAVRA_SOLTA : 0) + CUSTO_DO_APERTO * Math.max(0, -entre - letras)
+            if (folga < melhor.folga - 0.01) melhor = { palavras: entre, letras, folga, ultima }
+        }
     }
-    p.style.maxWidth = `${melhor.largura}px`
-    p.setAttribute('data-justificado', '')
+    p.style.wordSpacing = `${melhor.palavras}em`
+    p.style.letterSpacing = `${melhor.letras}em`
+    p.setAttribute('data-justificado', melhor.ultima <= FOLGA_DA_ULTIMA ? 'inteiro' : '')
 }
 
 /** Words like "pós-graduação" go whole to the next line, so that no line ends in a hyphen. */
@@ -56,8 +96,8 @@ function semQuebraNoHifen(texto: string): ReactNode[] {
 }
 
 /**
- * Running text. On computers (leu-md up), with more than two lines, it is justified: every line but the last starts and ends in the
- * same place, without breaking words. With two lines or less, and on small screens, it stays on the left.
+ * Running text. On computers (leu-md up), it is justified: the lines start and end in the same place, without breaking words. The last
+ * one goes to the end only when it is almost full. On small screens, it stays on the left.
  */
 export default function TextoLongo({ className, children }: { className?: string; children: ReactNode }) {
     const ref = useRef<HTMLParagraphElement>(null)
@@ -82,7 +122,7 @@ export default function TextoLongo({ className, children }: { className?: string
     })
 
     return (
-        <p ref={ref} className={cx('m-0 text-pretty data-justificado:text-justify data-justificado:[text-align-last:left]', className)}>
+        <p ref={ref} className={cx('m-0 text-pretty data-justificado:text-wrap data-justificado:text-justify data-justificado:[text-align-last:left] data-[justificado=inteiro]:[text-align-last:justify]', className)}>
             {Children.map(children, (parte) => (typeof parte === 'string' ? semQuebraNoHifen(parte) : parte))}
         </p>
     )

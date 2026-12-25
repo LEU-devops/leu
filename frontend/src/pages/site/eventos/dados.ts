@@ -110,9 +110,9 @@ function plural(n: number, singular: string, pluralForma: string) {
 export function listarItensEventos(): ItemEvento[] {
     const logos: Record<string, string> = { ndu: '/eventos/ndu.webp', tuc: '/eventos/tuc.svg' }
     const organizados: ItemEvento[] = [
-        { slug: 'copa-eng', nome: 'Copa Eng', grupo: 'organizados', linha: '', frase: eventosJson.copas['copa-eng'].frase, campeaAtual: campeaDe('copa-eng') },
-        { slug: 'copa-bixe', nome: 'Copa Bixe', grupo: 'organizados', linha: '', frase: eventosJson.copas['copa-bixe'].frase, campeaAtual: campeaDe('copa-bixe') },
-        { slug: 'jubileu', nome: 'JubiLEU', grupo: 'organizados', linha: '', logo: '/eventos/jubileu.webp', frase: eventosJson.jubileu.frase, campeaAtual: campeaDe('jubileu') },
+        { slug: 'copa-eng', nome: 'COPA ENG', grupo: 'organizados', linha: '', frase: eventosJson.copas['copa-eng'].frase, campeaAtual: campeaDe('copa-eng') },
+        { slug: 'copa-bixe', nome: 'COPA BIXE', grupo: 'organizados', linha: '', frase: eventosJson.copas['copa-bixe'].frase, campeaAtual: campeaDe('copa-bixe') },
+        { slug: 'jubileu', nome: 'JUBILEU', grupo: 'organizados', linha: '', logo: '/eventos/jubileu.webp', frase: eventosJson.jubileu.frase, campeaAtual: campeaDe('jubileu') },
     ]
     const campeonatos = eventosJson.campeonatos
         .filter((c) => EVENTOS_EXIBIDOS.includes(c.slug))

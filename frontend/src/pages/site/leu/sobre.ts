@@ -1,20 +1,22 @@
 import { textos } from '../../../content/textos'
 
 const { totalAtleticas, totalCursos } = textos.home.numeros
-const fundacao = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(textos.liga.fundacao))
 
 /** What the LEU is and what it does, for who never heard of it. Only facts given by the LEU. */
 export const sobre = {
     titulo: 'O que é a LEU',
-    definicao: 'A LEU é a Liga das Engenharias da Unicamp, a entidade que organiza o esporte das engenharias da Unicamp.',
-    origem: `Foi fundada em ${fundacao}, não tem fins lucrativos e sua diretoria é formada por alunos.`,
+    definicao: 'A LEU é a Liga das Engenharias da Unicamp, a entidade estudantil que une os alunos de engenharia por meio do esporte.',
+    paragrafos: [
+        'Boa parte da vida universitária acontece fora da sala de aula. Nos treinos, nos jogos e na torcida, os alunos fazem amigos de outros cursos, aprendem a trabalhar em equipe e criam laços com a universidade. Nas engenharias da Unicamp, a LEU organiza essa parte desde 2005.',
+        'A liga tem duas funções principais. A primeira é integrar: ela reúne nove atléticas, as associações de alunos que cuidam do esporte em seus cursos, e promove as disputas entre elas, como a COPA ENG, a COPA BIXE e o JUBILEU. A segunda é representar: contra outras universidades, alunos de cursos diferentes formam um time só, a Engenharia Unicamp, em competições como a TUSCA, o TUC e o NDU.',
+        'Os times são abertos a estudantes de todas as engenharias, de Campinas e de Limeira. Também há lugar para quem prefere torcer, organizar eventos ou participar das campanhas de doação.',
+    ],
     reune: `Reúne ${totalAtleticas} atléticas e ${totalCursos} cursos de engenharia.`,
-    paraQue: 'Existe para incentivar o esporte entre os alunos de engenharia, representá-los no esporte universitário, promover competições e aproximar as atléticas.',
     comoAtua: 'Como a LEU atua',
     frentes: {
-        times: { nome: 'Times', para: '/times', texto: 'Mantém times que jogam como Engenharia Unicamp em competições como TUSCA, NDU e TUC.', acao: 'Ver os times' },
-        campeonatos: { nome: 'Campeonatos', para: '/campeonatos', texto: 'Organiza a Copa Eng, a Copa Bixe e o JubiLEU.', acao: 'Ver os campeonatos' },
-        social: { nome: 'Social', para: '/social', texto: 'Promove ações sociais com as atléticas.', acao: 'Ver o balanço social' },
-        atleticas: { nome: 'Atléticas', para: '/atleticas', texto: 'Cada uma tem representantes na diretoria da liga e participa das decisões.', acao: 'Ver as atléticas' },
+        times: { nome: 'Times', para: '/times', texto: 'Equipes de quadra, campo, piscina, tabuleiro e videogame, com alunos de todas as engenharias.', acao: 'Ver os times' },
+        campeonatos: { nome: 'Campeonatos', para: '/campeonatos', texto: 'A COPA ENG, a COPA BIXE e o JUBILEU, em que as atléticas disputam entre si.', acao: 'Ver os campeonatos' },
+        social: { nome: 'Social', para: '/social', texto: 'Doação de sangue, arrecadação de alimentos e roupas e apadrinhamento de crianças no Natal.', acao: 'Ver o balanço social' },
+        atleticas: { nome: 'Atléticas', para: '/atleticas', texto: 'Nove associações de alunos, cada uma com seus cursos. Todas têm cadeira na diretoria da liga.', acao: 'Ver as atléticas' },
     },
 }

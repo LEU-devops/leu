@@ -12,6 +12,8 @@ export const assuntos: { id: AssuntoContato; rotulo: string }[] = [
 
 export const interessesPatrocinio = ['Copa Eng', 'Copa Bixe', 'JubiLEU', 'TUSCA', 'Produtos e uniformes', 'Benefícios para alunos (Club LEU)', 'Ainda não sei'] as const
 export const temasAluno = ['Entrar num time', 'Copas', 'JubiLEU', 'Produtos', 'Outro'] as const
+/** How an option shows on the screen. The value sent stays the one the backend accepts (backend/src/types/contacts.ts). */
+export const rotulosOpcao: Record<string, string> = { 'Copa Eng': 'COPA ENG', 'Copa Bixe': 'COPA BIXE', JubiLEU: 'JUBILEU' }
 
 export const MIN_MENSAGEM = 20
 

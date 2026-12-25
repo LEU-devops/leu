@@ -8,10 +8,10 @@ const redes = { instagram: eventosJson.jubileu.instagram, cheers: 'https://cheer
 /** JubiLEU: opening with Instagram and Cheers beside the name, and the ranking of the champions on record. */
 export default function PaginaJubileu() {
     return (
-        <PaginaDaLeu evento="jubileu" nome="JubiLEU" logo="/eventos/jubileu.webp" redes={redes}>
+        <PaginaDaLeu evento="jubileu" nome="JUBILEU" logo="/eventos/jubileu.webp" redes={redes}>
             <Secao id="ranking" titulo="Ranking das atléticas" principal>
                 <RankingAtleticas evento="jubileu" />
-                <p className="m-0 mt-6 text-leu-gray-700">A edição de 2018 terminou sem campeã. Em 2019 e 2021 não houve JubiLEU.</p>
+                <p className="m-0 mt-6 text-leu-gray-700">A edição de 2018 terminou sem campeã. Em 2019 e 2021 não houve JUBILEU.</p>
             </Secao>
         </PaginaDaLeu>
     )

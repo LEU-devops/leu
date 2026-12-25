@@ -47,7 +47,7 @@ export default function MuralDasCampeas() {
     const [escolhida, setEscolhida] = useState<string | null>(null)
     const largo = useMediaQuery('(min-width: 75rem)')
     const linha = quadro.find((l) => l.id === escolhida)
-    const contagem = linha && [[linha.copaEng, 'Copa Eng'], [linha.copaBixe, 'Copa Bixe'], [linha.jubileu, 'JubiLEU']].filter(([n]) => n).map(([n, nome]) => `${n} na ${nome}`.replace('na JubiLEU', 'no JubiLEU'))
+    const contagem = linha && [[linha.copaEng, 'COPA ENG'], [linha.copaBixe, 'COPA BIXE'], [linha.jubileu, 'JUBILEU']].filter(([n]) => n).map(([n, nome]) => `${n} na ${nome}`.replace('na JUBILEU', 'no JUBILEU'))
     return (
         <section className="py-(--section-y)" aria-labelledby="campeas">
             <div className="container-site">

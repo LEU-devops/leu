@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 import { paginasEventos } from '../../../../data/paginasEventos'
+import Paragrafos from '../../../../components/site/Paragrafos'
 import TextoLongo from '../../../../components/site/TextoLongo'
+import { textoCorrido } from '../../../../components/site/estilosPagina'
+import { cx } from '../../../../lib/cx'
 import ComNegrito from '../ComNegrito'
 import { AsAtleticas, CabecalhoEvento, RodapeFonte, type RedesDoEvento } from '../componentes'
 import type { EventoComCampea } from '../dados'
@@ -10,6 +13,8 @@ import Secao from './Secao'
 
 /** The last line and the top come from shared components: only here their small letters follow the scale of the page. */
 const letras = '[&_header_.text-sm]:text-base [&_p.text-sm]:text-base'
+
+const paragrafo = cx(textoCorrido, 'max-w-none')
 
 const corpo = 'container-site [&>*+*]:border-t [&>*+*]:border-leu-gray-200 [&>[data-faixa]]:border-t-0 [&>[data-faixa]+*]:border-t-0'
 
@@ -25,7 +30,7 @@ export default function PaginaDaLeu({ evento, nome, logo, nasCopas, redes, child
             <CabecalhoEvento nome={nome} logo={logo} redes={redes} campea={evento} />
             <div className={corpo}>
                 <Secao id="sobre" titulo="Sobre">
-                    <TextoLongo className="max-w-[56ch] text-[24px] leading-[1.4] font-medium leu-md:max-w-none"><ComNegrito texto={texto.sobre} /></TextoLongo>
+                    <Paragrafos texto={texto.sobre} className={paragrafo}>{(p) => <ComNegrito texto={p} />}</Paragrafos>
                     <div className="mt-8 flex items-center gap-4 leu-md:mt-10">
                         <img src={texto.organizacao.simbolo} alt="" width={80} height={80} decoding="async" className="block size-[72px] shrink-0 object-contain leu-md:size-20" />
                         <dl className="m-0">
@@ -36,7 +41,7 @@ export default function PaginaDaLeu({ evento, nome, logo, nasCopas, redes, child
                 </Secao>
                 <Secao id="quem-participa" titulo="Quem participa"><AsAtleticas nasCopas={nasCopas} /></Secao>
                 <Secao id="como-funciona" titulo="Como funciona">
-                    <TextoLongo className="max-w-[65ch] text-lg leading-[1.6]">{texto.comoFunciona}</TextoLongo>
+                    <TextoLongo className={paragrafo}>{texto.comoFunciona}</TextoLongo>
                 </Secao>
                 {texto.provas && (
                     <Secao id="provas" titulo="Provas">
