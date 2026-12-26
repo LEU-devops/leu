@@ -4,10 +4,23 @@ import { textos } from '../../../content/textos'
 
 const t = textos.times.hero
 
-/** 4:5 photo (public/fotos), shown on phones only: there is no wide version for larger screens yet. */
-const capaCelular = { url: '/fotos/hero-times-4x5.webp', alt: 'Mascote de urso ao lado de um troféu, em frente a uma faixa da Engenharia', proporcao: 4 / 5 }
+const alt = 'Time de beisebol da Engenharia Unicamp com o Ursão, o mascote, segurando um taco'
+/** Edge to edge and up behind the header; the bottom of the photo (trophies) may be cropped, the faces and the mascot never. */
+const capa = { url: '/fotos/hero-times-beisebol-largo.webp', alt, proporcao: 2560 / 1780 }
+const capaCelular = { url: '/fotos/hero-times-beisebol-celular.webp', alt, proporcao: 1240 / 1206 }
 
 export default function HeroTimes() {
     const celular = useMediaQuery('(max-width: 767px)')
-    return <Hero tom="preto" idTitulo="hero-times" titulo={t.titulo} texto={t.texto} foto={celular ? capaCelular : undefined} tituloAbaixo sobreposicao="max-md:-mt-[46%]" />
+    return (
+        <Hero
+            tom="preto"
+            idTitulo="hero-times"
+            titulo={<span className="block max-w-[5.4em]">{t.titulo}</span>}
+            foto={celular ? capaCelular : capa}
+            tituloAbaixo
+            sobreFotoLarga
+            sombraNoCanto
+            classeFoto="md:max-h-[max(100svh,55vw)] md:object-top"
+        />
+    )
 }
