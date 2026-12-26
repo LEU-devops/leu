@@ -21,9 +21,10 @@ export default function Organizados() {
                 const aEsquerda = i % 2 === 0
                 return (
                     <article key={e.slug} className="mt-10 grid gap-y-7 leu-md:mt-20 leu-md:grid-cols-2 leu-md:items-center" aria-labelledby={`capitulo-${e.slug}`}>
+                        {/* The group of the COPA BIXE is wide: a lower photo on phones, so that everyone shows. */}
                         <picture className={cx(!aEsquerda && 'leu-md:order-2')}>
                             <source media="(orientation: portrait)" srcSet={capaCelular(capa.url)} />
-                            <img src={capa.url} alt={capa.alt} loading="lazy" decoding="async" className="block aspect-[5/4] w-full object-cover leu-md:aspect-auto leu-md:h-[min(84svh,720px)]" style={{ objectPosition: `${e.slug === 'copa-eng' ? 66 : 50}% ${capa.enquadramento}%` }} />
+                            <img src={capa.url} alt={capa.alt} loading="lazy" decoding="async" className={cx('block aspect-[5/4] w-full object-cover leu-md:aspect-auto leu-md:h-[min(84svh,720px)]', e.slug === 'copa-bixe' && 'max-leu-md:portrait:aspect-[3/2]')} style={{ objectPosition: `${e.slug === 'copa-eng' ? 66 : 50}% ${capa.enquadramento}%` }} />
                         </picture>
                         <div className={cx('px-(--gutter)', aEsquerda ? 'leu-md:pr-[max(var(--gutter),calc((100vw-var(--content-max))/2))] leu-md:pl-14' : 'leu-md:pr-14 leu-md:pl-[max(var(--gutter),calc((100vw-var(--content-max))/2))]')}>
                             <h3 id={`capitulo-${e.slug}`} className="condensada text-[clamp(60px,7.6vw,112px)] leading-[0.88]">{e.nome}</h3>
