@@ -1,8 +1,9 @@
-/** Texts and options of the contact forms (/contato and the Parceiros page). */
+/** Texts and options of the contact form (/contato). */
 
 export type AssuntoContato = 'patrocinio' | 'aluno' | 'liga' | 'outros'
 export type OrigemContato = 'contato' | 'parceiros'
 
+/** Subjects the API knows. The form no longer asks for one of them; they label and filter the messages in /contatos-recebidos. */
 export const assuntos: { id: AssuntoContato; rotulo: string }[] = [
     { id: 'patrocinio', rotulo: 'Patrocínio e parcerias' },
     { id: 'aluno', rotulo: 'Sou aluno ou calouro' },
@@ -10,60 +11,44 @@ export const assuntos: { id: AssuntoContato; rotulo: string }[] = [
     { id: 'outros', rotulo: 'Imprensa e outros assuntos' },
 ]
 
-export const interessesPatrocinio = ['Copa Eng', 'Copa Bixe', 'JubiLEU', 'TUSCA', 'Produtos e uniformes', 'Benefícios para alunos (Club LEU)', 'Ainda não sei'] as const
-export const temasAluno = ['Entrar num time', 'Copas', 'JubiLEU', 'Produtos', 'Outro'] as const
-/** How an option shows on the screen. The value sent stays the one the backend accepts (backend/src/types/contacts.ts). */
-export const rotulosOpcao: Record<string, string> = { 'Copa Eng': 'COPA ENG', 'Copa Bixe': 'COPA BIXE', JubiLEU: 'JUBILEU' }
-
-export const MIN_MENSAGEM = 20
+/** /contato?assunto=<key> opens the form with the subject already written. The visitor can change it. */
+export const assuntosProntos: Record<string, string> = {
+    patrocinio: 'Patrocínio',
+    modalidade: 'Nova modalidade',
+    conquistas: 'Conquistas da minha atlética',
+    privacidade: 'Exclusão dos meus dados',
+}
 
 export const textosContato = {
     pagina: {
         titulo: 'Fale com a LEU',
-        texto: 'Escolha o assunto para sua mensagem chegar à pessoa certa.',
-        descricao: 'Fale com a Liga das Engenharias da Unicamp: patrocínio, alunos, atléticas, imprensa e outros assuntos.',
-        pergunta: 'Sobre o que você quer falar?',
-    },
-    canais: {
-        titulo: 'Outros canais',
-        instagram: 'Instagram',
-        linkedin: 'LinkedIn',
-        endereco: 'Endereço',
-        mapa: 'Ver no Google Maps',
-        cnpj: 'CNPJ',
+        chamada: 'Como podemos ajudar?',
+        mascote: { nome: 'Ursão', legenda: 'Mascote da LEU' },
+        descricao: 'Fale com a Liga das Engenharias da Unicamp. Envie sua mensagem pelo formulário.',
     },
     campos: {
         nome: 'Nome',
         email: 'E-mail',
+        telefone: 'Telefone',
+        assunto: 'Assunto',
         mensagem: 'Mensagem',
-        mensagemDica: `Mínimo de ${MIN_MENSAGEM} caracteres.`,
-        empresa: 'Empresa',
-        cargo: 'Cargo',
-        telefone: 'Telefone ou WhatsApp',
-        interesse: 'Interesse',
-        curso: 'Curso',
-        atletica: 'Atlética',
-        tema: 'Assunto',
-        instituicao: 'Instituição',
-        veiculo: 'Veículo ou instituição',
-        opcional: '(opcional)',
-        escolher: 'Escolher',
     },
-    aceite: 'Concordo que a LEU use estes dados só para responder este contato',
+    aceite: 'Concordo que a LEU use estes dados só para responder este contato.',
     privacidade: 'Política de privacidade',
     enviar: 'Enviar mensagem',
     enviando: 'Enviando…',
-    sucesso: (email: string) => `Mensagem enviada. Enviamos uma confirmação para ${email}.`,
+    sucesso: {
+        titulo: 'Mensagem enviada',
+        texto: (email: string) => `A resposta vai para ${email}.`,
+    },
     outra: 'Enviar outra mensagem',
     erroEnvio: 'Não conseguimos enviar agora. Tente de novo em alguns minutos ou fale com a gente pelo Instagram @leu.unicamp.',
     erros: {
-        assunto: 'Escolha o assunto da mensagem.',
         nome: 'Escreva seu nome.',
         email: 'Escreva um e-mail válido, como nome@exemplo.com.',
-        mensagem: `Escreva pelo menos ${MIN_MENSAGEM} caracteres na mensagem.`,
+        assunto: 'Escreva o assunto da mensagem.',
+        mensagem: 'Escreva sua mensagem.',
         aceite: 'Marque o aceite para enviar a mensagem.',
-        empresa: 'Escreva o nome da empresa.',
-        instituicao: 'Escreva o nome da instituição.',
         turnstile: 'Confirme que você não é um robô para enviar.',
     },
 } as const

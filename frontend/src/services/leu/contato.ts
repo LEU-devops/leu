@@ -9,13 +9,6 @@ export interface DadosContato {
     email: string
     mensagem: string
     consentimento: boolean
-    telefone?: string
-    empresa?: string
-    cargo?: string
-    instituicao?: string
-    curso?: string
-    atletica?: string
-    interesses?: string[]
     turnstileToken?: string
     /** Trap field: real people leave it empty. */
     website?: string

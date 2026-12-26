@@ -1,76 +1,67 @@
 import { useSearchParams } from 'react-router-dom'
-import FormularioAssunto from '../../../components/contato/FormularioAssunto'
-import FormularioPatrocinio from '../../../components/contato/FormularioPatrocinio'
-import Hero from '../../../components/site/Hero'
-import { assuntos, textosContato, type AssuntoContato } from '../../../content/contato'
+import FormularioContato from '../../../components/contato/FormularioContato'
+import { IconeInstagram, IconeLinkedin, LinkRede } from '../../../components/ui'
+import { assuntosProntos, textosContato } from '../../../content/contato'
 import { textos } from '../../../content/textos'
 import { usePageMeta } from '../../../hooks/usePageMeta'
 
-const t = textosContato
-const link = 'toque font-semibold text-leu-black underline underline-offset-4 hover:no-underline'
-const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(textos.liga.enderecoBusca)}`
+const t = textosContato.pagina
+const { redes, instagram } = textos.liga
 
-/** /contato: pick the subject first, then the form for it. ?assunto=patrocinio|aluno|liga|outros preselects one. */
+/**
+ * /contato: photo and form, on black. ?assunto=patrocinio|modalidade|… opens with the subject written.
+ *
+ * The photo carries only its caption: the title opens the form and is exactly as wide as it. Upright phones and tablets show the
+ * photo first and the form under it. Wider screens (lado-a-lado) keep the photo on the left while the form scrolls.
+ * Each one has its own data-capa, the area where the header is transparent: the photo in the first, the whole page in the second.
+ */
 export default function ContatoPage() {
-    usePageMeta('Contato', t.pagina.descricao)
-    const [params, setParams] = useSearchParams()
-    const escolhido = assuntos.find((a) => a.id === params.get('assunto'))?.id
-    const { redes, cnpj } = textos.liga
-
-    function escolher(id: AssuntoContato) {
-        setParams({ assunto: id }, { replace: true })
-    }
+    usePageMeta('Contato', t.descricao)
+    const [params] = useSearchParams()
+    const pronto = params.get('assunto') ?? ''
 
     return (
-        <>
-            <Hero tom="preto" idTitulo="hero-contato" titulo={t.pagina.titulo} texto={t.pagina.texto} />
+        <section className="on-dark relative scheme-dark bg-leu-black text-leu-paper lado-a-lado:grid lado-a-lado:grid-cols-[5fr_7fr]" aria-labelledby="titulo-contato">
+            <span data-capa aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lado-a-lado:block" />
+            {/* 80vw: on a tall screen the column would be so narrow for its height that the mascot would be cut. */}
+            <figure className="relative m-0 lado-a-lado:sticky lado-a-lado:top-0 lado-a-lado:h-[min(100svh,80vw)] lado-a-lado:self-start">
+                <span data-capa aria-hidden="true" className="pointer-events-none absolute inset-0 lado-a-lado:hidden" />
+                <img
+                    src="/fotos/contato-mascote.webp"
+                    srcSet="/fotos/contato-mascote-900.webp 900w, /fotos/contato-mascote.webp 1307w"
+                    sizes="(min-width: 60rem) 42vw, (min-width: 40rem) and (orientation: landscape) 42vw, 100vw"
+                    alt="Ursão de pé, acenando ao lado de um troféu"
+                    width={1307}
+                    height={2048}
+                    decoding="async"
+                    fetchPriority="high"
+                    className="block aspect-[4/5] h-auto max-h-[62svh] w-full object-cover object-[45%_14%] lado-a-lado:absolute lado-a-lado:inset-0 lado-a-lado:aspect-auto lado-a-lado:size-full lado-a-lado:max-h-none"
+                />
+                {/* Short shade, only behind the caption: the floor of the photo is almost white there. */}
+                <figcaption className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent_0,rgb(10_10_10/0.62)_52px,rgb(10_10_10/0.82)_100%)] px-(--gutter) pt-[52px] pb-5 leading-tight leu-md:pb-7 leu-md:pl-[max(var(--gutter),calc((100vw-var(--content-max))/2))]">
+                    <span className="block text-xl font-bold">{t.mascote.nome}</span>
+                    <span className="mt-1 block text-base">{t.mascote.legenda}</span>
+                </figcaption>
+            </figure>
 
-            <section className="py-(--section-y)" aria-label="Formulário de contato">
-                <div className="container-site grid gap-12 leu-md:grid-cols-[3fr_2fr] leu-md:gap-16">
-                    <div>
-                        <fieldset className="m-0 min-w-0 border-0 p-0">
-                            <legend className="mb-4 p-0 text-(length:--text-h3) font-bold">{t.pagina.pergunta}</legend>
-                            <div className="grid gap-3 sm:grid-cols-2">
-                                {assuntos.map((a) => (
-                                    <label key={a.id} className="flex min-h-16 cursor-pointer items-center rounded-lg border-2 border-leu-gray-400 bg-white px-5 py-3 text-base font-semibold has-checked:border-leu-black has-checked:bg-leu-black has-checked:text-leu-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-leu-red">
-                                        <input type="radio" name="assunto" value={a.id} checked={escolhido === a.id} className="sr-only" onChange={() => escolher(a.id)} />
-                                        {a.rotulo}
-                                    </label>
-                                ))}
+            <div className="flex flex-col">
+                {/* The form scrolls under this strip, so it never shows through the transparent header. */}
+                <div aria-hidden="true" className="sticky top-0 z-10 hidden h-(--header-h) shrink-0 bg-leu-black lado-a-lado:block" />
+                <div className="flex grow px-(--gutter) pt-10 pb-14 lado-a-lado:items-center lado-a-lado:pt-2 lado-a-lado:pb-6 leu-md:pr-[max(var(--gutter),calc((100vw-var(--content-max))/2))] leu-md:pl-[clamp(40px,5vw,88px)]">
+                    <div className="@container w-full min-w-0">
+                        {/* 14.9cqi: at this size the line is as wide as the form. */}
+                        <h1 id="titulo-contato" className="max-w-none text-[14.9cqi] whitespace-nowrap">{t.titulo}</h1>
+                        <div className="mt-3 mb-6 flex items-center justify-between gap-4">
+                            <p className="m-0 text-lg text-leu-gray-400 sm:text-xl">{t.chamada}</p>
+                            <div className="-mr-[7px] flex shrink-0">
+                                <LinkRede href={redes.instagram} nome={`@${instagram}`} descricao={`Instagram @${instagram}`} icone={<IconeInstagram tamanho={28} />} posicao="acima" />
+                                <LinkRede href={redes.linkedin} nome="LinkedIn" descricao="LEU no LinkedIn" icone={<IconeLinkedin tamanho={28} />} posicao="acima" />
                             </div>
-                        </fieldset>
-
-                        {escolhido && (
-                            <div className="mt-10" key={escolhido}>
-                                {escolhido === 'patrocinio' ? <FormularioPatrocinio origem="contato" /> : <FormularioAssunto assunto={escolhido} />}
-                            </div>
-                        )}
+                        </div>
+                        <FormularioContato assuntoInicial={Object.hasOwn(assuntosProntos, pronto) ? assuntosProntos[pronto] : undefined} />
                     </div>
-
-                    <aside aria-label={t.canais.titulo}>
-                        <h2 className="m-0 mb-4 text-(length:--text-h3)">{t.canais.titulo}</h2>
-                        <ul className="m-0 grid list-none gap-4 p-0 md:max-leu-md:grid-cols-2">
-                            <li>
-                                <p className="m-0 text-sm font-bold">{t.canais.instagram}</p>
-                                <a href={redes.instagram} target="_blank" rel="noopener noreferrer" className={link}>@{textos.liga.instagram}<span className="sr-only"> (abre em nova aba)</span></a>
-                            </li>
-                            <li>
-                                <p className="m-0 text-sm font-bold">{t.canais.linkedin}</p>
-                                <a href={redes.linkedin} target="_blank" rel="noopener noreferrer" className={link}>LEU no LinkedIn<span className="sr-only"> (abre em nova aba)</span></a>
-                            </li>
-                            <li>
-                                <p className="m-0 text-sm font-bold">{t.canais.endereco}</p>
-                                <address className="m-0 not-italic">{textos.liga.enderecoBusca}</address>
-                                <a href={mapa} target="_blank" rel="noopener noreferrer" className={link}>{t.canais.mapa}<span className="sr-only"> (abre em nova aba)</span></a>
-                            </li>
-                            <li>
-                                <p className="m-0 text-sm font-bold">{t.canais.cnpj}</p>
-                                <p className="num m-0">{cnpj}</p>
-                            </li>
-                        </ul>
-                    </aside>
                 </div>
-            </section>
-        </>
+            </div>
+        </section>
     )
 }

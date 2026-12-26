@@ -17,7 +17,7 @@ function temCapa(pathname: string) {
 
 /** Pages that open with a photo of their own, which shows behind the header. */
 function comFotoNoTopo(pathname: string) {
-    return pathname.startsWith('/times/') || /^\/campeonatos\/(copa-eng|copa-bixe|jubileu)\/?$/.test(pathname)
+    return pathname.startsWith('/times/') || /^\/(contato|campeonatos\/(copa-eng|copa-bixe|jubileu))\/?$/.test(pathname)
 }
 
 function Itens({ itens, evento }: { itens: ItemMenu[]; evento?: boolean }) {

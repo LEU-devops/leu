@@ -17,7 +17,7 @@ export default function CtaModalidade() {
                     <h2 id="cta-modalidade-titulo">{t.titulo}</h2>
                     <p className="m-0 mt-3 max-w-[60ch] text-leu-gray-700">{t.texto}</p>
                 </div>
-                {destino ? <Button href={destino} variante="preto">{t.botao}</Button> : <Button to="/contato?assunto=aluno" variante="preto">{t.botaoContato}</Button>}
+                {destino ? <Button href={destino} variante="preto">{t.botao}</Button> : <Button to="/contato?assunto=modalidade" variante="preto">{t.botaoContato}</Button>}
             </div>
         </section>
     )
