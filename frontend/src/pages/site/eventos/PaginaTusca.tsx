@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Secao from '../../../components/site/Secao'
 import { VerTodos } from '../../../components/ui'
 import { paginasEventos } from '../../../data/paginasEventos'
@@ -7,6 +8,7 @@ import { listarTimes } from '../../../services/leu'
 import { AberturaEvento, CabecalhoEvento, Colocacao, ColocacaoGeral, CorpoEvento, OutrosEventos, RodapeFonte } from './componentes'
 import { colocacaoPorExtenso, eventosJson, posicaoNumerica, resumoDeTitulos, type ResultadoTusca } from './dados'
 import NomeDoTime from './ResultadoComLink'
+import TimesCampeoes from './TimesCampeoes'
 
 /** Years shown before "Ver todos". */
 const RECENTES = 3
@@ -36,10 +38,16 @@ export default function PaginaTusca() {
     const anos = [...new Set(resultados.map((r) => r.ano))].sort((a, b) => b - a)
     return (
         <>
-            <CabecalhoEvento nome="TUSCA" logo="/eventos/tusca.webp" titulos={resumoDeTitulos(resultados)} />
+            <CabecalhoEvento nome="TUSCA" capa="tusca" titulos={resumoDeTitulos(resultados)} />
             <CorpoEvento>
-                <AberturaEvento texto={texto}>
-                    <p className="m-0 mt-6">
+                <AberturaEvento
+                    texto={texto}
+                    campeoes={<TimesCampeoes evento="na TUSCA" resultados={resultados.map((r) => ({ nome: r.modalidade.replace(/ \(.+\)$/, ''), ano: r.ano, colocacao: r.colocacao }))} />}
+                >
+                    <p className="m-0 mt-8 max-w-[65ch] text-lg">
+                        Quer ir com a gente, para jogar ou para torcer? <Link to="/contato?assunto=tusca" className="font-bold text-leu-red underline decoration-2 underline-offset-4 hover:decoration-4">Pergunte sobre o pacote</Link>
+                    </p>
+                    <p className="m-0 mt-4">
                         <a href={`https://www.instagram.com/${instagramOficial}/`} target="_blank" rel="noopener noreferrer" className="toque font-semibold underline underline-offset-4 hover:text-leu-red">
                             @{instagramOficial}<span className="sr-only"> (abre em nova aba)</span>
                         </a>

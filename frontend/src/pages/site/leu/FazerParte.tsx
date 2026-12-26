@@ -15,11 +15,11 @@ export default function FazerParte() {
             <div className="container-site relative pb-(--section-y) max-leu-md:-mt-[16%] md:max-leu-md:-mt-[10%] leu-md:pt-(--section-y)">
                 <h2 id="fazer-parte-titulo" className="text-[clamp(56px,11vw,160px)] leu-md:max-w-[4.6em] leu-md:text-[clamp(64px,8.4vw,150px)] leading-[0.85]">{t.titulo}</h2>
                 <p className="m-0 mt-6 max-w-[44ch] text-lg leu-md:text-xl">{t.texto}</p>
-                <ul className="m-0 mt-10 grid list-none gap-x-12 gap-y-9 p-0 leu-md:mt-14 leu-md:grid-cols-3">
+                <ul className="m-0 mt-10 grid list-none gap-x-12 gap-y-9 p-0 sm:grid-cols-2 leu-md:mt-14 leu-lg:grid-cols-4 leu-lg:gap-x-10">
                     {t.caminhos.map((c) => (
                         <li key={c.para}>
                             <Link to={c.para} className="group flex h-full flex-col items-start text-leu-paper">
-                                <h3 className="condensada text-[clamp(34px,10vw,48px)] leading-[0.95] leu-md:text-[clamp(34px,3.6vw,48px)]">{c.titulo}</h3>
+                                <h3 className="condensada text-[clamp(34px,10vw,48px)] leading-[0.95] leu-md:text-[clamp(34px,3.1vw,46px)]">{c.titulo}</h3>
                                 <p className="m-0 mt-3 mb-3 max-w-[38ch] text-lg leading-snug">{c.texto}</p>
                                 <span className="mt-auto inline-flex min-h-8 items-center font-bold underline decoration-2 underline-offset-4 group-hover:decoration-4">{c.acao}</span>
                             </Link>

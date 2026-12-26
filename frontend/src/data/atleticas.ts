@@ -48,3 +48,6 @@ export const cursosEscritos: Record<string, string> = {
  * the text colour. By sigla and by full name.
  */
 export const escudosMonocromaticos = new Set(['FEA', 'FEQ', 'MEC', 'AAAFEA', 'AAAFEQ', 'AAAMEC'])
+
+/** Atléticas whose shield has letters in the colour of the block itself: there it gets a thin white outline. By sigla. */
+export const escudosComContorno = new Set(['AKI'])

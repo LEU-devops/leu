@@ -11,9 +11,10 @@ export interface CapaDeEvento {
     enquadramento: number
 }
 
-/** Cover photo of the competitions organised by the LEU. Update the sizes when a photo changes. */
-export const capasEventos: Record<EventoComCampea, CapaDeEvento> = {
+/** Cover photo of the events: the three of the LEU and the TUSCA. Update the sizes when a photo changes. */
+export const capasEventos: Record<EventoComCampea | 'tusca', CapaDeEvento> = {
     'copa-eng': { url: '/eventos/capas/copa-eng.webp', larga: [2400, 1372], emPe: [1200, 1198], enquadramento: 60, alt: 'Atleta da AAAMEC ergue o troféu da COPA ENG nos ombros da torcida, de noite.' },
     'copa-bixe': { url: '/eventos/capas/copa-bixe.webp', larga: [2400, 1413], emPe: [1200, 800], enquadramento: 85, alt: 'Atletas da AAAFEA reunidos com o troféu da COPA BIXE, em frente à bandeira da atlética.' },
     jubileu: { url: '/eventos/capas/jubileu.webp', larga: [2400, 1501], emPe: [1200, 1155], enquadramento: 55, alt: 'Atletas da AAAFEE comemoram com o troféu do JUBILEU.' },
+    tusca: { url: '/eventos/capas/tusca.webp', larga: [2048, 1365], emPe: [1200, 960], enquadramento: 40, alt: 'Dois atletas de taekwondo cruzam os chutes no ar, em frente à bandeira das Engenharias da Unicamp.' },
 }

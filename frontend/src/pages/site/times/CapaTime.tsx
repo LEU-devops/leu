@@ -27,7 +27,7 @@ export default function CapaTime({ id, capa, alt, onError }: Props) {
                     height={larga[1]}
                     fetchPriority="high"
                     className={cx('block h-auto w-full object-cover', !fotoInteira && 'landscape:max-h-svh')}
-                    style={{ objectPosition: `50% ${enquadramento}%` }}
+                    style={{ objectPosition: `50% ${enquadramento}%`, viewTransitionName: 'time-foto' }}
                     onError={onError}
                 />
             </picture>

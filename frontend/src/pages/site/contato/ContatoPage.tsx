@@ -35,7 +35,7 @@ export default function ContatoPage() {
                         height={2048}
                         decoding="async"
                         fetchPriority="high"
-                        className="block aspect-[3/4] h-auto max-h-[58svh] w-full rounded-campo object-cover object-[45%_14%] lado-a-lado:aspect-auto lado-a-lado:h-[clamp(300px,calc(100svh-var(--header-h)-64px),calc(var(--foto)*1.56))] lado-a-lado:max-h-none"
+                        className="block aspect-[3/4] h-auto max-h-[44svh] w-full sm:max-h-[58svh] rounded-campo object-cover object-[45%_16%] lado-a-lado:aspect-auto lado-a-lado:h-[clamp(300px,calc(100svh-var(--header-h)-64px),calc(var(--foto)*1.56))] lado-a-lado:max-h-none"
                     />
                     <figcaption className="mt-3 flex flex-wrap items-baseline gap-x-2.5 leading-tight">
                         <span className="text-lg font-bold">{t.mascote.nome}</span>

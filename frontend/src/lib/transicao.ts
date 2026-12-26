@@ -1,32 +1,38 @@
 /**
- * Page transition with the View Transitions API: the elements passed in get a transition name, so the
- * same-named elements of the next page "grow" out of them. Without browser support (or with
- * prefers-reduced-motion) the page just opens. The destination marks its target with data-transicao-destino.
+ * Page transition with the View Transitions API: the page fades into the next one, and elements with the same transition
+ * name on both sides "grow" from one to the other. Without browser support (or with prefers-reduced-motion) the page just
+ * opens. A page that receives a named element marks it with data-transicao-destino.
  */
-type ComTransicao = Document & { startViewTransition?: (callback: () => Promise<void>) => { finished: Promise<void> } }
+type ComTransicao = Document & { startViewTransition?: (callback: () => Promise<void>) => { finished: Promise<void>; ready: Promise<void> } }
 
 export function podeTransicionar(): boolean {
     return typeof (document as ComTransicao).startViewTransition === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-/** Waits (up to 1s) for the destination page to render its marked element. */
-function esperarDestino(): Promise<void> {
+/** The screen is frozen while the next page gets ready: no longer than this. */
+const ESPERA_MAXIMA = 700
+
+/** Waits for the condition. With a timer: the browser does not run requestAnimationFrame while the screen is frozen. */
+export function esperar(pronto: () => boolean): Promise<void> {
     return new Promise((resolve) => {
         const inicio = performance.now()
         const verificar = () => {
-            if (document.querySelector('[data-transicao-destino]') || performance.now() - inicio > 1000) resolve()
-            else requestAnimationFrame(verificar)
+            if (pronto() || performance.now() - inicio > ESPERA_MAXIMA) resolve()
+            else window.setTimeout(verificar, 16)
         }
-        requestAnimationFrame(verificar)
+        verificar()
     })
 }
+
+export const destinoPronto = () => document.querySelector('[data-transicao-destino]') !== null
 
 /** True for a plain left click (not Ctrl/Cmd/Shift/middle), the only one worth animating. */
 export function cliqueSimples(e: { button: number; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }): boolean {
     return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
 }
 
-export function navegarComTransicao(navegar: () => void, marcados: [HTMLElement | null, string][]): void {
+/** Navigates inside a transition. `marcados`: elements of this page that become the ones of the same name on the next. `pronto`: when the next page is on screen. */
+export function navegarComTransicao(navegar: () => void, marcados: [HTMLElement | null, string][], pronto: () => boolean = destinoPronto): void {
     if (!podeTransicionar()) {
         navegar()
         return
@@ -35,7 +41,9 @@ export function navegarComTransicao(navegar: () => void, marcados: [HTMLElement 
     const limpar = () => { for (const [el] of marcados) el?.style.removeProperty('view-transition-name') }
     const transicao = (document as ComTransicao).startViewTransition!(async () => {
         navegar()
-        await esperarDestino()
+        await esperar(pronto)
     })
+    // A second click during a transition skips the first one, which is not an error.
+    transicao.ready.catch(() => {})
     transicao.finished.then(limpar, limpar)
 }

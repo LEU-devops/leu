@@ -26,12 +26,12 @@ export default function AtleticasPage() {
     if (sigla) {
         return (
             <>
-                {/* The header floats over this page: black strip behind it, then the colour of the atlética. */}
-                {(selecionada || atleticas.status !== 'ok') && <div className="h-(--header-h) bg-leu-black" />}
+                {/* The header floats over this page: while the atléticas load, it needs something dark behind it. */}
+                {atleticas.status !== 'ok' && <div className="h-(--header-h) bg-leu-black" />}
                 <EstadoAsync estado={atleticas} mensagemVazio="Nenhuma atlética cadastrada ainda.">
                     {(lista) =>
                         selecionada ? (
-                            <PaginaAtletica key={selecionada.sigla} atletica={selecionada} total={lista.length} />
+                            <PaginaAtletica key={selecionada.sigla} atletica={selecionada} todas={lista} />
                         ) : (
                             <>
                                 <Hero tom="preto" idTitulo="atletica-nao-encontrada" {...textos.atleticas.naoEncontrada} />

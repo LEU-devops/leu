@@ -98,7 +98,7 @@ export default function FotosTime({ telas, idTitulo }: { telas: FotoGaleria[][];
                                     decoding="async"
                                     draggable={false}
                                     onLoad={() => setPronto(true)}
-                                    className="block h-full min-w-0 flex-1 rounded-[16px] bg-leu-gray-200 object-cover"
+                                    className="block h-full min-w-0 flex-1 bg-leu-gray-200 object-cover"
                                     style={{ objectPosition: foto.foco }}
                                 />
                             ))}

@@ -15,17 +15,17 @@ export default function Disputadas() {
             <div className="container-site">
                 <h2 id="disputa">Competições que a LEU disputa</h2>
                 <p className="m-0 mt-4 text-lg leu-md:text-xl">Contra outras universidades, as nove atléticas jogam como um time só: a Engenharia Unicamp.</p>
-                <ul className="m-0 mt-10 grid list-none gap-x-8 gap-y-14 p-0 leu-md:mt-14 leu-md:grid-cols-3 leu-lg:gap-x-12">
+                <ul className="m-0 mt-10 grid list-none gap-x-8 gap-y-10 p-0 leu-md:mt-14 leu-md:grid-cols-3 leu-lg:gap-x-12">
                     {disputadas().map((c) => (
                         <li key={c.slug}>
-                            <Link to={`/campeonatos/${c.slug}`} className="group block text-leu-paper">
-                                <span className={`flex aspect-[4/3] items-center justify-center overflow-hidden ${fundos[c.slug] ?? 'bg-leu-gray-100'}`}>
+                            <Link to={`/campeonatos/${c.slug}`} className="group grid grid-cols-[112px_minmax(0,1fr)] items-center gap-x-5 text-leu-paper sm:grid-cols-[180px_minmax(0,1fr)] leu-md:block">
+                                <span className={`row-span-2 flex aspect-square items-center leu-md:aspect-[4/3] justify-center overflow-hidden ${fundos[c.slug] ?? 'bg-leu-gray-100'}`}>
                                     <LogoEvento src={c.logo} className="h-[78%] w-auto transition-transform duration-500 ease-leu motion-safe:group-hover:scale-105" />
                                 </span>
-                                <h3 className="condensada mt-6 text-[clamp(56px,5.6vw,80px)] leading-[0.88] group-hover:underline group-hover:decoration-4">{c.nome}</h3>
-                                <span className="mt-2 block text-xl font-bold">{c.linha}</span>
+                                <h3 className="condensada self-end text-[clamp(48px,5.6vw,80px)] leu-md:mt-6 leading-[0.88] group-hover:underline group-hover:decoration-4">{c.nome}</h3>
+                                <span className="mt-2 block self-start text-lg font-bold leu-md:text-xl">{c.linha}</span>
                             </Link>
-                            <TextoLongo className="mt-4 text-lg text-leu-gray-200 leu-md:text-base">{separarParagrafos(paginasEventos[c.slug].sobre)[0]}</TextoLongo>
+                            <TextoLongo className="mt-4 text-leu-gray-200">{separarParagrafos(paginasEventos[c.slug].sobre)[0]}</TextoLongo>
                         </li>
                     ))}
                 </ul>

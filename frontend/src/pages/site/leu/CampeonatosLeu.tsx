@@ -40,11 +40,11 @@ function Campea({ id, escuro, className, classeNome = 'text-[32px]' }: { id: str
 
 /**
  * One block of colour for each championship of the LEU, with the current champion. Pointing at a block (mouse or keyboard)
- * makes it wider, at the expense of the other two, and shows the cover photo of the championship behind the text.
+ * makes it wider, at the expense of the other two, and shows the cover photo of the championship behind the text. On touch
+ * screens, which have no pointing, the photo opens each block.
  */
 export default function CampeonatosLeu() {
     const [aberto, setAberto] = useState<number | null>(null)
-    // Touch screens never show the photos, so they do not download them.
     const comMouse = useMediaQuery('(hover: hover)')
     const amploAberto = aberto !== null && blocos[aberto].amplo
 
@@ -75,6 +75,15 @@ export default function CampeonatosLeu() {
                                 onFocus={(ev) => ev.currentTarget.matches(':focus-visible') && setAberto(i)}
                                 onBlur={() => setAberto(null)}
                             >
+                                {!comMouse && (
+                                    <img
+                                        src={capaCelular(capasEventos[e.slug].url)}
+                                        alt=""
+                                        loading="lazy"
+                                        decoding="async"
+                                        className={cx('-mx-(--gutter) -mt-10 mb-8 block aspect-[3/2] w-[calc(100%+2*var(--gutter))] max-w-none object-cover leu-md:-mt-12', foto)}
+                                    />
+                                )}
                                 {/* The photo already has the width of the open block, so it does not grow or slide while the block opens. */}
                                 {comMouse && (
                                     <span aria-hidden="true" className={cx('absolute inset-0 overflow-hidden bg-leu-black transition-opacity', movimento, ativo ? 'opacity-100' : 'opacity-0')}>

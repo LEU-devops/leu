@@ -1,4 +1,5 @@
 import Hero from '../../../components/site/Hero'
+import { Button } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
 import { obterImagensSite } from '../../../services/leu'
@@ -19,6 +20,7 @@ export default function HeroSocial() {
             titulo={<span className="md:block md:max-w-[6.2em]">{t.titulo}</span>}
             texto={t.texto}
             foto={imagens.dados?.heroSocial ?? null}
+            acoes={<Button href="#participar">{t.botao}</Button>}
         />
     )
 }

@@ -1,10 +1,10 @@
-import { IconArrowLeft } from '@tabler/icons-react'
+import { IconArrowLeft, IconSend } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
+import { Button, IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
 import { escudosBrancos } from '../../../data/capasTimes'
 import { cx } from '../../../lib/cx'
-import { urlInstagram } from '../../../lib/formato'
+import { urlDmInstagram, urlInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
 import type { Time } from '../../../types/site'
 import CapaTime from './CapaTime'
@@ -27,8 +27,8 @@ const sombra = 'landscape:bg-[linear-gradient(0deg,rgb(10_10_10/0.86)_0%,rgb(10_
 
 /**
  * Opening of a team page, in two layouts chosen by the orientation of the screen, under the floating header.
- * Landscape: shield, name and links in white inside the photo, at its bottom left.
- * Portrait: photo on top and white below it, with the shield half over each and the name in black, like a profile.
+ * Landscape: shield, name, links and the button to talk to the team inside the photo, at its bottom left.
+ * Portrait: photo on top and white below it, with the shield half over each and the name in black, like a profile, and the button.
  * Without a photo, black takes its place in both, tall enough for the shade of the header not to reach the shield.
  */
 export default function AberturaTime({ time, nome, instagram, cheers }: Props) {
@@ -58,7 +58,7 @@ export default function AberturaTime({ time, nome, instagram, cheers }: Props) {
                         alt={`Escudo de ${nome}`}
                         className={cx(
                             'border-0 portrait:-mt-12 portrait:size-24 portrait:ring-4 portrait:ring-leu-paper portrait:md:-mt-16 portrait:md:size-32',
-                            'landscape:row-span-2 landscape:size-26 landscape:[@media(max-height:499px)]:size-16',
+                            'landscape:row-span-2 landscape:size-26 landscape:leu-lg:size-32 landscape:[@media(max-height:499px)]:size-16',
                             escudosBrancos.has(time.id) && 'portrait:border',
                         )}
                     />
@@ -66,7 +66,7 @@ export default function AberturaTime({ time, nome, instagram, cheers }: Props) {
                         <IconArrowLeft size={20} stroke={1.5} aria-hidden="true" /> Voltar para os times
                     </Link>
                     {/* The icons are tied to the last word, so they stay beside the name when it wraps. */}
-                    <h1 aria-label={nome} className="m-0 text-[length:clamp(2.25rem,5vw,4rem)] leading-none portrait:col-span-2 portrait:mt-4 landscape:mt-1 landscape:self-start landscape:[@media(max-height:499px)]:text-[length:32px]">
+                    <h1 aria-label={nome} data-transicao-destino className="m-0 text-[length:clamp(2.75rem,6vw,5.5rem)] leading-[0.92] portrait:col-span-2 portrait:mt-4 landscape:mt-1 landscape:self-start landscape:[@media(max-height:499px)]:text-[length:32px]">
                         {palavras.slice(0, -1).join(' ')}{' '}
                         <span className="whitespace-nowrap">
                             {palavras.at(-1)}
@@ -74,6 +74,13 @@ export default function AberturaTime({ time, nome, instagram, cheers }: Props) {
                             {cheers && <LinkRede href={cheers} nome="Loja na Cheers" descricao="Loja do time na Cheers" icone={<IconeCheers tamanho={34} />} {...rede} />}
                         </span>
                     </h1>
+                    {instagram && (
+                        <div className="portrait:col-span-2 portrait:mt-5 landscape:col-start-2 landscape:mt-5 landscape:[@media(max-height:499px)]:mt-3">
+                            <Button href={urlDmInstagram(instagram)} target="_blank" rel="noopener noreferrer" icone={<IconSend size={18} stroke={1.75} />} className="min-h-12 max-sm:w-full">
+                                Chamar no Instagram<span className="sr-only"> @{instagram} (abre em nova aba)</span>
+                            </Button>
+                        </div>
+                    )}
                 </div>
             </div>
         </header>

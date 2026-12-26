@@ -33,7 +33,10 @@ export function topicoDaMensagem(interesses: string[]): string | undefined {
 /** /contato?assunto=<key> opens the form with the subject already picked. The visitor can change it. */
 export const assuntosProntos: Record<string, { topico: string; assuntoLivre?: string }> = {
     patrocinio: { topico: 'Patrocínio' },
+    parceria: { topico: 'Parceria' },
+    social: { topico: 'Projeto social' },
     modalidade: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Nova modalidade' },
+    tusca: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Pacote para a TUSCA' },
     conquistas: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Conquistas da minha atlética' },
     privacidade: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Exclusão dos meus dados' },
 }

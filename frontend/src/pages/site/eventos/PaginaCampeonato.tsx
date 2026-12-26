@@ -5,6 +5,7 @@ import { listarTimes } from '../../../services/leu'
 import { AberturaEvento, CabecalhoEvento, Colocacao, ColocacaoGeral, ComoFunciona, CorpoEvento, OutrosEventos, RodapeFonte } from './componentes'
 import { colocacaoPorExtenso, posicaoNumerica, resumoDeTitulos, titulosDe, type Campeonato, type ResultadoCampeonato } from './dados'
 import NomeDoTime from './ResultadoComLink'
+import TimesCampeoes from './TimesCampeoes'
 
 /** "Série C (2025.2)" + 2025 -> sorts by "2025.2"; without a semester, by the year. */
 const momento = (r: ResultadoCampeonato) => /\d{4}\.\d/.exec(r.serie ?? '')?.[0] ?? String(r.ano ?? '')
@@ -46,7 +47,7 @@ export default function PaginaCampeonato({ campeonato }: { campeonato: Campeonat
         <>
             <CabecalhoEvento nome={campeonato.nome} organizacao={campeonato.organizacao} titulos={resumoDeTitulos(campeonato.resultados)} />
             <CorpoEvento>
-                {texto ? <AberturaEvento texto={texto} /> : campeonato.comoFunciona && <ComoFunciona texto={campeonato.comoFunciona} />}
+                {texto ? <AberturaEvento texto={texto} campeoes={<TimesCampeoes evento={`no ${campeonato.nome}`} resultados={campeonato.resultados.map((r) => ({ nome: r.time, ano: r.ano, colocacao: r.colocacao }))} />} /> : campeonato.comoFunciona && <ComoFunciona texto={campeonato.comoFunciona} />}
                 {campeonato.geral && campeonato.geral.length > 0 && (
                     <Secao titulo="Colocação geral da LEU" id="geral">
                         <ColocacaoGeral geral={campeonato.geral} />

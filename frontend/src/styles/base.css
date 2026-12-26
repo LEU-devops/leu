@@ -162,6 +162,25 @@
 }
 
 /*
+ * From one page to the next (lib/transicao): a short fade. The photo of a team card grows into the cover of the team, and
+ * each of the two fills the frame while it changes shape.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 260ms;
+	animation-timing-function: var(--ease-leu);
+}
+::view-transition-group(time-foto) {
+	animation-duration: 460ms;
+	animation-timing-function: var(--ease-leu);
+}
+::view-transition-old(time-foto),
+::view-transition-new(time-foto) {
+	height: 100%;
+	object-fit: cover;
+}
+
+/*
  * Footer parallax (components/site/Footer): while the footer enters the screen its content rises slower than the page,
  * as if it were behind the white, and it is in place at the end of the scroll. overflow must be clip: hidden would make
  * the footer a scroll container and break the timeline. Without support, or with reduced motion, the footer stays still.
@@ -179,6 +198,66 @@
 		}
 	}
 }
+/*
+ * "Nas copas, nove rivais. Lá fora, um time só." (pages/site/leu/NoveRivais). The section is two and a half screens tall and
+ * its stage stays still while it goes by: the nine strips open to the sides, following the scroll, and show the photo
+ * behind them. A strip with the keyboard focus comes back to its place.
+ */
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+		.rivais {
+			height: 250svh;
+			view-timeline: --rivais block;
+		}
+		.rivais-palco {
+			position: sticky;
+			top: var(--header-h);
+			display: grid;
+			height: calc(100svh - var(--header-h));
+			overflow: clip;
+		}
+		.rivais-palco > * {
+			grid-area: 1 / 1;
+			min-height: 0;
+		}
+		.rivais-copas {
+			z-index: 1;
+			display: grid;
+			grid-template-rows: auto minmax(0, 1fr);
+			pointer-events: none;
+		}
+		.rivais-copas li {
+			min-height: 0;
+			pointer-events: auto;
+			animation: rivais-abrir linear both;
+			animation-timeline: --rivais;
+			animation-range: contain calc(16% + var(--vez) * 6%) contain calc(40% + var(--vez) * 6%);
+		}
+		.rivais-titulo {
+			animation: rivais-subir linear both;
+			animation-timeline: --rivais;
+			animation-range: contain 34% contain 56%;
+		}
+		.rivais-chegada {
+			animation: rivais-chegar linear both;
+			animation-timeline: --rivais;
+			animation-range: contain 48% contain 72%;
+		}
+		.rivais-copas:has(:focus-visible) :is(li, .rivais-titulo) {
+			animation: none;
+		}
+	}
+}
+@keyframes rivais-abrir {
+	to { transform: translateX(calc(var(--lado) * 101%)); }
+}
+@keyframes rivais-subir {
+	to { transform: translateY(-101%); }
+}
+@keyframes rivais-chegar {
+	from { opacity: 0; transform: translateY(48px); }
+}
+
 @keyframes rodape-parallax {
 	from { transform: translateY(-45%); }
 }

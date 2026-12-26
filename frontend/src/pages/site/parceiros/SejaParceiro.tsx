@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Button, StatNumber } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { numerosParceiros } from '../../../data/numerosParceiros'
@@ -24,6 +25,10 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
                         <h2 id="seja-titulo" className="m-0 max-w-[22ch]">{t.titulo}</h2>
                         <p className="m-0 mt-4 max-w-[52ch] text-lg text-pretty leu-md:text-xl">{t.texto}</p>
                         <Button to="/contato?assunto=patrocinio" variante="branco" className="mt-8">{t.botao}</Button>
+                        <p className="m-0 mt-8 max-w-[52ch]">
+                            {t.parceria.texto}{' '}
+                            <Link to="/contato?assunto=parceria" className="font-bold whitespace-nowrap text-leu-paper underline decoration-2 underline-offset-4 hover:decoration-4">{t.parceria.botao}</Link>
+                        </p>
                     </div>
 
                     <ul className="m-0 grid list-none grid-cols-2 gap-4 border-t border-leu-paper/35 p-0 pt-8 leu-md:grid-cols-1 leu-md:gap-8 leu-md:border-t-0 leu-md:border-l leu-md:pt-0 leu-md:pl-10" aria-label="Números da LEU">

@@ -16,14 +16,17 @@ const letras = '[&_header_.text-sm]:text-base [&_p.text-sm]:text-base'
 
 const paragrafo = cx(textoCorrido, 'max-w-none')
 
+/** Parts of "Como funciona". */
+const subtitulo = 'm-0 mt-10 mb-4 text-[length:22px] leu-md:mt-14 leu-md:mb-5 leu-md:text-[length:24px]'
+
 const corpo = 'container-site [&>*+*]:border-t [&>*+*]:border-leu-gray-200 [&>[data-faixa]]:border-t-0 [&>[data-faixa]+*]:border-t-0'
 
 /**
- * Page of a competition organised by the LEU (Copa Eng, Copa Bixe and JubiLEU), the same for the three: cover, about, who
- * takes part, how it works, modalities (or the kinds of challenge), the results of each one (`children`) and the way out.
- * `redes` shows beside the name.
+ * Page of a competition organised by the LEU (Copa Eng, Copa Bixe and JubiLEU), the same for the three: cover, about, the
+ * champions (`campeas`), how it works with who takes part and the modalities (or the kinds of challenge), what only that one
+ * has (`children`) and the way out. `redes` shows beside the name.
  */
-export default function PaginaDaLeu({ evento, nome, logo, nasCopas, redes, children }: { evento: EventoComCampea; nome: string; logo?: string; nasCopas?: boolean; redes?: RedesDoEvento; children: ReactNode }) {
+export default function PaginaDaLeu({ evento, nome, logo, nasCopas, redes, campeas, children }: { evento: EventoComCampea; nome: string; logo?: string; nasCopas?: boolean; redes?: RedesDoEvento; campeas: ReactNode; children?: ReactNode }) {
     const texto = paginasEventos[evento]
     return (
         <div className={letras}>
@@ -39,9 +42,18 @@ export default function PaginaDaLeu({ evento, nome, logo, nasCopas, redes, child
                         </dl>
                     </div>
                 </Secao>
-                <Secao id="quem-participa" titulo="Quem participa"><AsAtleticas nasCopas={nasCopas} /></Secao>
+                {campeas}
                 <Secao id="como-funciona" titulo="Como funciona">
                     <TextoLongo className={paragrafo}>{texto.comoFunciona}</TextoLongo>
+                    <h3 className={subtitulo}>Quem participa</h3>
+                    <AsAtleticas nasCopas={nasCopas} />
+                    {texto.modalidades && (
+                        <>
+                            <h3 className={subtitulo}>Modalidades</h3>
+                            <GradeModalidades modalidades={texto.modalidades} />
+                            {texto.notaModalidades && <p className="m-0 mt-6 max-w-[65ch] text-leu-gray-700">{texto.notaModalidades}</p>}
+                        </>
+                    )}
                 </Secao>
                 {texto.provas && (
                     <Secao id="provas" titulo="Provas">
@@ -53,12 +65,6 @@ export default function PaginaDaLeu({ evento, nome, logo, nasCopas, redes, child
                                 </li>
                             ))}
                         </ul>
-                    </Secao>
-                )}
-                {texto.modalidades && (
-                    <Secao id="modalidades" titulo="Modalidades" empilhada>
-                        <GradeModalidades modalidades={texto.modalidades} />
-                        {texto.notaModalidades && <p className="m-0 mt-8 max-w-[65ch] text-leu-gray-700 leu-md:mt-10">{texto.notaModalidades}</p>}
                     </Secao>
                 )}
                 {children}

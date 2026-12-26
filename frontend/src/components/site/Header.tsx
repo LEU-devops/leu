@@ -7,18 +7,15 @@ import Logo from './Logo'
 import MenuCelular from './MenuCelular'
 import MenuConta from './MenuConta'
 import { iconeBotao } from './estilosHeader'
-
-/** Account and management pages keep the solid header. Every other page opens on a photo or on black, and the header floats over it. */
-const ROTAS_SEM_CAPA = ['entrar', 'criar-conta', 'minha-area', 'contatos-recebidos', 'gestao', 'entidade']
-
-function temCapa(pathname: string) {
-    return !ROTAS_SEM_CAPA.includes(pathname.split('/')[1])
-}
+import { temCapa } from './rotasComCapa'
 
 /** Pages that open with a photo of their own, which shows behind the header. */
 function comFotoNoTopo(pathname: string) {
     return pathname.startsWith('/times/') || /^\/campeonatos\/(copa-eng|copa-bixe|jubileu)\/?$/.test(pathname)
 }
+
+/** The page of an atlética opens on its own colour. */
+const naCorDaAtletica = (pathname: string) => pathname.startsWith('/atleticas/')
 
 function Itens({ itens, evento }: { itens: ItemMenu[]; evento?: boolean }) {
     return (
@@ -53,13 +50,15 @@ const ATRASO_VOLTA_MS = 420
  * on the last tab for a moment ("sticky") and then springs back to the current page. A red mark
  * under the current page's tab never leaves it. The overshoot easing is the elastic feel.
  */
-function Abas({ sobreCapa }: { sobreCapa: boolean }) {
+function Abas({ sobreCapa, clara }: { sobreCapa: boolean; clara: boolean }) {
     const { pathname } = useLocation()
     const navRef = useRef<HTMLElement>(null)
     const [pilula, setPilula] = useState<Pilula>({ x: 0, w: 0, pronta: false })
     const [visivel, setVisivel] = useState(false)
     const [marca, setMarca] = useState<Pilula>({ x: 0, w: 0, pronta: false })
     const volta = useRef<number>(0)
+    // On the colour of an atlética the red would fight with it, or vanish.
+    const corDaMarca = sobreCapa && naCorDaAtletica(pathname) ? 'bg-current' : 'bg-leu-red-vivo'
 
     function mirar(alvo: HTMLElement | null) {
         const nav = navRef.current
@@ -116,7 +115,7 @@ function Abas({ sobreCapa }: { sobreCapa: boolean }) {
                 className={cx(
                     'pointer-events-none absolute top-1/2 left-0 z-0 h-10 rounded-full',
                     pilula.pronta && 'transition-[transform,width,opacity,background-color] duration-500 ease-elastico',
-                    sobreCapa ? 'bg-leu-paper/20 backdrop-blur-sm' : 'bg-leu-gray-100',
+                    !sobreCapa ? 'bg-leu-gray-100' : clara ? 'bg-leu-black/10' : 'bg-leu-paper/20 backdrop-blur-sm',
                     visivel ? 'opacity-100' : 'opacity-0',
                 )}
                 style={{ transform: `translate(${pilula.x}px, -50%)`, width: pilula.w }}
@@ -124,7 +123,8 @@ function Abas({ sobreCapa }: { sobreCapa: boolean }) {
             <span
                 aria-hidden="true"
                 className={cx(
-                    'pointer-events-none absolute bottom-1 left-0 z-0 h-0.5 rounded-full bg-leu-red-vivo',
+                    'pointer-events-none absolute bottom-1 left-0 z-0 h-0.5 rounded-full',
+                    corDaMarca,
                     marca.pronta && 'transition-[transform,width,opacity] duration-500 ease-elastico',
                     marca.w > 0 ? 'opacity-100' : 'opacity-0',
                 )}
@@ -151,6 +151,8 @@ export default function Header() {
     const [menuAbertoEm, setMenuAbertoEm] = useState<string | null>(null)
     const menuAberto = menuAbertoEm === pathname
     const [rolou, setRolou] = useState(false)
+    /** The cover is a light colour (data-capa="clara"): the letters over it are black. */
+    const [clara, setClara] = useState(false)
     const headerRef = useRef<HTMLElement>(null)
     const comCapa = temCapa(pathname)
     const sobreCapa = comCapa && !rolou
@@ -163,6 +165,7 @@ export default function Header() {
             const capas = [...document.querySelectorAll('[data-capa]')]
             const fim = Math.max(...capas.map((c) => c.getBoundingClientRect().bottom))
             setRolou(capas.length > 0 ? fim <= header.offsetHeight : window.scrollY > 24)
+            setClara(capas.some((c) => (c as HTMLElement).dataset.capa === 'clara'))
             // The shade goes only as far as the cover, never over the white page below it.
             header.style.setProperty('--fim-capa', capas.length > 0 ? `${fim}px` : '100%')
         }
@@ -184,16 +187,17 @@ export default function Header() {
                 'sticky top-0 z-50',
                 // The cover starts at the very top: the header, with its 1px line, takes no space of its own there.
                 comCapa && '-mb-[calc(var(--header-h)+1px)]',
-                sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-leu-paper before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[calc(100%+48px)] before:[clip-path:inset(0_0_calc(100%-var(--fim-capa,100%))_0)]' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',
+                sobreCapa ? 'border-b border-transparent bg-transparent before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[calc(100%+48px)] before:[clip-path:inset(0_0_calc(100%-var(--fim-capa,100%))_0)]' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',
+                sobreCapa && (clara ? 'text-leu-black' : 'on-dark text-leu-paper'),
                 // On team pages, LEU events and on portrait screens the shade is lighter, so the photo shows behind the header.
-                // Atlética pages open on a black strip: no shade, which would stain the colour below it. The contact page is all black, and the shade would fall on its title.
-                sobreCapa && !/^\/(atleticas\/|contato)/.test(pathname) && (comFotoNoTopo(pathname) ? sombraLeve : cx('landscape:before:bg-[linear-gradient(180deg,rgb(10_10_10/0.94)_0%,rgb(10_10_10/0.82)_55%,rgb(10_10_10/0)_100%)]', 'portrait:before:bg-[linear-gradient(180deg,rgb(10_10_10/0.62)_0%,rgb(10_10_10/0.42)_55%,rgb(10_10_10/0)_100%)]')),
+                // Atlética pages open on their colour: no shade, which would stain it. The contact page is all black, and the shade would fall on its title.
+                sobreCapa && !naCorDaAtletica(pathname) && !pathname.startsWith('/contato') && (comFotoNoTopo(pathname) ? sombraLeve : cx('landscape:before:bg-[linear-gradient(180deg,rgb(10_10_10/0.94)_0%,rgb(10_10_10/0.82)_55%,rgb(10_10_10/0)_100%)]', 'portrait:before:bg-[linear-gradient(180deg,rgb(10_10_10/0.62)_0%,rgb(10_10_10/0.42)_55%,rgb(10_10_10/0)_100%)]')),
             )}
         >
             <div className={'container-site flex h-(--header-h) items-center justify-between gap-6'}>
-                <Logo claro={sobreCapa} />
+                <Logo claro={sobreCapa && !clara} />
 
-                <Abas sobreCapa={sobreCapa} />
+                <Abas sobreCapa={sobreCapa} clara={clara} />
 
                 <div className="hidden items-center gap-5 leu-lg:flex">
                     <MenuConta />

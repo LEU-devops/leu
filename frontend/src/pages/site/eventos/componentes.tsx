@@ -67,11 +67,11 @@ function EscudoNaFoto({ evento }: { evento: EventoComCampea }) {
 }
 
 /** Titles of the LEU in a competition, in the place where the LEU events show the current champion. */
-function TitulosDaLeu({ total, ultimo }: { total: number; ultimo: number }) {
+function TitulosDaLeu({ total, ultimo, sobreFoto }: { total: number; ultimo: number; sobreFoto?: boolean }) {
     return (
         <p className="m-0">
             <span className="flex items-baseline gap-3"><span className="num text-[64px] leading-[0.9] font-extrabold leu-md:text-[88px]">{total}</span><span className="num text-[24px] leading-none font-extrabold leu-md:text-[28px]">{total === 1 ? 'título da LEU' : 'títulos da LEU'}</span></span>
-            <span className="mt-2 block text-sm text-leu-gray-400">O mais recente em <span className="num">{ultimo}</span></span>
+            <span className={cx('mt-2 block text-base', sobreFoto ? 'landscape:text-leu-gray-200 portrait:text-leu-gray-700' : 'text-leu-gray-400')}>O mais recente em <span className="num">{ultimo}</span></span>
         </p>
     )
 }
@@ -100,11 +100,11 @@ function NomeDoEvento({ nome, redes, sobreFoto }: { nome: string; redes?: RedesD
 const sombraDaCapa = 'landscape:bg-[linear-gradient(0deg,rgb(10_10_10/0.8)_0%,rgb(10_10_10/0.64)_32%,rgb(10_10_10/0.36)_60%,rgb(10_10_10/0.12)_82%,transparent_100%)]'
 
 /**
- * Opening of a LEU event with its cover photo, chosen by the orientation of the screen like the team pages.
- * Landscape: name and current champion inside the photo, at its base. Portrait: whole photo on top, with only the shield and year of the champion over it, and the name on white below.
+ * Opening of an event with its cover photo, chosen by the orientation of the screen like the team pages.
+ * Landscape: name and current champion (or the titles of the LEU, in the TUSCA) inside the photo, at its base. Portrait: whole photo on top, with only the shield and year of the champion over it, and the name on white below.
  * The logo only shows over the photo: its file has a black background.
  */
-function CapaEvento({ nome, logo, redes, evento, onError }: { nome: string; logo?: string; redes?: RedesDoEvento; evento: EventoComCampea; onError: () => void }) {
+function CapaEvento({ nome, logo, redes, evento, titulos, onError }: { nome: string; logo?: string; redes?: RedesDoEvento; evento: EventoComCampea | 'tusca'; titulos?: { total: number; ultimo: number }; onError: () => void }) {
     const { url, larga, emPe, enquadramento, alt } = capasEventos[evento]
     return (
         <header className="relative portrait:text-leu-black landscape:bg-leu-black landscape:text-leu-paper landscape:[&_:focus-visible]:shadow-(--focus-ring-dark)">
@@ -113,7 +113,7 @@ function CapaEvento({ nome, logo, redes, evento, onError }: { nome: string; logo
                     <source media="(orientation: portrait)" srcSet={capaCelular(url)} width={emPe[0]} height={emPe[1]} />
                     <img src={url} alt={alt} width={larga[0]} height={larga[1]} fetchPriority="high" className="block h-auto w-full object-cover landscape:max-h-svh" style={{ objectPosition: `50% ${enquadramento}%` }} onError={onError} />
                 </picture>
-                <EscudoNaFoto evento={evento} />
+                {evento !== 'tusca' && <EscudoNaFoto evento={evento} />}
             </div>
             {/* Landscape: a light shade that keeps the menu readable on bright photos. */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[calc(var(--header-h)+40px)] bg-[linear-gradient(180deg,rgb(10_10_10/0.5)_0%,rgb(10_10_10/0.42)_50%,transparent_100%)] portrait:hidden" />
@@ -124,7 +124,8 @@ function CapaEvento({ nome, logo, redes, evento, onError }: { nome: string; logo
                             <LogoEvento src={logo} className="size-20 mix-blend-lighten sm:size-24 portrait:hidden landscape:[@media(max-height:499px)]:size-16" />
                             <NomeDoEvento nome={nome} redes={redes} sobreFoto />
                         </div>
-                        <CampeaAtual evento={evento} sobreFoto />
+                        {evento !== 'tusca' && <CampeaAtual evento={evento} sobreFoto />}
+                        {titulos && <TitulosDaLeu {...titulos} sobreFoto />}
                     </div>
                 </div>
             </div>
@@ -134,12 +135,12 @@ function CapaEvento({ nome, logo, redes, evento, onError }: { nome: string; logo
 
 /**
  * Black top of an event page: back link (same icon as the team and atlética pages), logo, the name in the
- * h1 size and optional organiser; Copa Eng, Copa Bixe and JubiLEU open with their cover photo (CapaEvento) and
+ * h1 size and optional organiser; Copa Eng, Copa Bixe, JubiLEU and TUSCA open with their cover photo (CapaEvento) and
  * only fall back to this one when it does not load.
  */
-export function CabecalhoEvento({ nome, logo, redes, organizacao, campea, titulos }: { nome: string; logo?: string; redes?: RedesDoEvento; organizacao?: string; campea?: EventoComCampea; titulos?: { total: number; ultimo: number } }) {
+export function CabecalhoEvento({ nome, logo, redes, organizacao, campea, capa = campea, titulos }: { nome: string; logo?: string; redes?: RedesDoEvento; organizacao?: string; campea?: EventoComCampea; capa?: EventoComCampea | 'tusca'; titulos?: { total: number; ultimo: number } }) {
     const [fotoFalhou, setFotoFalhou] = useState(false)
-    if (campea && !fotoFalhou) return <CapaEvento nome={nome} logo={logo} redes={redes} evento={campea} onError={() => setFotoFalhou(true)} />
+    if (capa && !fotoFalhou) return <CapaEvento nome={nome} logo={logo} redes={redes} evento={capa} titulos={titulos} onError={() => setFotoFalhou(true)} />
     return (
         <header data-capa className="on-dark bg-leu-black text-leu-paper">
             <div className="container-site pt-[calc(var(--header-h)+24px)]">
@@ -322,9 +323,9 @@ const paragrafo = cx(textoCorrido, 'max-w-none')
 
 /**
  * Opening of the pages of the competitions the LEU takes part in, always in this order: about (with who organises it), who
- * takes part, how it works and the modalities. The LEU events have the same order in eventos-da-leu/PaginaDaLeu.tsx. The text is in data/paginasEventos.ts. `children` goes under the opening text.
+ * takes part, how it works and the modalities. The LEU events have the same order in eventos-da-leu/PaginaDaLeu.tsx. The text is in data/paginasEventos.ts. `children` goes under the opening text, and `campeoes` right after that section.
  */
-export function AberturaEvento({ texto, children }: { texto: TextoEvento; children?: ReactNode }) {
+export function AberturaEvento({ texto, campeoes, children }: { texto: TextoEvento; campeoes?: ReactNode; children?: ReactNode }) {
     return (
         <>
             <Secao titulo="Sobre" id="sobre">
@@ -346,6 +347,7 @@ export function AberturaEvento({ texto, children }: { texto: TextoEvento; childr
                 </div>
                 {children}
             </Secao>
+            {campeoes}
             <Secao titulo="Quem participa" id="quem-participa">
                 <TextoLongo className={paragrafo}>{texto.quemParticipa}</TextoLongo>
             </Secao>
@@ -354,8 +356,8 @@ export function AberturaEvento({ texto, children }: { texto: TextoEvento; childr
             </Secao>
             {texto.modalidades && (
                 <Secao titulo="Modalidades" id="modalidades" empilhada>
-                    <GradeModalidades modalidades={texto.modalidades} />
-                    {texto.notaModalidades && <p className="m-0 mt-8 max-w-[65ch] text-leu-gray-700 leu-md:mt-10">{texto.notaModalidades}</p>}
+                    <GradeModalidades modalidades={texto.modalidades} comTimes />
+                    {texto.notaModalidades && <p className="m-0 mt-8 max-w-[65ch] text-leu-gray-700">{texto.notaModalidades}</p>}
                 </Secao>
             )}
         </>
