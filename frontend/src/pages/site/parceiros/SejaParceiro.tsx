@@ -15,7 +15,6 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
     const itens = [
         { rotulo: t.numeros.atleticas, valor: numerosParceiros.atleticas },
         { rotulo: t.numeros.seguidores, valor: numerosParceiros.seguidoresInstagram },
-        { rotulo: t.numeros.modalidades, valor: numerosParceiros.modalidades },
     ]
 
     return (
@@ -29,7 +28,7 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
                         <FormularioPatrocinio origem="parceiros" />
                     </div>
 
-                    <ul className="m-0 grid list-none grid-cols-3 gap-4 border-t border-leu-paper/35 p-0 pt-8 leu-md:grid-cols-1 leu-md:gap-8 leu-md:border-t-0 leu-md:border-l leu-md:pt-0 leu-md:pl-10" aria-label="Números da LEU">
+                    <ul className="m-0 grid list-none grid-cols-2 gap-4 border-t border-leu-paper/35 p-0 pt-8 leu-md:grid-cols-1 leu-md:gap-8 leu-md:border-t-0 leu-md:border-l leu-md:pt-0 leu-md:pl-10" aria-label="Números da LEU">
                         {itens.map((i) => (
                             <li key={i.rotulo}><StatNumber valor={i.valor} rotulo={i.rotulo} fundo="vermelho" /></li>
                         ))}

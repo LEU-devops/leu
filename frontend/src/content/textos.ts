@@ -114,7 +114,7 @@ export const textos = {
         sejaParceiro: {
             titulo: 'Quer patrocinar a LEU?',
             texto: 'Ao apoiar a LEU, sua marca chega aos alunos de 14 cursos de engenharia da Unicamp. Conte pelo formulário o que você tem em mente.',
-            numeros: { atleticas: 'atléticas associadas', seguidores: 'seguidores no Instagram', modalidades: 'modalidades' },
+            numeros: { atleticas: 'atléticas associadas', seguidores: 'seguidores no Instagram' },
             midiaKit: 'Baixar mídia kit (PDF)',
         },
     },
