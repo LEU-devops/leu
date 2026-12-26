@@ -59,12 +59,12 @@ Paleta oficial: vermelho, preto e branco. O vermelho é um só, `#C10000`, o da 
 
 Uma só família, Archivo (sem Archivo Black), em dois papéis:
 
-- **h1 e h2:** condensada (largura 75%), peso 800, caixa alta, `line-height` 0,95.
+- **h1 e h2:** condensada (largura 75%), peso 800, caixa alta, `line-height` 0,95. O espaço entre as palavras tem 0,06em a mais (`--entre-palavras-condensada`), para elas não grudarem. Vale também para o h3 condensado.
 - **h3 e títulos pequenos:** Archivo normal, peso 700, sem caixa alta.
 - h1 `clamp(44px, 7vw, 104px)`; h2 `clamp(32px, 4.5vw, 60px)`.
 - Texto de 16 a 18px, com até 65 caracteres por linha.
 - **Texto longo** (`TextoLongo`): no computador (a partir de 960px), o texto corrido com mais de uma linha é justificado na largura inteira da coluna: todas as linhas de todos os parágrafos começam e terminam no mesmo lugar. A última vai até o fim só quando está quase cheia. Nenhuma linha termina em hífen. O componente mede as palavras e escolhe um ajuste mínimo no espaço entre palavras e letras, que deixa os vãos mais iguais. No celular, à esquerda. Nunca em título, texto de capa, botão, menu, lista, legenda, nota curta, número, formulário ou rodapé.
-- **Texto com vários parágrafos** (`Paragrafos`): linha em branco separa os parágrafos, todos com a mesma letra, tamanho e largura, a 20px um do outro. Nas páginas da LEU, dos times, das atléticas e dos campeonatos, o texto corrido usa `textoCorrido` (`estilosPagina.ts`): 18px, e 22px a partir de 1200px, `line-height` 1,6.
+- **Texto com vários parágrafos** (`Paragrafos`): linha em branco separa os parágrafos, todos com a mesma letra, tamanho e largura, a 20px um do outro. Nas páginas da LEU, dos times, das atléticas e dos campeonatos, o texto corrido usa `textoCorrido` (`estilosPagina.ts`): 18px, e 22px a partir de 1200px, `line-height` 1,6. Em "O que é a LEU", na página inicial, a coluna tem no máximo `56ch` (cerca de 65 caracteres por linha).
 - A classe `font-display` é Archivo; quem a usa define o peso (nunca fino).
 
 ## Forma

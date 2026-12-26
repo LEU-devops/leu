@@ -144,7 +144,7 @@ export default function SobreLeu() {
             <div className="container-site py-(--section-y)">
                 <h2 id="sobre-titulo">{sobre.titulo}</h2>
                 <p className="m-0 mt-6 max-w-none text-[clamp(24px,2.7vw,36px)] leading-[1.2] font-bold text-pretty">{sobre.definicao}</p>
-                <div className="mt-6"><Paragrafos texto={sobre.paragrafos} className={cx(textoCorrido, 'max-w-none')} /></div>
+                <div className="mt-6"><Paragrafos texto={sobre.paragrafos} className={cx(textoCorrido, 'max-w-[56ch]')} /></div>
                 <NumerosLeu />
             </div>
             <Quadra />
