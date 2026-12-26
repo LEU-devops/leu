@@ -3,7 +3,7 @@
 export type AssuntoContato = 'patrocinio' | 'aluno' | 'liga' | 'outros'
 export type OrigemContato = 'contato' | 'parceiros'
 
-/** Subjects the API knows. The form no longer asks for one of them; they label and filter the messages in /contatos-recebidos. */
+/** Groups of messages in the API. The form chooses one from the topic picked; they label and filter the list in /contatos-recebidos. */
 export const assuntos: { id: AssuntoContato; rotulo: string }[] = [
     { id: 'patrocinio', rotulo: 'Patrocínio e parcerias' },
     { id: 'aluno', rotulo: 'Sou aluno ou calouro' },
@@ -11,12 +11,31 @@ export const assuntos: { id: AssuntoContato; rotulo: string }[] = [
     { id: 'outros', rotulo: 'Imprensa e outros assuntos' },
 ]
 
-/** /contato?assunto=<key> opens the form with the subject already written. The visitor can change it. */
-export const assuntosProntos: Record<string, string> = {
-    patrocinio: 'Patrocínio',
-    modalidade: 'Nova modalidade',
-    conquistas: 'Conquistas da minha atlética',
-    privacidade: 'Exclusão dos meus dados',
+/** The topic that opens a field for the visitor to write the subject. */
+export const OUTRO_ASSUNTO = 'Outro assunto'
+
+/** "Assunto" in the form. `valor` is what the API accepts (CONTACT_TOPICS, in backend/src/types/contacts.ts): change both together. */
+export const topicosContato: { valor: string; rotulo: string; pedeEmpresa?: boolean }[] = [
+    { valor: 'Patrocínio', rotulo: 'Patrocínio', pedeEmpresa: true },
+    { valor: 'Parceria', rotulo: 'Parceria (produtos, serviços, descontos, vagas)', pedeEmpresa: true },
+    { valor: 'Eventos', rotulo: 'Eventos' },
+    { valor: 'Projeto social', rotulo: 'Projeto social' },
+    { valor: 'Dúvidas', rotulo: 'Dúvidas' },
+    { valor: OUTRO_ASSUNTO, rotulo: OUTRO_ASSUNTO },
+]
+
+/** The topic of a received message, or undefined in the ones sent before the form had this list. */
+export function topicoDaMensagem(interesses: string[]): string | undefined {
+    const [topico] = interesses
+    return topicosContato.some((t) => t.valor === topico) || topico?.startsWith(`${OUTRO_ASSUNTO}: `) ? topico : undefined
+}
+
+/** /contato?assunto=<key> opens the form with the subject already picked. The visitor can change it. */
+export const assuntosProntos: Record<string, { topico: string; assuntoLivre?: string }> = {
+    patrocinio: { topico: 'Patrocínio' },
+    modalidade: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Nova modalidade' },
+    conquistas: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Conquistas da minha atlética' },
+    privacidade: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Exclusão dos meus dados' },
 }
 
 export const textosContato = {
@@ -29,10 +48,13 @@ export const textosContato = {
     campos: {
         nome: 'Nome',
         email: 'E-mail',
+        topico: 'Assunto',
+        assuntoLivre: 'Qual é o assunto?',
+        empresa: 'Empresa ou entidade',
         telefone: 'Telefone',
-        assunto: 'Assunto',
         mensagem: 'Mensagem',
     },
+    escolha: 'Escolha uma opção',
     aceite: 'Concordo que a LEU use estes dados só para responder este contato.',
     privacidade: 'Política de privacidade',
     enviar: 'Enviar mensagem',
@@ -46,7 +68,9 @@ export const textosContato = {
     erros: {
         nome: 'Escreva seu nome.',
         email: 'Escreva um e-mail válido, como nome@exemplo.com.',
-        assunto: 'Escreva o assunto da mensagem.',
+        topico: 'Escolha o assunto da mensagem.',
+        assuntoLivre: 'Escreva o assunto da mensagem.',
+        empresa: 'Escreva o nome da empresa ou entidade.',
         mensagem: 'Escreva sua mensagem.',
         aceite: 'Marque o aceite para enviar a mensagem.',
         turnstile: 'Confirme que você não é um robô para enviar.',

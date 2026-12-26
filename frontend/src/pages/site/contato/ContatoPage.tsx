@@ -9,11 +9,11 @@ const t = textosContato.pagina
 const { redes, instagram } = textos.liga
 
 /**
- * /contato: photo and form, on black. ?assunto=patrocinio|modalidade|… opens with the subject written.
+ * /contato: photo and form, on black. ?assunto=patrocinio|modalidade|… opens with the subject picked.
  *
- * The photo carries only its caption: the title opens the form and is exactly as wide as it. Upright phones and tablets show the
- * photo first and the form under it. Wider screens (lado-a-lado) keep the photo on the left while the form scrolls.
- * Each one has its own data-capa, the area where the header is transparent: the photo in the first, the whole page in the second.
+ * The photo is a plain block, like the fields of the form, with its caption under it and no text over it. Upright phones
+ * and tablets show it first and the form under it; wider screens (lado-a-lado) put them side by side.
+ * The whole page is data-capa: the header stays transparent on it, over a black strip that hides what scrolls under.
  */
 export default function ContatoPage() {
     usePageMeta('Contato', t.descricao)
@@ -21,45 +21,39 @@ export default function ContatoPage() {
     const pronto = params.get('assunto') ?? ''
 
     return (
-        <section className="on-dark relative scheme-dark bg-leu-black text-leu-paper lado-a-lado:grid lado-a-lado:grid-cols-[5fr_7fr]" aria-labelledby="titulo-contato">
-            <span data-capa aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lado-a-lado:block" />
-            {/* 80vw: on a tall screen the column would be so narrow for its height that the mascot would be cut. */}
-            <figure className="relative m-0 lado-a-lado:sticky lado-a-lado:top-0 lado-a-lado:h-[min(100svh,80vw)] lado-a-lado:self-start">
-                <span data-capa aria-hidden="true" className="pointer-events-none absolute inset-0 lado-a-lado:hidden" />
-                <img
-                    src="/fotos/contato-mascote.webp"
-                    srcSet="/fotos/contato-mascote-900.webp 900w, /fotos/contato-mascote.webp 1307w"
-                    sizes="(min-width: 60rem) 42vw, (min-width: 40rem) and (orientation: landscape) 42vw, 100vw"
-                    alt="Ursão de pé, acenando ao lado de um troféu"
-                    width={1307}
-                    height={2048}
-                    decoding="async"
-                    fetchPriority="high"
-                    className="block aspect-[4/5] h-auto max-h-[62svh] w-full object-cover object-[45%_14%] lado-a-lado:absolute lado-a-lado:inset-0 lado-a-lado:aspect-auto lado-a-lado:size-full lado-a-lado:max-h-none"
-                />
-                {/* Short shade, only behind the caption: the floor of the photo is almost white there. */}
-                <figcaption className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent_0,rgb(10_10_10/0.62)_52px,rgb(10_10_10/0.82)_100%)] px-(--gutter) pt-[52px] pb-5 leading-tight leu-md:pb-7 leu-md:pl-[max(var(--gutter),calc((100vw-var(--content-max))/2))]">
-                    <span className="block text-xl font-bold">{t.mascote.nome}</span>
-                    <span className="mt-1 block text-base">{t.mascote.legenda}</span>
-                </figcaption>
-            </figure>
+        <section data-capa className="on-dark scheme-dark bg-leu-black text-leu-paper" aria-labelledby="titulo-contato">
+            <div aria-hidden="true" className="sticky top-0 z-10 h-(--header-h) bg-leu-black" />
+            <div className="container-site grid gap-y-10 pt-3 pb-14 [--foto:clamp(256px,33vw,480px)] lado-a-lado:min-h-[calc(100svh-var(--header-h))] lado-a-lado:grid-cols-[var(--foto)_minmax(0,680px)] lado-a-lado:content-center lado-a-lado:justify-between lado-a-lado:gap-x-10 lado-a-lado:py-2">
+                <figure className="m-0 lado-a-lado:self-start lado-a-lado:pt-3">
+                    {/* Side by side: as tall as the screen allows, up to the proportion of the photo itself. */}
+                    <img
+                        src="/fotos/contato-mascote.webp"
+                        srcSet="/fotos/contato-mascote-900.webp 900w, /fotos/contato-mascote.webp 1307w"
+                        sizes="(min-width: 60rem) 33vw, (min-width: 40rem) and (orientation: landscape) 33vw, 100vw"
+                        alt="Ursão de pé, acenando ao lado de um troféu"
+                        width={1307}
+                        height={2048}
+                        decoding="async"
+                        fetchPriority="high"
+                        className="block aspect-[3/4] h-auto max-h-[58svh] w-full rounded-campo object-cover object-[45%_14%] lado-a-lado:aspect-auto lado-a-lado:h-[clamp(300px,calc(100svh-var(--header-h)-64px),calc(var(--foto)*1.56))] lado-a-lado:max-h-none"
+                    />
+                    <figcaption className="mt-3 flex flex-wrap items-baseline gap-x-2.5 leading-tight">
+                        <span className="text-lg font-bold">{t.mascote.nome}</span>
+                        <span className="text-base text-leu-gray-400">{t.mascote.legenda}</span>
+                    </figcaption>
+                </figure>
 
-            <div className="flex flex-col">
-                {/* The form scrolls under this strip, so it never shows through the transparent header. */}
-                <div aria-hidden="true" className="sticky top-0 z-10 hidden h-(--header-h) shrink-0 bg-leu-black lado-a-lado:block" />
-                <div className="flex grow px-(--gutter) pt-10 pb-14 lado-a-lado:items-center lado-a-lado:pt-2 lado-a-lado:pb-6 leu-md:pr-[max(var(--gutter),calc((100vw-var(--content-max))/2))] leu-md:pl-[clamp(40px,5vw,88px)]">
-                    <div className="@container w-full min-w-0">
-                        {/* 14.9cqi: at this size the line is as wide as the form. */}
-                        <h1 id="titulo-contato" className="max-w-none text-[14.9cqi] whitespace-nowrap">{t.titulo}</h1>
-                        <div className="mt-3 mb-6 flex items-center justify-between gap-4">
-                            <p className="m-0 text-lg text-leu-gray-400 sm:text-xl">{t.chamada}</p>
-                            <div className="-mr-[7px] flex shrink-0">
-                                <LinkRede href={redes.instagram} nome={`@${instagram}`} descricao={`Instagram @${instagram}`} icone={<IconeInstagram tamanho={28} />} posicao="acima" />
-                                <LinkRede href={redes.linkedin} nome="LinkedIn" descricao="LEU no LinkedIn" icone={<IconeLinkedin tamanho={28} />} posicao="acima" />
-                            </div>
+                <div className="@container min-w-0">
+                    {/* 14.9cqi: at this size the line is as wide as the form. */}
+                    <h1 id="titulo-contato" className="max-w-none text-[14.9cqi] whitespace-nowrap">{t.titulo}</h1>
+                    <div className="mt-3 mb-6 flex items-center justify-between gap-4">
+                        <p className="m-0 text-lg text-leu-gray-400 sm:text-xl">{t.chamada}</p>
+                        <div className="-mr-[7px] flex shrink-0">
+                            <LinkRede href={redes.instagram} nome={`@${instagram}`} descricao={`Instagram @${instagram}`} icone={<IconeInstagram tamanho={28} />} posicao="acima" />
+                            <LinkRede href={redes.linkedin} nome="LinkedIn" descricao="LEU no LinkedIn" icone={<IconeLinkedin tamanho={28} />} posicao="acima" />
                         </div>
-                        <FormularioContato assuntoInicial={Object.hasOwn(assuntosProntos, pronto) ? assuntosProntos[pronto] : undefined} />
                     </div>
+                    <FormularioContato inicial={Object.hasOwn(assuntosProntos, pronto) ? assuntosProntos[pronto] : undefined} />
                 </div>
             </div>
         </section>

@@ -11,14 +11,16 @@ export const SUBJECT_LABELS: Record<ContactSubject, string> = {
     outros: "Imprensa e outros assuntos",
 };
 
-export const SPONSOR_INTERESTS = [
-    "Copa Eng",
-    "Copa Bixe",
-    "JubiLEU",
-    "TUSCA",
-    "Produtos e uniformes",
-    "Benefícios para alunos (Club LEU)",
-    "Ainda não sei",
-] as const;
+/**
+ * What the visitor picks in "Assunto", in the form of the site. One per message, saved in `interesses`.
+ * The form has the same list in frontend/src/content/contato.ts: change both together. Older messages keep the
+ * options of their time ("Copa Eng", "TUSCA"…), which are only shown, never checked again.
+ */
+export const CONTACT_TOPICS = ["Patrocínio", "Parceria", "Eventos", "Projeto social", "Dúvidas", "Outro assunto"] as const;
+export type ContactTopic = (typeof CONTACT_TOPICS)[number];
+/** The topic that comes with a subject written by the visitor: "Outro assunto: <subject>". */
+export const OTHER_TOPIC: ContactTopic = "Outro assunto";
+/** The topics that need the name of the company or organization. */
+export const COMPANY_TOPICS: readonly ContactTopic[] = ["Patrocínio", "Parceria"];
 
 export const STUDENT_TOPICS = ["Entrar num time", "Copas", "JubiLEU", "Produtos", "Outro"] as const;

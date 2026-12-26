@@ -1,8 +1,8 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { cx } from '../../lib/cx'
 
-/** The control has no look of its own: the block around it does. */
-const controle = 'box-border block w-full border-0 bg-transparent px-4 pt-1 pb-3.5 font-body text-lg leading-normal text-leu-paper autofill:bg-clip-text autofill:[-webkit-text-fill-color:var(--color-leu-paper)] focus-visible:shadow-none'
+/** The control has no look of its own: the block around it does. --recuo, the space inside the block, comes from the form. */
+const controle = 'box-border block w-full border-0 bg-transparent px-4 pt-1 pb-[calc(var(--recuo)+2px)] font-body text-lg leading-normal text-leu-paper autofill:bg-clip-text autofill:[-webkit-text-fill-color:var(--color-leu-paper)] focus-visible:shadow-none'
 
 interface Base {
     id: string
@@ -21,7 +21,7 @@ function Bloco({ id, rotulo, obrigatorio, erro, className, children }: Base & { 
     return (
         <div className={cx('min-w-0', className)}>
             <div className={cx('rounded-campo bg-leu-graphite transition-[background-color,box-shadow] duration-150 ease-leu hover:bg-leu-paper/10 has-focus-visible:bg-leu-paper/10 has-focus-visible:shadow-[inset_0_0_0_2px_var(--color-leu-paper)]', erro && 'shadow-[inset_0_0_0_2px_var(--color-leu-red-on-dark)]')}>
-                <label htmlFor={id} className="block cursor-text px-4 pt-3 text-sm font-semibold text-leu-gray-400">
+                <label htmlFor={id} className="block cursor-text px-4 pt-(--recuo) text-sm font-semibold text-leu-gray-400">
                     {rotulo}
                     {!obrigatorio && <span className="font-normal"> (opcional)</span>}
                 </label>
@@ -44,10 +44,29 @@ export function CampoTexto({ id, rotulo, obrigatorio, erro, className, ...resto 
     return <Bloco {...base}><input {...ligacao(base)} className={controle} {...resto} /></Bloco>
 }
 
+/**
+ * One choice of a list. It is the browser's own select, so the keyboard and the phone's picker work as people expect.
+ * It covers the whole block, label included, so a click anywhere opens the list.
+ */
+export function CampoEscolha({ id, rotulo, obrigatorio, erro, className, opcoes, vazio, ...resto }: Base & SelectHTMLAttributes<HTMLSelectElement> & { opcoes: { valor: string; rotulo: string }[]; vazio: string }) {
+    const base = { id, rotulo, obrigatorio, erro, className }
+    return (
+        <Bloco {...base} className={cx('[&_label]:pointer-events-none', className)}>
+            <div className="relative -mt-[calc(var(--recuo)+20px)]">
+                <select {...ligacao(base)} className={cx(controle, 'cursor-pointer appearance-none truncate rounded-campo pt-[calc(var(--recuo)+24px)] pr-12', !resto.value && 'text-leu-gray-400')} {...resto}>
+                    <option value="" disabled className="bg-leu-graphite">{vazio}</option>
+                    {opcoes.map((o) => <option key={o.valor} value={o.valor} className="bg-leu-graphite text-leu-paper">{o.rotulo}</option>)}
+                </select>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2"><path d="m6 9 6 6 6-6" /></svg>
+            </div>
+        </Bloco>
+    )
+}
+
 /** Grows with the text, where the browser can do it; elsewhere the corner can be dragged. */
 export function CampoMensagem({ id, rotulo, obrigatorio, erro, className, ...resto }: Base & TextareaHTMLAttributes<HTMLTextAreaElement>) {
     const base = { id, rotulo, obrigatorio, erro, className }
-    return <Bloco {...base}><textarea {...ligacao(base)} rows={3} className={cx(controle, 'field-sizing-content max-h-[60svh] min-h-36 resize-y [@media(max-height:720px)]:min-h-20 supports-[field-sizing:content]:resize-none')} {...resto} /></Bloco>
+    return <Bloco {...base}><textarea {...ligacao(base)} rows={3} className={cx(controle, 'field-sizing-content max-h-[60svh] min-h-28 resize-y [@media(max-height:720px)]:min-h-16 supports-[field-sizing:content]:resize-none')} {...resto} /></Bloco>
 }
 
 /** Required consent checkbox with the privacy link. */

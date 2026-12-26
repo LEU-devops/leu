@@ -177,9 +177,9 @@ Valem para `/campeonatos/:slug` (`pages/site/eventos`).
 Vale para `/contato` (`ContatoPage.tsx`, `FormularioContato.tsx`, textos em `content/contato.ts`). No menu, "Contato"; na página, "Fale com a LEU".
 
 - **Fundo preto na página inteira.** É a exceção pedida ao fundo branco. O menu fica transparente enquanto a página passa por ele.
-- **Foto e formulário lado a lado** a partir de 960px e em tela deitada (variante `lado-a-lado`, em `index.css`). A foto fica parada à esquerda enquanto o formulário rola. Em pé, a foto vem em cima.
-- **Foto** (`contato-mascote.webp`, de @isa.dono): sem filtro e sem retoque. Só a legenda fica em cima dela, no canto inferior esquerdo: "Ursão" e "Mascote da LEU".
+- **Foto e formulário lado a lado** a partir de 960px e em tela deitada (variante `lado-a-lado`, em `index.css`). Em pé, a foto vem em cima.
+- **Foto** (`contato-mascote.webp`, de @isa.dono): sem filtro e sem retoque. É um bloco como os campos: retângulo sem borda, com o mesmo canto de 6px, alinhado ao conteúdo e sem encostar nas bordas da tela. Nada fica em cima dela. A legenda, "Ursão" e "Mascote da LEU", fica logo abaixo, à esquerda.
 - **Título em uma linha**, da largura exata do formulário (`14.9cqi`), nunca em cima da foto.
 - **Campos:** o nome e o texto ficam no mesmo bloco grafite, com canto de 6px e sem borda. Dois por linha a partir de 640px. O contorno só aparece com o foco (branco) ou com erro (vermelho para fundo preto).
-- **Um formulário só, para qualquer assunto,** sem perguntas por tipo de contato. Só o telefone é opcional. Outras páginas podem abrir com o assunto já escrito (`?assunto=patrocinio`, em `assuntosProntos`).
+- **Um formulário só, para qualquer assunto,** sem perguntas por tipo de contato. "Assunto" é uma lista de escolha única (`topicosContato`), a mesma do backend (`CONTACT_TOPICS`): mude as duas juntas. "Outro assunto" abre um campo para escrever. "Empresa ou entidade" só é obrigatório em Patrocínio e Parceria; o telefone é sempre opcional. Outras páginas podem abrir com o assunto já escolhido (`?assunto=patrocinio`, em `assuntosProntos`).
 - **Parcerias não tem formulário:** os botões levam para o Contato com o assunto "Patrocínio".

@@ -7,6 +7,12 @@ export interface DadosContato {
     origem: OrigemContato
     nome: string
     email: string
+    telefone: string
+    empresa: string
+    /** The topic picked in "Assunto", one of `topicosContato`. */
+    interesses: [string]
+    /** Subject written by the visitor, only in "Outro assunto". */
+    assuntoLivre?: string
     mensagem: string
     consentimento: boolean
     turnstileToken?: string

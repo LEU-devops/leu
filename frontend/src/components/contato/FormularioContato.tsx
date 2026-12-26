@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '../ui'
-import { textosContato } from '../../content/contato'
-import { useFormularioContato } from '../../hooks/useFormularioContato'
-import { Aceite, CampoMensagem, CampoTexto } from './Campos'
+import { textosContato, topicosContato } from '../../content/contato'
+import { useFormularioContato, type ValoresContato } from '../../hooks/useFormularioContato'
+import { Aceite, CampoEscolha, CampoMensagem, CampoTexto } from './Campos'
 import Turnstile from './Turnstile'
 
 const t = textosContato
@@ -21,13 +21,13 @@ function Enviado({ email, onOutra }: { email: string; onOutra: () => void }) {
     )
 }
 
-/** The one contact form of the site, open to any subject, on black. `assuntoInicial` comes written in the subject field. */
-export default function FormularioContato({ assuntoInicial }: { assuntoInicial?: string }) {
-    const f = useFormularioContato(assuntoInicial)
+/** The one contact form of the site, open to any subject, on black. `inicial` is the subject it opens with. */
+export default function FormularioContato({ inicial }: { inicial?: Partial<Pick<ValoresContato, 'topico' | 'assuntoLivre'>> }) {
+    const f = useFormularioContato(inicial)
     if (f.estado === 'enviado') return <Enviado email={f.enviadoPara} onOutra={f.reiniciar} />
 
     const enviando = f.estado === 'enviando'
-    const campo = (nome: 'nome' | 'email' | 'telefone' | 'assunto' | 'mensagem') => ({
+    const campo = (nome: Exclude<keyof ValoresContato, 'aceite'>) => ({
         id: f.idDe(nome),
         rotulo: t.campos[nome],
         value: f.valores[nome],
@@ -37,12 +37,14 @@ export default function FormularioContato({ assuntoInicial }: { assuntoInicial?:
     })
 
     return (
-        <form className="flex flex-col gap-3" noValidate onSubmit={f.enviar}>
-            <div className="grid gap-3 sm:grid-cols-2">
+        <form className="flex flex-col gap-(--vao) [--recuo:12px] [--vao:12px] [@media(max-height:720px)]:[--recuo:6px] [@media(max-height:720px)]:[--vao:8px]" noValidate onSubmit={f.enviar}>
+            <div className="grid gap-(--vao) sm:grid-cols-2">
                 <CampoTexto {...campo('nome')} obrigatorio name="name" autoComplete="name" />
                 <CampoTexto {...campo('email')} obrigatorio type="email" name="email" autoComplete="email" autoCapitalize="none" spellCheck={false} />
+                <CampoEscolha {...campo('topico')} obrigatorio name="subject" opcoes={topicosContato} vazio={t.escolha} className={f.escreveAssunto ? undefined : 'sm:col-span-2'} />
+                {f.escreveAssunto && <CampoTexto {...campo('assuntoLivre')} obrigatorio name="other-subject" autoComplete="off" maxLength={120} />}
+                <CampoTexto {...campo('empresa')} obrigatorio={f.exigeEmpresa} name="organization" autoComplete="organization" />
                 <CampoTexto {...campo('telefone')} type="tel" name="tel" autoComplete="tel" />
-                <CampoTexto {...campo('assunto')} obrigatorio name="subject" autoComplete="off" maxLength={120} />
             </div>
             <CampoMensagem {...campo('mensagem')} obrigatorio name="message" />
 

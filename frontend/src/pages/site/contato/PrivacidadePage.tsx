@@ -17,7 +17,7 @@ export default function PrivacidadePage() {
                     <TextoLongo className={p}>Esta página explica o que acontece com os dados que você envia pelo formulário da página Contato.</TextoLongo>
 
                     <h2 className={h2}>Quais dados guardamos</h2>
-                    <TextoLongo className={p}>Nome, e-mail, assunto e mensagem, sempre. Telefone, só se você escrever. Guardamos a data do seu aceite e uma versão embaralhada do seu endereço de IP (não o IP em si), só para limitar quantas mensagens saem do mesmo lugar por hora.</TextoLongo>
+                    <TextoLongo className={p}>Nome, e-mail, assunto e mensagem, sempre. Empresa ou entidade e telefone, só quando preenchidos. Guardamos a data do seu aceite e uma versão embaralhada do seu endereço de IP (não o IP em si), só para limitar quantas mensagens saem do mesmo lugar por hora.</TextoLongo>
 
                     <h2 className={h2}>Para que usamos</h2>
                     <TextoLongo className={p}>Só para responder a sua mensagem. Não vendemos nem repassamos os dados. Para o formulário funcionar, usamos o Cloudflare Turnstile (verificação contra robôs) e o Resend (envio dos e-mails de aviso e de confirmação).</TextoLongo>

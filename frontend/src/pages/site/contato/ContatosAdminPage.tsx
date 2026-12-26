@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button, EstadoAsync } from '../../../components/ui'
-import { assuntos } from '../../../content/contato'
+import { assuntos, topicoDaMensagem } from '../../../content/contato'
 import { useAsync } from '../../../hooks/useAsync'
 import { usePageMeta } from '../../../hooks/usePageMeta'
 import { listarContatos, marcarContatoRespondido, type ContatoRecebido } from '../../../services/leu/contato'
@@ -51,7 +51,7 @@ export default function ContatosAdminPage() {
                                     <li key={c.id} className="rounded-lg bg-leu-paper p-5">
                                         <div className="flex flex-wrap items-start justify-between gap-3">
                                             <div>
-                                                <p className="m-0 font-bold">{c.empresa || c.nome} <span className="font-normal text-leu-gray-700">· {rotuloAssunto[c.assunto]}</span></p>
+                                                <p className="m-0 font-bold">{c.empresa || c.nome} <span className="font-normal text-leu-gray-700">· {topicoDaMensagem(c.interesses) ?? rotuloAssunto[c.assunto]}</span></p>
                                                 <p className="m-0 text-sm text-leu-gray-700">
                                                     {new Date(c.criado_em).toLocaleString('pt-BR')} · {c.origem === 'parceiros' ? 'Página Parcerias' : 'Página Contato'} · {c.status === 'novo' ? 'Novo' : 'Respondido'}
                                                 </p>
@@ -66,7 +66,7 @@ export default function ContatosAdminPage() {
                                             {c.instituicao && <div><dt>Instituição</dt><dd>{c.instituicao}</dd></div>}
                                             {c.curso && <div><dt>Curso</dt><dd>{c.curso}</dd></div>}
                                             {c.atletica && <div><dt>Atlética</dt><dd>{c.atletica}</dd></div>}
-                                            {c.interesses.length > 0 && <div><dt>Interesse</dt><dd>{c.interesses.join(', ')}</dd></div>}
+                                            {c.interesses.length > 0 && !topicoDaMensagem(c.interesses) && <div><dt>Interesse</dt><dd>{c.interesses.join(', ')}</dd></div>}
                                         </dl>
                                         <p className="m-0 mt-3 whitespace-pre-wrap">{c.mensagem}</p>
                                     </li>

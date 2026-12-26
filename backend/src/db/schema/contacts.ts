@@ -17,7 +17,7 @@ export const contatos = pgTable("contatos", {
     instituicao: varchar({ length: 255 }),
     curso: varchar({ length: 255 }),
     atletica: varchar({ length: 255 }),
-    /** Patrocínio: the interests picked. Aluno: the topic picked. */
+    /** The topic picked in the form (one). Older messages: the interests of Patrocínio (several) or the topic of Aluno. */
     interesses: text().array().notNull().default(sql`'{}'::text[]`),
     mensagem: text().notNull(),
     consentimento: boolean().notNull(),

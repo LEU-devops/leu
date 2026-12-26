@@ -1,37 +1,48 @@
 import { Resend } from "resend";
 import { contatoConfig } from "../../config/contato";
-import { SUBJECT_LABELS } from "../../types/contacts";
+import { CONTACT_TOPICS, SUBJECT_LABELS } from "../../types/contacts";
 import type { ContactInput } from "./validation";
 
 const escape = (value: string) =>
     value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** Subject of the notice: "[Site LEU] <assunto> – <nome ou empresa>". */
+/** What the message is about: the topic picked in the form or, for the subjects without one, their own name. */
+function topicOf(input: ContactInput): string {
+    return (input.assunto === "aluno" ? undefined : input.interesses[0]) ?? SUBJECT_LABELS[input.assunto];
+}
+
+/** Subject of the notice: "[Site LEU] <assunto> – <empresa ou nome>". */
 export function noticeSubject(input: ContactInput): string {
-    return `[Site LEU] ${SUBJECT_LABELS[input.assunto]} – ${input.empresa || input.nome}`;
+    return `[Site LEU] ${topicOf(input)} – ${input.empresa || input.nome}`;
 }
 
 /** Every filled field, as label/value pairs. */
 export function noticeFields(input: ContactInput): [string, string][] {
     const fields: [string, string | null][] = [
-        ["Assunto", SUBJECT_LABELS[input.assunto]],
+        ["Assunto", topicOf(input)],
         ["Origem", input.origem === "parceiros" ? "Página Parceiros" : "Página Contato"],
         ["Nome", input.nome],
         ["E-mail", input.email],
         ["Telefone ou WhatsApp", input.telefone],
-        ["Empresa", input.empresa],
+        ["Empresa ou entidade", input.empresa],
         ["Cargo", input.cargo],
         ["Instituição", input.instituicao],
         ["Curso", input.curso],
         ["Atlética", input.atletica],
-        [input.assunto === "aluno" ? "Assunto do aluno" : "Interesse", input.interesses.length ? input.interesses.join(", ") : null],
+        ["Assunto do aluno", input.assunto === "aluno" ? input.interesses.join(", ") : null],
         ["Mensagem", input.mensagem],
     ];
     return fields.filter((field): field is [string, string] => Boolean(field[1]));
 }
 
+/**
+ * Goes to the address written in the form, which may be someone else's. So it names only the topics of the list,
+ * never a subject written by the visitor: the form cannot be used to send text to other people.
+ */
 export function confirmationText(input: ContactInput): string {
-    return `Recebemos sua mensagem sobre ${SUBJECT_LABELS[input.assunto]}. Em breve a LEU entra em contato.\n\nLEU – Liga das Engenharias da Unicamp`;
+    const topic = topicOf(input);
+    const known = ([...CONTACT_TOPICS, ...Object.values(SUBJECT_LABELS)] as string[]).includes(topic);
+    return `Recebemos sua mensagem${known ? ` sobre ${topic}` : ""}. Em breve a LEU entra em contato.\n\nLEU – Liga das Engenharias da Unicamp`;
 }
 
 /**
