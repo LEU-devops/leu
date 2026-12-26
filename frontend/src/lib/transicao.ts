@@ -37,6 +37,8 @@ export function navegarComTransicao(navegar: () => void, marcados: [HTMLElement 
         navegar()
         return
     }
+    // The header stays above what grows (styles/base.css).
+    if (marcados.length > 0) marcados = [...marcados, [document.querySelector<HTMLElement>('.site > header'), 'cabecalho']]
     for (const [el, nome] of marcados) if (el) el.style.setProperty('view-transition-name', nome)
     const limpar = () => { for (const [el] of marcados) el?.style.removeProperty('view-transition-name') }
     const transicao = (document as ComTransicao).startViewTransition!(async () => {

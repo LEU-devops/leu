@@ -49,5 +49,5 @@ export const cursosEscritos: Record<string, string> = {
  */
 export const escudosMonocromaticos = new Set(['FEA', 'FEQ', 'MEC', 'AAAFEA', 'AAAFEQ', 'AAAMEC'])
 
-/** Atléticas whose shield has letters in the colour of the block itself: there it gets a thin white outline. By sigla. */
-export const escudosComContorno = new Set(['AKI'])
+/** Atléticas whose shield has big parts in the colour of the block itself (the red letters of the AAAKI, the blue boar of the AAAFEE, the purple letters of the AAAETA): there it gets a white outline. By full name. */
+export const escudosComContorno = new Set(['AAAKI', 'AAAFEE', 'AAAETA'])

@@ -73,13 +73,8 @@ export const textos = {
     /* ------------------------------------------------------ Página Atléticas */
     atleticas: {
         hero: {
-            titulo: 'Qual é a sua engenharia?',
-            texto: 'Atlética é a associação de alunos que cuida do esporte e das festas de um curso. São nove na LEU, cada uma com suas cores, seu escudo e sua torcida. Encontre a do seu curso.',
-        },
-        lista: {
-            /** Engenharia Física has no atlética, but its students can play in the teams. */
-            semAtletica: { titulo: 'Faz Engenharia Física?', texto: 'O curso ainda não tem uma atlética na LEU, mas você pode jogar em qualquer um dos nossos times.', acao: 'Ver os times' },
-            enviarConquistas: { titulo: 'É de uma atlética?', texto: 'Se ela tem conquistas que não aparecem aqui, mande para a gente.', acao: 'Enviar pelo Contato' },
+            titulo: '9 atléticas, 1 liga',
+            texto: 'Atlética é a associação de alunos que cuida do esporte e das festas de um curso. Cada uma tem suas cores, seu escudo e sua torcida, e as nove juntas formam a LEU. Procure a do seu curso.',
         },
         participar: 'Se você é do curso, esta é a sua atlética. No primeiro ano, é por ela que você joga a COPA BIXE. Depois, a COPA ENG. Não é de esporte? Tem lugar na torcida e na organização.',
         naoEncontrada: { titulo: 'Atlética não encontrada', texto: 'Escolha uma das atléticas abaixo.' },

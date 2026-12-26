@@ -179,6 +179,30 @@
 	height: 100%;
 	object-fit: cover;
 }
+::view-transition-group(cabecalho) {
+	z-index: 1;
+}
+/* The colour of the block of an atlética grows into the top of its page, with the shield and the name; the shield goes ahead, so that the name does not run over it, and the rest of the text comes in once the colour is there. */
+::view-transition-group(atl-cor),
+::view-transition-group(atl-nome) {
+	animation-duration: 480ms;
+	animation-timing-function: var(--ease-leu);
+}
+::view-transition-group(atl-logo) {
+	animation-duration: 340ms;
+	animation-timing-function: var(--ease-leu);
+}
+::view-transition-group(atl-nome) {
+	animation-duration: 400ms;
+	animation-delay: 80ms;
+}
+::view-transition-old(atl-cor),
+::view-transition-new(atl-cor) {
+	height: 100%;
+}
+::view-transition-new(atl-capa) {
+	animation-delay: 260ms;
+}
 
 /*
  * Footer parallax (components/site/Footer): while the footer enters the screen its content rises slower than the page,

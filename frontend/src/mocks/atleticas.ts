@@ -21,7 +21,7 @@ export const atleticasMock: Atletica[] = [
         nome: '[Atlética FEEC]',
         cursos: ['Elétrica'],
         escudo: { url: '/logos/AAAFEE.webp', alt: 'Escudo da atlética FEEC', proporcao: 1 },
-        paleta: { primaria: '#0A2FC0', secundaria: '#F2C200', textoSobrePrimaria: '#FFFFFF', gradiente: gradiente('#0A2FC0', '#061A6B') },
+        paleta: { primaria: '#0020F8', secundaria: '#F2C200', textoSobrePrimaria: '#FFFFFF', gradiente: gradiente('#0020F8', '#00128B') },
         timeIds: ['futsal-masculino', 'volei-feminino', 'basquete-masculino', 'fifa'],
     },
     {
@@ -140,7 +140,7 @@ export const atleticasMock: Atletica[] = [
         nome: '[Atlética AKI]',
         cursos: ['Produção', 'Manufatura'],
         escudo: { url: '/logos/AAAKI.webp', alt: 'Escudo da atlética AKI', proporcao: 1 },
-        paleta: { primaria: '#9E1B14', secundaria: '#F2C200', textoSobrePrimaria: '#FFFFFF', gradiente: gradiente('#9E1B14', '#4A0A06') },
+        paleta: { primaria: '#B00309', secundaria: '#F2C200', textoSobrePrimaria: '#FFFFFF', gradiente: gradiente('#B00309', '#5A0205') },
         timeIds: ['xadrez'],
     },
     {

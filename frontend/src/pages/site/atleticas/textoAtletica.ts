@@ -19,14 +19,13 @@ export function cursosDaAtletica(atletica: Atletica): string {
 const COM_CAMPEA: EventoComCampea[] = ['copa-eng', 'copa-bixe', 'jubileu']
 const do_ = (evento: Evento) => `${evento === 'jubileu' ? 'do' : 'da'} ${nomeEvento[evento]}`
 
-/** "É a atual campeã da COPA ENG e da COPA BIXE.", or nothing. */
-function campeaAgora(id: string): string {
+/** "Atual campeã da COPA ENG", from the latest edition of each championship of the LEU, or nothing. */
+export function campeaAgora(id: string): string | undefined {
     const titulos = COM_CAMPEA.filter((e) => campeaAtualDe(e)?.id === id).map(do_)
-    return titulos.length > 0 ? ` É a atual campeã ${new Intl.ListFormat('pt-BR').format(titulos)}.` : ''
+    return titulos.length > 0 ? `Atual campeã ${new Intl.ListFormat('pt-BR').format(titulos)}` : undefined
 }
 
-/** About an atlética that has not sent its own text: only what the site knows about it. */
-export function textoSobrePadrao(atletica: Atletica): string {
+export function textoSobrePadrao(atletica: Atletica, total: number): string {
     const cursos = cursosDaAtletica(atletica)
-    return `A ${atletica.siglaCompleta} é a atlética dos alunos de ${cursos || 'engenharia'} da Unicamp.${campeaAgora(atletica.siglaCompleta)}\n\nÉ ela que monta os times para a COPA ENG e a COPA BIXE, leva a torcida para os jogos e junta calouros e veteranos no JUBILEU, a gincana que abre o ano.`
+    return `A ${atletica.siglaCompleta} é a atlética dos alunos de ${cursos || 'engenharia'} da Unicamp. É ela que monta os times para a COPA ENG e a COPA BIXE, leva a torcida para os jogos e reúne calouros e veteranos no JUBILEU, a gincana que abre o ano.\n\nCom outras ${total - 1} atléticas, ela forma a LEU, a liga das engenharias. Por isso, quem joga pela ${atletica.siglaCompleta} contra os outros cursos também pode jogar ao lado deles, no time da Engenharia Unicamp.`
 }

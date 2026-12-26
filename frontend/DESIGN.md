@@ -37,7 +37,7 @@ Poucos momentos marcantes, e o resto quieto. Tudo em CSS ou na API do navegador,
 - **Números que contam** (`components/site/Contagem.tsx`): de 0 ao valor em 1,2 s, desacelerando, 120 ms entre um e outro, uma vez por visita. O espaço do número final já fica reservado, e o leitor de tela lê só o valor final.
 - **Fotos dos campeonatos no celular** (`CampeonatosLeu.tsx`): a foto aparece no bloco que está no meio da tela, um de cada vez, e a cor volta quando ele sai. Com `prefers-reduced-motion`, as três fotos ficam sempre visíveis.
 - **Quadra** (`escudosNaQuadra.ts`): os nove escudos saem do círculo central e viram os jogadores do esporte escolhido, em 0,6 s; no computador, voltam quando o mouse sai. No celular (`QuadraCelular.tsx`), as linhas do esporte também se desenham, em 0,7 s, quando a pessoa toca em uma opção.
-- **Passagem entre páginas** (`hooks/useTransicaoDePagina.ts`, `lib/transicao.ts`): a página some e a outra aparece em 260 ms. A foto do cartão de um time cresce até virar a capa dele (460 ms, `data-transicao="time-foto"`), e o escudo e o nome da atlética vão do bloco para a página dela. Link com transição própria leva `data-transicao-propria`.
+- **Passagem entre páginas** (`hooks/useTransicaoDePagina.ts`, `lib/transicao.ts`): a página some e a outra aparece em 260 ms. A foto do cartão de um time cresce até virar a capa dele (460 ms, `data-transicao="time-foto"`), e a cor do bloco de uma atlética se expande até virar o topo da página dela, com o escudo e o nome (480 ms, `atl-cor`). O menu fica sempre por cima. Link com transição própria leva `data-transicao-propria`.
 
 ## Não mexer em
 
@@ -159,13 +159,12 @@ Estante de troféus (`ConquistasTime.tsx`, `PodioPorColocacao.tsx`, `Trofeu.tsx`
 
 Valem para `/atleticas` e `/atleticas/:sigla` (`pages/site/atleticas`).
 
-- **Lista:** a pergunta é "Qual é a sua engenharia?", porque o calouro sabe o curso, não a sigla. O nome do curso é a letra grande; a sigla vem menor, embaixo. Blocos na cor de cada atlética, em ordem alfabética do curso.
-- **Quem não tem atlética** (Engenharia Física) tem um aviso logo depois da lista, com o caminho para os times.
-- **Página:** a cor da atlética começa no topo da tela, atrás do menu, com a sigla e o escudo bem grandes. A ação é "Seguir no Instagram"; Cheers e LinkedIn ficam ao lado, só com o ícone.
-- **Cor e escudo** (`naCor.ts`): o texto é branco ou preto, o que tiver contraste. Escudo de uma cor só é redesenhado na cor do texto; escudo que some no próprio fundo (`escudosComContorno`) ganha um contorno branco fino.
-- **Sobre:** o texto da própria atlética. Sem ele, uma frase com o curso e os títulos atuais, tirada dos dados.
-- **Fotos:** só as da própria atlética. Sem álbum, a seção não aparece.
-- "Outras atléticas" fecha a página, de ponta a ponta.
+- **Lista:** "9 atléticas, 1 liga" e uma grade 3x3 dentro da margem, em ordem alfabética da sigla: escudo grande, sigla em destaque e curso embaixo, na cor de cada atlética. No celular, linhas baixas com o escudo ao lado do texto. Depois, a faixa preta com três explicações.
+- **Campeã:** quem é a atual campeã da COPA ENG, da COPA BIXE ou do JUBILEU mostra isso no bloco ("Atual campeã da COPA ENG"), sempre visível e tirado de `data/historicoCampeoes.ts`.
+- **Mouse, teclado ou dedo no bloco** (`BlocoAtletica.tsx`): o escudo cresce e outro, gigante e bem claro, aparece ao fundo, cortado pelo bloco e sumindo atrás do texto: centralizado na coluna do meio, para a direita nas outras duas. No computador, surge "Conhecer a AAAFEE", com a sigla de cada uma.
+- **Entrada:** a cor do bloco se expande e vira o topo da página, com o escudo e o nome (veja "Passagem entre páginas").
+- **Cor e escudo** (`naCor.ts`): a cor é a do próprio escudo (AAAFEE `#0020F8`, AAAKI `#B00309`, o vermelho das letras). O texto é branco ou preto, o que tiver contraste. Escudo de uma cor só é redesenhado na cor do texto; escudo com partes grandes na cor do fundo (`escudosComContorno`) ganha um contorno branco.
+- **Página:** topo na cor da atlética, abaixo da faixa preta do menu, com escudo, sigla, curso e redes. Depois, Sobre, Como participar e a Sala de troféus.
 
 ## Sala de troféus na página de atlética
 
