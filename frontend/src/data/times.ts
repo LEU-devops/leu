@@ -46,13 +46,13 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
     'basquete-feminino': {
         instagram: 'bascatsleu',
-        sobre: 'Somos o time feminino de basquete das engenharias da Unicamp, mais conhecido como Bascats. O gato do apelido aparece por todo canto no nosso perfil do Instagram.\n\nO time junta alunas de cursos diferentes, que treinam juntas e enfrentam outras atléticas com a camisa da Unicamp. Já subimos ao pódio, como mostra a sala de troféus aqui embaixo.\n\nEstamos sempre atrás de gente nova. Se você joga, já jogou ou tem vontade de aprender, mande uma mensagem no Instagram e venha conhecer as Bascats.',
+        sobre: 'Somos o time feminino de basquete das engenharias da Unicamp, conhecido como Bascats. A equipe reúne alunas de cursos diferentes, que treinam e competem juntas.\n\nEnfrentamos outras atléticas universitárias e já subimos ao pódio. Os resultados estão na sala de troféus aqui embaixo.\n\nO time procura novas jogadoras, tanto quem já tem experiência quanto quem deseja aprender. Para saber mais, chame no Instagram e venha conhecer as Bascats.',
         conquistas: [c(2019, 'LAAI', 'Vice-campeã'), c(2018, 'LAAI', 'Vice-campeã')],
     },
     'futsal-masculino': {
         instagram: 'futleu',
         patrocinadores: [patrocinadores.dessotti, patrocinadores.norven],
-        sobre: 'Somos o time masculino de futsal das engenharias da Unicamp. Nosso elenco junta alunos de cursos que são rivais na COPA ENG, a competição interna da liga. No resto do ano, todos jogam do mesmo lado.\n\nComeçamos na última divisão do Novo Desporto Universitário (NDU), campeonato que reúne atléticas de todo o estado de São Paulo. Subimos uma vez, depois outra, e não paramos até conquistar a vaga na primeira. Também jogamos torneios em Campinas e em São Carlos.\n\nVenha conhecer o futsal masculino da LEU. Para falar com a gente, é só chamar no Instagram.',
+        sobre: 'Somos o time masculino de futsal das engenharias da Unicamp. O elenco reúne alunos de cursos que se enfrentam na COPA ENG, a competição interna da liga, e que jogam juntos no resto do ano.\n\nDisputamos o Novo Desporto Universitário (NDU), campeonato que reúne atléticas de todo o estado de São Paulo. Começamos na última divisão e fomos subindo até conquistar a vaga na primeira. Também participamos de torneios em Campinas e em São Carlos.\n\nVenha conhecer o futsal masculino da LEU. Para tirar dúvidas, chame no Instagram.',
         conquistas: [
             c(2026, 'NDU Série B (2026.2)', '3º lugar (acesso à Série A)'), c(2025, 'NDU Série C (2025.2)', 'Vice-campeão'), c(2025, 'NDU Série D (2025.1)', 'Vice-campeão'), c(2024, 'NDU Série E (2024.2)', 'Vice-campeão'),
             c(2024, 'NDU Série F (2024.1)', 'Campeão'), c(2024, 'Calouríadas', 'Vice-campeão'), c(2023, 'JUC (Série Ouro)', 'Campeão'), c(2023, 'Calouríadas', 'Campeão'),
@@ -62,7 +62,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
     'futsal-feminino': {
         instagram: 'futfemleu',
-        sobre: 'Somos o time feminino de futsal das engenharias da Unicamp, com alunas de vários cursos no elenco. Quando não tem jogo, tem churrasco e prainha do futfem.\n\nEstamos entre os times que mais deram títulos à LEU. Jogamos competições da própria Unicamp e o Novo Desporto Universitário (NDU), contra atléticas do estado inteiro. Na TUSCA, a grande competição universitária de São Carlos, já trocamos a quadra pelo gramado, jogamos futebol de campo e voltamos campeãs.\n\nNosso Instagram mostra um pouco dessa convivência. Dê uma olhada, chame a gente por lá e venha conhecer o futfem.',
+        sobre: 'Somos o time feminino de futsal das engenharias da Unicamp, formado por alunas de vários cursos. Estamos entre as equipes que mais conquistaram títulos para a LEU, a liga que reúne as atléticas de engenharia da universidade.\n\nJogamos competições da própria Unicamp e o Novo Desporto Universitário (NDU), campeonato com atléticas de todo o estado de São Paulo. Também participamos da TUSCA, a grande competição universitária de São Carlos, onde já fomos campeãs no futebol de campo, no gramado em vez da quadra.\n\nVenha conhecer o futsal feminino da LEU. Para falar com o time, mande uma mensagem no Instagram.',
         conquistas: [
             c(2025, 'NDU Série E (2025.1)', 'Campeã'), c(2024, 'Integramix', 'Campeã'), c(2024, 'TUSCA (futebol de campo)', 'Campeã'), c(2022, 'TUSCA', 'Vice-campeã'),
             c(2022, 'Calouríadas', 'Campeã'), c(2019, 'TUC (2019.2)', 'Vice-campeã'), c(2019, 'TUC (2019.1)', 'Campeã'), c(2019, 'LAAI', 'Campeã'),
@@ -75,7 +75,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
         instagram: 'futcampo_leu',
         patrocinadores: [patrocinadores.dessotti, patrocinadores.efecta, patrocinadores.lavateriaFast, patrocinadores.kacyumara],
         cheers: 'https://cheers.com.br/pagina/futebol-engenharia-unicamp~13407',
-        sobre: 'Somos o time de futebol de campo das engenharias da Unicamp. Nosso jogo é no gramado grande, com onze para cada lado.\n\nJá ganhamos mais de uma vez a TUSCA, em São Carlos, uma das maiores competições universitárias do país. As outras conquistas estão na sala de troféus aqui embaixo.\n\nPara jogar, fique de olho nas seletivas, que anunciamos no Instagram. Para torcer, temos uma loja própria na Cheers, com os produtos do time. Venha conhecer o futebol da LEU.',
+        sobre: 'Somos o time de futebol de campo das engenharias da Unicamp. Jogamos no gramado, com onze atletas de cada lado.\n\nDisputamos a TUSCA, em São Carlos, uma das maiores competições universitárias do país, e já fomos campeões mais de uma vez. As demais conquistas estão na sala de troféus aqui embaixo.\n\nNovos jogadores entram por seletivas, anunciadas no Instagram. Quem quer torcer encontra os produtos do time na nossa loja na Cheers. Venha conhecer o futebol da LEU.',
         conquistas: [
             c(2026, 'TUSCA', 'Campeão'), c(2025, 'Copa FEF', 'Campeão'), c(2024, 'Copa Barão', 'Campeão'), c(2022, 'TUSCA', 'Campeão'),
             c(2022, 'TUF', 'Vice-campeão'), c(2019, 'LAAI', 'Campeão'), c(2018, 'LAAI', 'Campeão'), c(2018, 'TUSCA', 'Vice-campeão'),
@@ -84,7 +84,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
     'handebol-masculino': {
         instagram: 'handleu_masc',
         patrocinadores: [patrocinadores.buritiTech, patrocinadores.joinT, patrocinadores.beltrame, patrocinadores.arcoponte, patrocinadores.lavateriaFast],
-        sobre: 'Somos o HandLeu, o time masculino de handebol das engenharias da Unicamp. Se você nunca viu uma partida, espere um jogo rápido, de muito contato e com gol a toda hora.\n\nSaímos das divisões de baixo do Novo Desporto Universitário (NDU), campeonato com atléticas de todo o estado de São Paulo, e subimos direto até a primeira, a Série A. Na estreia entre os melhores, já terminamos no pódio. Também jogamos a TUSCA, em São Carlos, e já fomos campeões lá.\n\nA TUSCA é uma boa ocasião para começar a acompanhar o time. Se quiser falar com a gente antes disso, chame no Instagram e venha conhecer o HandLeu.',
+        sobre: 'Somos o HandLeu, o time masculino de handebol das engenharias da Unicamp. O esporte é jogado com as mãos, e as partidas são rápidas, com contato físico e muitos gols.\n\nDisputamos o Novo Desporto Universitário (NDU), campeonato que reúne atléticas de todo o estado de São Paulo. Viemos das divisões de baixo, chegamos à Série A, a primeira, e terminamos no pódio já na estreia. Também jogamos a TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país, e já fomos campeões.\n\nPara acompanhar os jogos ou falar com a equipe, chame no Instagram e venha conhecer o HandLeu.',
         conquistas: [
             c(2026, 'NDU Série A (2026.2)', '3º lugar'), c(2026, 'NDU Série B (2026.1)', '3º lugar'), c(2025, 'NDU Série C (2025.2)', 'Campeão'), c(2025, 'NDU Série D (2025.1)', 'Campeão'),
             c(2024, 'NDU Série E (2024.2)', 'Campeão'), c(2024, 'TUSCA', 'Campeão'), c(2024, 'Olimpíadas da Unicamp', 'Campeão'), c(2024, 'Calouríadas', 'Campeão'),
@@ -95,7 +95,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
     'handebol-feminino': {
         instagram: 'handleu_fem',
         patrocinadores: [patrocinadores.redePimenta],
-        sobre: 'Somos o time feminino de handebol das engenharias da Unicamp, e entre nós ele é chamado de família. Treinamos juntas, viajamos juntas para os campeonatos e, na festa junina da FEAGRI, dividimos a barraca para vender o arroz doce da equipe.\n\nEm quadra, estamos subindo de divisão no Novo Desporto Universitário (NDU), o campeonato estadual entre atléticas. Também colecionamos títulos do Torneio Universitário de Campinas (TUC) e já ganhamos a TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país.\n\nSe bater a curiosidade, publicamos no Instagram um vídeo que acompanha um dia de treino. Assista e venha conhecer a nossa família.',
+        sobre: 'Somos o time feminino de handebol das engenharias da Unicamp. Treinamos e viajamos juntas para os campeonatos, e costumamos chamar o time de família.\n\nEstamos subindo de divisão no Novo Desporto Universitário (NDU), campeonato que reúne atléticas de todo o estado de São Paulo. Também temos vários títulos do Torneio Universitário de Campinas (TUC) e já vencemos a TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país.\n\nQuem quer entender a nossa rotina encontra no Instagram um vídeo que acompanha um dia de treino. Venha conhecer o handebol feminino da LEU.',
         conquistas: [
             c(2026, 'NDU Série C (2026.2)', 'Campeã'), c(2026, 'NDU Série D (2026.1)', '3º lugar'), c(2026, 'TUC', 'Campeã'), c(2026, 'TUSCA', 'Vice-campeã'),
             c(2025, 'TUC', 'Campeã'), c(2025, 'LHI (Série Prata)', '3º lugar'), c(2024, 'TUC', 'Campeã'), c(2024, 'Olimpíadas da Unicamp', 'Campeã'),
@@ -107,7 +107,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
     'volei-masculino': {
         instagram: 'voleimascleu',
         patrocinadores: [patrocinadores.lavateriaFast],
-        sobre: 'Somos o time masculino de vôlei das engenharias da Unicamp. Jogamos na quadra e na areia, e já fomos campeões nas duas.\n\nAo longo do ano, disputamos a TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país, o Torneio Universitário de Campinas (TUC) e o Campeonato Paulista Universitário (CPU).\n\nO clima do time cabe em uma legenda que escrevemos para um rali de 50 segundos, com direito a cabeceio: “Se não for com emoção não é Vôlei LEU”. Venha conhecer o time ou chame no Instagram.',
+        sobre: 'Somos o time masculino de vôlei das engenharias da Unicamp. Jogamos na quadra e na areia, e já fomos campeões nas duas.\n\nAo longo do ano, disputamos a TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país, o Torneio Universitário de Campinas (TUC) e o Campeonato Paulista Universitário (CPU).\n\nSe você gosta de vôlei e quer saber mais sobre a equipe, chame no Instagram e venha conhecer o time.',
         conquistas: [
             c(2026, 'CPU (vôlei de praia)', 'Campeão'), c(2025, 'TUSCA', '3º lugar'), c(2025, 'TUC', 'Campeão'), c(2024, 'Copa Sesc (vôlei de areia)', 'Campeão'),
             c(2023, 'JUC', 'Campeão'), c(2022, 'TUSCA', 'Vice-campeão'), c(2022, 'TUC', 'Campeão'), c(2022, 'Calouríadas', 'Campeão'),
@@ -118,7 +118,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
     'volei-feminino': {
         instagram: 'voleifemleu',
         patrocinadores: [patrocinadores.lavateriaFast],
-        sobre: 'Somos o time feminino de vôlei da LEU. Aqui, calouras e veteranas de todas as engenharias da Unicamp jogam juntas, e dá para estrear logo no primeiro ano de faculdade.\n\nEssa estreia é nas Calouríadas, competição da Unicamp só para calouros, que já ganhamos mais de uma vez. Com o grupo completo, disputamos a TUSCA, em São Carlos, e torneios em Campinas. Nossa sala de troféus guarda medalhas da quadra e também da areia.\n\nCaloura ou veterana, venha conhecer o vôlei feminino da LEU. É só mandar uma mensagem no Instagram.',
+        sobre: 'Somos o time feminino de vôlei da LEU. A equipe reúne calouras e veteranas de todas as engenharias da Unicamp.\n\nAs alunas do primeiro ano podem estrear nas Calouríadas, competição da Unicamp só para calouros, que já vencemos mais de uma vez. Também disputamos a TUSCA, em São Carlos, uma das maiores competições universitárias do país, e torneios em Campinas. Temos medalhas na quadra e na areia.\n\nCaloura ou veterana, venha conhecer o vôlei feminino da LEU. O contato é pelo Instagram.',
         conquistas: [
             c(2026, 'TUSCA', '3º lugar'), c(2026, 'CUV', 'Vice-campeã'), c(2026, 'TUC', 'Vice-campeã'), c(2025, 'CUV', '3º lugar'),
             c(2024, 'Calouríadas', 'Campeã'), c(2024, 'Olimpíadas da Unicamp (vôlei de areia)', 'Vice-campeã'), c(2023, 'Calouríadas', 'Campeã'), c(2023, 'JUC', 'Vice-campeã'),
@@ -128,7 +128,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
     'beisebol-e-softbol': {
         instagram: 'bs_unicamp',
-        sobre: 'Somos o time de beisebol e softbol da Unicamp. Jogamos pela LEU e também pela LAU, a liga que reúne as atléticas da universidade inteira. Os dois esportes são parentes próximos: o softbol tem campo menor e bola maior.\n\nJá ganhamos a TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país, tanto no beisebol quanto no softbol. Também organizamos o Tunicamps, um torneio de softbol misto que ocupa um fim de semana inteiro e termina o sábado em confraternização.\n\nPouca gente no Brasil cresceu com um taco na mão, então aqui ninguém cobra experiência, e o material a gente empresta. Chame no Instagram e venha conhecer o time.',
+        sobre: 'Somos o time de beisebol e softbol da Unicamp. Os dois esportes são parecidos: o softbol usa um campo menor e uma bola maior. Representamos a LEU, liga das engenharias, e a LAU, que reúne as atléticas de toda a universidade.\n\nDisputamos a TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país, e já fomos campeões nas duas modalidades. Também organizamos o Tunicamps, um torneio de softbol misto que dura um fim de semana.\n\nComo pouca gente no Brasil cresce praticando esses esportes, não exigimos experiência e emprestamos o material. Chame no Instagram e venha conhecer o time.',
         conquistas: [
             c(2026, 'TUSCA (beisebol)', 'Campeã'), c(2026, 'Tunicamps (Chave Ouro)', '3º lugar'), c(2025, 'TUSCA (beisebol)', 'Campeã'), c(2025, 'TUSCA (softbol)', 'Vice-campeã'),
             c(2024, 'TUSCA (softbol)', 'Campeã'), c(2023, 'TUSCA (beisebol)', 'Campeã'), c(2023, 'TUSCA (softbol)', 'Campeã'), c(2023, 'FUPE (softbol)', 'Campeã'),
@@ -140,7 +140,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
     tenis: {
         instagram: 'tenisleu',
-        sobre: 'Somos o time de tênis das engenharias da Unicamp. O esporte costuma ser solitário, mas aqui homens e mulheres formam uma equipe só.\n\nJogamos a TUSCA, em São Carlos, uma das maiores competições universitárias do país, e já subimos ao pódio no masculino e no feminino. Também disputamos o Torneio Universitário de Campinas (TUC).\n\nAs vagas são abertas em seletivas, que divulgamos no Instagram. Acompanhe por lá e venha conhecer o tênis da LEU.',
+        sobre: 'Somos o time de tênis das engenharias da Unicamp. O tênis costuma ser um esporte individual, mas aqui homens e mulheres formam uma só equipe.\n\nDisputamos a TUSCA, em São Carlos, uma das maiores competições universitárias do país, e já subimos ao pódio no masculino e no feminino. Também jogamos o Torneio Universitário de Campinas (TUC).\n\nA entrada no time é por seletivas, divulgadas no Instagram. Acompanhe o perfil e venha conhecer o tênis da LEU.',
         conquistas: [
             c(2026, 'TUSCA (masculino)', '3º lugar'), c(2026, 'TUSCA (feminino)', '3º lugar'), c(2024, 'TUSCA (feminino)', 'Vice-campeã'), c(2024, 'TUC', '3º lugar'),
             c(2019, 'LAAI (feminino)', 'Vice-campeã'), c(2018, 'TUSCA (feminino)', 'Vice-campeã'), c(2018, 'LAAI (masculino)', 'Vice-campeã'), c(2015, 'TUSCA (masculino)', 'Campeã'),
@@ -148,17 +148,17 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
     'tenis-de-mesa': {
         instagram: 'tenisdemesaleu',
-        sobre: 'Somos o time de tênis de mesa das engenharias da Unicamp. Muita gente conhece o esporte pelo pingue-pongue do intervalo, e aqui ele vale troféu.\n\nJogamos torneios universitários no masculino e no feminino, e já fomos campeões nos dois. Um desses títulos veio da TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país.\n\nSe você joga há anos ou só desconfia que leva jeito, chame no Instagram e venha conhecer o time.',
+        sobre: 'Somos o time de tênis de mesa das engenharias da Unicamp. Muita gente conhece o esporte pelo pingue-pongue, a sua forma recreativa.\n\nParticipamos de torneios universitários no masculino e no feminino, e já fomos campeões nos dois. Um dos títulos veio da TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país.\n\nSe você já joga ou tem interesse pelo esporte, chame no Instagram e venha conhecer o time.',
         conquistas: [c(2018, 'LAAI (masculino)', 'Campeã'), c(2018, 'LAAI (feminino)', 'Vice-campeã'), c(2015, 'TUSCA (feminino)', 'Campeã')],
     },
     xadrez: {
         instagram: 'xadrez_leu',
-        sobre: 'Somos o time de xadrez das engenharias da Unicamp. Enfrentamos outras universidades no tabuleiro e também pela internet.\n\nJá subimos ao pódio da TUSCA, a grande competição universitária de São Carlos, mais de uma vez. O xadrez também faz parte da COPA ENG e da COPA BIXE, as copas internas entre as atléticas da engenharia.\n\nQuem começa nessas copas, pela própria atlética, pode depois jogar com a gente. Venha conhecer o xadrez da LEU ou mande uma mensagem no Instagram.',
+        sobre: 'Somos o time de xadrez das engenharias da Unicamp. Enfrentamos outras universidades em partidas no tabuleiro e pela internet.\n\nJá subimos ao pódio da TUSCA, a grande competição universitária de São Carlos, mais de uma vez. O xadrez também faz parte da COPA ENG e da COPA BIXE, as copas internas entre as atléticas de engenharia.\n\nOs alunos podem começar nessas copas, pela própria atlética, e depois jogar pela LEU. Para saber mais, mande uma mensagem no Instagram e venha conhecer o time.',
         conquistas: [c(2023, 'TUSCA', 'Vice-campeã'), c(2021, 'Engenharíadas (online)', 'Campeã'), c(2018, 'TUSCA', 'Vice-campeã')],
     },
     atletismo: {
         instagram: 'atletismoleu',
-        sobre: 'Somos o time de atletismo das engenharias da Unicamp. Corredores, saltadores e arremessadores treinam no mesmo grupo, à noite, duas vezes por semana.\n\nCompetimos na TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país, e já subimos ao pódio no masculino e no feminino. Também disputamos o Campeonato Paulista Universitário (CPU).\n\nNossa rotina tem treino ardido, terra preta na meia e picada de mosquito. Também tem medalha, como avisamos em uma legenda: “A gente festa mas também ganha medalha, ok?”. Venha conhecer o atletismo da LEU.',
+        sobre: 'Somos o time de atletismo das engenharias da Unicamp. O esporte reúne provas de corrida, salto e arremesso, e atletas de todas elas treinam no mesmo grupo, duas noites por semana.\n\nCompetimos na TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país, e já subimos ao pódio no masculino e no feminino. Também disputamos o Campeonato Paulista Universitário (CPU).\n\nVenha conhecer o atletismo da LEU. Para falar com a equipe, chame no Instagram.',
         // Only the overall placings of the team: medals of single events, relays included, are not trophies here.
         conquistas: [
             c(2019, 'LAAI', 'Campeã'), c(2018, 'LAAI', 'Campeã'), c(2018, 'Olimpíadas da Unicamp (feminino)', 'Campeã'), c(2018, 'Olimpíadas da Unicamp (masculino)', 'Campeã'),
@@ -168,18 +168,18 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
     natacao: {
         instagram: 'natacao.leu',
-        sobre: 'Somos o time de natação das engenharias da Unicamp. Cada um nada a sua prova, e os revezamentos põem na mesma raia gente de cursos diferentes.\n\nNadamos contra outras universidades e já subimos ao pódio da TUSCA, em São Carlos, uma das maiores competições universitárias do país. A natação também está na COPA ENG, a competição interna entre as atléticas da engenharia.\n\nDá para cair na água primeiro pela sua atlética e, depois, nadar com a gente. Chame no Instagram e venha conhecer o time.',
+        sobre: 'Somos o time de natação das engenharias da Unicamp. Há provas individuais e de revezamento, em que alunos de cursos diferentes nadam pela mesma equipe.\n\nCompetimos contra outras universidades e já subimos ao pódio da TUSCA, em São Carlos, uma das maiores competições universitárias do país. A natação também está na COPA ENG, a competição interna entre as atléticas de engenharia.\n\nÉ possível competir primeiro pela sua atlética e, depois, nadar pela LEU. Chame no Instagram e venha conhecer o time.',
         conquistas: [c(2018, 'Olimpíadas da Unicamp (masculino)', 'Campeã'), c(2018, 'TUSCA (masculino)', '3º lugar')],
     },
     judo: {
         instagram: 'judo.leu',
-        sobre: 'Somos o time de judô das engenharias da Unicamp. No tatame é um contra um, mas o resultado vale para a equipe inteira.\n\nJá trouxemos medalhas da TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país.\n\nSe você estuda engenharia na Unicamp, venha conhecer o judô da LEU. Os dias e os horários de treino a gente passa pelo Instagram.',
+        sobre: 'Somos o time de judô das engenharias da Unicamp. As lutas são individuais, mas o resultado de cada atleta conta para a equipe inteira.\n\nJá conquistamos medalhas na TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país.\n\nSe você estuda engenharia na Unicamp, venha conhecer o judô da LEU. Os dias e os horários de treino são informados pelo Instagram.',
         conquistas: [c(2018, 'TUSCA (feminino)', '3º lugar'), c(2018, 'LAAI (masculino)', '3º lugar'), c(2014, 'TUSCA', '3º lugar'), c(2014, 'Engenharíadas', 'Vice-campeã')],
     },
     // The file lists Cybears as "Masculino"; on the site it is one mixed team.
     cybears: {
         instagram: 'leu.cybears',
-        sobre: 'Somos o Cybears, o time de e-sports das engenharias da Unicamp, ou seja, de videogame jogado em campeonato. O nome junta “cyber” e “bear”, urso em inglês, por causa do Ursão, o mascote da LEU.\n\nTemos equipes de League of Legends, Valorant, CS2, EA FC e TFT, além das Polares, a nossa equipe feminina. O projeto ganhou força na pandemia, quando o esporte universitário foi parar na internet. Hoje também competimos na TUSCA, em São Carlos, e já ganhamos em mais de um jogo.\n\nPara entrar, acompanhe as seletivas. Se quiser saber mais, chame no Instagram e venha conhecer o Cybears.',
+        sobre: 'Somos o Cybears, o time de e-sports das engenharias da Unicamp. E-sports são competições de videogame. O nome junta “cyber” e “bear”, urso em inglês, em referência ao Ursão, o mascote da LEU.\n\nTemos equipes de League of Legends, Valorant, CS2, EA FC e TFT, além das Polares, a equipe feminina. O projeto cresceu na pandemia, quando o esporte universitário passou a acontecer pela internet. Hoje também competimos na TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país, e já fomos campeões em mais de um jogo.\n\nNovos integrantes entram por seletivas. Para saber mais, chame no Instagram e venha conhecer o Cybears.',
         conquistas: [
             c(2025, 'TUSCA (LoL inclusivo)', 'Campeã'), c(2025, 'TUSCA (LoL misto)', 'Vice-campeã'), c(2023, 'TUSCA (CS2)', 'Campeã'), c(2023, 'TUSCA (Valorant)', 'Campeã'),
             c(2023, 'TUSCA (FIFA)', 'Campeã'), c(2022, 'TUSCA (CS:GO)', 'Vice-campeã'), c(2022, 'TUSCA (FIFA)', 'Vice-campeã'), c(2022, 'TUSCA (LoL feminino)', 'Vice-campeã'),
