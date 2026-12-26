@@ -27,17 +27,9 @@ export const textos = {
     home: {
         hero: {
             titulo: 'Liga das Engenharias da Unicamp',
-            texto: 'Campeonatos entre as atléticas, times que jogam contra outras universidades e ações sociais. Tudo feito por alunos.',
-            botaoAtleticas: 'Encontrar minha atlética',
-            botaoTimes: 'Ver os times',
-        },
-        rivais: {
-            copas: { titulo: 'Nas copas, nove rivais.', texto: 'Na COPA ENG, na COPA BIXE e no JUBILEU, cada atlética disputa pelos seus cursos.' },
-            time: {
-                titulo: 'Lá fora, um time só.',
-                texto: 'Contra outras universidades, os alunos das nove vestem a mesma camisa: Engenharia Unicamp.',
-                alt: 'Atletas de basquete da Engenharia Unicamp em roda, todos com a mão na mesma bola',
-            },
+            texto: 'Somos a liga que une os alunos de engenharia da Unicamp pelo esporte. Organizamos os campeonatos entre as atléticas, reunimos os times que jogam contra outras universidades e fazemos ações sociais. Tudo feito por alunos.',
+            botaoSobre: 'Conheça a LEU',
+            botaoFazerParte: 'Quero fazer parte',
         },
         times: {
             titulo: 'Escolha o seu time',

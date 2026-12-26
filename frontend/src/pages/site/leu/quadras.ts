@@ -1,5 +1,5 @@
 /** Page of the board whose court has the line: Times (basketball), Campeonatos (futsal), Social (volleyball), Atléticas (handball). */
-type Pagina = 'times' | 'campeonatos' | 'social' | 'atleticas'
+export type Pagina = 'times' | 'campeonatos' | 'social' | 'atleticas'
 
 interface Linha {
     id: string

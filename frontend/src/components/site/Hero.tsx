@@ -86,7 +86,7 @@ export default function Hero({ tom, titulo, texto, abaixoDoTitulo, acoes, latera
             aria-labelledby={idTitulo}
         >
             {foto !== undefined && (
-                <div className={cx('absolute inset-0 after:absolute after:inset-0 after:bg-[linear-gradient(180deg,rgb(10_10_10/0.55)_0%,transparent_22%),linear-gradient(0deg,rgb(10_10_10/0.82)_0%,rgb(10_10_10/0.3)_45%,rgb(10_10_10/0.05)_100%)]', colunaTexto && 'leu-md:after:bg-[linear-gradient(180deg,rgb(10_10_10/0.55)_0%,transparent_22%),linear-gradient(90deg,rgb(10_10_10/0.62)_0%,rgb(10_10_10/0.3)_42%,transparent_62%)]', fixo && 'fixed inset-x-0 top-0 bottom-auto h-svh')} aria-hidden={foto ? undefined : true}>
+                <div className={cx('absolute inset-0 after:absolute after:inset-0 after:bg-[linear-gradient(180deg,rgb(10_10_10/0.55)_0%,transparent_22%),linear-gradient(0deg,rgb(10_10_10/0.82)_0%,rgb(10_10_10/0.3)_45%,rgb(10_10_10/0.05)_100%)]', colunaTexto && 'max-leu-md:after:bg-[linear-gradient(180deg,rgb(10_10_10/0.55)_0%,transparent_18%),linear-gradient(0deg,rgb(10_10_10/0.95)_0%,rgb(10_10_10/0.8)_32%,transparent_60%)] leu-md:after:bg-[linear-gradient(180deg,rgb(10_10_10/0.55)_0%,transparent_22%),linear-gradient(90deg,rgb(10_10_10/0.62)_0%,rgb(10_10_10/0.3)_42%,transparent_62%)]', fixo && 'fixed inset-x-0 top-0 bottom-auto h-svh')} aria-hidden={foto ? undefined : true}>
                     {foto ? <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className={cx('size-full object-cover', classeFoto)} /> : <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_22px,rgb(255_255_255/0.025)_22px_44px)]" />}
                 </div>
             )}

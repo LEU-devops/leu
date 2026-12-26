@@ -5,7 +5,6 @@ import CampeonatosLeu from './CampeonatosLeu'
 import FazerParte from './FazerParte'
 import GenteJogando from './GenteJogando'
 import HeroLeu from './HeroLeu'
-import NoveRivais from './NoveRivais'
 import SobreLeu from './SobreLeu'
 
 /** Home: the league itself. */
@@ -15,7 +14,6 @@ export default function LeuPage() {
         <>
             <HeroLeu />
             <Janela>
-                <NoveRivais />
                 <SobreLeu />
                 <GenteJogando />
                 <CampeonatosLeu />

@@ -21,20 +21,22 @@ Direção visual do site público da LEU: profissional e premium, com energia de
 - Sombra em cartão.
 - Emoji.
 - Animação ao rolar, fora das exceções abaixo.
-- Contador animado.
+- Contador animado, fora dos números de "O que é a LEU" (veja "Movimento").
 - Rótulo em caixa alta acima de título.
 - Numeração 01/02/03.
 - Imagem gerada por IA.
 
 Exceção, só na estante de troféus da página de time (seção "Sala de troféus", abaixo): animação ao entrar na tela e degradê para representar o metal.
 
-Exceções a "Animação ao rolar": "Nas copas, nove rivais", na página LEU (veja "Movimento"), e o rodapé. No rodapé, é o parallax do conteúdo do rodapé, no fim de todas as páginas do site. É só CSS (`.rodape-parallax`, em `styles/base.css`), sem JavaScript de rolagem, e fica desligado com `prefers-reduced-motion`. No fim da rolagem, tudo está no lugar normal.
+Exceções a "Animação ao rolar": os números e, no celular, as fotos de "Campeonatos da LEU", na página LEU (veja "Movimento"), e o rodapé. No rodapé, é o parallax do conteúdo do rodapé, no fim de todas as páginas do site. É só CSS (`.rodape-parallax`, em `styles/base.css`), sem JavaScript de rolagem, e fica desligado com `prefers-reduced-motion`. No fim da rolagem, tudo está no lugar normal.
 
 ## Movimento
 
-Dois momentos marcantes no site inteiro, e o resto quieto. Tudo em CSS ou na API do navegador, sem biblioteca, e desligado com `prefers-reduced-motion`. Sem suporte do navegador, a página aparece pronta.
+Poucos momentos marcantes, e o resto quieto. Tudo em CSS ou na API do navegador, sem biblioteca, e desligado com `prefers-reduced-motion`. Sem suporte do navegador, a página aparece pronta.
 
-- **Nas copas, nove rivais / Lá fora, um time só** (`NoveRivais.tsx`, `.rivais*` em `styles/base.css`): ao rolar, as nove faixas de cor das atléticas se abrem e mostram a foto do time único. Diz a ideia da liga sem precisar explicar. Só na página LEU.
+- **Números que contam** (`components/site/Contagem.tsx`): de 0 ao valor em 1,2 s, desacelerando, 120 ms entre um e outro, uma vez por visita. O espaço do número final já fica reservado, e o leitor de tela lê só o valor final.
+- **Fotos dos campeonatos no celular** (`CampeonatosLeu.tsx`): a foto aparece no bloco que está no meio da tela, um de cada vez, e a cor volta quando ele sai. Com `prefers-reduced-motion`, as três fotos ficam sempre visíveis.
+- **Quadra** (`escudosNaQuadra.ts`): os nove escudos saem do círculo central e viram os jogadores do esporte escolhido, em 0,6 s; no computador, voltam quando o mouse sai. No celular (`QuadraCelular.tsx`), as linhas do esporte também se desenham, em 0,7 s, quando a pessoa toca em uma opção.
 - **Passagem entre páginas** (`hooks/useTransicaoDePagina.ts`, `lib/transicao.ts`): a página some e a outra aparece em 260 ms. A foto do cartão de um time cresce até virar a capa dele (460 ms, `data-transicao="time-foto"`), e o escudo e o nome da atlética vão do bloco para a página dela. Link com transição própria leva `data-transicao-propria`.
 
 ## Não mexer em
@@ -178,11 +180,12 @@ Só os campeonatos que a LEU organiza (`SalaDeTrofeus.tsx`, `TrofeuDaLeu.tsx`), 
 
 Valem para `/`, `/campeonatos`, `/social` e `/parceiros`. Exceções pedidas só para elas: h3 na letra condensada, mais de um bloco de cor por página e "Quer fazer parte?" sobre foto com escurecimento. As capas e o rodapé seguem as regras gerais. Página sem foto de capa fica com a capa preta.
 
-- **LEU, nesta ordem:** capa com uma frase e dois botões, Nas copas nove rivais, O que é a LEU, Como a LEU atua, Escolha o seu time, Campeonatos da LEU, Quer fazer parte?.
-- **O que é e Como atua** (`SobreLeu.tsx`, textos em `leu/sobre.ts`): a definição em letra grande à esquerda e a explicação à direita; depois, uma quadra de prancheta em fundo preto, com as nove atléticas no círculo central e uma jogada para Times, Campeonatos, Social e Atléticas. No celular, as jogadas descem em uma linha à esquerda.
-- **Números** (`NumerosLeu.tsx`): embaixo da definição, anos, atléticas, cursos e modalidades em uma linha, condensados e em preto, sem caixa nem contagem animada. Anos e modalidades são calculados dos dados; atléticas e cursos vêm de `content/textos.ts`. São 14 cursos porque Engenharia Física entra, mesmo sem atlética.
-- **Escolha o seu time** (`GenteJogando.tsx`): mosaico com seis times, em formatos diferentes. Cada foto é o link do time.
-- **Campeonatos da LEU** (`CampeonatosLeu.tsx`): três blocos de cor (preto, vermelho e cinza claro), de ponta a ponta, com a atual campeã. Em tela de toque, a foto do campeonato aparece em cima.
+- **LEU, nesta ordem:** capa, O que é a LEU, Como a LEU atua, Escolha o seu time, Campeonatos da LEU, Quer fazer parte?.
+- **Capa** (`HeroLeu.tsx`): o que a LEU é e faz, em um parágrafo, e dois botões que descem a própria página: "Conheça a LEU" e "Quero fazer parte". Times e atléticas já estão no menu. No celular, título, texto e botões cabem na primeira tela; em tela baixa, a foto perde a parte de baixo.
+- **O que é e Como atua** (`SobreLeu.tsx`, textos em `leu/sobre.ts`): a definição em letra grande à esquerda e a explicação à direita; depois, uma quadra de prancheta em fundo preto, com as nove atléticas no círculo central e uma jogada para Times, Campeonatos, Social e Atléticas. Até 960px (`QuadraCelular.tsx`), primeiro só as quatro opções; o primeiro toque marca uma e abre a quadra dela, deitada, só com as linhas daquele esporte, o texto e o botão. O segundo toque leva à página.
+- **Números** (`NumerosLeu.tsx`): embaixo da definição, anos, atléticas, cursos e modalidades em uma linha, condensados e em preto, sem caixa. Contam ao entrar na tela. Anos e modalidades são calculados dos dados; atléticas e cursos vêm de `content/textos.ts`. São 14 cursos porque Engenharia Física entra, mesmo sem atlética.
+- **Escolha o seu time** (`GenteJogando.tsx`): mosaico com seis times, em formatos diferentes, com fotos só dele (`public/times/mosaico`): lance de jogo ou time reunido, nunca retrato posado de um atleta. O nome não passa por cima de rosto. Cada foto é o link do time.
+- **Campeonatos da LEU** (`CampeonatosLeu.tsx`): três blocos de cor (preto, vermelho e cinza claro), de ponta a ponta, com a atual campeã. Com o mouse, o bloco cresce e mostra a foto. No celular, a foto aparece sozinha no bloco que está no meio da tela.
 - **Quer fazer parte?** (`FazerParte.tsx`): quatro caminhos sobre a foto (Sou calouro, Quero jogar, Minha atlética, Quero apoiar), cada um com um link. Não dizer que todo curso tem atlética.
 - **Campeonatos, abertura** (`CampeasDoAno.tsx`): as três campeãs atuais já na capa, porque é o que a maioria procura.
 - **Campeonatos que a LEU organiza** (`Organizados.tsx`): um capítulo por campeonato, com foto até a borda da tela, alternando o lado. No celular, só a frase; o resto está na página do campeonato.
