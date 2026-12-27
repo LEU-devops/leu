@@ -28,7 +28,7 @@ Direção visual do site público da LEU: profissional e premium, com energia de
 
 Exceção, só na estante de troféus da página de time (seção "Sala de troféus", abaixo): animação ao entrar na tela e degradê para representar o metal.
 
-Exceções a "Animação ao rolar": os números e, no celular, as fotos de "Campeonatos da LEU", na página LEU (veja "Movimento"), e o rodapé. No rodapé, é o parallax do conteúdo do rodapé, no fim de todas as páginas do site. É só CSS (`.rodape-parallax`, em `styles/base.css`), sem JavaScript de rolagem, e fica desligado com `prefers-reduced-motion`. No fim da rolagem, tudo está no lugar normal.
+Exceções a "Animação ao rolar": os números e, no celular, as fotos de "Campeonatos da LEU", na página LEU (veja "Movimento"), o balanço da página Social e o rodapé. No rodapé, é o parallax do conteúdo do rodapé, no fim de todas as páginas do site. É só CSS (`.rodape-parallax`, em `styles/base.css`), sem JavaScript de rolagem, e fica desligado com `prefers-reduced-motion`. No fim da rolagem, tudo está no lugar normal.
 
 ## Movimento
 
@@ -196,7 +196,10 @@ Valem para `/`, `/campeonatos`, `/social` e `/parceiros`. Exceções pedidas só
 - **Campeonatos que a LEU organiza** (`Organizados.tsx`): um capítulo por campeonato, com foto até a borda da tela, alternando o lado. No celular, só a frase; o resto está na página do campeonato.
 - **Campeãs ano a ano** (`MuralDasCampeas.tsx`): os três campeonatos juntos, escudo e sigla por ano, com botões para destacar uma atlética. Os anos são colunas a partir de 1200px (sigla sem o "AAA", para caber) e linhas nas telas menores, onde aparecem 8 anos e um botão mostra o resto. O traço marca ano sem edição presencial; espaço vazio, sem registro.
 - **Competições que a LEU disputa** (`Disputadas.tsx`): a imagem de cada uma em um bloco de cor, o número de títulos e o resumo de `data/paginasEventos.ts`. O logo do TUC (`public/eventos/tuc.svg`) foi redesenhado em vetor a partir do original.
-- **Social** (`BalancoSocial.tsx`, `Participar.tsx`): o número de alimentos sozinho no bloco vermelho, na largura da página, e os outros em letra grande, sem ícone. Depois, "Como participar": cada campanha com o campeonato em que ela acontece, tirado dos regulamentos. A ação leva para o Contato com o assunto "Projeto social".
+- **Social, nesta ordem:** capa, Por que esporte e doação andam juntos (`PorQue.tsx`), balanço com símbolos, o convite sobre o bloco preto e Como participar. O botão da capa e o do convite têm a mesma frase, "Quero participar".
+- **Balanço social** (`BalancoSocial.tsx`, `numeros.ts`): cada quantidade desenhada com o símbolo do que foi doado, no bloco vermelho (alimentos e roupas), no preto (tampinhas e lacres) e no branco (sangue, higiene, crianças e eventos). A legenda diz quanto vale cada símbolo: 10 kg, 1 litro e um; abaixo de 640px, 50 kg, 10 litros e um, para o balanço caber em 2.200px a 390px de largura. O último símbolo é cortado quando a conta não é exata.
+- **Contagem do balanço** (`useContagem`): os símbolos começam apagados e se preenchem junto com o número, em 1,2 s, uma vez, quando a quantidade entra na tela. Com `prefers-reduced-motion`, já aparece tudo.
+- **Como participar** (`Participar.tsx`, textos em `content/textos.ts`): cada campanha diz o que levar, o que não vale (só quando o regulamento diz) e em qual campeonato acontece, e termina com o próximo passo: a aba Atléticas ou o Contato com o assunto "Projeto social". No celular, é uma lista que abre e fecha, com a primeira aberta. Não publicar instituição que recebeu doação, data, prazo, pontos nem dado de doador.
 - **Parcerias, nesta ordem:** capa com um patrocinador na camisa de um time, Patrocinadores, Quem apoia os times (tirado das páginas dos times), O que a sua empresa apoia (times, campeonatos e ações sociais, com números do próprio site) e o convite no bloco vermelho. Não prometer contrapartida que a LEU não confirmou.
 
 ## Páginas de campeonato

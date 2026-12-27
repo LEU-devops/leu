@@ -139,10 +139,19 @@ export const textos = {
     social: {
         hero: {
             titulo: 'Quem joga também doa',
-            texto: 'As campanhas da LEU acontecem junto com os campeonatos: quem joga e quem torce também arrecada. Dá para participar mesmo sem ser de um time.',
+            texto: 'A LEU reúne as atléticas de engenharia da Unicamp. Nos nossos campeonatos, elas disputam jogos e também arrecadam doações. Dá para participar sem ser de um time.',
             botao: 'Quero participar',
         },
+        porque: {
+            titulo: 'Por que esporte e doação andam juntos',
+            paragrafos: [
+                'Nossos campeonatos têm provas sociais, que são tarefas para ajudar outras pessoas, como arrecadar alimentos e doar sangue.',
+                'Para se inscrever na COPA ENG e na COPA BIXE, cada atlética se compromete a cumprir pelo menos duas delas. No JUBILEU, a gincana que abre o ano, as provas sociais são uma das seis categorias.',
+            ],
+        },
         balanco: 'Balanço social 2026',
+        /** What each symbol of the balance stands for: "10 kg", "1 litro", "um". */
+        escala: (vale: string) => `Cada símbolo vale ${vale}.`,
         destaque: { unidade: 'kg', rotulo: 'de alimentos arrecadados' },
         grupos: [
             {
@@ -176,17 +185,53 @@ export const textos = {
             },
         ],
         fonte: 'Fonte: Área de Social da LEU, 2026.',
+        /** The invitation again, after the balance; the button is the one of the cover. */
+        convite: 'Dá para participar sem ser de um time.',
         participar: {
             titulo: 'Como participar',
-            texto: 'Escolha uma campanha e procure a sua atlética, ou escreva para a Área de Social da LEU.',
-            botao: 'Falar com a Área de Social',
+            texto: 'Escolha uma campanha e procure a atlética do seu curso. Se preferir, fale com a Área de Social da LEU.',
             instagram: 'Ver no Instagram',
-            /** From the regulations of the championships (data/paginasEventos.ts). */
+            rotulos: { levar: 'O que levar', fazer: 'O que fazer', naoVale: 'O que não vale', onde: 'Campeonato' },
+            /** Who to look for next. */
+            passos: {
+                atletica: { rotulo: 'Procurar a minha atlética', para: '/atleticas' },
+                social: { rotulo: 'Falar com a Área de Social', para: '/contato?assunto=social' },
+            },
+            /** From the 2026 regulations of the Troféu Torcida and of the JUBILEU. No institution, date, deadline or points here. */
             campanhas: [
-                { titulo: 'Doe sangue', texto: 'É uma das provas do JUBILEU. Você doa e ainda ajuda a sua atlética na gincana.' },
-                { titulo: 'Traga alimentos e roupas', texto: 'A COPA BIXE arrecada alimentos, roupas e itens de higiene. A COPA ENG e o JUBILEU, alimentos.' },
-                { titulo: 'Junte tampinhas e lacres', texto: 'As tampinhas são da COPA ENG e os lacres, do JUBILEU. Tudo vai para a reciclagem.' },
-                { titulo: 'Apadrinhe uma criança', texto: 'É a Operação Natal, que faz parte do Troféu Torcida da COPA ENG.' },
+                {
+                    titulo: 'Alimentos',
+                    rotulo: 'levar',
+                    texto: 'Alimentos não perecíveis e dentro da validade. Nas copas, a atlética que faz essa prova leva no mínimo 60 kg.',
+                    naoVale: 'Sal e açúcar. A prioridade é o que alimenta de fato.',
+                    campeonatos: ['copa-eng', 'copa-bixe', 'jubileu'],
+                    passo: 'atletica',
+                },
+                { titulo: 'Roupas', rotulo: 'levar', texto: 'Roupas em geral.', naoVale: 'Roupa íntima, meias e sapatos.', campeonatos: ['copa-bixe'], passo: 'atletica' },
+                {
+                    titulo: 'Itens de higiene',
+                    rotulo: 'levar',
+                    texto: 'Sabonete, shampoo, condicionador, creme dental, escova de dentes, fio dental, desodorante, absorvente e papel higiênico.',
+                    campeonatos: ['copa-bixe'],
+                    passo: 'atletica',
+                },
+                { titulo: 'Doação de sangue', rotulo: 'levar', texto: 'O comprovante. Você doa sangue, guarda o comprovante e entrega à sua atlética.', campeonatos: ['jubileu', 'copa-bixe'], passo: 'atletica' },
+                { titulo: 'Tampinhas', rotulo: 'levar', texto: 'Tampinhas plásticas, que vão para a reciclagem. É prova obrigatória para todas as atléticas.', campeonatos: ['copa-eng'], passo: 'atletica' },
+                { titulo: 'Lacres', rotulo: 'levar', texto: 'Lacres de alumínio, em garrafas PET de 2 litros cheias.', campeonatos: ['jubileu'], passo: 'atletica' },
+                {
+                    titulo: 'Operação Natal (OPN)',
+                    rotulo: 'fazer',
+                    texto: 'As atléticas apadrinham crianças. Também dá para ser voluntário, na triagem de alimentos e na montagem de cestas.',
+                    campeonatos: ['copa-eng'],
+                    passo: 'social',
+                },
+                {
+                    titulo: 'Visitas e eventos sociais',
+                    rotulo: 'fazer',
+                    texto: 'Grupos de calouros e veteranos vão a instituições. As ações podem ser com crianças, idosos, animais ou distribuição de alimentos.',
+                    campeonatos: ['jubileu'],
+                    passo: 'social',
+                },
             ],
         },
     },

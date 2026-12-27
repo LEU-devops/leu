@@ -1,9 +1,30 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContagem } from '../../hooks/useContagem'
 import { formatarNumero } from '../../lib/numeros'
-import { menosMovimento } from '../../lib/rolar'
 
-/** Time from 0 to the value, in ms. */
-const DURACAO = 1200
+interface PropsParte {
+    valor: number
+    /** How much of the count is done, from 0 to 1 (useContagem). */
+    parte: number
+    formatar?: (valor: number) => string
+}
+
+/** On its way, a number has the decimals of its final value, so its width stays the same and the unit beside it does not float. */
+const umaCasa = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const noCaminho = (valor: number, parte: number, formatar: (valor: number) => string) => (Number.isInteger(valor) ? formatar(Math.round(valor * parte)) : umaCasa.format(valor * parte))
+
+/**
+ * A number in the middle of its count. The room of the final number is kept from the start, so nothing around it moves, and
+ * screen readers get only the final number.
+ */
+export function NumeroContando({ valor, parte, formatar = formatarNumero }: PropsParte) {
+    return (
+        <span className="inline-grid">
+            <span className="sr-only">{formatar(valor)}</span>
+            <span aria-hidden="true" className="invisible [grid-area:1/1]">{formatar(valor)}</span>
+            <span aria-hidden="true" className="[grid-area:1/1]">{parte === 1 ? formatar(valor) : noCaminho(valor, parte, formatar)}</span>
+        </span>
+    )
+}
 
 interface Props {
     valor: number
@@ -12,43 +33,8 @@ interface Props {
     formatar?: (valor: number) => string
 }
 
-/**
- * A number that counts from 0 to its value, slowing down at the end, once per visit, when it comes on screen. The room of
- * the final number is kept from the start, so nothing around it moves, and screen readers get only the final number. With
- * reduced motion it is simply there.
- */
-export default function Contagem({ valor, atraso = 0, formatar = formatarNumero }: Props) {
-    const ref = useRef<HTMLSpanElement>(null)
-    const [parte, setParte] = useState(() => (menosMovimento() || !('IntersectionObserver' in window) ? 1 : 0))
-    const parado = useRef(parte === 1)
-
-    useEffect(() => {
-        if (!ref.current || parado.current) return
-        let quadro = 0
-        const observador = new IntersectionObserver(([entrada]) => {
-            if (!entrada.isIntersecting) return
-            observador.disconnect()
-            const inicio = performance.now() + atraso
-            const passo = (agora: number) => {
-                const tempo = Math.min(Math.max((agora - inicio) / DURACAO, 0), 1)
-                setParte(1 - (1 - tempo) ** 2.4)
-                if (tempo < 1) quadro = requestAnimationFrame(passo)
-                else parado.current = true
-            }
-            quadro = requestAnimationFrame(passo)
-        }, { threshold: 0.6 })
-        observador.observe(ref.current)
-        return () => {
-            observador.disconnect()
-            cancelAnimationFrame(quadro)
-        }
-    }, [atraso])
-
-    return (
-        <span ref={ref} className="inline-grid">
-            <span className="sr-only">{formatar(valor)}</span>
-            <span aria-hidden="true" className="invisible [grid-area:1/1]">{formatar(valor)}</span>
-            <span aria-hidden="true" className="[grid-area:1/1]">{parte === 1 ? formatar(valor) : formatar(Math.round(valor * parte))}</span>
-        </span>
-    )
+/** A number that counts from 0 to its value, once per visit, when it comes on screen. */
+export default function Contagem({ valor, atraso, formatar }: Props) {
+    const { ref, parte } = useContagem<HTMLSpanElement>({ atraso })
+    return <span ref={ref} className="inline-grid"><NumeroContando valor={valor} parte={parte} formatar={formatar} /></span>
 }

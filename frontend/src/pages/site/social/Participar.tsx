@@ -1,29 +1,81 @@
+import { IconArrowRight, IconPlus } from '@tabler/icons-react'
+import { Link } from 'react-router-dom'
 import { Button, IconeInstagram } from '../../../components/ui'
 import { textos } from '../../../content/textos'
+import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { urlInstagram } from '../../../lib/formato'
+import { organizados } from '../eventos/listas'
 
 const t = textos.social.participar
+type Campanha = (typeof t.campanhas)[number]
 
-/** How to take part: the campaigns, each one with the championship it goes with, and who to talk to. */
-export default function Participar() {
+const nomeDoCampeonato = Object.fromEntries(organizados().map((e) => [e.slug, e.nome]))
+const titulo = 'condensada text-[length:clamp(26px,3.2vw,40px)] leading-[0.95]'
+
+/** What to bring, what is not accepted and the championship of a campaign, and who to look for next. */
+function Detalhes({ c }: { c: Campanha }) {
+    const passo = t.passos[c.passo]
     return (
-        <section id="participar" className="scroll-mt-(--header-h) py-(--section-y)" aria-labelledby="participar-titulo">
+        <>
+            <dl className="m-0 grid gap-x-6 gap-y-3 sm:grid-cols-[136px_minmax(0,1fr)] sm:gap-y-2.5 [&_dd]:m-0 [&_dt]:font-bold max-sm:[&_dd]:-mt-2.5">
+                <dt>{t.rotulos[c.rotulo]}</dt>
+                <dd>{c.texto}</dd>
+                {'naoVale' in c && (
+                    <>
+                        <dt>{t.rotulos.naoVale}</dt>
+                        <dd>{c.naoVale}</dd>
+                    </>
+                )}
+                <dt>{t.rotulos.onde}</dt>
+                <dd className="flex flex-wrap gap-x-5">
+                    {c.campeonatos.map((slug) => (
+                        <Link key={slug} to={`/campeonatos/${slug}`} className="toque underline underline-offset-4 hover:text-leu-red">{nomeDoCampeonato[slug]}</Link>
+                    ))}
+                </dd>
+            </dl>
+            <Link to={passo.para} className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-leu-red underline decoration-2 underline-offset-4 hover:decoration-4">
+                {passo.rotulo} <IconArrowRight size={20} stroke={2} aria-hidden="true" />
+            </Link>
+        </>
+    )
+}
+
+/**
+ * How to take part: each campaign with what to bring, what is not accepted, the championship it goes with and the next step.
+ * On phones the campaigns are a list that opens and closes, with the first one open.
+ */
+export default function Participar() {
+    const celular = useMediaQuery('(max-width: 639px)')
+    return (
+        <section id="participar" className="scroll-mt-[-16px] py-(--section-y)" aria-labelledby="participar-titulo">
             <div className="container-site grid gap-x-16 gap-y-10 leu-md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                 <div className="leu-md:sticky leu-md:top-[calc(var(--header-h)+32px)] leu-md:self-start">
                     <h2 id="participar-titulo">{t.titulo}</h2>
                     <p className="m-0 mt-4 max-w-[44ch] text-lg">{t.texto}</p>
                     <div className="mt-7 flex flex-wrap gap-3 max-sm:flex-col">
-                        <Button to="/contato?assunto=social">{t.botao}</Button>
+                        <Button to={t.passos.social.para}>{t.passos.social.rotulo}</Button>
                         <Button href={urlInstagram(textos.liga.instagram)} target="_blank" rel="noopener noreferrer" variante="contorno" icone={<IconeInstagram tamanho={18} />}>
                             {t.instagram}<span className="sr-only"> (abre em nova aba)</span>
                         </Button>
                     </div>
                 </div>
                 <ul className="m-0 list-none p-0">
-                    {t.campanhas.map((c) => (
-                        <li key={c.titulo} className="border-t border-leu-gray-200 py-6 first:border-t-0 first:pt-0 last:pb-0 leu-md:py-8">
-                            <h3 className="condensada text-[length:clamp(30px,4vw,48px)] leading-[0.95]">{c.titulo}</h3>
-                            <p className="m-0 mt-3 max-w-[52ch] text-lg">{c.texto}</p>
+                    {t.campanhas.map((c, i) => (
+                        <li key={c.titulo} className="border-t border-leu-gray-200 max-sm:last:border-b sm:py-7 sm:first:border-t-0 sm:first:pt-0 sm:last:pb-0">
+                            {celular ? (
+                                <details open={i === 0} className="group">
+                                    <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+                                        <h3 className={titulo}>{c.titulo}</h3>
+                                        <IconPlus size={24} stroke={1.75} aria-hidden="true" className="shrink-0 transition-transform duration-200 group-open:rotate-45" />
+                                    </summary>
+                                    <div className="pt-1 pb-4"><Detalhes c={c} /></div>
+                                </details>
+                            ) : (
+                                <>
+                                    <h3 className={titulo}>{c.titulo}</h3>
+                                    <div className="mt-4"><Detalhes c={c} /></div>
+                                </>
+                            )}
                         </li>
                     ))}
                 </ul>

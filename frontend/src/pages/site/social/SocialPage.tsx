@@ -4,6 +4,7 @@ import { usePageMeta } from '../../../hooks/usePageMeta'
 import BalancoSocial from './BalancoSocial'
 import HeroSocial from './HeroSocial'
 import Participar from './Participar'
+import PorQue from './PorQue'
 
 export default function SocialPage() {
     usePageMeta(textos.paginas.social.titulo, textos.paginas.social.descricao)
@@ -11,6 +12,7 @@ export default function SocialPage() {
         <>
             <HeroSocial />
             <Janela>
+                <PorQue />
                 <BalancoSocial />
                 <Participar />
             </Janela>
