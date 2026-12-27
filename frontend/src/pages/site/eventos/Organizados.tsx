@@ -37,7 +37,7 @@ function Capitulo({ evento: e, fotoAEsquerda }: { evento: EventoOrganizado; foto
             </picture>
             <div className={cx('px-(--gutter)', fotoAEsquerda ? 'leu-md:pr-[max(var(--gutter),calc((100vw-var(--content-max))/2))] leu-md:pl-14' : 'leu-md:pr-14 leu-md:pl-[max(var(--gutter),calc((100vw-var(--content-max))/2))]')}>
                 <h3 id={`capitulo-${e.slug}`} className="condensada text-[clamp(60px,7.6vw,112px)] leading-[0.88]">{e.nome}</h3>
-                <p className="m-0 mt-5 text-xl leading-snug font-bold">{e.frase}</p>
+                <TextoLongo className="mt-5 text-xl leading-snug font-bold">{e.frase}</TextoLongo>
                 <TextoLongo className="mt-4 text-lg max-sm:hidden"><ComNegrito texto={paginasEventos[e.slug].previa!} /></TextoLongo>
                 {/* The only link of the section, stretched over all of it. */}
                 <Link

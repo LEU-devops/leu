@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { cx } from '../../lib/cx'
+import TextoLongo from '../site/TextoLongo'
 
 interface Props {
     children: ReactNode
@@ -20,7 +21,7 @@ export default function SectionTitle({ children, subtitulo, nivel = 2, id, centr
     return (
         <header className={cx('mb-10 leu-md:mb-14', centralizado && 'text-center', !!subtitulo && !centralizado && 'leu-md:grid leu-md:grid-cols-[3fr_2fr] leu-md:items-end leu-md:gap-x-16', className)}>
             <Tag id={id} className="m-0">{children}</Tag>
-            {subtitulo && <p className={cx('mt-4 mb-0 max-w-[68ch] text-lg leu-md:mt-0', centralizado && 'mx-auto', sobreEscuro ? 'text-leu-gray-400' : 'text-leu-gray-700')}>{subtitulo}</p>}
+            {subtitulo && <TextoLongo className={cx('mt-4 max-w-[68ch] text-lg leu-md:mt-0', centralizado && 'mx-auto', sobreEscuro ? 'text-leu-gray-400' : 'text-leu-gray-700')}>{subtitulo}</TextoLongo>}
         </header>
     )
 }

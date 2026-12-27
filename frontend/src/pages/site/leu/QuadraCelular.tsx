@@ -103,7 +103,7 @@ export default function QuadraCelular() {
                 <div key={ativa}>
                     <p className="condensada m-0 mt-3 text-[20px] leading-none">{ativa ? nomesQuadras[ativa] : nomePiso}</p>
                     {/* Room for the longest of the four texts, so that the button stays where it is from one to the other. */}
-                    <TextoLongo className={cx('mt-2 leading-normal', ativa && 'min-h-[4.5em] animate-entrar [animation-delay:350ms] sm:min-h-0')}>{ativa ? sobre.frentes[ativa].texto : sobre.convite}</TextoLongo>
+                    <TextoLongo className={cx('mt-2 leading-normal text-leu-gray-400', ativa && 'min-h-[4.5em] animate-entrar [animation-delay:350ms] sm:min-h-0')}>{ativa ? sobre.frentes[ativa].texto : sobre.convite}</TextoLongo>
                 </div>
             </div>
             {ativa && (

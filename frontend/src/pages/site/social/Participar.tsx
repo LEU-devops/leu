@@ -48,7 +48,7 @@ function Detalhes({ c }: { c: Campanha }) {
 export default function Participar() {
     const celular = useMediaQuery('(max-width: 639px)')
     return (
-        <section id="participar" className="scroll-mt-[-16px] py-(--section-y)" aria-labelledby="participar-titulo">
+        <section id="participar" tabIndex={-1} className="scroll-mt-[-16px] focus:shadow-none focus:outline-none py-(--section-y)" aria-labelledby="participar-titulo">
             <div className="container-site grid gap-x-16 gap-y-10 leu-md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                 <div className="leu-md:sticky leu-md:top-[calc(var(--header-h)+32px)] leu-md:self-start">
                     <h2 id="participar-titulo">{t.titulo}</h2>

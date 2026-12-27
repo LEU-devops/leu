@@ -37,7 +37,6 @@ export const assuntosProntos: Record<string, { topico: string; assuntoLivre?: st
     social: { topico: 'Projeto social' },
     modalidade: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Nova modalidade' },
     tusca: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Pacote para a TUSCA' },
-    conquistas: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Conquistas da minha atlética' },
     privacidade: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Privacidade e dados pessoais' },
 }
 

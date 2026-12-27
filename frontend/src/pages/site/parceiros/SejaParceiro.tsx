@@ -45,7 +45,7 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
                             <li key={c.id} className={cota}>
                                 <h3 className="m-0 mb-3 text-2xl">{c.nome}</h3>
                                 <ul className="m-0 grid gap-1 pl-5 text-leu-gray-700">
-                                    {c.contrapartidas.map((x, i) => <li key={i}>{x}</li>)}
+                                    {c.contrapartidas.map((x, i) => <li key={i}><TextoLongo>{x}</TextoLongo></li>)}
                                 </ul>
                             </li>
                         ))}

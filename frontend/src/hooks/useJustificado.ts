@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { justificar } from '../lib/justificar'
 
-/** Justifies a paragraph that has more than three lines on this screen (see lib/justificar), again when the text or the column changes. */
+/** Closes the holes of a justified paragraph (see lib/justificar), again when the text or the column changes. Without JavaScript, the CSS justifies it all the same. */
 export function useJustificado() {
     const ref = useRef<HTMLParagraphElement>(null)
     const feito = useRef('')

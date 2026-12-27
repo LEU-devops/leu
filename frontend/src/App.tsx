@@ -54,7 +54,7 @@ export default function App() {
                 <Route path="/" element={<LeuPage />} />
                 <Route path="/atleticas/:sigla?" element={<AtleticasPage />} />
                 <Route path="/times/:id?" element={<TimesPage />} />
-                <Route path="/parceiros" element={<ParceirosPage />} />
+                <Route path="/parcerias" element={<ParceirosPage />} />
                 <Route path="/social" element={<SocialPage />} />
                 <Route path="/contato" element={<ContatoPage />} />
                 <Route path="/privacidade" element={<PrivacidadePage />} />
@@ -66,6 +66,7 @@ export default function App() {
                 <Route path="/eventos/:slug" element={<RedirecionaEvento />} />
                 <Route path="/jubileu" element={<Navigate to="/campeonatos/jubileu" replace />} />
                 <Route path="/copas" element={<Navigate to="/campeonatos" replace />} />
+                <Route path="/parceiros" element={<Navigate to="/parcerias" replace />} />
                 <Route path="/tusca" element={<Navigate to="/campeonatos/tusca" replace />} />
 
                 <Route path="/entrar" element={<PaginaConta key="entrar" modo="entrar" />} />

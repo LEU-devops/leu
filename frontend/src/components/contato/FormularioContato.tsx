@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import TextoLongo from '../../components/site/TextoLongo'
 import { Button } from '../ui'
 import { textosContato, topicosContato } from '../../content/contato'
 import { useFormularioContato, type ValoresContato } from '../../hooks/useFormularioContato'
@@ -15,7 +16,7 @@ function Enviado({ email, onOutra }: { email: string; onOutra: () => void }) {
     return (
         <div className="flex flex-col items-start" role="status">
             <h2 ref={titulo} tabIndex={-1} className="focus:outline-none focus-visible:shadow-none">{t.sucesso.titulo}</h2>
-            <p className="m-0 mt-4 text-lg [overflow-wrap:anywhere]">{t.sucesso.texto(email)}</p>
+            <TextoLongo className="mt-4 text-lg [overflow-wrap:anywhere]">{t.sucesso.texto(email)}</TextoLongo>
             <Button variante="contornoClaro" className="mt-8" onClick={onOutra}>{t.outra}</Button>
         </div>
     )

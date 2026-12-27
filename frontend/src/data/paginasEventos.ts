@@ -1,8 +1,8 @@
 // Regra do site: nunca exibir ou armazenar pontuação de competições. Apenas campeãs e colocação.
 /**
  * Text of the event pages (/campeonatos/:slug): about, who takes part, how it works and the modalities. Written from the
- * regulations of each event; `fontes` names them and shows at the end of the page. Update it when a new regulation comes
- * out, without completing anything that is not in the source.
+ * regulations of each event, named in the comment at the end of each one (the site does not show them). Update it when a new
+ * regulation comes out, without completing anything that is not in the source.
  */
 export interface TextoEvento {
     /** What is between ** ** shows in bold; a blank line splits the paragraphs. */
@@ -22,7 +22,6 @@ export interface TextoEvento {
     /** Names as in data/iconesEsportes.ts, which has the symbol of each one. */
     modalidades?: string[]
     notaModalidades?: string
-    fontes: string
 }
 
 const LEU = { nome: 'LEU - Liga das Engenharias da UNICAMP', simbolo: '/LEU/preto_transparente.webp' }
@@ -36,7 +35,7 @@ export const paginasEventos: Record<string, TextoEvento> = {
         trofeuTorcida: 'O Troféu Torcida é a disputa de quem está fora da quadra. Ganha a atlética que mais se destaca na torcida e nas ações sociais, como a arrecadação de alimentos, roupas e itens de higiene.',
         modalidades: ['Basquete', 'Futsal', 'Handebol', 'Vôlei', 'Tênis', 'Tênis de mesa', 'Natação', 'Atletismo', 'Xadrez'],
         notaModalidades: 'A natação entra nos anos pares e o atletismo, nos anos ímpares.',
-        fontes: 'Regulamento da COPA BIXE 2026 e Histórico de Campeãs da LEU',
+        // Sources: Regulamento da COPA BIXE 2026 e Histórico de Campeãs da LEU.
     },
     'copa-eng': {
         previa: 'A COPA ENG, de nome oficial **COPA ENGENHARIA**, é o principal campeonato entre as atléticas das engenharias da Unicamp. Reúne calouros e veteranos uma vez por ano e já foi sediada em Campinas e em Limeira.',
@@ -45,7 +44,7 @@ export const paginasEventos: Record<string, TextoEvento> = {
         comoFunciona: 'Cada esporte tem sua própria chave, no masculino e no feminino, e termina com uma campeã. As colocações de todos eles contam para a classificação geral. Por isso, um time forte sozinho não garante a taça: a atlética precisa ir bem em muitos esportes, inclusive nos individuais.',
         trofeuTorcida: 'Quem está fora da quadra também tem o que disputar. O Troféu Torcida vai para a atlética que mais se destaca na arquibancada e nas ações sociais, como arrecadar alimentos, juntar tampinhas para reciclagem e apadrinhar crianças na Operação Natal.',
         modalidades: ['Basquete', 'Futsal', 'Handebol', 'Vôlei', 'Tênis', 'Tênis de mesa', 'Atletismo', 'Natação', 'Xadrez'],
-        fontes: 'Regulamentos da COPA ENG 2026 e do Troféu Torcida 2026 e Histórico de Campeãs da LEU',
+        // Sources: Regulamentos da COPA ENG 2026 e do Troféu Torcida 2026 e Histórico de Campeãs da LEU.
     },
     jubileu: {
         previa: 'O JUBILEU, Jogos Universitários Boêmios de Integração da LEU, é a gincana que abre o ano. Durante algumas semanas, calouros e veteranos cumprem provas juntos por sua atlética, até a AAAFesta, a festa de encerramento.',
@@ -60,7 +59,7 @@ export const paginasEventos: Record<string, TextoEvento> = {
             { nome: 'Sociais', texto: 'Doação de sangue e arrecadação de alimentos e lacres.' },
             { nome: 'Da festa', texto: 'As últimas provas, na AAAFesta.' },
         ],
-        fontes: 'Regulamento do JUBILEU 2026 e arquivo da LEU',
+        // Sources: Regulamento do JUBILEU 2026 e arquivo da LEU.
     },
     tusca: {
         sobre: 'A TUSCA, Taça Universitária de São Carlos, é uma das maiores competições universitárias do país. Todo ano, delegações de várias universidades viajam para a cidade e passam dias entre jogos, torcida e festa.\n\nA LEU vai com seus times para representar a Engenharia Unicamp, e leva junto quem quer só torcer. Para atletas e torcida, a liga organiza um pacote com transporte e alojamento.',
@@ -74,7 +73,7 @@ export const paginasEventos: Record<string, TextoEvento> = {
             'Softbol', 'Taekwondo', 'Tênis', 'Tênis de mesa', 'Vôlei', 'Vôlei de areia',
             'Xadrez',
         ],
-        fontes: 'Regulamento da XLV TUSCA, Grupo Central (2026), arquivo da LEU e Instagram dos times',
+        // Sources: Regulamento da XLV TUSCA, Grupo Central (2026), arquivo da LEU e Instagram dos times.
     },
     tuc: {
         sobre: 'O TUC, Torneio Universitário de Campinas, é o campeonato que a LEU joga em casa. Atléticas da Unicamp e de outras faculdades da região se enfrentam na própria cidade, e a torcida não precisa pegar estrada para assistir.\n\nPara os times da Engenharia Unicamp, é a chance de jogar perto dos amigos e contra vizinhos de campus, de outros cursos da universidade.',
@@ -84,7 +83,7 @@ export const paginasEventos: Record<string, TextoEvento> = {
         comoFunciona: 'Nos esportes coletivos, os times passam por uma primeira fase antes das semifinais e da final. O torneio também tem provas de atletismo e de natação.',
         modalidades: ['Basquete', 'Futsal', 'Handebol', 'Vôlei', 'Atletismo', 'Natação'],
         notaModalidades: 'Modalidades da edição mais recente. Tênis, tênis de mesa e xadrez já fizeram parte do torneio.',
-        fontes: 'Portal da Unicamp, Prefeitura de Campinas, arquivo da LEU e Instagram dos times',
+        // Sources: Portal da Unicamp, Prefeitura de Campinas, arquivo da LEU e Instagram dos times.
     },
     ndu: {
         sobre: 'O NDU, Novo Desporto Universitário, é um campeonato de temporada: os jogos se espalham pelo ano, em rodadas, e reúnem atléticas de todo o estado de São Paulo.\n\nFunciona com divisões, como no futebol profissional. Os times sobem e descem de série conforme os resultados. O futsal masculino da LEU fez o caminho inteiro, da última série até a vaga na primeira, e o handebol masculino já joga a Série A.',
@@ -96,6 +95,6 @@ export const paginasEventos: Record<string, TextoEvento> = {
             'Softbol', 'Rugby sevens', 'Rugby XV', 'Cheerleading',
         ],
         notaModalidades: 'Estas são as coletivas. Há também modalidades individuais por equipes, como atletismo, natação, judô, tênis, tênis de mesa, xadrez e e-sports.',
-        fontes: 'Regulamento geral do NDU 2027, arquivo da LEU e Instagram dos times',
+        // Sources: Regulamento geral do NDU 2027, arquivo da LEU e Instagram dos times.
     },
 }

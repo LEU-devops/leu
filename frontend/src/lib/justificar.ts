@@ -2,15 +2,18 @@
  * Justified text without big holes between the words. The browser fills one line at a time and leaves the hole for the next one;
  * here the breaks are chosen for the whole paragraph, together with a change in the space between the letters that is too small
  * to be seen. The words are never cut and the text does not change: a break is made by turning a space into a non-breaking one.
+ * The justification itself is the class `texto-justificado` (styles/base.css).
  */
 
-/** Up to this many lines a text stays aligned to the left. */
-const LINHAS_A_ESQUERDA = 3
-/** Space between letters to try, in em: from -0.02 to 0.025. */
-const AJUSTES = Array.from({ length: 19 }, (_, i) => (i - 8) / 400)
+/** Space between letters to try, in em: from -0.02 to 0.02. */
+const AJUSTES = Array.from({ length: 33 }, (_, i) => (i - 16) / 800)
+/** From this width on, in em, a hole is seen: one of them costs more than a paragraph of smaller ones. */
+const BURACO = 0.95
 /** Room for the rounding of the widths, in px. */
 const FOLGA = 0.4
 const NBSP = '\u00a0'
+/** After a dash the browser may still break before a non-breaking space; the word joiner, which has no width, forbids it. */
+const PRESO_AO_TRAVESSAO = '\u2060\u00a0'
 
 interface Palavra {
     largura: number
@@ -30,8 +33,8 @@ function textosDe(p: HTMLElement): Text[] {
     return nos
 }
 
-/** The words of the paragraph as they are on screen. What has no space in between ("**LEU**,") is one word. */
-function lerPalavras(nos: Text[]): Palavra[] {
+/** The words of the paragraph as they are on screen, without the `escala` of a transform. What has no space in between ("**LEU**,") is one word. */
+function lerPalavras(nos: Text[], escala: number): Palavra[] {
     const palavras: Palavra[] = []
     const trecho = document.createRange()
     let espaco: Palavra['espaco']
@@ -45,16 +48,23 @@ function lerPalavras(nos: Text[]): Palavra[] {
             }
             trecho.setStart(no, index)
             trecho.setEnd(no, index + parte.length)
-            const { width, top, height } = trecho.getBoundingClientRect()
+            const caixa = trecho.getBoundingClientRect()
+            const width = caixa.width / escala
+            const meio = (caixa.top + caixa.height / 2) / escala
             const anterior = palavras.at(-1)
             if (colada && anterior) {
                 anterior.largura += width
                 anterior.letras += parte.length
-            } else palavras.push({ largura: width, letras: parte.length, topo: top + height / 2, espaco })
+            } else palavras.push({ largura: width, letras: parte.length, topo: meio, espaco })
             colada = true
         }
     }
     return palavras
+}
+
+/** How bad a line is, from what each of its spaces grows (`folga`) and what it already has (`espaco`), in em. */
+function custoDaFolga(folga: number, espaco: number): number {
+    return Math.max(0, folga) ** 3 + (folga + espaco > BURACO ? 1 + folga : 0)
 }
 
 /** The best breaks for one space between letters: the first word of each line, and how bad the holes are. */
@@ -72,7 +82,7 @@ function quebrar(larguras: number[], espaco: number, coluna: number, letra: numb
             // The last line is free, but a lone word in it looks like a mistake.
             const custo = j === n - 1
                 ? (linha < coluna / 8 ? 0.1 : 0)
-                : Math.max(0, (coluna - linha) / Math.max(j - i, 0.5) / letra) ** 3 + custos[j + 1]
+                : custoDaFolga((coluna - linha) / Math.max(j - i, 0.5) / letra, espaco / letra) + custos[j + 1]
             if (custo < custos[i]) {
                 custos[i] = custo
                 proximo[i] = j + 1
@@ -84,20 +94,20 @@ function quebrar(larguras: number[], espaco: number, coluna: number, letra: numb
     return { inicios, custo: custos[0] }
 }
 
-/** Justifies the paragraph if it has more than three lines on this screen; if not, leaves it aligned to the left. */
+/** Chooses the breaks and the space between the letters that leave the smallest holes in a paragraph with two lines or more. */
 export function justificar(p: HTMLElement) {
-    for (const regra of ['text-align', 'text-wrap', 'letter-spacing']) p.style.removeProperty(regra)
+    p.style.letterSpacing = ''
     const nos = textosDe(p)
     for (const no of nos) {
         const mudado = mudados.get(no)
         if (mudado?.depois === no.data) no.data = mudado.antes
     }
 
-    const palavras = lerPalavras(nos)
+    const palavras = lerPalavras(nos, p.getBoundingClientRect().width / p.offsetWidth || 1)
     const estilo = getComputedStyle(p)
     const letra = parseFloat(estilo.fontSize)
     const linhas = palavras.filter((palavra, i) => i === 0 || palavra.topo - palavras[i - 1].topo > letra / 2).length
-    if (linhas <= LINHAS_A_ESQUERDA) return
+    if (linhas < 2) return
 
     const coluna = parseFloat(estilo.width)
     const tela = document.createElement('canvas').getContext('2d')
@@ -109,13 +119,11 @@ export function justificar(p: HTMLElement) {
         const larguras = palavras.map(({ largura, letras }) => largura + letras * ajuste * letra)
         const espaco = espacoNormal + ajuste * letra
         const { inicios, custo } = quebrar(larguras, espaco, coluna, letra)
-        if (inicios.length <= LINHAS_A_ESQUERDA) continue
+        if (inicios.length < 2) continue
         const total = custo + Math.abs(ajuste) * 5
         if (total < melhor.custo) melhor = { ajuste, custo: total, inicios, larguras, espaco }
     }
 
-    p.style.textAlign = 'justify'
-    p.style.setProperty('text-wrap', 'wrap')
     if (melhor.ajuste) p.style.letterSpacing = `${melhor.ajuste}em`
 
     // Where the first word of a line would still fit in the line before, it is tied to the next ones until it does not.
@@ -136,7 +144,7 @@ export function justificar(p: HTMLElement) {
     for (const [no, lugares] of presos) {
         const antes = no.data
         const depois = [...antes].length === antes.length
-            ? antes.split('').map((letraDoTexto, i) => (lugares.includes(i) ? NBSP : letraDoTexto)).join('')
+            ? antes.split('').map((letraDoTexto, i) => (!lugares.includes(i) ? letraDoTexto : /[–—-]/.test(antes[i - 1] ?? '') ? PRESO_AO_TRAVESSAO : NBSP)).join('')
             : antes
         mudados.set(no, { antes, depois })
         no.data = depois

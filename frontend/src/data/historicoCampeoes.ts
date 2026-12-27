@@ -7,15 +7,17 @@
  */
 export type Evento = 'copa-bixe' | 'copa-eng' | 'copa-e-ng' | 'cyber-cup' | 'jubileu'
 
+/** [1st, 2nd?, 3rd?]; only the champion when the podium is not known. `null` keeps the place of a 2nd that is not known, so that the 3rd stays 3rd. */
+type Podio = [campea: string, ...outras: (string | null)[]]
+
 export type Edicao = {
     evento: Evento
     ano: number
-    /** [1st, 2nd?, 3rd?]; only the champion when the podium is not known. */
-    podio: string[]
+    podio: Podio
     fonte: string
 }
 
-export type TrofeuTorcida = { evento: 'copa-bixe' | 'copa-eng'; ano: number; atletica: string }
+export type TrofeuTorcida = { evento: 'copa-bixe' | 'copa-eng' | 'copa-e-ng'; ano: number; atletica: string }
 
 export const nomeEvento: Record<Evento, string> = {
     'copa-bixe': 'COPA BIXE',
@@ -25,9 +27,11 @@ export const nomeEvento: Record<Evento, string> = {
     jubileu: 'JUBILEU',
 }
 
-const ed = (evento: Evento, ano: number, podio: string[], fonte: string): Edicao => ({ evento, ano, podio, fonte })
+const ed = (evento: Evento, ano: number, podio: Podio, fonte: string): Edicao => ({ evento, ano, podio, fonte })
 const HC = 'Histórico de Campeãs (Drive LEU)'
 const IG = 'Instagram @leu.unicamp'
+/** The champion comes from the HC and the other places, from this survey. */
+const HC_LEV = `${HC}; outras posições, Levantamento LEU 2026 (Drive e Instagram)`
 
 export const edicoes: Edicao[] = [
     // Copa Bixe (2020 and 2021: not held)
@@ -39,14 +43,14 @@ export const edicoes: Edicao[] = [
     ed('copa-bixe', 2012, ['AKI'], HC),
     ed('copa-bixe', 2013, ['XD'], HC),
     ed('copa-bixe', 2014, ['AKI'], HC),
-    ed('copa-bixe', 2015, ['AKI'], HC),
+    ed('copa-bixe', 2015, ['AKI', 'XD'], HC_LEV),
     ed('copa-bixe', 2016, ['AKI', 'FEAGRI', 'XD'], 'Máximos e Mínimos Copa Bixo 2016'),
     ed('copa-bixe', 2017, ['MEC', 'AKI', 'XD'], 'Classificação Copa Bixo 2017'),
     ed('copa-bixe', 2018, ['FEA', 'AKI', 'ETA'], 'Planilha Resultados 2018'),
-    ed('copa-bixe', 2019, ['AKI'], HC),
+    ed('copa-bixe', 2019, ['AKI', null, 'XD'], HC_LEV),
     ed('copa-bixe', 2022, ['AKI', 'FEA', 'FEQ'], 'Planilha Copa Bixe 2022'),
     ed('copa-bixe', 2023, ['AKI', 'FEA', 'XD'], 'Máximos e Mínimos Copa Bixe 2023'),
-    ed('copa-bixe', 2024, ['AKI'], HC),
+    ed('copa-bixe', 2024, ['AKI', 'FEE', 'MEC'], HC_LEV),
     ed('copa-bixe', 2025, ['AKI', 'FEE', 'MEC'], IG),
     ed('copa-bixe', 2026, ['FEA', 'AKI', 'XD'], IG),
 
@@ -67,10 +71,10 @@ export const edicoes: Edicao[] = [
     ed('copa-eng', 2016, ['AKI', 'MEC', 'FEQ'], 'Máximos e Mínimos Copa Eng 2016'),
     ed('copa-eng', 2017, ['AKI', 'MEC', 'FEQ'], 'Classificação Copa Eng 2017'),
     ed('copa-eng', 2018, ['AKI', 'FEQ', 'MEC'], IG),
-    ed('copa-eng', 2019, ['AKI'], HC),
-    ed('copa-eng', 2022, ['AKI'], HC),
-    ed('copa-eng', 2023, ['MEC'], HC),
-    ed('copa-eng', 2024, ['FEA'], HC),
+    ed('copa-eng', 2019, ['AKI', 'XD', 'FEQ'], HC_LEV),
+    ed('copa-eng', 2022, ['AKI', 'FEA'], HC_LEV),
+    ed('copa-eng', 2023, ['MEC', 'FEA'], HC_LEV),
+    ed('copa-eng', 2024, ['FEA', null, 'XD'], HC_LEV),
     ed('copa-eng', 2025, ['MEC', 'FEA', 'XD'], 'Máximos e Mínimos Copa Eng 2025'),
     ed('copa-eng', 2026, ['MEC', 'AKI', 'FEA'], 'Planilha oficial Copa Eng 2026'),
 
@@ -90,16 +94,15 @@ export const edicoes: Edicao[] = [
     ed('jubileu', 2026, ['FEE', 'FEQ', 'FEA'], 'Informado pela LEU'),
 ]
 
+/** COPA ENG 2019 and Copa E-ngenharia 2021: Levantamento LEU 2026 (Drive e Instagram). */
 export const trofeusTorcida: TrofeuTorcida[] = [
     { evento: 'copa-bixe', ano: 2022, atletica: 'FEA' }, { evento: 'copa-bixe', ano: 2023, atletica: 'FEA' },
     { evento: 'copa-bixe', ano: 2025, atletica: 'ECA' }, { evento: 'copa-bixe', ano: 2026, atletica: 'FEQ' },
+    { evento: 'copa-eng', ano: 2019, atletica: 'FEQ' },
     { evento: 'copa-eng', ano: 2022, atletica: 'ECA' }, { evento: 'copa-eng', ano: 2023, atletica: 'FEA' },
     { evento: 'copa-eng', ano: 2025, atletica: 'FEQ' }, { evento: 'copa-eng', ano: 2026, atletica: 'FEQ' },
+    { evento: 'copa-e-ng', ano: 2021, atletica: 'FEA' },
 ]
-
-/** Results sent by the atléticas themselves (kept apart from the historical file). Empty for now. */
-export type ConquistaEnviada = { ano: number | null; competicao: string; colocacao: string }
-export const conquistasEnviadas: Record<string, ConquistaEnviada[]> = {}
 
 /* ----------------------------------------------------------------- Calculations */
 
@@ -140,7 +143,7 @@ export function idDaAtletica(codigo: string): string {
 function todosResultados(): (Resultado & { codigo: string })[] {
     // Cyber Cup is not shown among the trophies of the atléticas (it stays on the Copa Eng page).
     return edicoes.filter((e) => e.evento !== 'cyber-cup').flatMap((e) =>
-        e.podio.map((codigo, i) => ({ codigo, evento: e.evento, ano: e.ano, posicao: (i + 1) as Posicao, fonte: e.fonte })),
+        e.podio.flatMap((codigo, i) => codigo ? [{ codigo, evento: e.evento, ano: e.ano, posicao: (i + 1) as Posicao, fonte: e.fonte }] : []),
     )
 }
 
@@ -191,10 +194,11 @@ export function quadroDeTitulos(): LinhaQuadro[] {
 
 /* ----------------------------------------------------------------- Per event (Eventos pages) */
 
-/** Years without an edition, by event. */
-export const anosSemEdicao: Record<'copa-bixe' | 'copa-eng', { ano: number; motivo: string }[]> = {
+/** Years without a champion, by event, and why. */
+export const anosSemCampea: Record<'copa-bixe' | 'copa-eng' | 'jubileu', { ano: number; motivo: string }[]> = {
     'copa-bixe': [{ ano: 2020, motivo: 'Não houve edição' }, { ano: 2021, motivo: 'Não houve edição' }],
     'copa-eng': [{ ano: 2011, motivo: 'Não houve edição' }, { ano: 2020, motivo: 'Não houve edição presencial' }, { ano: 2021, motivo: 'Não houve edição presencial' }],
+    jubileu: [{ ano: 2018, motivo: 'Terminou sem campeã' }, { ano: 2019, motivo: 'Não houve edição' }, { ano: 2021, motivo: 'Não houve edição' }],
 }
 
 /** Editions of one event, newest first. */

@@ -11,6 +11,27 @@ export const instagramAtleticas: Record<string, string> = {
     XD: 'civilunicamp',
 }
 
+/**
+ * How each atlética is called, by full name. The first nickname is the main one: it takes the place of the full name in the
+ * championships (`apelidoDe`). All of them show on the page of the atlética.
+ */
+export const apelidosAtleticas: Record<string, [string, ...string[]]> = {
+    AAAFEE: ['FEEC', 'Elétrica'],
+    AAAFEA: ['FEA'],
+    AAAMEC: ['MEC'],
+    AAAFEQ: ['EQ'],
+    AAAFEAGRI: ['FEAGRI'],
+    AAAKI: ['AKI'],
+    AAAETA: ['ETA'],
+    AAAXD: ['Civil', 'XD'],
+    AAAECA: ['ECA'],
+}
+
+/** Main nickname of an atlética as written in the championships ("CIVIL"), by full name. */
+export function apelidoDe(id: string): string {
+    return (apelidosAtleticas[id]?.[0] ?? id).toUpperCase()
+}
+
 /** Cheers page (store and events) of each atlética, by sigla. Optional: an atlética without an entry shows no link. */
 export const cheersAtleticas: Record<string, string> = {
     FEEC: 'https://cheers.com.br/pagina/atletica-da-faculdade-de-engenharia-eletrica-da-unicamp-aaafee',

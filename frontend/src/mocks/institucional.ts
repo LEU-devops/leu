@@ -33,10 +33,10 @@ export const imagensSiteMock: ImagensSite = {
         variantes: [{ larguraMax: 767, url: '/capa-mobile.webp', proporcao: 1080 / 2024 }],
     },
     heroSocial: {
-        url: '/fotos/social-gestao.webp',
-        alt: 'Sete pessoas da LEU sentadas no chão do ginásio com dois troféus, e o Ursão, o mascote, em pé atrás delas',
-        proporcao: 2048 / 1365,
-        variantes: [{ larguraMax: 767, url: '/fotos/social-gestao-celular.webp', proporcao: 901 / 1365 }],
+        url: '/fotos/social-grupo.webp',
+        alt: 'Treze pessoas da LEU reunidas no ginásio, sorrindo, com camisas da Engenharia Unicamp',
+        proporcao: 2000 / 1681,
+        variantes: [{ larguraMax: 959, url: '/fotos/social-grupo-celular.webp', proporcao: 1710 / 1410 }],
     },
     torcida: null,
 }

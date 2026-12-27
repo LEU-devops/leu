@@ -12,8 +12,6 @@ const capa = { url: '/capa.webp', alt: 'Atleta de basquete da Engenharia Unicamp
 /** Phones: the same photo in its full height, with the whole ball and the face above the text, which lies over the shirt. */
 const capaCelular = { url: '/capa-mobile.webp', alt: capa.alt }
 
-const texto = <span className="block text-balance">{t.texto}</span>
-
 /** Both go down this same page: the teams and the atléticas are already in the menu. */
 const acoes = (
     <>
@@ -26,7 +24,7 @@ const acoes = (
 export default function HeroLeu() {
     const celular = useMediaQuery(celularEmPe)
     if (celular) {
-        return <Hero tom="preto" idTitulo="hero-leu-celular" titulo={t.titulo} texto={texto} acoes={acoes} foto={capaCelular} altura="aspect-[1080/2024] max-h-svh" classeFoto="object-top" classeTexto="justify-end [--forca:0.3]" />
+        return <Hero tom="preto" idTitulo="hero-leu-celular" titulo={t.titulo} texto={t.texto} acoes={acoes} foto={capaCelular} altura="aspect-[1080/2024] max-h-svh" classeFoto="object-top" classeTexto="justify-end [--forca:0.3]" />
     }
     return (
         <Hero
@@ -34,7 +32,7 @@ export default function HeroLeu() {
             idTitulo="hero-leu"
             fixo
             titulo={<span className="block max-w-[6.2em]">{t.titulo}</span>}
-            texto={texto}
+            texto={t.texto}
             acoes={acoes}
             foto={capa}
             altura="min-h-svh"

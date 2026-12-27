@@ -1,5 +1,5 @@
 import { IconChevronDown } from '@tabler/icons-react'
-import type { ReactNode } from 'react'
+import { Children, type ReactNode } from 'react'
 import { cx } from '../../lib/cx'
 import Hero from './Hero'
 import TextoLongo from './TextoLongo'
@@ -76,14 +76,14 @@ export function TextoPolitica({ children }: { children: ReactNode }) {
 export function ListaPolitica({ itens }: { itens: ReactNode[] }) {
     return (
         <ul className="m-0 mb-4 flex max-w-[72ch] list-disc flex-col gap-2 pl-5 text-leu-gray-700 marker:text-leu-gray-400">
-            {itens.map((item, i) => <li key={i} className="pl-1">{item}</li>)}
+            {itens.map((item, i) => <li key={i} className="pl-1"><TextoLongo>{item}</TextoLongo></li>)}
         </ul>
     )
 }
 
-/** Link to another site, in a new tab. `solto`: alone in its line (a list, a table), where a finger needs the whole 44px. */
+/** Link to another site, in a new tab, which only its name says: hidden words inside a justified paragraph would count as part of the line. `solto`: alone in its line (a list, a table), where a finger needs the whole 44px. */
 export function LinkExterno({ href, solto, children }: { href: string; solto?: boolean; children: ReactNode }) {
-    return <a href={href} target="_blank" rel="noopener noreferrer" className={cx(link, solto && 'toque')}>{children}<span className="sr-only"> (abre em nova aba)</span></a>
+    return <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${Children.toArray(children).join('')} (abre em nova aba)`} className={cx(link, solto && 'toque')}>{children}</a>
 }
 
 /**

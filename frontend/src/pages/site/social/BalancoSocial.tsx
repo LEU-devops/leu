@@ -7,6 +7,7 @@ import { useAsync } from '../../../hooks/useAsync'
 import { useContagem } from '../../../hooks/useContagem'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { cx } from '../../../lib/cx'
+import { rolarAte } from '../../../lib/rolar'
 import { obterBalancoSocial } from '../../../services/leu'
 import type { BalancoSocial as Balanco } from '../../../types/site'
 import { numerosSociais, type NumeroSocial } from './numeros'
@@ -123,14 +124,13 @@ function EmEscala({ balanco }: { balanco: Balanco }) {
                         <Linha n={n.criancasApadrinhadas} vale={1} colunas={colunas.medio} />
                         <Linha n={n.eventosSociais} vale={1} colunas={colunas.medio} />
                     </ul>
-                    <p className="m-0 max-w-none border-t border-leu-gray-200 pt-5 text-sm text-leu-gray-700 sm:pt-6">{t.fonte}</p>
                 </div>
             </section>
             <section className="on-dark bg-leu-black text-leu-paper" aria-labelledby="conquista-social">
                 <div className="container-site py-(--section-y)">
                     <h2 id="conquista-social" className="max-w-[20ch] text-[clamp(40px,6.4vw,88px)]">{balanco.conquista}</h2>
                     <TextoLongo className="mt-6 text-[17px] sm:text-lg leu-md:mt-8 leu-md:text-xl">{t.convite}</TextoLongo>
-                    <Button href="#participar" className="mt-6">{t.hero.botao}</Button>
+                    <Button href="#participar" onClick={rolarAte} className="mt-6">{t.hero.botao}</Button>
                 </div>
             </section>
         </>

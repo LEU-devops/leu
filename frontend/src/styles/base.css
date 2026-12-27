@@ -105,6 +105,18 @@
 }
 
 /* Page content column: max width plus the responsive gutter. */
+/*
+ * Running text (TextoLongo): every line but the last starts and ends on the same two edges. Only in block elements, with the
+ * maximum width in the paragraph itself; `text-wrap: pretty` and `balance` shorten lines and open holes, so never with them.
+ */
+@utility texto-justificado {
+	text-align: justify;
+	text-align-last: left;
+	text-justify: inter-word;
+	hyphens: none;
+	text-wrap: wrap;
+}
+
 @utility container-site {
 	box-sizing: border-box;
 	width: 100%;

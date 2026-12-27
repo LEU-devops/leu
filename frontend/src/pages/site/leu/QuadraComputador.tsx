@@ -89,7 +89,7 @@ export default function QuadraComputador() {
                                 onBlur={() => setAtiva(null)}
                             >
                                 <h3 className={cx('condensada text-[clamp(28px,3.2vw,42px)] leading-[0.95] transition-colors duration-200', ativa === j.id && 'text-leu-red-vivo')}>{f.nome}</h3>
-                                <TextoLongo className="mt-2 text-base leading-snug leu-lg:text-[17px]">{f.texto}</TextoLongo>
+                                <TextoLongo className="mt-2 text-base leading-snug text-leu-gray-400 leu-lg:text-[17px]">{f.texto}</TextoLongo>
                             </Link>
                         </li>
                     )

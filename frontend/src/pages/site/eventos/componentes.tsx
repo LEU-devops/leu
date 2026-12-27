@@ -7,7 +7,7 @@ import Paragrafos from '../../../components/site/Paragrafos'
 import TextoLongo from '../../../components/site/TextoLongo'
 import { textoCorrido } from '../../../components/site/estilosPagina'
 import { IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
-import { escudosMonocromaticos } from '../../../data/atleticas'
+import { apelidoDe, escudosMonocromaticos } from '../../../data/atleticas'
 import { capasEventos } from '../../../data/capasEventos'
 import { capaCelular } from '../../../data/capasTimes'
 import { edicoesDoEvento, nomeEvento, rankingDeTitulos, type Evento } from '../../../data/historicoCampeoes'
@@ -17,7 +17,8 @@ import { cx } from '../../../lib/cx'
 import { ehTitulo } from '../../../lib/conquistas'
 import { urlInstagram } from '../../../lib/formato'
 import { listarAtleticas } from '../../../services/leu'
-import { campeaAtualDe, escudoDe, FONTE_PAGINA, listarItensEventos, nomeDaAtletica, siglaNasCopas, type EventoComCampea } from './dados'
+import { campeaAtualDe, escudoDe, listarItensEventos, nomeDaAtletica, type EventoComCampea } from './dados'
+import Apelido from './Apelido'
 import ComNegrito from './ComNegrito'
 import GradeModalidades from './GradeModalidades'
 
@@ -34,7 +35,7 @@ export function LogoEvento({ src, className }: { src?: string; className?: strin
 /** Shield over a photo: the same soft shade as the letters beside it. */
 const sombraDoEscudo = 'drop-shadow-[0_1px_6px_rgb(10_10_10/0.6)]'
 
-/** Current champion of an event, on the black top: shield (a one-colour one is drawn in white, which reads on black), sigla and year; what it is stays only for screen readers. Links to the atlética. */
+/** Current champion of an event, on the black top: shield (a one-colour one is drawn in white, which reads on black), nickname and year; what it is stays only for screen readers. Links to the atlética. */
 function CampeaAtual({ evento, sobreFoto }: { evento: EventoComCampea; sobreFoto?: boolean }) {
     const atleticas = useAsync(listarAtleticas, [])
     const campea = campeaAtualDe(evento)
@@ -44,14 +45,14 @@ function CampeaAtual({ evento, sobreFoto }: { evento: EventoComCampea; sobreFoto
             <EscudoAtletica atletica={escudoDe(campea.id, atleticas.dados)} semMoldura decorativo className={cx('[--tamanho:72px] leu-md:[--tamanho:104px]', sobreFoto && sombraDoEscudo, escudoReage, escudosMonocromaticos.has(campea.id) && 'brightness-0 invert')} />
             <span className="min-w-0">
                 <span className="sr-only">Atual campeã: </span>
-                <span className="num block text-[36px] leading-none font-extrabold leu-md:text-[44px]">{campea.id}</span>
+                <span className="num block text-[36px] leading-none font-extrabold leu-md:text-[44px]"><Apelido id={campea.id} /></span>
                 <span className={cx('mt-1 block text-sm', sobreFoto ? 'font-semibold' : 'text-leu-gray-200')}>Edição <span className="num">{campea.ano}</span></span>
             </span>
         </Link>
     )
 }
 
-/** Portrait screens: shield of the current champion with the year under it, inside the photo, at its bottom right. The sigla is not written: it stays for screen readers. */
+/** Portrait screens: shield of the current champion with the year under it, inside the photo, at its bottom right. The name is not written: it stays for screen readers. */
 function EscudoNaFoto({ evento }: { evento: EventoComCampea }) {
     const atleticas = useAsync(listarAtleticas, [])
     const campea = campeaAtualDe(evento)
@@ -60,7 +61,7 @@ function EscudoNaFoto({ evento }: { evento: EventoComCampea }) {
         <div className="container-site absolute inset-x-0 bottom-3 isolate flex justify-end md:bottom-8 landscape:hidden">
             <Link to={`/atleticas/${campea.id}`} className="sobre-foto flex flex-col items-center gap-1.5 text-leu-paper focus-visible:shadow-(--focus-ring-dark)">
                 <EscudoAtletica atletica={escudoDe(campea.id, atleticas.dados)} semMoldura decorativo className={cx('[--tamanho:68px] md:[--tamanho:120px]', sombraDoEscudo, escudosMonocromaticos.has(campea.id) && 'brightness-0 invert')} />
-                <span className="sr-only">Atual campeã: {campea.id}, </span>
+                <span className="sr-only">Atual campeã: <Apelido id={campea.id} />, </span>
                 <span className="block text-sm leading-tight font-semibold md:text-lg">Edição <span className="num">{campea.ano}</span></span>
             </Link>
         </div>
@@ -180,7 +181,7 @@ function NomeSemQuebra({ evento }: { evento: Evento }) {
     return <>{nomeEvento[evento].split(' ').map((p) => <Fragment key={p}><span className="whitespace-nowrap">{p}</span> </Fragment>)}</>
 }
 
-interface LinhaDoRanking { codigo: string; id: string; sigla: string; titulos: number; anos: number[]; posicao: number; online?: Evento }
+interface LinhaDoRanking { codigo: string; id: string; titulos: number; anos: number[]; posicao: number; online?: Evento }
 
 /**
  * Atléticas by number of titles, champions only. A tie shares the position, and the one with the latest title comes
@@ -192,7 +193,7 @@ function linhasDoRanking(evento: Evento, online?: Evento): LinhaDoRanking[] {
         .flatMap((ev) => rankingDeTitulos(ev).map(({ codigo, titulos }) => {
             const id = nomeDaAtletica(codigo)
             const anos = edicoesDoEvento(ev).filter((e) => e.podio[0] === codigo).map((e) => e.ano)
-            return { codigo, id, sigla: evento === 'jubileu' ? id : siglaNasCopas(id), titulos, anos, online: ev === online ? online : undefined }
+            return { codigo, id, titulos, anos, online: ev === online ? online : undefined }
         }))
         .sort((a, b) => b.titulos - a.titulos || b.anos[0] - a.anos[0])
         .map((r, _, todas) => ({ ...r, posicao: todas.findIndex((x) => x.titulos === r.titulos) + 1 }))
@@ -236,10 +237,10 @@ export function RankingAtleticas({ evento, online }: { evento: Evento; online?: 
                         <ul className="m-0 grid list-none grid-cols-1 p-0">
                             {grupo.map((r) => (
                                 <li key={r.codigo} className="border-leu-gray-200 not-first:border-t">
-                                    <Link to={`/atleticas/${r.id}`} className={cx('group grid grid-cols-1 items-center gap-x-6 gap-y-4 text-leu-black md:grid-cols-[17rem_minmax(0,1fr)] leu-lg:grid-cols-[25rem_minmax(0,1fr)] leu-lg:gap-x-8', lider ? 'py-6 leu-md:py-8' : 'py-5')}>
+                                    <Link to={`/atleticas/${r.id}`} className={cx('group grid grid-cols-1 items-center gap-x-6 gap-y-4 text-leu-black md:grid-cols-[14rem_minmax(0,1fr)] leu-lg:grid-cols-[21rem_minmax(0,1fr)] leu-lg:gap-x-8', lider ? 'py-6 leu-md:py-8' : 'py-5')}>
                                         <span className={cx('flex items-center', lider ? 'gap-3 min-[390px]:gap-4 leu-lg:gap-7' : 'gap-3 min-[390px]:gap-4 leu-lg:gap-6')}>
                                             <EscudoAtletica atletica={escudoDe(r.id, atleticas.dados)} semMoldura decorativo className={cx(lider ? '[--tamanho:56px] min-[390px]:[--tamanho:80px] md:[--tamanho:96px] leu-lg:[--tamanho:136px]' : '[--tamanho:52px] leu-md:[--tamanho:64px] leu-lg:[--tamanho:72px]', escudoReage)} />
-                                            <span className={cx('condensada block leading-none', lider ? 'text-[30px] min-[390px]:text-[40px] md:text-[44px] leu-lg:text-[64px]' : 'text-[26px] leu-md:text-[32px] leu-lg:text-[36px]')}>{r.sigla}</span>
+                                            <span className={cx('condensada block leading-none', lider ? 'text-[30px] min-[390px]:text-[40px] md:text-[44px] leu-lg:text-[64px]' : 'text-[26px] leu-md:text-[32px] leu-lg:text-[36px]')}><Apelido id={r.id} /></span>
                                         </span>
                                         <AnosDosTitulos linha={r} />
                                     </Link>
@@ -263,7 +264,7 @@ function Mural({ itens }: { itens: { ano: number; codigo: string; online?: Event
                     <Link to={`/atleticas/${nomeDaAtletica(codigo)}`} className="group flex flex-col items-center text-center text-leu-black">
                         <span className="num w-full bg-leu-black py-2 text-[22px] leading-none font-extrabold text-leu-paper leu-lg:py-2.5 leu-lg:text-[28px]">{ano}</span>
                         <EscudoAtletica atletica={escudoDe(nomeDaAtletica(codigo), atleticas.dados)} semMoldura decorativo className={cx('mt-4 [--tamanho:64px] sm:[--tamanho:80px] leu-lg:mt-5 leu-lg:[--tamanho:104px]', escudoReage)} />
-                        <span className="mt-3 text-[15px] leading-tight font-bold leu-lg:mt-4 leu-lg:text-lg leu-lg:leading-tight">{siglaNasCopas(nomeDaAtletica(codigo))}</span>
+                        <span className="mt-3 text-[15px] leading-tight font-bold leu-lg:mt-4 leu-lg:text-lg leu-lg:leading-tight"><Apelido id={nomeDaAtletica(codigo)} /></span>
                         {online && <span className="mt-1 text-[13px] leading-tight text-leu-gray-700 leu-lg:text-sm leu-lg:leading-tight"><NomeSemQuebra evento={online} /></span>}
                     </Link>
                 </li>
@@ -293,21 +294,18 @@ export function CampeasPorAno({ evento, nome, online, semEdicao, children }: { e
 }
 
 /** The nine atléticas, side by side, only the shields: each one is a link, named for screen readers and in the browser's tip. */
-export function AsAtleticas({ nasCopas }: { nasCopas?: boolean }) {
+export function AsAtleticas() {
     const atleticas = useAsync(listarAtleticas, [])
     if (!atleticas.dados?.length) return null
     return (
         <ul className="m-0 grid list-none grid-cols-3 justify-items-start gap-x-2 gap-y-6 p-0 sm:grid-cols-5 leu-md:grid-cols-9">
-            {atleticas.dados.map((a) => {
-                const sigla = nasCopas ? siglaNasCopas(a.siglaCompleta) : a.siglaCompleta
-                return (
-                    <li key={a.siglaCompleta}>
-                        <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={sigla} title={sigla} className="group block">
-                            <EscudoAtletica atletica={a} semMoldura decorativo className={cx('[--tamanho:80px]', escudoReage)} />
-                        </Link>
-                    </li>
-                )
-            })}
+            {atleticas.dados.map((a) => (
+                <li key={a.siglaCompleta}>
+                    <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={`${apelidoDe(a.siglaCompleta)}, ${a.siglaCompleta}`} title={apelidoDe(a.siglaCompleta)} className="group block">
+                        <EscudoAtletica atletica={a} semMoldura decorativo className={cx('[--tamanho:80px]', escudoReage)} />
+                    </Link>
+                </li>
+            ))}
         </ul>
     )
 }
@@ -379,11 +377,6 @@ export function ColocacaoGeral({ geral }: { geral: { ano: number; colocacao: str
             ))}
         </ul>
     )
-}
-
-/** Last line of the page: where the information comes from. */
-export function RodapeFonte({ fontes }: { fontes?: string }) {
-    return <p className="m-0 max-w-none py-6! text-sm text-leu-gray-700">{fontes ? `Fontes: ${fontes}.` : FONTE_PAGINA}</p>
 }
 
 /** Placing text: red for titles, neutral for the rest. */

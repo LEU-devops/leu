@@ -16,7 +16,7 @@ import { usePopover } from './usePopover'
  * `compacto` (mobile): icon-only trigger.
  */
 /** Floating panel under the account button. */
-const painel = 'absolute top-[calc(100%+12px)] right-0 z-60 m-0 box-border flex w-[260px] list-none flex-col gap-2.5 rounded-card border border-leu-gray-200 bg-leu-paper p-5 text-leu-black shadow-[0_12px_32px_rgb(0_0_0/0.18)]'
+const painel = 'absolute top-[calc(100%+12px)] right-0 z-60 m-0 box-border flex w-[260px] list-none flex-col gap-2.5 rounded-card border border-leu-gray-200 bg-leu-paper p-5 text-leu-black shadow-[0_12px_32px_rgb(0_0_0/0.18)] [text-shadow:none]'
 const menuItem = 'box-border flex min-h-(--tap-min) w-full cursor-pointer items-center rounded-[10px] border-0 bg-transparent px-3 text-left text-base font-medium text-leu-black hover:bg-leu-gray-100 focus-visible:bg-leu-gray-100'
 
 export default function MenuConta({ compacto = false }: { compacto?: boolean }) {
@@ -36,7 +36,7 @@ function PainelVisitante({ compacto }: { compacto: boolean }) {
                     <IconeUsuario />
                 </button>
             ) : (
-                <button {...gatilho} className="inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2 rounded-full border-0 bg-leu-black pr-5 pl-4 text-base font-semibold text-leu-paper transition-colors duration-160 ease-leu hover:bg-leu-gray-700 aria-expanded:bg-leu-gray-700">
+                <button {...gatilho} className="inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2 rounded-full border-0 bg-leu-red pr-5 pl-4 text-base font-semibold text-leu-paper transition-colors duration-160 ease-leu [text-shadow:none] hover:bg-leu-red-hover aria-expanded:bg-leu-red-hover [&_svg]:drop-shadow-none!">
                     <IconeUsuario />
                     Entrar
                 </button>

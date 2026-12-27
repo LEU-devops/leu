@@ -1,4 +1,5 @@
 import Paragrafos from '../../../components/site/Paragrafos'
+import TextoLongo from '../../../components/site/TextoLongo'
 import { textoCorrido } from '../../../components/site/estilosPagina'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { cx } from '../../../lib/cx'
@@ -13,10 +14,10 @@ export default function SobreLeu() {
     return (
         <section id="sobre" tabIndex={-1} className="scroll-mt-[-16px] focus:shadow-none focus:outline-none" aria-labelledby="sobre-titulo">
             <div className="container-site py-(--section-y)">
-                <div className="grid gap-x-16 gap-y-6 leu-md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+                <div className="grid gap-x-16 gap-y-6 leu-md:grid-cols-2">
                     <div>
                         <h2 id="sobre-titulo">{sobre.titulo}</h2>
-                        <p className="m-0 mt-6 max-w-[24ch] text-[clamp(24px,2.7vw,36px)] leading-[1.2] font-bold text-pretty max-leu-md:max-w-none">{sobre.definicao}</p>
+                        <TextoLongo className="mt-6 max-w-[27ch] text-[clamp(24px,2.7vw,36px)] leading-[1.2] font-bold max-leu-md:max-w-none">{sobre.definicao}</TextoLongo>
                     </div>
                     <div className="leu-md:pt-1.5"><Paragrafos texto={sobre.paragrafos} className={cx(textoCorrido, 'max-w-[56ch] leu-lg:text-xl')} /></div>
                 </div>

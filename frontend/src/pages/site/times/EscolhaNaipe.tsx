@@ -1,6 +1,7 @@
 import { IconX } from '@tabler/icons-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import TextoLongo from '../../../components/site/TextoLongo'
 import { cliqueSimples } from '../../../lib/transicao'
 import type { Time } from '../../../types/site'
 import FotoTime from './FotoTime'
@@ -71,7 +72,7 @@ export default function EscolhaNaipe({ esporte, search, onFechar }: Props) {
                 <div className="flex items-start justify-between gap-4">
                     <div>
                         <h2 id="escolha-naipe-titulo" className="text-[length:var(--text-h3)]!">{esporte.nome}</h2>
-                        <p className="m-0 mt-2 text-leu-gray-700">Qual time você quer ver?</p>
+                        <TextoLongo className="mt-2 text-leu-gray-700">Qual time você quer ver?</TextoLongo>
                     </div>
                     <button
                         type="button"

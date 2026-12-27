@@ -61,7 +61,7 @@ export default function PaginaTime({ time, todos }: Props) {
     const contato = (instagram || linkTreinar) && (
         <section aria-labelledby="contato-time" className={lateral ? undefined : 'leu-md:col-start-2'}>
             <h2 id="contato-time" className={tituloSecao}>Fale com o time</h2>
-            {instagram && <p className="m-0 mt-4 text-leu-gray-700">Quer treinar ou tirar dúvidas? Chame no Instagram.</p>}
+            {instagram && <TextoLongo className="mt-4 text-leu-gray-700">Quer treinar ou tirar dúvidas? Chame no Instagram.</TextoLongo>}
             <div className="mt-5 flex flex-col gap-3 sm:max-leu-md:flex-row">
                 {instagram && (
                     <Button href={urlDmInstagram(instagram)} target="_blank" rel="noopener noreferrer">

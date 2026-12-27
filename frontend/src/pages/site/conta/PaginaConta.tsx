@@ -1,5 +1,6 @@
 import { useId, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import TextoLongo from '../../../components/site/TextoLongo'
 import { useAuth } from '../../../auth/useAuth'
 import { Button, Card } from '../../../components/ui'
 import { rotasConta } from '../../../config/navegacao'
@@ -85,7 +86,7 @@ export default function PaginaConta({ modo }: { modo: Modo }) {
             <div className="container-site">
                 <Card como="div" className="mx-auto max-w-[460px] sm:p-9">
                     <h1 className="text-(length:--text-title)">{pagina.titulo}</h1>
-                    <p className="mt-3 mb-7 text-leu-gray-700">{texto.subtitulo}</p>
+                    <TextoLongo className="mt-3 mb-7 text-leu-gray-700">{texto.subtitulo}</TextoLongo>
 
                     <form className="flex flex-col gap-5" onSubmit={enviar} noValidate>
                         {criando && <CampoTexto rotulo={t.campos.apelido} dica={t.campos.apelidoDica} autoComplete="nickname" {...propsDe('apelido')} />}
@@ -112,10 +113,10 @@ export default function PaginaConta({ modo }: { modo: Modo }) {
                         <p role="alert" className="m-0 rounded-xl bg-leu-red-soft px-4 py-3 text-sm font-semibold text-leu-red-hover empty:hidden">{erroGeral}</p>
                         <Button type="submit" larguraTotal disabled={enviando}>{enviando ? texto.enviando : texto.botao}</Button>
                         {criando && (
-                            <p className="m-0 text-sm text-leu-gray-700">
+                            <TextoLongo className="text-sm text-leu-gray-700">
                                 {t.criar.ciencia.antes}{' '}
-                                <Link to="/privacidade" target="_blank" className="font-semibold text-leu-black underline underline-offset-4">{t.criar.ciencia.politica}<span className="sr-only"> (abre em nova aba)</span></Link>.
-                            </p>
+                                <Link to="/privacidade" target="_blank" aria-label={`${t.criar.ciencia.politica} (abre em nova aba)`} className="font-semibold text-leu-black underline underline-offset-4">{t.criar.ciencia.politica}</Link>.
+                            </TextoLongo>
                         )}
                     </form>
 

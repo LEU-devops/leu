@@ -3,6 +3,7 @@ import { Button } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { cx } from '../../../lib/cx'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
+import { rolarAte } from '../../../lib/rolar'
 import { celularEmPe } from '../../../lib/telas'
 import type { Imagem } from '../../../types/site'
 import type { EstadoParceiros } from './tipos'
@@ -24,14 +25,14 @@ export default function HeroParceiros({ parceiros }: { parceiros: EstadoParceiro
             idTitulo="hero-parceiros"
             altura={celular ? 'aspect-[727/1365] max-h-svh' : 'aspect-[1638/1365] max-h-svh'}
             classeFoto={celular ? 'object-top' : 'object-[center_22%]'}
-            classeTexto={celular ? 'justify-end [--forca:0.3] [&_p]:[--forca:0.5]' : 'leu-md:pt-[calc(var(--header-h)+max(24px,5svh))]'}
+            classeTexto={celular ? 'justify-end [--forca:0.3] [&_p]:[--forca:0.5]' : 'md:[&_p]:max-w-[38ch] leu-md:pt-[calc(var(--header-h)+max(24px,5svh))]'}
             titulo={<span className="md:block md:max-w-[5.4em]">{t.titulo}</span>}
-            texto={<span className="md:block md:max-w-[38ch]">{t.texto}</span>}
+            texto={t.texto}
             foto={celular ? fotoCelular : foto}
             acoes={
                 <>
                     <Button to="/contato?assunto=patrocinio" className="max-sm:grow max-sm:px-3">{t.botaoSejaParceiro}</Button>
-                    {temPatrocinio && <Button href="#patrocinadores" variante="contornoClaro" className={cx('max-sm:grow max-sm:px-3', celular && 'bg-leu-black/45')}>{t.botaoVer}</Button>}
+                    {temPatrocinio && <Button href="#patrocinadores" onClick={rolarAte} variante="contornoClaro" className={cx('max-sm:grow max-sm:px-3', celular && 'bg-leu-black/45')}>{t.botaoVer}</Button>}
                 </>
             }
         />

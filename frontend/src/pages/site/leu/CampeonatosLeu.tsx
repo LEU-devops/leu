@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
+import TextoLongo from '../../../components/site/TextoLongo'
 import { textos } from '../../../content/textos'
 import { capasEventos } from '../../../data/capasEventos'
 import { capaCelular } from '../../../data/capasTimes'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { cx } from '../../../lib/cx'
+import Apelido from '../eventos/Apelido'
 import Escudo from '../eventos/Escudo'
 import { organizados } from '../eventos/listas'
 
@@ -28,7 +30,7 @@ function Campea({ id, escuro, className, classeNome = 'text-[32px]' }: { id: str
             <Escudo id={id} sobreEscuro={escuro} className={className} />
             <span className="whitespace-nowrap">
                 Atual campeã
-                <span className={cx('condensada block', classeNome, 'leading-none')}>{id}</span>
+                <span className={cx('condensada block', classeNome, 'leading-none')}><Apelido id={id} /></span>
             </span>
         </>
     )
@@ -146,7 +148,7 @@ export default function CampeonatosLeu() {
                                                 </>
                                             ) : e.nome}
                                         </h3>
-                                        <p className={cx('m-0 mt-4 max-w-[26ch] text-lg transition-transform', movimento, ativo && 'sobre-foto', segunda && ativo && 'leu-md:-translate-y-[calc(0.85*var(--letra))] min-[100rem]:translate-none')}>{e.frase}</p>
+                                        <TextoLongo className={cx('mt-4 max-w-[26ch] text-lg transition-transform', movimento, ativo && 'sobre-foto', segunda && ativo && 'leu-md:-translate-y-[calc(0.85*var(--letra))] min-[100rem]:translate-none')}>{e.frase}</TextoLongo>
                                     </span>
                                     <span className={cx('mt-auto flex origin-bottom-left items-center gap-5 pt-10 transition-[scale,opacity] leu-md:pt-0', movimento, encolhe, ativo && 'opacity-0')}>
                                         <Campea id={e.campeaAtual} escuro={escuro} className="[--tamanho:96px] leu-lg:[--tamanho:132px]" />

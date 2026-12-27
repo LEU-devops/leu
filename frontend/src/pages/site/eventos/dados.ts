@@ -1,4 +1,5 @@
 import dados from '../../../data/eventos.json'
+import { apelidoDe } from '../../../data/atleticas'
 import { codigoDaAtletica, edicoesDoEvento, idDaAtletica } from '../../../data/historicoCampeoes'
 import { ehTitulo } from '../../../lib/conquistas'
 import type { Atletica } from '../../../types/site'
@@ -25,8 +26,6 @@ export const eventosJson = dados as unknown as {
     tusca: { slug: string; nome: string; instagramOficial: string; geral: (ColocacaoGeral & { fonte: string })[]; resultados: ResultadoTusca[] }
     campeonatos: Campeonato[]
 }
-
-export const FONTE_PAGINA = 'Fonte: arquivo da LEU e Instagram @leu.unicamp.'
 
 /** Position number of a placing, to sort (1 = champion). */
 export function posicaoNumerica(colocacao: string): number {
@@ -57,11 +56,6 @@ export function titulosDe(resultados: { colocacao: string }[]): number {
 /** Name of an atlética as written on the site (AAAKI…), from the code of the files. */
 export function nomeDaAtletica(codigo: string): string {
     return idDaAtletica(codigo)
-}
-
-/** In the Copas the AAAFEE also represents Engenharia de Computação, so there it goes by AAAFEEC. The page and the shield are the same. */
-export function siglaNasCopas(id: string): string {
-    return id === 'AAAFEE' ? 'AAAFEEC' : id
 }
 
 export const SLUGS_COPA = { 'copa-bixe': 'copa-bixe', 'copa-eng': 'copa-eng' } as const
@@ -99,7 +93,7 @@ function campeaDe(evento: EventoComCampea): string | undefined {
 /** Shield of a champion: the one of the atléticas list, or the default file in public/logos while it loads. */
 export function escudoDe(id: string, atleticas: Atletica[] | undefined): Pick<Atletica, 'sigla' | 'escudo'> {
     const atletica = atleticas?.find((a) => a.siglaCompleta === id)
-    return { sigla: id, escudo: atletica?.escudo ?? { url: `/logos/${id}.webp`, alt: `Escudo da atlética ${id}`, proporcao: 1 } }
+    return { sigla: apelidoDe(id), escudo: atletica?.escudo ?? { url: `/logos/${id}.webp`, alt: `Escudo da atlética ${id}`, proporcao: 1 } }
 }
 
 function plural(n: number, singular: string, pluralForma: string) {

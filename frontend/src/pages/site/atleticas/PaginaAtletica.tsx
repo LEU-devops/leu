@@ -6,6 +6,7 @@ import Secao from '../../../components/site/Secao'
 import { corpoPagina, textoCorrido } from '../../../components/site/estilosPagina'
 import { IconeCheers, IconeInstagram, IconeLinkedin, LinkRede } from '../../../components/ui'
 import { textos } from '../../../content/textos'
+import { apelidosAtleticas } from '../../../data/atleticas'
 import { conquistasDaAtletica } from '../../../data/historicoCampeoes'
 import { cx } from '../../../lib/cx'
 import { urlInstagram } from '../../../lib/formato'
@@ -22,6 +23,7 @@ import { cursosDaAtletica, textoSobrePadrao } from './textoAtletica'
  */
 export default function PaginaAtletica({ atletica, total }: { atletica: Atletica; total: number }) {
     const { fundo, texto, filtro } = naCor(atletica)
+    const apelidos = apelidosAtleticas[atletica.siglaCompleta]
     const cursos = cursosDaAtletica(atletica)
     const instagram = temDado(atletica.instagram) ? atletica.instagram!.replace(/^@/, '') : undefined
     const linkedin = temDado(atletica.linkedin) ? atletica.linkedin! : undefined
@@ -46,7 +48,8 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
                         </div>
                         <div className="min-w-0">
                             <h1 className="m-0 text-[length:clamp(2.25rem,5vw,4rem)] leading-none" style={{ viewTransitionName: 'atl-nome' }} data-transicao-destino>{atletica.siglaCompleta}</h1>
-                            {cursos && <p className="m-0 mt-3 max-w-[60ch] text-lg font-semibold">{cursos}</p>}
+                            {apelidos && <TextoLongo className="mt-2 max-w-none">Também conhecida como {new Intl.ListFormat('pt-BR', { type: 'disjunction' }).format(apelidos)}</TextoLongo>}
+                            {cursos && <TextoLongo className="mt-3 max-w-[60ch] text-lg font-semibold">{cursos}</TextoLongo>}
                             {(instagram || linkedin || cheers) && (
                                 <div className="mt-4 -ml-2 flex items-center gap-3">
                                     {instagram && <LinkRede href={urlInstagram(instagram)} nome="Instagram" descricao={`Instagram @${instagram}`} icone={<IconeInstagram tamanho={34} />} posicao="abaixo" />}
