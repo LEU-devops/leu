@@ -24,10 +24,15 @@ async function main() {
         throw new Error("This erases the production database. Run again with --force if that is what you want.");
 
     await eraseEverything();
+    console.log("1/6")
     await seedPeople();
+    console.log("2/6")
     await seedOrganizations();
+    console.log("3/6")
     await seedSportsTeams();
+    console.log("4/6")
     await seedChampionships();
+    console.log("5/6")
     await seedCopas();
     console.log("Database seeded.");
 }

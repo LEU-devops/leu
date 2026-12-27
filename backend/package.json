@@ -12,8 +12,6 @@
     "migrate:generate": "drizzle-kit generate",
     "seed": "ts-node scripts/seed.ts",
     "seed:production": "ts-node scripts/seed-production.ts",
-    "db:up": "docker compose up -d --wait",
-    "db:down": "docker compose down",
     "db:studio": "drizzle-kit studio",
     "schema:diagram": "ts-node scripts/schema-diagram.ts"
   },
