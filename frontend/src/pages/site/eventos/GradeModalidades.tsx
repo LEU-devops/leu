@@ -34,7 +34,7 @@ export default function GradeModalidades({ modalidades, comTimes }: { modalidade
                 return (
                     <li key={nome}>
                         {doEsporte.length > 0 ? (
-                            <Link to={destino(doEsporte)} className="group block w-fit text-leu-black transition-colors duration-150 hover:text-leu-red">
+                            <Link to={destino(doEsporte)} className="group block w-fit min-w-(--tap-min) text-leu-black transition-colors duration-150 hover:text-leu-red">
                                 {conteudo}
                                 <span className="sr-only">: ver {doEsporte.length > 1 ? 'os times' : 'o time'} da LEU</span>
                             </Link>

@@ -146,10 +146,3 @@ export const fotosTimes: Record<string, FotoGaleria[][]> = {
         ],
     ],
 }
-
-/** Who took the photos of the media days, by team. Photos without a known author are not credited here. */
-const mediaDay = { 2025: { ano: 2025, perfil: 'isa.dono' }, 2026: { ano: 2026, perfil: 'hirata.fotografia' } } as const
-export const creditosFotos: Record<string, { ano: number; perfil: string } | undefined> = {
-    [fsf]: mediaDay[2025], [fsm]: mediaDay[2025], [hm]: mediaDay[2025], [hf]: mediaDay[2025], [tm]: mediaDay[2025], [na]: mediaDay[2025],
-    [fc]: mediaDay[2026], [vf]: mediaDay[2026], [vm]: mediaDay[2026], [at]: mediaDay[2026], [te]: mediaDay[2026], [bs]: mediaDay[2026], [cy]: mediaDay[2026],
-}

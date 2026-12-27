@@ -3,10 +3,9 @@ import Secao from '../../../components/site/Secao'
 import Paragrafos from '../../../components/site/Paragrafos'
 import { corpoPagina, textoCorrido, tituloSecao } from '../../../components/site/estilosPagina'
 import { Button } from '../../../components/ui'
-import { creditosFotos } from '../../../data/fotosTimes'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { cx } from '../../../lib/cx'
-import { urlDmInstagram, urlInstagram } from '../../../lib/formato'
+import { urlDmInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
 import type { Time } from '../../../types/site'
 import AberturaTime from './AberturaTime'
@@ -32,7 +31,6 @@ export default function PaginaTime({ time, todos }: Props) {
     const sobre = temDado(time.sobre) ? time.sobre! : ''
     const conquistas = (time.conquistas ?? []).filter((c) => temDado(c.competicao) && temDado(c.colocacao))
     const fotos = time.fotos ?? []
-    const credito = creditosFotos[time.id]
     const treinos = time.treinos.map((tr) => [tr.dias, tr.horario, tr.local].filter(temDado).join(', ')).filter(temDado).map((tr) => tr.charAt(0).toLowerCase() + tr.slice(1)).join('; ')
     const patrocinadores = time.patrocinadores ?? []
     const instagram = temDado(time.instagram) ? time.instagram!.replace(/^@/, '') : undefined
@@ -56,11 +54,6 @@ export default function PaginaTime({ time, todos }: Props) {
     const secaoFotos = fotos.length > 0 && (
         <Secao empilhada titulo="Fotos" id="fotos-time">
             <FotosTime key={time.id} telas={fotos} idTitulo="fotos-time" />
-            {credito && (
-                <p className="m-0 mt-3 text-sm text-leu-gray-700">
-                    Fotos do Media Day {credito.ano}: <a href={urlInstagram(credito.perfil)} target="_blank" rel="noopener noreferrer" className="toque underline underline-offset-4 hover:text-leu-red">@{credito.perfil}<span className="sr-only"> (abre em nova aba)</span></a>
-                </p>
-            )}
         </Secao>
     )
 

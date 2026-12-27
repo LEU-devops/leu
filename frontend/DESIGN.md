@@ -138,13 +138,13 @@ Vale para `/times` (`GradeTimes.tsx`, `CartaoEsporte.tsx`, `EscolhaNaipe.tsx`).
 
 ## Fotos na página de time
 
-Carrossel (`FotosTime.tsx`, `data/fotosTimes.ts`), também usado na página de atlética (`data/fotosAtleticas.ts`), no jeito de uma publicação com várias fotos do Instagram: uma tela 3:2 por vez, em ciclo, que se arrasta ou avança pelas setas.
+Carrossel (`FotosTime.tsx`, `data/fotosTimes.ts`), no jeito de uma publicação com várias fotos do Instagram: uma tela 3:2 por vez, em ciclo, que se arrasta ou avança pelas setas.
 
 - **Setas:** dentro da foto, uma de cada lado, no meio da altura. Círculo preto a 30%, mais escuro com o mouse em cima; a área de toque tem no mínimo 44px.
 - **Pontos:** embaixo da foto, no centro. O da tela atual é preto. Sem número.
 - **Canto:** reto.
 - **Tamanho:** no computador, a largura inteira da página. Se a tela é baixa, a moldura fica mais baixa (até 16:9), nunca mais estreita, e o corte tira mais do chão que do teto.
-- **Crédito:** quem fotografou, embaixo da foto, quando se sabe (`creditosFotos`).
+- **Sem crédito:** o nome de quem fotografou não aparece na página.
 - **Ordem:** o time reunido primeiro, atletas sozinhos por último.
 - **Passagem:** a foto que sai vai por um lado e a que entra vem pelo outro, também nos times com duas ou três telas.
 - Nada troca sozinho.
