@@ -2,19 +2,19 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'reac
 import { Link } from 'react-router-dom'
 import { cx } from '../../lib/cx'
 
-const base = 'inline-flex min-h-(--tap-min) cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-transparent px-[22px] py-2.5 font-body text-[15px] leading-[1.2] font-bold whitespace-nowrap no-underline transition-colors duration-160 ease-leu disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50'
+const base = 'inline-flex min-h-(--tap-min) cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-transparent px-6 py-3 font-body text-base leading-[1.2] font-semibold whitespace-nowrap no-underline transition-[background-color,border-color,color,transform] duration-300 ease-elastico enabled:hover:scale-[1.05] enabled:active:scale-95 aria-[disabled=true]:hover:scale-100 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50'
 
 const variantes: Record<VarianteBotao, string> = {
     /** Vermelho */
-    primario: 'bg-leu-red text-white hover:bg-leu-red-hover active:bg-leu-red-hover',
+    primario: 'bg-leu-red text-leu-paper hover:bg-leu-red-hover active:bg-leu-red-hover',
     /** Sobre fundo claro */
-    contorno: 'border-leu-black bg-transparent text-leu-black hover:bg-leu-black hover:text-white active:bg-leu-black active:text-white',
+    contorno: 'border-leu-gray-400 bg-transparent text-leu-black hover:border-leu-black hover:bg-transparent active:border-leu-black',
     /** Sobre fundo preto */
-    contornoClaro: 'border-white bg-transparent text-white hover:bg-white hover:text-leu-black active:bg-white active:text-leu-black',
+    contornoClaro: 'border-leu-paper bg-transparent text-leu-paper hover:bg-leu-paper hover:text-leu-black active:bg-leu-paper active:text-leu-black',
     /** CTAs sobre fundo cinza */
-    preto: 'bg-leu-black text-white hover:bg-leu-graphite active:bg-leu-graphite',
+    preto: 'bg-leu-black text-leu-paper hover:bg-leu-graphite active:bg-leu-graphite',
     /** Sobre seções e faixas vermelhas */
-    branco: 'bg-white text-leu-red hover:bg-leu-red-soft hover:text-leu-red-hover active:bg-leu-red-soft active:text-leu-red-hover',
+    branco: 'bg-leu-paper text-leu-black hover:bg-leu-gray-200 active:bg-leu-gray-200',
 }
 
 export type VarianteBotao = 'primario' | 'contorno' | 'contornoClaro' | 'branco' | 'preto'

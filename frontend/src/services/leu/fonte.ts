@@ -4,10 +4,11 @@
  * With "api", the resources the backend does not have yet (see RECURSOS_NA_API) stay on mocks.
  *
  *   VITE_DATA_SOURCE = mock (default) | api
- *   VITE_MOCK_LATENCY = delay in ms (default 450)
+ *   VITE_MOCK_LATENCY = delay in ms (default 0; raise it to see the loading states)
  *   VITE_MOCK_FAIL    = "true" makes every mock call fail, to test error states
  */
 import { getToken } from '../auth'
+import { limparDados } from '../../lib/temDado'
 
 /** First segment of the paths the backend already answers. Add one here when its endpoint exists. */
 const RECURSOS_NA_API = ['atleticas', 'diretorias', 'auth']
@@ -16,7 +17,7 @@ export function usandoMock(caminho: string): boolean {
     return import.meta.env.VITE_DATA_SOURCE !== 'api' || !RECURSOS_NA_API.includes(caminho.split(/[/?]/)[1])
 }
 
-const latencia = Number(import.meta.env.VITE_MOCK_LATENCY ?? 450)
+const latencia = Number(import.meta.env.VITE_MOCK_LATENCY ?? 0)
 const falhar = import.meta.env.VITE_MOCK_FAIL === 'true'
 const baseApi = import.meta.env.VITE_API_URL ?? '/api'
 
@@ -74,12 +75,12 @@ export function buscar<T>(caminho: string, mock: () => T | undefined): Promise<T
     const guardado = cache.get(caminho)
     if (guardado && Date.now() - guardado.quando < VALIDADE_CACHE_MS) {
         // Each caller gets its own copy so nobody mutates the shared answer.
-        return guardado.promessa.then((d) => structuredClone(d) as T)
+        return guardado.promessa.then((d) => limparDados(structuredClone(d) as T))
     }
     const promessa = buscarSemCache(caminho, mock)
     cache.set(caminho, { quando: Date.now(), promessa })
     promessa.catch(() => cache.delete(caminho))
-    return promessa.then((d) => structuredClone(d))
+    return promessa.then((d) => limparDados(structuredClone(d)))
 }
 
 /** Sends `corpo` to the API with POST, or waits and answers `respostaMock` when using mocks. */

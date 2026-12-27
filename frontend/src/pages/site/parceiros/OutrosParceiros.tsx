@@ -1,5 +1,6 @@
-import { Badge, Card, EstadoAsync, EsqueletoCards, IconeSetaDireita, SectionTitle } from '../../../components/ui'
+import { Badge, Card, EstadoAsync, EsqueletoCards, SectionTitle } from '../../../components/ui'
 import { textos } from '../../../content/textos'
+import { temDado } from '../../../lib/temDado'
 import type { OutroParceiro } from '../../../types/site'
 import LogoParceiro from './LogoParceiro'
 import { rotuloTipoOutro, type EstadoParceiros } from './tipos'
@@ -13,7 +14,7 @@ export default function OutrosParceiros({ parceiros }: { parceiros: EstadoParcei
     return (
         <section className="py-(--section-y)" aria-labelledby="outros-titulo">
             <div className="container-site">
-                <SectionTitle id="outros-titulo" rotulo={t.rotulo} subtitulo={t.texto}>{t.titulo}</SectionTitle>
+                <SectionTitle id="outros-titulo" subtitulo={t.texto}>{t.titulo}</SectionTitle>
                 <EstadoAsync estado={parceiros} esqueleto={<EsqueletoCards quantidade={2} colunas={[1, 1, 2]} proporcao={0} linhas={3} />}>
                     {() => (
                         <ul className="m-0 grid list-none gap-4 p-0 leu-md:grid-cols-2 leu-md:gap-5">
@@ -25,9 +26,9 @@ export default function OutrosParceiros({ parceiros }: { parceiros: EstadoParcei
                                             <Badge tom="escuro">{rotuloTipoOutro[p.tipoOutro]}</Badge>
                                             <h3 className="m-0 text-xl">{p.nome}</h3>
                                             {p.frase && <p className="m-0 text-leu-gray-700">{p.frase}</p>}
-                                            {p.link && (
+                                            {temDado(p.link) && (
                                                 <a href={p.link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-(--tap-min) items-center gap-1.5 font-bold text-leu-red underline-offset-4 hover:text-leu-red-hover hover:underline">
-                                                    {t.link} <IconeSetaDireita />
+                                                    {t.link}
                                                     <span className="sr-only">: {p.nome} (abre em nova aba)</span>
                                                 </a>
                                             )}

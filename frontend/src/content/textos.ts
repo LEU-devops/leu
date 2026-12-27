@@ -7,23 +7,34 @@
 export const textos = {
     liga: {
         nome: 'LEU',
-        nomeCompleto: 'Liga das Engenharias da Unicamp',
         /** Date the league was founded; used to compute the years of history. */
         fundacao: '2005-01-28',
-        lema: 'Engenharia Unicamp',
-        endereco: 'Av. Albert Einstein, 400, Cidade Universitária, Campinas-SP',
-        estatuto: 'Estatuto LEU 2026',
+        razaoSocial: 'Liga das Engenharias da Universidade Estadual de Campinas – Unicamp',
+        cnpj: '08.018.379/0001-79',
+        /** Address as printed in the footer, one line per entry. */
+        endereco: ['Rua Sérgio Buarque de Holanda', 'Ciclo Básico II, Cidade Universitária', 'Campinas, SP, 13083-859'],
+        /** Same address as one line, used to build the Google Maps link. */
+        enderecoBusca: 'Rua Sérgio Buarque de Holanda, Ciclo Básico II, Cidade Universitária, Campinas, SP, 13083-859',
         instagram: 'leu.unicamp',
+        redes: {
+            instagram: 'https://www.instagram.com/leu.unicamp',
+            linkedin: 'https://www.linkedin.com/company/liga-das-engenharias-unicamp',
+            cheers: 'https://cheers.com.br/pagina/leu-liga-das-engenharias-da-unicamp~101',
+        },
     },
 
     /* ------------------------------------------------------------ Página LEU */
     home: {
         hero: {
-            rotulo: 'Desde 28 de janeiro de 2005',
             titulo: 'Liga das Engenharias da Unicamp',
-            texto: 'A entidade que organiza o esporte das engenharias da Unicamp e representa seus alunos no esporte universitário.',
-            botaoAtleticas: 'Conheça as atléticas',
-            botaoTimes: 'Ver os times',
+            texto: 'Entidade que representa as engenharias da Unicamp no esporte universitário, integra os cursos de Campinas e de Limeira e mobiliza estudantes em ações sociais.',
+            botaoSobre: 'Conheça a LEU',
+            botaoFazerParte: 'Quero fazer parte',
+        },
+        times: {
+            titulo: 'Escolha o seu time',
+            texto: (quantos?: number) => `São ${quantos ?? 'vários'} times, da quadra à piscina, abertos a estudantes de todas as engenharias.`,
+            botao: 'Ver todos os times',
         },
         numeros: {
             anos: 'anos de história',
@@ -34,242 +45,196 @@ export const textos = {
             totalAtleticas: 9,
             totalCursos: 14,
         },
-        historia: {
-            rotulo: 'Nossa história',
-            titulo: 'Uma história construída em equipe',
-        },
-        quemFaz: {
-            titulo: 'Quem faz a LEU',
-        },
         eventos: {
-            rotulo: 'Nossos eventos',
-            titulo: 'Onde a engenharia se encontra',
+            titulo: 'Campeonatos da LEU',
         },
         fazerParte: {
             titulo: 'Quer fazer parte?',
-            texto: 'Todo aluno de engenharia da Unicamp é representado por uma atlética. Encontre a sua.',
-            botao: 'Ver todas as atléticas',
+            texto: 'Se você estuda engenharia na Unicamp, já tem lugar na LEU. Chame o pessoal para jogar, torcer ou ajudar a organizar.',
+            /** Engenharia Física has no atlética, but its students can play in the teams. */
+            caminhos: [
+                { titulo: 'Sou calouro', texto: 'Jogue a COPA BIXE, a copa só para calouros, e venha para o JUBILEU.', acao: 'Conhecer a COPA BIXE', para: '/campeonatos/copa-bixe' },
+                { titulo: 'Quero jogar', texto: 'Escolha a modalidade e fale com o time. Vale para todos os cursos, inclusive Engenharia Física.', acao: 'Ver os times', para: '/times' },
+                { titulo: 'Minha atlética', texto: 'Encontre a atlética do seu curso e conheça quem faz parte dela.', acao: 'Ver as atléticas', para: '/atleticas' },
+                { titulo: 'Quero apoiar', texto: 'Sua empresa pode apoiar os times, os campeonatos e as ações sociais da liga.', acao: 'Ver como apoiar', para: '/parceiros' },
+            ],
         },
     },
 
     missao: {
-        rotulo: 'Nossa missão',
         titulo: 'Esporte, representação e integração',
         itens: [
-            { numero: '01', titulo: 'Fomentar o esporte', texto: 'Organizamos times, treinos e competições para que todo aluno de engenharia tenha espaço para jogar, do calouro ao veterano.' },
-            { numero: '02', titulo: 'Representar as engenharias', texto: 'Reunimos as engenharias sob uma só camisa e levamos a Engenharia Unicamp à TUSCA e a outros campeonatos universitários.' },
-            { numero: '03', titulo: 'Integrar as atléticas', texto: 'Aproximamos as atléticas com copas, eventos e projetos em comum: rivais na quadra, parceiras fora dela.' },
+            { titulo: 'Fomentar o esporte', texto: 'Organizamos times, treinos e competições para que todo aluno de engenharia tenha espaço para jogar, do calouro ao veterano.' },
+            { titulo: 'Representar as engenharias', texto: 'Reunimos as engenharias sob uma só camisa e levamos a Engenharia Unicamp à TUSCA e a outros campeonatos universitários.' },
+            { titulo: 'Integrar as atléticas', texto: 'Aproximamos as atléticas com copas, eventos e projetos em comum: rivais na quadra, parceiras fora dela.' },
         ],
-    },
-
-    identidade: {
-        titulo: 'Nossa identidade',
-        texto: 'O brasão da LEU é a pata de um urso com os dizeres “Engenharia Unicamp”. O urso representa a força e a garra de quem joga e torce pela liga, e a pata é a marca que deixamos por onde passamos.',
-        cores: 'Vermelho, preto e branco são as cores oficiais da LEU. Elas estão nos uniformes, nas bandeiras e na arquibancada, e unem as atléticas quando todas jogam do mesmo lado.',
-        /** The three official colours (values come from the design tokens). */
-        paleta: [
-            { nome: 'Vermelho', token: '--red', valor: '#C10000' },
-            { nome: 'Preto', token: '--black', valor: '#0E0E0E' },
-            { nome: 'Branco', token: '--white', valor: '#FFFFFF' },
-        ],
-        documentos: 'Documentos',
-        comissaoLink: 'Comissão Acolhedora: como acionar',
-    },
-
-    eventos: {
-        jubileu: { rotulo: 'Integração', descricao: 'Os Jogos Universitários Boêmios de Integração da LEU: dinâmicas, provas e o tradicional caça para receber os calouros e aproximar as atléticas.', botao: 'Conheça o JubiLEU' },
-        copas: { rotulo: 'Competição interna', descricao: 'Copa Engenharia e Copa Bixo.', botao: 'Ver as Copas' },
-        tusca: { rotulo: 'A grande viagem', descricao: 'Times e torcida da Engenharia Unicamp pegam a estrada juntos para dias de jogos, arquibancada e festa.', botao: 'Ir para a TUSCA' },
     },
 
     /* ------------------------------------------------------ Página Atléticas */
     atleticas: {
         hero: {
-            rotulo: 'Atléticas associadas',
-            titulo: '9 atléticas, uma engenharia',
-            texto: 'Cada atlética tem seus cursos, suas cores e sua história. Juntas, elas formam a LEU. Encontre a sua e conheça quem faz parte dela.',
+            titulo: '9 atléticas, 1 liga',
+            texto: 'Atlética é a associação de alunos que cuida do esporte e das festas de um curso. Cada uma tem suas cores, seu escudo e sua torcida, e as nove juntas formam a LEU. Procure a do seu curso.',
         },
-        seletorLegenda: 'Escolha uma atlética para ver a ficha completa.',
-        semSelecao: 'Escolha uma atlética acima para ver a ficha.',
-        naoEncontrada: 'Não encontramos essa atlética. Escolha uma das opções acima.',
-        ficha: {
-            sobre: 'Sobre a atlética',
-            semSobre: 'Esta atlética ainda não escreveu sua apresentação.',
-            numeros: {
-                copaEngenharia: 'títulos na Copa Engenharia',
-                copaBixo: 'títulos na Copa Bixo',
-            },
-            diretoria: (ano: number | null) => `Diretoria ${ano ?? '[ANO]'}`,
-            modalidades: 'Modalidades',
-            conquistas: 'Conquistas recentes',
-        },
+        participar: 'Se você é do curso, esta é a sua atlética. No primeiro ano, é por ela que você joga a COPA BIXE. Depois, a COPA ENG. Não é de esporte? Tem lugar na torcida e na organização.',
+        naoEncontrada: { titulo: 'Atlética não encontrada', texto: 'Escolha uma das atléticas abaixo.' },
         faixa: [
-            { titulo: 'Como a atlética participa', texto: 'Cada atlética tem diretoria própria e participa das decisões da liga: seus presidentes e vices formam a Diretoria Interna da LEU.' },
-            { titulo: 'Competições internas', texto: 'Todo ano, as atléticas se enfrentam em duas copas: a Copa Engenharia, aberta a todos os alunos, e a Copa Bixo, só para calouros.', link: { rotulo: 'Ver as Copas', para: '/copas' } },
-            { titulo: 'Calouro?', texto: 'Encontre a atlética do seu curso, jogue a Copa Bixo e venha para o JubiLEU. Não precisa ser atleta: na torcida também tem lugar para você.', link: { rotulo: 'Conheça a torcida', para: '/social#torcida' } },
+            { titulo: 'Como a atlética participa', texto: 'Cada atlética tem a própria diretoria, formada por alunos do curso. O presidente e o vice também fazem parte da diretoria da LEU e votam nas decisões da liga.' },
+            { titulo: 'Competições internas', texto: 'Duas vezes por ano, as atléticas viram adversárias. A COPA BIXE é só para calouros, e a COPA ENG é aberta a todos os alunos. Os resultados de todos os esportes se somam para decidir a campeã geral.', link: { rotulo: 'Ver as Copas', para: '/campeonatos' } },
+            { titulo: 'Calouro?', texto: 'Procure a atlética do seu curso logo no começo das aulas. É por ela que você joga a COPA BIXE e participa do JUBILEU, a gincana que abre o ano. Se esporte não for a sua, tem lugar na arquibancada e na organização.', link: { rotulo: 'Conheça a COPA BIXE', para: '/campeonatos/copa-bixe' } },
         ],
     },
 
     /* ---------------------------------------------------------- Página Times */
     times: {
         hero: {
-            rotulo: 'Times da Engenharia Unicamp',
             titulo: 'Quem joga pela LEU',
-            texto: 'Os times que representam as engenharias no esporte universitário. Veja quando treinam e como entrar.',
+            texto: 'Alunos de Civil, Química, Mecânica e das outras engenharias treinam juntos e jogam como um time só, a Engenharia Unicamp. Escolha um esporte para conhecer a equipe e saber como entrar.',
         },
-        filtroRotulo: 'Filtrar por naipe',
-        painel: {
-            diretor: 'Diretor de modalidade',
-            tecnico: 'Técnico',
-            treinos: 'Treinos',
-            competicoes: 'Competições e títulos',
-            treinar: 'Quero treinar',
-            elenco: 'Ver elenco',
-            fechar: 'Fechar',
-        },
+        naoEncontrado: { titulo: 'Time não encontrado', texto: 'Escolha uma das modalidades abaixo.' },
         cta: {
             titulo: 'Sente falta de uma modalidade?',
-            texto: 'Novas modalidades podem virar time da LEU com a aprovação da diretoria. Fale com a diretoria de Esportes e conte qual você quer ver.',
+            texto: 'Seu esporte não está na lista? Conte para a diretoria de Esportes qual é e quem mais quer jogar. Com a aprovação da diretoria, uma modalidade nova pode virar time da LEU.',
             botao: 'Falar com Esportes',
+            botaoContato: 'Falar com a LEU',
         },
     },
 
     /* ------------------------------------------------------ Página Parceiros */
     parceiros: {
         hero: {
-            rotulo: 'Parceiros',
-            titulo: 'Quem joga junto com a Engenharia Unicamp',
-            texto: 'Empresas que apoiam o esporte das engenharias da Unicamp e dão vantagens aos sócios do Club LEU.',
-            botaoSejaParceiro: 'Seja parceiro da LEU',
-            botaoVer: 'Ver parceiros',
+            titulo: 'Quem joga junto com a LEU',
+            texto: 'A LEU é feita por alunos e não tem fins lucrativos. São estas empresas que ajudam os times, os campeonatos e os eventos a acontecer.',
+            botaoSejaParceiro: 'Falar sobre patrocínio',
+            botaoVer: 'Ver quem apoia',
         },
         patrocinadores: {
-            rotulo: (ano: number | null) => `Patrocinadores ${ano ?? '[ANO]'}`,
-            titulo: 'Quem faz a LEU acontecer',
+            titulo: 'Patrocinadores',
+            texto: 'Conheça quem apoia a liga e o que cada empresa faz.',
             linkEmpresa: 'Conhecer a empresa',
         },
-        beneficios: {
-            rotulo: 'Parceiros de benefícios',
-            titulo: 'Desconto para sócios do Club LEU',
+        times: { titulo: 'Quem apoia os times', texto: 'Alguns times também têm patrocinadores próprios.' },
+        oQueApoiar: {
+            titulo: 'O que a sua empresa apoia',
+            times: { titulo: 'Times', texto: (times?: number, modalidades?: number) => `São ${times ?? 'vários'} times${modalidades ? ` em ${modalidades} modalidades` : ''}. Eles jogam a TUSCA, o TUC e o NDU com a camisa da Engenharia Unicamp.`, acao: 'Ver os times' },
+            campeonatos: { titulo: 'Campeonatos', texto: 'A COPA ENG, a COPA BIXE e o JUBILEU juntam as nove atléticas todo ano, na quadra e na arquibancada.', acao: 'Ver os campeonatos' },
+            social: { titulo: 'Ações sociais', texto: (kg?: string, ano?: number) => `Doação de sangue, reciclagem, Operação Natal${kg ? ` e arrecadação de alimentos: foram ${kg} kg em ${ano}` : ' e arrecadação de alimentos'}.`, acao: 'Ver o balanço social' },
         },
         outros: {
-            rotulo: 'Outros parceiros',
             titulo: 'Projetos e instituições que caminham com a LEU',
-            texto: 'Parcerias sem patrocínio nem desconto: projetos sociais, entidades e iniciativas que a LEU apoia ou com quem realiza ações.',
+            texto: 'Projetos sociais, entidades e iniciativas que realizam ações com a LEU, sem envolver patrocínio.',
             link: 'Saiba mais',
         },
         sejaParceiro: {
-            rotulo: 'Seja parceiro',
-            titulo: 'Sua marca na arquibancada, no uniforme e no celular de milhares de engenheiros',
-            numeros: { atleticas: 'atléticas', alunos: 'alunos', seguidores: 'seguidores', tusca: 'pessoas na TUSCA' },
-            formulario: {
-                titulo: 'Fale com a gente',
-                empresa: 'Empresa',
-                email: 'E-mail',
-                interesse: 'Interesse',
-                botao: 'Quero ser parceiro',
-                enviando: 'Enviando…',
-                sucesso: 'Recebemos seu interesse! A diretoria de Parcerias vai entrar em contato pelo e-mail informado.',
-                erro: 'Não foi possível enviar agora. Tente de novo em instantes.',
-            },
+            titulo: 'Quer patrocinar a LEU?',
+            texto: 'Ao apoiar a LEU, sua marca chega aos alunos de 14 cursos de engenharia da Unicamp. Conte para a gente o que você tem em mente.',
+            numeros: { atleticas: 'atléticas associadas', seguidores: 'seguidores no Instagram' },
+            botao: 'Falar sobre patrocínio',
+            parceria: { texto: 'Prefere oferecer um produto, um serviço, um desconto ou vagas? Isso também é parceria.', botao: 'Propor uma parceria' },
             midiaKit: 'Baixar mídia kit (PDF)',
-        },
-        clubLeu: {
-            titulo: 'Ainda não é sócio do Club LEU?',
-            texto: 'Sócios têm desconto nos produtos da LEU e benefícios exclusivos nos nossos parceiros. Assine e aproveite.',
-            botao: (preco: string) => `Quero ser sócio · ${preco}`,
         },
     },
 
     /* --------------------------------------------------------- Página Social */
     social: {
         hero: {
-            rotulo: 'Social',
-            titulo: 'Torcida, cuidado e comunidade',
-            texto: 'A LEU é mais que jogo: é a torcida na arquibancada, as ações sociais e um ambiente seguro para todo mundo.',
+            titulo: 'Quem joga também doa',
+            texto: 'A LEU reúne as atléticas de engenharia da Unicamp. Nos nossos campeonatos, elas disputam jogos e também arrecadam doações. Dá para participar sem ser de um time.',
+            botao: 'Quero participar',
         },
-        torcida: {
-            rotulo: 'A torcida',
-            titulo: 'O urso nunca torce sozinho',
-            texto: 'Na quadra, cada atlética tem a sua cor. Na arquibancada da Engenharia Unicamp, todo mundo veste vermelho, preto e branco. A torcida acompanha os times, viaja junto para a TUSCA e faz barulho do primeiro ao último ponto.',
-            cards: [
-                { titulo: 'Mascote', texto: 'O urso é o símbolo da Engenharia Unicamp. A pata dele está no nosso brasão.' },
-                { titulo: 'Gritos', texto: 'Ninguém nasce sabendo: chegue junto, aprenda com os veteranos e solte a voz.' },
-                { titulo: 'Regras', texto: 'Apoie os nossos times, respeite adversários e arbitragem e cuide de quem está do seu lado. Opressão não entra na arquibancada.' },
+        porque: {
+            titulo: 'Por que esporte e doação andam juntos',
+            paragrafos: [
+                'Nossos campeonatos têm provas sociais, que são tarefas para ajudar outras pessoas, como arrecadar alimentos e doar sangue.',
+                'Para se inscrever na COPA ENG e na COPA BIXE, cada atlética se compromete a cumprir pelo menos duas delas. No JUBILEU, a gincana que abre o ano, as provas sociais são uma das seis categorias.',
             ],
-            legendaFoto: '[Foto do mascote ou das bandeiras]',
         },
-        contribui: {
-            rotulo: 'Como a LEU contribui',
-            titulo: 'Cada evento também é uma ação social',
-            texto: 'Nos nossos eventos, a torcida também doa. Estas são as frentes fixas da LEU todo ano.',
-        },
-        anoAcoes: (ano: number | null) => `O que fizemos em ${ano ?? '[ANO]'}`,
-        anosAnteriores: 'Ver anos anteriores',
-        esconderAnteriores: 'Esconder anos anteriores',
-        comissao: {
-            rotulo: 'Comissão Acolhedora',
-            titulo: 'Aqui não tem espaço para opressão',
-            texto:
-                'A Comissão Acolhedora está ao lado de quem sofrer machismo, racismo, LGBTfobia, gordofobia ou qualquer outra opressão nos espaços e eventos da LEU, sempre com sigilo.',
-            itens: [
-                { titulo: 'Acolhe', texto: 'Escuta quem precisa, com respeito, sem julgamento e com sigilo.' },
-                { titulo: 'Orienta', texto: 'Explica os próximos passos e os encaminhamentos possíveis em cada caso.' },
-                { titulo: 'Está nos eventos', texto: 'Tem membros presentes em todos os eventos da LEU para ajudar na hora.' },
-            ],
-            ajuda: {
-                titulo: 'Precisa de ajuda?',
-                texto: 'Se você sofreu ou presenciou uma situação de opressão, fale com a comissão pelo canal que preferir.',
-                email: 'Enviar e-mail',
-                instagram: 'Instagram da comissão',
+        balanco: 'Balanço social 2026',
+        /** What each symbol of the balance stands for: "10 kg", "1 litro", "um". */
+        escala: (vale: string) => `Cada símbolo vale ${vale}.`,
+        destaque: { unidade: 'kg', rotulo: 'de alimentos arrecadados' },
+        grupos: [
+            {
+                id: 'doacoes',
+                titulo: 'Doações',
+                itens: [
+                    { chave: 'roupasKg', unidade: 'kg', rotulo: 'de roupas doadas' },
+                    { chave: 'kitsHigiene', rotulo: 'itens de kits de higiene doados' },
+                ],
             },
-        },
-        galeria: {
-            rotulo: 'Galeria',
-            titulo: 'A Engenharia Unicamp em imagens',
-            link: (usuario: string) => `Siga @${usuario}`,
-        },
-        cta: {
-            titulo: 'Vem pra torcida!',
-            botao: 'Entrar no grupo da torcida',
+            {
+                id: 'reciclagem',
+                titulo: 'Reciclagem',
+                itens: [
+                    { chave: 'tampinhasL', unidade: 'L', rotulo: 'de tampinhas recicladas' },
+                    { chave: 'lacresL', unidade: 'L', rotulo: 'de lacres reciclados' },
+                ],
+            },
+            {
+                id: 'pessoas',
+                titulo: 'Pessoas',
+                itens: [
+                    { chave: 'doacoesSangue', rotulo: 'doações de sangue' },
+                    { chave: 'criancasApadrinhadas', rotulo: 'crianças apadrinhadas pela OPN (Operação Natal)' },
+                ],
+            },
+            {
+                id: 'atleticas',
+                titulo: 'Atléticas',
+                itens: [{ chave: 'eventosSociais', rotulo: 'eventos sociais realizados pelas atléticas' }],
+            },
+        ],
+        fonte: 'Fonte: Área de Social da LEU, 2026.',
+        /** The invitation again, after the balance; the button is the one of the cover. */
+        convite: 'Dá para participar sem ser de um time.',
+        participar: {
+            titulo: 'Como participar',
+            texto: 'Escolha uma campanha e procure a atlética do seu curso. Se preferir, fale com a Área de Social da LEU.',
+            instagram: 'Ver no Instagram',
+            rotulos: { levar: 'O que levar', fazer: 'O que fazer', naoVale: 'O que não vale', onde: 'Campeonato' },
+            /** Who to look for next. */
+            passos: {
+                atletica: { rotulo: 'Procurar a minha atlética', para: '/atleticas' },
+                social: { rotulo: 'Falar com a Área de Social', para: '/contato?assunto=social' },
+            },
+            /** From the 2026 regulations of the Troféu Torcida and of the JUBILEU. No institution, date, deadline or points here. */
+            campanhas: [
+                {
+                    titulo: 'Alimentos',
+                    rotulo: 'levar',
+                    texto: 'Alimentos não perecíveis e dentro da validade. Nas copas, a atlética que faz essa prova leva no mínimo 60 kg.',
+                    naoVale: 'Sal e açúcar. A prioridade é o que alimenta de fato.',
+                    campeonatos: ['copa-eng', 'copa-bixe', 'jubileu'],
+                    passo: 'atletica',
+                },
+                { titulo: 'Roupas', rotulo: 'levar', texto: 'Roupas em geral.', naoVale: 'Roupa íntima, meias e sapatos.', campeonatos: ['copa-bixe'], passo: 'atletica' },
+                {
+                    titulo: 'Itens de higiene',
+                    rotulo: 'levar',
+                    texto: 'Sabonete, shampoo, condicionador, creme dental, escova de dentes, fio dental, desodorante, absorvente e papel higiênico.',
+                    campeonatos: ['copa-bixe'],
+                    passo: 'atletica',
+                },
+                { titulo: 'Doação de sangue', rotulo: 'levar', texto: 'O comprovante. Você doa sangue, guarda o comprovante e entrega à sua atlética.', campeonatos: ['jubileu', 'copa-bixe'], passo: 'atletica' },
+                { titulo: 'Tampinhas', rotulo: 'levar', texto: 'Tampinhas plásticas, que vão para a reciclagem. É prova obrigatória para todas as atléticas.', campeonatos: ['copa-eng'], passo: 'atletica' },
+                { titulo: 'Lacres', rotulo: 'levar', texto: 'Lacres de alumínio, em garrafas PET de 2 litros cheias.', campeonatos: ['jubileu'], passo: 'atletica' },
+                {
+                    titulo: 'Operação Natal (OPN)',
+                    rotulo: 'fazer',
+                    texto: 'As atléticas apadrinham crianças. Também dá para ser voluntário, na triagem de alimentos e na montagem de cestas.',
+                    campeonatos: ['copa-eng'],
+                    passo: 'social',
+                },
+                {
+                    titulo: 'Visitas e eventos sociais',
+                    rotulo: 'fazer',
+                    texto: 'Grupos de calouros e veteranos vão a instituições. As ações podem ser com crianças, idosos, animais ou distribuição de alimentos.',
+                    campeonatos: ['jubileu'],
+                    passo: 'social',
+                },
+            ],
         },
     },
-
-    /** Fixed social fronts. Descriptions here; totals come from the backend (TotaisSociais). */
-    frentesSociais: [
-        {
-            chave: 'alimentosKg',
-            titulo: 'Arrecadação e doação de alimentos',
-            eventos: ['Copas', 'JubiLEU'],
-            texto: 'Nas Copas e no JubiLEU, as atléticas arrecadam alimentos, que são doados a instituições de caridade.',
-            unidade: 'kg arrecadados',
-            destaque: true,
-        },
-        {
-            chave: 'tampinhasKg',
-            titulo: 'Tampinhas e lacres',
-            eventos: ['TUSCA'],
-            texto: 'As atléticas juntam tampinhas e lacres ao longo do ano, e tudo o que é arrecadado vai para a CompeTUSCA.',
-            unidade: 'kg arrecadados',
-            destaque: false,
-        },
-        {
-            chave: 'doadoresSangue',
-            titulo: 'Doação de sangue',
-            eventos: ['JubiLEU'],
-            texto: 'Durante o JubiLEU, mobilizamos calouros e veteranos para doar sangue e ajudar a salvar vidas.',
-            unidade: 'doadores',
-            destaque: false,
-        },
-        {
-            chave: 'acoesSociais',
-            titulo: 'Ações sociais',
-            eventos: ['JubiLEU', 'Ano todo'],
-            texto: 'A Diretoria Social organiza ações e parcerias com projetos como a Operação Natal, no JubiLEU e ao longo do ano.',
-            unidade: 'ações',
-            destaque: false,
-        },
-    ],
 
     /** SEO title and description per page. */
     conta: {
@@ -314,35 +279,29 @@ export const textos = {
     paginas: {
         leu: {
             titulo: 'LEU - Liga das Engenharias da Unicamp',
-            descricao: 'A LEU organiza o esporte das engenharias da Unicamp desde 2005: atléticas, times, eventos e ações sociais.',
+            descricao: 'Conheça a LEU, a liga que reúne as nove atléticas de engenharia da Unicamp em times, campeonatos e ações sociais.',
         },
         atleticas: {
             titulo: 'Atléticas',
-            descricao: 'Conheça as atléticas das engenharias da Unicamp, seus cursos, cores e diretorias.',
+            descricao: 'O que é uma atlética e qual delas representa o seu curso de engenharia na Unicamp.',
         },
         times: {
             titulo: 'Times',
-            descricao: 'Os times das engenharias da Unicamp: modalidades, treinos e como participar.',
+            descricao: 'Conheça os times da Engenharia Unicamp e saiba como treinar com eles.',
         },
         parceiros: {
-            titulo: 'Parceiros',
-            descricao: 'Empresas e marcas que apoiam o esporte das engenharias da Unicamp e dão descontos aos sócios do Club LEU.',
+            titulo: 'Parcerias',
+            descricao: 'As empresas que apoiam o esporte das engenharias da Unicamp e como a sua pode participar.',
         },
         social: {
             titulo: 'Social',
-            descricao: 'Torcida, ações sociais e a Comissão Acolhedora da LEU.',
+            descricao: 'As campanhas da LEU, como participar e o balanço social de 2026: doações, reciclagem e ações das atléticas.',
         },
-        jubileu: { titulo: 'JubiLEU', descricao: 'JubiLEU, evento da Liga das Engenharias da Unicamp.' },
-        copas: { titulo: 'Copas', descricao: 'Copas da Liga das Engenharias da Unicamp.' },
-        tusca: { titulo: 'TUSCA', descricao: 'A participação das engenharias da Unicamp na TUSCA.' },
         entrar: { titulo: 'Entrar', descricao: 'Acesse sua conta da LEU.' },
         criarConta: { titulo: 'Criar conta', descricao: 'Crie sua conta na LEU.' },
         minhaArea: { titulo: 'Minha área', descricao: 'Sua área na LEU.' },
-        carteirinha: { titulo: 'Carteirinha Club LEU', descricao: 'Sua carteirinha Club LEU.' },
         gestao: { titulo: 'Gerenciar gestão', descricao: 'Cargos e histórico de gestões da LEU e das atléticas.' },
         entidade: { titulo: 'Gerenciar entidade', descricao: 'Nome, identidade visual e textos da LEU e das atléticas.' },
         naoEncontrada: { titulo: 'Página não encontrada', descricao: 'Esta página não existe.' },
     },
 } as const
-
-export type FrenteSocial = (typeof textos.frentesSociais)[number]

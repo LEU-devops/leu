@@ -6,8 +6,8 @@ import type { OrganizationIdentity } from '../../../types/organizations'
 import { organizationBackground, textColorOn } from '../../../utils/gradient'
 
 export function EscudoEntidade({ entidade: { short_name: sigla, logo_url: logo }, tamanho }: { entidade: OrganizationIdentity; tamanho: number }) {
-    // logos/LEU.png has a black square behind it, which does not fit the white circle.
-    const padrao = sigla === 'LEU' ? '/LEU/preto_transparente.png' : `/logos/${sigla}.png`
+    // logos/LEU.webp has a black square behind it, which does not fit the white circle.
+    const padrao = sigla === 'LEU' ? '/LEU/preto_transparente.webp' : `/logos/${sigla}.webp`
     // A file chosen but not uploaded yet comes as a blob: URL.
     const url = !logo ? padrao : logo.startsWith('blob:') ? logo : uploadUrl(logo)
     return <EscudoAtletica key={url} atletica={{ sigla, escudo: { url, alt: '' } }} tamanho={tamanho} decorativo className="border-0" />
@@ -20,7 +20,7 @@ export function EscudoEntidade({ entidade: { short_name: sigla, logo_url: logo }
 export default function CabecalhoGestao({ titulo, detalhe, entidade, voltar }: { titulo: string; detalhe: ReactNode; entidade?: OrganizationIdentity; voltar?: string }) {
     return (
         <header
-            className="on-dark bg-leu-graphite text-white"
+            className="on-dark bg-leu-graphite text-leu-paper"
             style={entidade && { background: organizationBackground(entidade.gradient), color: textColorOn(entidade.gradient) }}
         >
             <div className="container-site flex items-center gap-3 py-3 sm:gap-4">

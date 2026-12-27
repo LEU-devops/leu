@@ -66,7 +66,7 @@
 
 ### Eventos
 
-- [ ] Página de cada evento (RoLEU, InterGestões, Melhores do Ano, FODEU, Jubileu)
+- [ ] Página de cada evento (InterGestões, Melhores do Ano, FODEU, Jubileu)
 - [ ] Galeria de fotos dos eventos
 - [ ] Melhores do Ano: indicados e vencedores por time
 - [ ] Melhores do Ano: votação

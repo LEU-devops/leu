@@ -11,7 +11,8 @@ const OCULTAR_APOS_MS = 1200
  * untouched; the thumb can be dragged with the mouse. Decorative for assistive tech.
  */
 export default function BarraRolagem() {
-    const [thumb, setThumb] = useState({ topo: 0, altura: 0 })
+    const [altura, setAltura] = useState(0)
+    const barra = useRef<HTMLDivElement>(null)
     const [visivel, setVisivel] = useState(false)
     const [arrastando, setArrastando] = useState(false)
     const timer = useRef<number | undefined>(undefined)
@@ -19,10 +20,10 @@ export default function BarraRolagem() {
 
     const medir = useCallback(() => {
         const { scrollHeight, clientHeight } = document.documentElement
-        if (scrollHeight <= clientHeight) return setThumb({ topo: 0, altura: 0 })
-        const altura = Math.max(ALTURA_MINIMA, (clientHeight / scrollHeight) * clientHeight)
-        const topo = (window.scrollY / (scrollHeight - clientHeight)) * (clientHeight - altura)
-        setThumb({ topo, altura })
+        const nova = scrollHeight <= clientHeight ? 0 : Math.max(ALTURA_MINIMA, (clientHeight / scrollHeight) * clientHeight)
+        setAltura(nova)
+        // Moved straight on the element: scrolling renders nothing and only composites.
+        if (nova && barra.current) barra.current.style.transform = `translateY(${(window.scrollY / (scrollHeight - clientHeight)) * (clientHeight - nova)}px)`
     }, [])
 
     const mostrar = useCallback(() => {
@@ -52,7 +53,7 @@ export default function BarraRolagem() {
         if (!arrastando) return
         const mover = (e: PointerEvent) => {
             const { scrollHeight, clientHeight } = document.documentElement
-            const razao = (scrollHeight - clientHeight) / (clientHeight - thumb.altura)
+            const razao = (scrollHeight - clientHeight) / (clientHeight - altura)
             window.scrollTo({ top: arrasto.current.scroll + (e.clientY - arrasto.current.y) * razao, behavior: 'instant' })
         }
         const soltar = () => setArrastando(false)
@@ -64,19 +65,18 @@ export default function BarraRolagem() {
             window.removeEventListener('pointerup', soltar)
             window.removeEventListener('pointercancel', soltar)
         }
-    }, [arrastando, thumb.altura])
-
-    if (!thumb.altura) return null
+    }, [arrastando, altura])
 
     return (
-        <div className="group fixed inset-y-0 right-0 z-60 w-3 select-none" aria-hidden="true" onPointerEnter={mostrar} onPointerMove={mostrar}>
+        <div className={cx('group fixed inset-y-0 right-0 z-60 w-3 select-none', !altura && 'hidden')} aria-hidden="true" onPointerEnter={mostrar} onPointerMove={mostrar}>
             <div
+                ref={barra}
                 className={cx(
-                    'absolute right-0.5 w-1.5 rounded-full bg-leu-red/80 transition-[opacity,width,background-color] duration-200 group-hover:w-2 group-hover:bg-leu-red',
+                    'absolute top-0 right-0.5 w-1.5 rounded-full bg-leu-red/80 transition-[opacity,width,background-color] duration-200 group-hover:w-2 group-hover:bg-leu-red',
                     visivel || arrastando ? 'opacity-100' : 'opacity-0',
                     arrastando && 'w-2 bg-leu-red',
                 )}
-                style={{ top: thumb.topo, height: thumb.altura }}
+                style={{ height: altura }}
                 onPointerDown={(e) => {
                     if (e.button !== 0) return
                     e.preventDefault()

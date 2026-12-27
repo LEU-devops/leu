@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
  */
 export default function Janela({ children }: { children: ReactNode }) {
     return (
-        <div className="relative z-1 -mt-6 overflow-clip rounded-t-3xl bg-white shadow-[0_-16px_40px_rgb(0_0_0/0.35)]">
+        <div className="relative z-1 overflow-clip bg-leu-paper">
             {children}
         </div>
     )

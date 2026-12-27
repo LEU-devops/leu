@@ -4,7 +4,7 @@ import { Outlet } from 'react-router-dom'
 export default function LegacyLayout() {
     return (
         <div className="legacy-app">
-            <img src="/garra.png" alt="" className="legacy-app__watermark" />
+            <img src="/garra.webp" alt="" className="legacy-app__watermark" />
             <div className="relative z-10">
                 <Outlet />
             </div>

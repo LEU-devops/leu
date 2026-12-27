@@ -1,51 +1,35 @@
 import Hero from '../../../components/site/Hero'
-import { Button, Esqueleto } from '../../../components/ui'
+import { Button } from '../../../components/ui'
 import { textos } from '../../../content/textos'
-import LogoParceiro from './LogoParceiro'
+import type { Imagem } from '../../../types/site'
 import type { EstadoParceiros } from './tipos'
 
 const t = textos.parceiros.hero
-const ORDEM = { patrocinador: 0, beneficio: 1, outro: 2 } as const
+const foto: Imagem = {
+    url: '/fotos/parcerias.webp',
+    alt: 'Atleta segura o escudo da LEU no peito, com a marca de um patrocinador na camisa do time',
+    proporcao: 1638 / 1365,
+    variantes: [{ larguraMax: 767, url: '/fotos/parcerias-celular.webp', proporcao: 1 }],
+}
 
-/** Black hero with a wall of 6 logos (sponsors first). */
+/** Cover: a sponsor where it really shows, on the shirt of a team. On phones the photo comes first and the text goes over its base. */
 export default function HeroParceiros({ parceiros }: { parceiros: EstadoParceiros }) {
-    const mural = [...(parceiros.dados ?? [])]
-        .sort((a, b) => ORDEM[a.tipo] - ORDEM[b.tipo] || (a.tipo === 'patrocinador' && b.tipo === 'patrocinador' ? (a.cota === 'master' ? -1 : 1) : 0))
-        .slice(0, 6)
-    const vagas = Math.max(0, 6 - mural.length)
-
-    const lateral = (
-        <ul className="m-0 grid list-none grid-cols-3 gap-3 p-0" aria-label="Alguns parceiros">
-            {parceiros.status === 'carregando'
-                ? Array.from({ length: 6 }, (_, i) => <li key={i} aria-hidden="true"><Esqueleto proporcao={3 / 2} sobreEscuro /></li>)
-                : (
-                    <>
-                        {mural.map((p) => (
-                            <li key={p.id}>
-                                <LogoParceiro logo={p.logo} nome={p.nome} className="border-transparent" />
-                                <span className="sr-only">{p.nome}</span>
-                            </li>
-                        ))}
-                        {Array.from({ length: vagas }, (_, i) => (
-                            <li key={`vaga-${i}`} aria-hidden="true"><LogoParceiro logo={null} nome="" className="border-transparent" /></li>
-                        ))}
-                    </>
-                )}
-        </ul>
-    )
-
+    const temPatrocinio = (parceiros.dados ?? []).some((p) => p.tipo === 'patrocinador')
     return (
         <Hero
             tom="preto"
             idTitulo="hero-parceiros"
-            rotulo={t.rotulo}
-            titulo={t.titulo}
-            texto={t.texto}
-            lateral={lateral}
+            tituloAbaixo
+            sobreposicao="max-md:-mt-[22%]"
+            sobreFotoLarga
+            classeFoto="md:max-h-svh md:object-[center_22%]"
+            titulo={<span className="md:block md:max-w-[5.4em]">{t.titulo}</span>}
+            texto={<span className="md:block md:max-w-[38ch]">{t.texto}</span>}
+            foto={foto}
             acoes={
                 <>
-                    <Button href="#seja-parceiro">{t.botaoSejaParceiro}</Button>
-                    <Button href="#patrocinadores" variante="contornoClaro">{t.botaoVer}</Button>
+                    <Button to="/contato?assunto=patrocinio">{t.botaoSejaParceiro}</Button>
+                    {temPatrocinio && <Button href="#patrocinadores" variante="contornoClaro">{t.botaoVer}</Button>}
                 </>
             }
         />

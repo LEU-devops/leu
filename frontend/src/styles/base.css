@@ -4,9 +4,20 @@
  * inside .site, the focus ring and the reduced-motion override. Everything is in @layer base,
  * so any utility class on an element wins.
  */
+/* Archivo, self-hosted (src/assets/fonts): one variable file, weight 400-800 and width 75-100 (75 is the condensed voice). */
+@font-face {
+	font-family: Archivo;
+	src: url('../assets/fonts/archivo-leu.woff2') format('woff2');
+	font-weight: 400 800;
+	font-stretch: 75% 100%;
+	font-style: normal;
+	font-display: swap;
+}
+
 @layer base {
 	html {
 		background: var(--white);
+		-webkit-tap-highlight-color: rgb(193 0 0 / 0.16);
 		scroll-padding-top: calc(var(--header-h) + 16px);
 	}
 
@@ -18,15 +29,21 @@
 		display: none;
 	}
 
+	/* The page behind an open modal does not scroll. */
+	html:has(dialog[open]) {
+		overflow: hidden;
+	}
+
 	body {
 		margin: 0;
 		min-width: 320px;
 		background: var(--white);
 		color: var(--black);
 		font-family: var(--font-body);
-		font-size: 16px;
-		line-height: 1.55;
+		font-size: var(--text-body);
+		line-height: 1.5;
 		font-synthesis: none;
+		font-stretch: 100%;
 		text-rendering: optimizeLegibility;
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
@@ -43,15 +60,30 @@
 
 	/* Site headings */
 	.site :where(h1, h2, h3) {
-		font-family: var(--font-display);
-		font-weight: 400;
-		line-height: 1.08;
+		font-family: var(--font-body);
+		line-height: 1;
 		letter-spacing: -0.01em;
+		text-wrap: balance;
 		margin: 0;
+	}
+	/* h1 e h2: condensada, 800, caixa alta. h3 e títulos pequenos: Archivo normal, 700. */
+	.site :where(h1, h2) {
+		font-family: var(--font-condensada);
+		font-stretch: var(--largura-condensada);
+		font-weight: 800;
+		line-height: 0.95;
+		text-transform: uppercase;
+	}
+	/* Big condensed titles: the space of the narrow width is small, so the words need a little more air. */
+	.site :where(h1, h2, h3.condensada) {
+		word-spacing: var(--entre-palavras-condensada);
 	}
 	.site h1 { font-size: var(--text-h1); }
 	.site h2 { font-size: var(--text-h2); }
-	.site h3 { font-size: var(--text-h3); line-height: 1.2; }
+	.site h3 { font-size: var(--text-h3); font-weight: 700; line-height: 1; }
+
+	/* Texto corrido: até 65 caracteres por linha */
+	.site :where(p) { max-inline-size: 65ch; }
 
 	/* Focus ring; .on-dark marks dark areas */
 	.site :focus-visible {
@@ -79,4 +111,153 @@
 	max-width: calc(var(--content-max) + 2 * var(--gutter));
 	margin-inline: auto;
 	padding-inline: var(--gutter);
+}
+
+/* Text link that stands on its own: on touch screens it is as tall as a fingertip. With a mouse nothing changes. */
+@utility toque {
+	@media (pointer: coarse) {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--tap-min);
+		min-width: var(--tap-min);
+	}
+}
+
+/* Scoreboard voice: Archivo at width 75 with tabular figures, for numbers, tables and labels. */
+@utility num {
+	font-family: var(--font-condensada);
+	font-stretch: var(--largura-condensada);
+	font-variant-numeric: tabular-nums;
+}
+
+@utility condensada {
+	font-family: var(--font-condensada);
+	font-stretch: var(--largura-condensada);
+	font-weight: 800;
+	text-transform: uppercase;
+}
+
+/* Podium of the trophy shelf: black that fades into the page over the last --pe, with a soft start and end. */
+@utility podio-esmaecido {
+	--preto: var(--color-leu-black);
+	background-image: linear-gradient(
+		to top,
+		transparent,
+		color-mix(in srgb, var(--preto) 4%, transparent) calc(var(--pe) * 0.125),
+		color-mix(in srgb, var(--preto) 16%, transparent) calc(var(--pe) * 0.25),
+		color-mix(in srgb, var(--preto) 50%, transparent) calc(var(--pe) * 0.5),
+		color-mix(in srgb, var(--preto) 84%, transparent) calc(var(--pe) * 0.75),
+		color-mix(in srgb, var(--preto) 96%, transparent) calc(var(--pe) * 0.875),
+		var(--preto) var(--pe)
+	);
+}
+
+/* A card under the mouse, the keyboard or the finger, or that says so itself (data-tocado). Without the hover of a mouse a phone would keep the last card marked. */
+@custom-variant tocado {
+	.group:is(:focus-visible, :active, [data-tocado]) & { @slot; }
+	@media (hover: hover) {
+		.group:hover & { @slot; }
+	}
+}
+
+/*
+ * One of the claw marks of a card of /times (MarcasDeGarra): it rips from top to bottom in 200ms, one 25ms after the other,
+ * and closes by fading. When the card is already on its way to the team (data-tocado="indo") the mark is whole at once.
+ */
+@utility marca-de-garra {
+	clip-path: inset(0 0 100% 0);
+	opacity: 0;
+	transition: opacity 160ms, clip-path 0s 160ms;
+	@variant tocado {
+		clip-path: inset(0);
+		opacity: 1;
+		transition: clip-path 200ms cubic-bezier(0.4, 0, 0.6, 1) calc(var(--garra) * 25ms);
+	}
+	.group[data-tocado="indo"] & {
+		transition: none;
+	}
+}
+
+/* Light that passes over a trophy (Trofeu.tsx). At rest it is outside the metal; with the mouse or a tap on the trophy it passes again. */
+@utility luz-trofeu {
+	transform: translateX(-50px);
+	.group\/trofeu:hover & {
+		transform: translateX(240px);
+		transition: transform 700ms var(--ease-leu);
+	}
+}
+
+/*
+ * From one page to the next (lib/transicao): a short fade. The red card of a sport, or the photo of a team card, grows into the cover of the team, and
+ * each of the two fills the frame while it changes shape. The shield and the name of the team come in once it is there.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 260ms;
+	animation-timing-function: var(--ease-leu);
+}
+/* A link that grows into nothing (from one team to another, or back to the list): the page is one picture that fades, and its cover does not slide on its own. */
+:root[data-transicao-simples] [style*="view-transition-name"] {
+	view-transition-name: none !important;
+}
+::view-transition-group(time-foto) {
+	animation-duration: 460ms;
+	animation-timing-function: var(--ease-leu);
+}
+::view-transition-old(time-foto),
+::view-transition-new(time-foto) {
+	height: 100%;
+	object-fit: cover;
+	animation-duration: 280ms;
+}
+/* A card is a little bigger under the mouse: what goes past the frame would be a red border around the photo. */
+::view-transition-image-pair(time-foto) {
+	overflow: clip;
+}
+::view-transition-group(cabecalho) {
+	z-index: 1;
+}
+/* The colour of the block of an atlética grows into the top of its page, with the shield and the name; the shield goes ahead, so that the name does not run over it, and the rest of the text comes in once the colour is there. */
+::view-transition-group(atl-cor),
+::view-transition-group(atl-nome) {
+	animation-duration: 480ms;
+	animation-timing-function: var(--ease-leu);
+}
+::view-transition-group(atl-logo) {
+	animation-duration: 340ms;
+	animation-timing-function: var(--ease-leu);
+}
+::view-transition-group(atl-nome) {
+	animation-duration: 400ms;
+	animation-delay: 80ms;
+}
+::view-transition-old(atl-cor),
+::view-transition-new(atl-cor) {
+	height: 100%;
+}
+::view-transition-new(atl-capa),
+::view-transition-new(time-texto) {
+	animation-delay: 260ms;
+}
+
+/*
+ * Footer parallax (components/site/Footer): while the footer enters the screen its content rises slower than the page,
+ * as if it were behind the white, and it is in place at the end of the scroll. overflow must be clip: hidden would make
+ * the footer a scroll container and break the timeline. Without support, or with reduced motion, the footer stays still.
+ */
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.rodape-parallax {
+			overflow: clip;
+			view-timeline: --rodape block;
+		}
+		.rodape-parallax > * {
+			animation: rodape-parallax linear both;
+			animation-timeline: --rodape;
+			animation-range: entry-crossing 0% entry-crossing 100%;
+		}
+	}
+}
+@keyframes rodape-parallax {
+	from { transform: translateY(-45%); }
 }

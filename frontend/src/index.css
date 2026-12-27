@@ -2,6 +2,13 @@
 @import "./styles/tokens.css";
 @import "./styles/base.css";
 
+/* Contact page: photo beside the form. Every screen from 960px, and phones and small tablets lying down. */
+@custom-variant lado-a-lado {
+	@media (min-width: 60rem), (min-width: 40rem) and (orientation: landscape) {
+		@slot;
+	}
+}
+
 /*
  * Legacy competition app (chaveamentos, tabela, pontuação, admin).
  * Its dark look used to live on :root/body; it is now scoped to .legacy-app so the
