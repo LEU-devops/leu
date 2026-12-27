@@ -1,7 +1,7 @@
 /** The crop of a cover for portrait screens (…-cel.webp), for the teams that have `emPe`. */
 export const capaCelular = (url: string) => url.replace(/\.webp$/, '-cel.webp')
 
-/** Cover image of each team (public/times/capas/<id>.webp), by team id. Teams without one show only their profile photo. */
+/** Cover image of each team (public/times/capas/<id>.webp), by team id: always the team together, never the portrait of an athlete. Teams without such a photo open on black, with their shield. */
 export const capasTimes: Record<string, string> = {
     'volei-feminino': '/times/capas/volei-feminino.webp',
     'volei-masculino': '/times/capas/volei-masculino.webp',
@@ -11,7 +11,6 @@ export const capasTimes: Record<string, string> = {
     'futsal-feminino': '/times/capas/futsal-feminino.webp',
     'handebol-masculino': '/times/capas/handebol-masculino.webp',
     'handebol-feminino': '/times/capas/handebol-feminino.webp',
-    'tenis-de-mesa': '/times/capas/tenis-de-mesa.webp',
     natacao: '/times/capas/natacao.webp',
     atletismo: '/times/capas/atletismo.webp',
     cybears: '/times/capas/cybears.webp',
@@ -38,11 +37,10 @@ const tamanhosCapas: Record<string, Capa> = {
     tenis: { larga: [2400, 1597], enquadramento: 14 },
     'beisebol-e-softbol': { larga: [2400, 1597], emPe: [1080, 719], enquadramento: 50 },
     'futebol-de-campo-masculino': { larga: [2400, 1597], enquadramento: 12 },
-    'futsal-masculino': { larga: [2048, 1365], enquadramento: 0 },
-    'futsal-feminino': { larga: [2048, 1366], enquadramento: 0 },
-    'handebol-masculino': { larga: [2048, 1438], enquadramento: 18 },
-    'handebol-feminino': { larga: [2048, 1349], enquadramento: 10 },
-    'tenis-de-mesa': { larga: [2048, 1365], enquadramento: 8 },
+    'futsal-masculino': { larga: [2048, 1365], enquadramento: 40 },
+    'futsal-feminino': { larga: [2048, 1322], enquadramento: 30 },
+    'handebol-masculino': { larga: [2048, 1384], enquadramento: 0 },
+    'handebol-feminino': { larga: [2048, 1348], enquadramento: 20 },
     natacao: { larga: [2048, 1398], enquadramento: 30 },
 }
 

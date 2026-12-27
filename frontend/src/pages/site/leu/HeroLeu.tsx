@@ -11,7 +11,7 @@ const capa = { url: '/capa.webp', alt: 'Atleta de basquete da Engenharia Unicamp
 /** Phones up to 767px: a crop with the whole ball and the athlete, the title over the bottom of the photo. On short phones the photo gives up its lower part, so that both buttons are on the first screen. */
 const capaCelular = { url: '/capa-mobile.webp', alt: capa.alt, proporcao: 1080 / 1175 }
 
-const texto = <span className="block text-pretty">{t.texto}</span>
+const texto = <span className="block text-balance">{t.texto}</span>
 
 /** Both go down this same page: the teams and the atléticas are already in the menu. */
 const acoes = (

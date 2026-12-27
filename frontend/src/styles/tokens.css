@@ -13,6 +13,7 @@
 	/* Colours */
 	--color-leu-red: #c10000; /* marca, botões primários, rótulos. 6,4:1 sobre branco */
 	--color-leu-red-hover: #930000; /* hover e pressionado */
+	--color-leu-red-fundo: #6a0000; /* o que aparece por baixo do vermelho rasgado pela garra (Times) */
 	--color-leu-red-on-dark: #ff6a63; /* texto e links sobre preto */
 	--color-leu-red-vivo: #ff2a22; /* só a marca da aba atual no menu, sobre a capa e sobre branco; nunca em texto */
 	--color-leu-red-soft: #fae8e6; /* fundo de selos e destaques claros */
@@ -58,6 +59,9 @@
 	/* Only the court of the phones (QuadraCelular): the lines draw themselves (pathLength 1) the shields go to their places (escudosNaQuadra) and then the text comes in. */
 	--animate-tracar: tracar 700ms cubic-bezier(0.4, 0, 0.2, 1) both;
 	--animate-posicionar: posicionar 600ms cubic-bezier(0.3, 1.2, 0.5, 1) backwards;
+	/* Only the pop-up of /times (EscolhaNaipe): the claws rip the red sheet and open, and what is left of it goes away. 300ms in all. */
+	--animate-romper: romper 240ms both;
+	--animate-descobrir: descobrir 300ms linear both;
 	--animate-entrar: entrar 320ms cubic-bezier(0.2, 0, 0, 1) both;
 
 	@keyframes brilho {
@@ -73,6 +77,15 @@
 	}
 	@keyframes posicionar {
 		from { translate: var(--do-centro); opacity: 0; }
+	}
+	@keyframes romper {
+		0% { clip-path: inset(0 0 100% 0); stroke-width: 0; animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+		50% { clip-path: inset(0); stroke-width: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+		100% { clip-path: inset(0); stroke-width: 260; }
+	}
+	@keyframes descobrir {
+		0%, 66% { opacity: 1; }
+		100% { opacity: 0; }
 	}
 	@keyframes entrar {
 		from { opacity: 0; transform: translateY(8px); }

@@ -20,7 +20,8 @@ const cy = 'cybears'
 /**
  * Screens of the carousel in the team page (photos in public/times/fotos/<team id>/), in display order. A screen has one
  * landscape photo or two portrait ones, side by side: a portrait photo never goes alone. `foco` (object-position) picks
- * what stays when a photo has to lose a little of its edges. A team not listed here has no "Fotos" section.
+ * what stays when a photo has to lose a little of its edges. The team together comes first,
+ * single athletes last. A team not listed here has no "Fotos" section.
  */
 export const fotosTimes: Record<string, FotoGaleria[][]> = {
     [bm]: [
@@ -40,29 +41,25 @@ export const fotosTimes: Record<string, FotoGaleria[][]> = {
             foto(bm, '13-camisa-12', 'Atleta com o uniforme branco número 12 em quadra, com a bola na mão', '50% 70%'),
             foto(bm, '14-camisa-6', 'Atleta com o uniforme preto número 6 estende a bola em direção à câmera', '50% 30%'),
         ],
-        [foto(bm, '10-pose-media-day-2025', 'Time encena espanto enquanto um atleta ergue a bola com uma mão')],
+        [foto(bm, '10-pose-media-day-2025', 'Time encena espanto enquanto um atleta ergue a bola com uma mão', '50% 0%')],
         [foto(bm, '06-campeao-cuc-2026', 'Time posa em quadra com as medalhas e a taça de campeão')],
-        [
-            foto(bm, '15-infiltracao', 'Atleta da Engenharia Unicamp avança com a bola em direção à cesta'),
-            foto(bm, '16-bandeja', 'Atleta da Engenharia Unicamp salta para fazer uma bandeja'),
-        ],
-        [foto(bm, '17-banco', 'Banco de reservas acompanha o jogo')],
     ],
     [fsf]: [
+        [foto(fsf, '06-time-com-sono', 'Time finge dormir com uma atleta deitada no colo das outras')],
+        [foto(fsf, '01-sete-atletas', 'Sete atletas de braços cruzados, a do meio com a bola na mão')],
+        [foto(fsf, '05-roda', 'Atletas abraçadas em roda, vistas de perto')],
         [foto(fsf, '02-abraco-antes-do-jogo', 'Três atletas abraçadas antes do jogo')],
         [foto(fsf, '03-chute', 'Atleta prepara o chute no meio da quadra')],
-        [foto(fsf, '01-sete-atletas', 'Sete atletas de braços cruzados, a do meio com a bola na mão')],
         [foto(fsf, '04-disputa', 'Atleta da Engenharia Unicamp corre entre duas adversárias')],
-        [foto(fsf, '05-roda', 'Atletas abraçadas em roda, vistas de perto')],
-        [foto(fsf, '06-time-com-sono', 'Time finge dormir com uma atleta deitada no colo das outras')],
     ],
     [fsm]: [
-        [foto(fsm, '01-time-com-comissao', 'Time e comissão técnica posam em duas fileiras')],
+        [foto(fsm, '01-time-com-comissao', 'Nove integrantes do time posam em duas fileiras')],
+        [foto(fsm, '06-seis-atletas', 'Seis atletas abraçados, em duas fileiras')],
+        [foto(fsm, '05-cinco-atletas', 'Cinco atletas de braços cruzados, com o uniforme vermelho')],
         [foto(fsm, '02-trio', 'Três atletas abraçados, com o uniforme vermelho')],
-        [foto(fsm, '03-escudo-no-peito', 'Goleiro com uniforme preto mostra o escudo no peito')],
-        [foto(fsm, '04-camisa-14', 'Atleta com a camisa 14 faz sinal de positivo com as duas mãos')],
     ],
     [fc]: [
+        [foto(fc, '05-time-com-ursao', 'Time em duas fileiras, com o Ursão deitado na frente')],
         [foto(fc, '02-trio', 'Três atletas de braços cruzados, com os uniformes branco e vermelho')],
         [foto(fc, '01-nao-falo-nao-vejo-nao-ouco', 'Três atletas imitam os macacos que não falam, não veem e não ouvem')],
         [
@@ -76,30 +73,34 @@ export const fotosTimes: Record<string, FotoGaleria[][]> = {
         [foto(hm, '03-comissao', 'Dois integrantes do time abraçados')],
     ],
     [hf]: [
-        [foto(hf, '01-time-completo', 'Time completo em três fileiras, com a goleira segurando a bola')],
+        [foto(hf, '06-pose-coracao', 'Time com as mãos no rosto, enquanto duas pessoas fazem um coração com os braços ao fundo')],
+        [foto(hf, '07-onze-atletas', 'Atletas juntas em volta de quem segura a bola')],
+        [foto(hf, '03-seis-atletas', 'Seis atletas sorriem, três em pé e três agachadas')],
         [foto(hf, '02-tres-atletas', 'Três atletas abraçadas fazem careta')],
         [
             foto(hf, '04-bola-no-peito', 'Atleta segura a bola na altura do peito', '50% 15%'),
             foto(hf, '05-grito', 'Atleta grita com a bola nas mãos', '50% 15%'),
         ],
-        [foto(hf, '03-seis-atletas', 'Seis atletas sorriem, três em pé e três agachadas')],
     ],
     [vf]: [
         [foto(vf, '01-time-em-quadra', 'Time em duas fileiras, com uniformes preto e branco')],
+        [foto(vf, '04-pose', 'Time em pose de foto, com duas atletas deitadas na frente')],
         [
             foto(vf, '02-torre', 'Quatro atletas fazem uma torre, uma sobre a outra', '50% 20%'),
             foto(vf, '03-camisa-3', 'Atleta com a camisa 3 e a bola na cintura', '50% 10%'),
         ],
-        [foto(vf, '04-pose', 'Time em pose de foto, com duas atletas deitadas na frente')],
     ],
     [vm]: [
         [foto(vm, '01-ursao-no-colo', 'Time carrega o Ursão, o mascote da LEU, no colo')],
+        [foto(vm, '04-time-em-fila', 'Time em fila, com dois atletas deitados atrás da bola na frente', '50% 60%')],
         [
             foto(vm, '02-camisa-com-bola', 'Atleta segura a bola com as duas mãos', '50% 10%'),
             foto(vm, '03-ursao-nos-ombros', 'Atleta com a camisa 20 leva o Ursão nos ombros', '50% 0%'),
         ],
     ],
     [at]: [
+        [foto(at, '05-time-na-quadra', 'Time em pé na quadra, com duas atletas sentadas na frente')],
+        [foto(at, '06-time-feminino', 'As cinco atletas do time feminino, com o Ursão deitado na frente')],
         [foto(at, '01-no-colo', 'Atletas riem com um deles deitado no colo dos outros')],
         [
             foto(at, '02-largada', 'Atleta em posição de largada, de frente', '50% 20%'),
@@ -116,11 +117,12 @@ export const fotosTimes: Record<string, FotoGaleria[][]> = {
         [foto(te, '04-raquete-na-frente', 'Atleta segura a raquete com as duas mãos')],
     ],
     [tm]: [
-        [foto(tm, '03-costas-com-costas', 'Atleta sorri com a raquete azul na mão')],
+        [foto(tm, '04-dupla', 'Dois atletas lado a lado, um de costas com a raquete azul')],
         [
             foto(tm, '01-raquete', 'Atleta segura a raquete azul', '50% 15%'),
             foto(tm, '02-sorriso', 'Atleta sorri de braços cruzados', '50% 15%'),
         ],
+        [foto(tm, '03-costas-com-costas', 'Atleta sorri com a raquete azul na mão')],
     ],
     [na]: [
         [foto(na, '01-trio', 'Três nadadores de braços cruzados, com óculos e touca')],

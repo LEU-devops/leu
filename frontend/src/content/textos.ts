@@ -27,7 +27,7 @@ export const textos = {
     home: {
         hero: {
             titulo: 'Liga das Engenharias da Unicamp',
-            texto: 'Somos a liga que une os alunos de engenharia da Unicamp pelo esporte. Organizamos os campeonatos entre as atléticas, reunimos os times que jogam contra outras universidades e fazemos ações sociais. Tudo feito por alunos.',
+            texto: 'Entidade que representa as engenharias da Unicamp no esporte universitário, integra os cursos de Campinas e de Limeira e mobiliza estudantes em ações sociais.',
             botaoSobre: 'Conheça a LEU',
             botaoFazerParte: 'Quero fazer parte',
         },
@@ -89,9 +89,9 @@ export const textos = {
     times: {
         hero: {
             titulo: 'Quem joga pela LEU',
-            texto: 'Alunos de Civil, Química, Mecânica e das outras engenharias treinam juntos e jogam como um time só, a Engenharia Unicamp. Escolha um time para conhecer a equipe e saber como entrar.',
+            texto: 'Alunos de Civil, Química, Mecânica e das outras engenharias treinam juntos e jogam como um time só, a Engenharia Unicamp. Escolha um esporte para conhecer a equipe e saber como entrar.',
         },
-        naoEncontrado: { titulo: 'Time não encontrado', texto: 'Escolha um dos times abaixo.' },
+        naoEncontrado: { titulo: 'Time não encontrado', texto: 'Escolha uma das modalidades abaixo.' },
         cta: {
             titulo: 'Sente falta de uma modalidade?',
             texto: 'Seu esporte não está na lista? Conte para a diretoria de Esportes qual é e quem mais quer jogar. Com a aprovação da diretoria, uma modalidade nova pode virar time da LEU.',

@@ -1,6 +1,6 @@
 /**
- * One athlete of each team, upright (4:5, public/times/retratos/<id>.webp): the face of the team in the cards of /times, in
- * "Outros times" and on the LEU page. `foco` is the object-position when a frame is not 4:5. Teams without a photo show their shield.
+ * One athlete of each team, upright (4:5, public/times/retratos/<id>.webp): the photo of the team in the row
+ * of champions of an event page (FilaTimes). `foco` is the object-position when a frame is not 4:5. Teams without a photo show their shield.
  */
 interface Retrato { url: string; foco?: string }
 

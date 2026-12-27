@@ -37,7 +37,7 @@ Poucos momentos marcantes, e o resto quieto. Tudo em CSS ou na API do navegador,
 - **Números que contam** (`components/site/Contagem.tsx`): de 0 ao valor em 1,2 s, desacelerando, 120 ms entre um e outro, uma vez por visita. O espaço do número final já fica reservado, e o leitor de tela lê só o valor final.
 - **Fotos dos campeonatos no celular** (`CampeonatosLeu.tsx`): a foto aparece no bloco que está no meio da tela, um de cada vez, e a cor volta quando ele sai. Com `prefers-reduced-motion`, as três fotos ficam sempre visíveis.
 - **Quadra** (`escudosNaQuadra.ts`): os nove escudos saem do círculo central e viram os jogadores do esporte escolhido, em 0,6 s; no computador, voltam quando o mouse sai. No celular (`QuadraCelular.tsx`), as linhas do esporte também se desenham, em 0,7 s, quando a pessoa toca em uma opção.
-- **Passagem entre páginas** (`hooks/useTransicaoDePagina.ts`, `lib/transicao.ts`): a página some e a outra aparece em 260 ms. A foto do cartão de um time cresce até virar a capa dele (460 ms, `data-transicao="time-foto"`), e a cor do bloco de uma atlética se expande até virar o topo da página dela, com o escudo e o nome (480 ms, `atl-cor`). O menu fica sempre por cima. Link com transição própria leva `data-transicao-propria`.
+- **Passagem entre páginas** (`hooks/useTransicaoDePagina.ts`, `lib/transicao.ts`): a página some e a outra aparece em 260 ms. O cartão vermelho do esporte, ou a foto do cartão de um time, cresce até virar a capa dele (460 ms, `data-transicao="time-foto"`), e só então entram o escudo e o nome. De um time para outro, ou na volta, é só a troca suave, sem a capa deslizar, e a cor do bloco de uma atlética se expande até virar o topo da página dela, com o escudo e o nome (480 ms, `atl-cor`). O menu fica sempre por cima. Link com transição própria leva `data-transicao-propria`.
 
 ## Não mexer em
 
@@ -63,6 +63,7 @@ Paleta oficial: vermelho, preto e branco. O vermelho é um só, `#C10000`, o da 
 | `--color-leu-gray-700` | `#474747` | Texto secundário no branco |
 | `--color-leu-gray-400` | `#B4B4B4` | Texto secundário no preto e borda de campo |
 | `--color-leu-graphite` | `#1A1A1A` | Bloco sobre o preto |
+| `--color-leu-red-fundo` | `#6A0000` | O que aparece por baixo do cartão rasgado (Times) |
 | `--color-leu-red-hover` | `#930000` | Vermelho com o mouse em cima ou pressionado |
 | `--color-leu-red-on-dark` | `#FF6A63` | Texto e link vermelho sobre o preto |
 | `--color-leu-red-soft` | `#FAE8E6` | Fundo de selo e de aviso |
@@ -75,7 +76,7 @@ Uma só família, Archivo (sem Archivo Black), em dois papéis:
 - **h3 e títulos pequenos:** Archivo normal, peso 700, sem caixa alta.
 - h1 `clamp(44px, 7vw, 104px)`; h2 `clamp(32px, 4.5vw, 60px)`.
 - Texto de 16 a 18px, com até 65 caracteres por linha.
-- **Texto longo** (`TextoLongo`): alinhado à esquerda em todas as telas, com até 65 caracteres por linha. Nenhuma linha termina em hífen.
+- **Texto longo** (`TextoLongo`): alinhado à esquerda em todas as telas, com até 65 caracteres por linha. Só o Sobre dos times é justificado. Nenhuma linha termina em hífen.
 - **Texto com vários parágrafos** (`Paragrafos`): linha em branco separa os parágrafos, todos com a mesma letra, tamanho e largura, a 20px um do outro. Nas páginas da LEU, dos times, das atléticas e dos campeonatos, o texto corrido usa `textoCorrido` (`estilosPagina.ts`): 18px, e 22px a partir de 1200px, `line-height` 1,6. Em "O que é a LEU", na página inicial, a coluna tem no máximo `56ch` (cerca de 65 caracteres por linha).
 - A classe `font-display` é Archivo; quem a usa define o peso (nunca fino).
 
@@ -114,24 +115,26 @@ Nos dois, a foto vai de ponta a ponta e começa no topo da página, atrás do me
 - "Voltar para os times" à direita, na altura do escudo. Nome em preto abaixo dele, com as redes ao lado.
 - A foto começa no topo da tela, atrás do menu, sem faixa preta. Se a foto real tem mais espaço em cima, usa um recorte próprio (`emPe`, `-cel.webp`), como a do futebol de campo.
 
-**Sem foto:** o preto ocupa o lugar dela nos dois modelos, com o mesmo alinhamento.
+**Só foto do time reunido,** nunca retrato de atleta, dupla ou lance de jogo. **Sem foto assim:** o preto ocupa o lugar dela nos dois modelos, com o escudo e o mesmo alinhamento.
 
 Nenhum rosto pode ser cortado, nem coberto pelo nome do time. Se acontecer, ajuste só o valor daquele time.
 
 ## Página de times
 
-Vale para `/times` (`GradeTimes.tsx`, `CartaoTime.tsx`).
+Vale para `/times` (`GradeTimes.tsx`, `CartaoEsporte.tsx`, `EscolhaNaipe.tsx`).
 
-- **Um cartão por time,** direto na grade, sem passo no meio para escolher masculino ou feminino. A foto de um atleta (`data/retratosTimes.ts`) ocupa o cartão, com o nome na base. O cartão inteiro é o link.
-- **Um destaque:** o time de `DESTAQUE` ocupa quatro lugares e diz o último título.
-- **Time sem foto** mostra o escudo, grande, no preto. Nunca foto de outro time.
-- 2 colunas no celular e 4 a partir de 768px.
+- **Um cartão por esporte:** vermelho, com o símbolo branco, o nome e os naipes. Sem foto de atleta. Com um time só, o cartão abre a página dele; com dois, abre o pop-up para escolher entre masculino e feminino.
+- **Patada** (`MarcasDeGarra.tsx`, com as garras de `leu/garras.ts`): com o mouse, o teclado ou o toque, três marcas rasgam o cartão de cima para baixo e mostram um vermelho mais escuro (`--color-leu-red-fundo`), e o símbolo salta. Dura no máximo 300 ms e não atrasa a entrada. Nada se mexe sozinho na grade.
+- **Pop-up:** abre com o mesmo rasgo, em 300 ms: as três marcas cortam o vermelho e se abrem até sobrar o conteúdo, que já aceita clique desde o começo. A escolha também leva a patada.
+- 2 colunas no celular, 3 a partir de 640px e 4 a partir de 1200px.
 
 ## Ordem da página de time
 
-- No computador, duas colunas: Sobre, Sala de troféus e Fotos à esquerda; "Como treinar" e Apoio à direita, acompanhando a rolagem. No celular, "Como treinar" vem primeiro, porque é o que a pessoa procura.
-- A ação principal é "Chamar no Instagram", em vermelho, na abertura.
-- "Outros times" fecha a página, em uma fila de cartões que se arrasta (`FilaTimes.tsx`).
+- No computador, Sobre e Sala de troféus à esquerda e, embaixo das duas colunas, Fotos na largura inteira da página. À direita, "Fale com o time" e, logo abaixo, "Outros times", sem espaço vazio entre os dois. No celular, "Outros times" fecha a página.
+- "Outros times" (`OutrosTimes.tsx`): bloco preto com o logo e o nome de cada time, sem foto de atleta.
+- **As duas colunas terminam juntas:** as linhas da lista "Outros times" dividem a altura que sobra ao lado de Sobre e Sala de troféus (no mínimo 36px com mouse e 44px com toque).
+- **Apoio:** com um ou dois apoiadores, na coluna da direita, abaixo de "Outros times". Com três ou mais, numa faixa na largura da página, antes de Fotos: título à esquerda e os logos espalhados até a borda. No celular, depois das fotos.
+- **Texto de Sobre:** justificado, sem quebrar palavra com hífen. É a exceção à regra do texto longo, pedida só para os times.
 
 ## Fotos na página de time
 
@@ -140,7 +143,10 @@ Carrossel (`FotosTime.tsx`, `data/fotosTimes.ts`), também usado na página de a
 - **Setas:** dentro da foto, uma de cada lado, no meio da altura. Círculo preto a 30%, mais escuro com o mouse em cima; a área de toque tem no mínimo 44px.
 - **Pontos:** embaixo da foto, no centro. O da tela atual é preto. Sem número.
 - **Canto:** reto.
+- **Tamanho:** no computador, a largura inteira da página. Se a tela é baixa, a moldura fica mais baixa (até 16:9), nunca mais estreita, e o corte tira mais do chão que do teto.
 - **Crédito:** quem fotografou, embaixo da foto, quando se sabe (`creditosFotos`).
+- **Ordem:** o time reunido primeiro, atletas sozinhos por último.
+- **Passagem:** a foto que sai vai por um lado e a que entra vem pelo outro, também nos times com duas ou três telas.
 - Nada troca sozinho.
 
 ## Sala de troféus na página de time

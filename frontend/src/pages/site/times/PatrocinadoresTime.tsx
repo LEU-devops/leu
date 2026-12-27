@@ -8,14 +8,21 @@ function corClara(cor: string) {
     return (n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114 > 200
 }
 
+/** Diameter of the circle and width of the item. In the row across the page, five fit side by side from 960px on. */
+const tamanhos = {
+    faixa: ['leu-lg:size-28', 'leu-lg:w-28'],
+    lado: ['', ''],
+    solto: ['sm:size-28', 'sm:w-28'],
+}
+
 /** Logo in a circle with the company's name below. Without a logo, or when it fails to load, only the name. */
-function Patrocinador({ nome, logo, fundo = '#FFFFFF', preenche }: PatrocinadorTime) {
+function Patrocinador({ nome, logo, fundo = '#FFFFFF', preenche, tamanho }: PatrocinadorTime & { tamanho: string }) {
     const [falhou, setFalhou] = useState(false)
     return (
         <div className="flex w-full flex-col items-center text-center text-base text-leu-black">
             {logo && !falhou && (
                 <span
-                    className={cx('mb-3 block size-24 shrink-0 overflow-hidden rounded-full border sm:size-28', corClara(fundo) ? 'border-leu-gray-200' : 'border-transparent')}
+                    className={cx('mb-3 block size-24 shrink-0 overflow-hidden rounded-full border', tamanho, corClara(fundo) ? 'border-leu-gray-200' : 'border-transparent')}
                     style={{ backgroundColor: fundo }}
                 >
                     {/* The name is right below: the image has nothing to add for screen readers. */}
@@ -28,11 +35,18 @@ function Patrocinador({ nome, logo, fundo = '#FFFFFF', preenche }: PatrocinadorT
     )
 }
 
+interface Props {
+    patrocinadores: PatrocinadorTime[]
+    /** `faixa`: one row that goes to the edge of the page. `lado`: smaller circles, for the side column. */
+    lugar?: 'faixa' | 'lado'
+}
+
 /** Sponsors of a team, in circles that wrap to the next line. */
-export default function PatrocinadoresTime({ patrocinadores }: { patrocinadores: PatrocinadorTime[] }) {
+export default function PatrocinadoresTime({ patrocinadores, lugar }: Props) {
+    const [circulo, largura] = tamanhos[lugar ?? 'solto']
     return (
-        <ul className="m-0 flex list-none flex-wrap gap-6 p-0 leu-lg:gap-8">
-            {patrocinadores.map((p) => <li key={p.nome} className="w-24 sm:w-28"><Patrocinador {...p} /></li>)}
+        <ul className={cx('m-0 flex list-none flex-wrap p-0', lugar === 'faixa' ? 'justify-between gap-x-4 gap-y-6' : 'gap-6 leu-lg:gap-8')}>
+            {patrocinadores.map((p) => <li key={p.nome} className={cx('w-24', largura)}><Patrocinador {...p} tamanho={circulo} /></li>)}
         </ul>
     )
 }

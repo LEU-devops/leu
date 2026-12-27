@@ -152,6 +152,32 @@
 	);
 }
 
+/* A card under the mouse, the keyboard or the finger, or that says so itself (data-tocado). Without the hover of a mouse a phone would keep the last card marked. */
+@custom-variant tocado {
+	.group:is(:focus-visible, :active, [data-tocado]) & { @slot; }
+	@media (hover: hover) {
+		.group:hover & { @slot; }
+	}
+}
+
+/*
+ * One of the claw marks of a card of /times (MarcasDeGarra): it rips from top to bottom in 200ms, one 25ms after the other,
+ * and closes by fading. When the card is already on its way to the team (data-tocado="indo") the mark is whole at once.
+ */
+@utility marca-de-garra {
+	clip-path: inset(0 0 100% 0);
+	opacity: 0;
+	transition: opacity 160ms, clip-path 0s 160ms;
+	@variant tocado {
+		clip-path: inset(0);
+		opacity: 1;
+		transition: clip-path 200ms cubic-bezier(0.4, 0, 0.6, 1) calc(var(--garra) * 25ms);
+	}
+	.group[data-tocado="indo"] & {
+		transition: none;
+	}
+}
+
 /* Light that passes over a trophy (Trofeu.tsx). At rest it is outside the metal; with the mouse or a tap on the trophy it passes again. */
 @utility luz-trofeu {
 	transform: translateX(-50px);
@@ -162,13 +188,17 @@
 }
 
 /*
- * From one page to the next (lib/transicao): a short fade. The photo of a team card grows into the cover of the team, and
- * each of the two fills the frame while it changes shape.
+ * From one page to the next (lib/transicao): a short fade. The red card of a sport, or the photo of a team card, grows into the cover of the team, and
+ * each of the two fills the frame while it changes shape. The shield and the name of the team come in once it is there.
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {
 	animation-duration: 260ms;
 	animation-timing-function: var(--ease-leu);
+}
+/* A link that grows into nothing (from one team to another, or back to the list): the page is one picture that fades, and its cover does not slide on its own. */
+:root[data-transicao-simples] [style*="view-transition-name"] {
+	view-transition-name: none !important;
 }
 ::view-transition-group(time-foto) {
 	animation-duration: 460ms;
@@ -178,6 +208,11 @@
 ::view-transition-new(time-foto) {
 	height: 100%;
 	object-fit: cover;
+	animation-duration: 280ms;
+}
+/* A card is a little bigger under the mouse: what goes past the frame would be a red border around the photo. */
+::view-transition-image-pair(time-foto) {
+	overflow: clip;
 }
 ::view-transition-group(cabecalho) {
 	z-index: 1;
@@ -200,7 +235,8 @@
 ::view-transition-new(atl-cor) {
 	height: 100%;
 }
-::view-transition-new(atl-capa) {
+::view-transition-new(atl-capa),
+::view-transition-new(time-texto) {
 	animation-delay: 260ms;
 }
 

@@ -6,8 +6,8 @@ import CartaoTime from './CartaoTime'
 
 const seta = 'inline-flex size-(--tap-min) cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-leu-black transition-transform duration-200 hover:text-leu-red active:scale-95 disabled:cursor-default disabled:text-leu-gray-400'
 
-/** Teams in a row to drag sideways: the same cards of /times, smaller. `linha` goes under the name of each one. */
-export default function FilaTimes({ id, titulo, itens, search }: { id: string; titulo: string; itens: { time: Time; linha?: string }[]; search?: string }) {
+/** Teams in a row to drag sideways, each one with its photo. `linha` goes under the name. */
+export default function FilaTimes({ id, titulo, itens }: { id: string; titulo: string; itens: { time: Time; linha?: string }[] }) {
     const { fila, ponta, andar, eventos } = useFilaArrastavel<HTMLUListElement>()
     return (
         <nav aria-labelledby={id} className="min-w-0">
@@ -28,7 +28,7 @@ export default function FilaTimes({ id, titulo, itens, search }: { id: string; t
             >
                 {itens.map(({ time, linha }) => (
                     <li key={time.id} className="w-[42vw] max-w-[220px] shrink-0 snap-start sm:w-[200px] leu-lg:w-[220px]">
-                        <CartaoTime time={time} search={search} linha={linha} linhaSempre className="aspect-[4/5]" />
+                        <CartaoTime time={time} linha={linha} className="aspect-[4/5]" />
                     </li>
                 ))}
             </ul>

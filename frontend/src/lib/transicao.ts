@@ -31,7 +31,7 @@ export function cliqueSimples(e: { button: number; metaKey: boolean; ctrlKey: bo
     return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
 }
 
-/** Navigates inside a transition. `marcados`: elements of this page that become the ones of the same name on the next. `pronto`: when the next page is on screen. */
+/** Navigates inside a transition. `marcados`: elements of this page that become the ones of the same name on the next. Without any, it is only the fade: the named elements of both pages stay in place (styles/base.css). `pronto`: when the next page is on screen. */
 export function navegarComTransicao(navegar: () => void, marcados: [HTMLElement | null, string][], pronto: () => boolean = destinoPronto): void {
     if (!podeTransicionar()) {
         navegar()
@@ -39,6 +39,8 @@ export function navegarComTransicao(navegar: () => void, marcados: [HTMLElement 
     }
     // The header stays above what grows (styles/base.css).
     if (marcados.length > 0) marcados = [...marcados, [document.querySelector<HTMLElement>('.site > header'), 'cabecalho']]
+    const raiz = document.documentElement
+    raiz.toggleAttribute('data-transicao-simples', marcados.length === 0)
     for (const [el, nome] of marcados) if (el) el.style.setProperty('view-transition-name', nome)
     const limpar = () => { for (const [el] of marcados) el?.style.removeProperty('view-transition-name') }
     const transicao = (document as ComTransicao).startViewTransition!(async () => {
