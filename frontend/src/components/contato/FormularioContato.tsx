@@ -55,7 +55,10 @@ export default function FormularioContato({ inicial }: { inicial?: Partial<Pick<
 
             <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
                 <Aceite id={f.idDe('aceite')} marcado={f.valores.aceite} erro={f.erroDe('aceite')} onMudar={(v) => { f.definir('aceite', v); f.aoSair('aceite') }}>
-                    {t.aceite} <Link to="/privacidade" className="font-semibold text-leu-paper underline underline-offset-2 hover:no-underline">{t.privacidade}</Link>
+                    {t.aceite.antes}{' '}
+                    {/* In a new tab: what was already written in the form stays. */}
+                    <Link to="/privacidade" target="_blank" className="font-semibold text-leu-paper underline underline-offset-2 hover:no-underline">{t.aceite.politica}<span className="sr-only"> (abre em nova aba)</span></Link>{' '}
+                    {t.aceite.depois}
                 </Aceite>
                 <Button type="submit" className="min-h-14 shrink-0 px-9 text-lg max-sm:order-last max-sm:w-full" disabled={enviando} aria-busy={enviando}>{enviando ? t.enviando : t.enviar}</Button>
             </div>

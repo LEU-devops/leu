@@ -38,7 +38,7 @@ export const assuntosProntos: Record<string, { topico: string; assuntoLivre?: st
     modalidade: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Nova modalidade' },
     tusca: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Pacote para a TUSCA' },
     conquistas: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Conquistas da minha atlética' },
-    privacidade: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Exclusão dos meus dados' },
+    privacidade: { topico: OUTRO_ASSUNTO, assuntoLivre: 'Privacidade e dados pessoais' },
 }
 
 export const textosContato = {
@@ -58,8 +58,8 @@ export const textosContato = {
         mensagem: 'Mensagem',
     },
     escolha: 'Escolha uma opção',
-    aceite: 'Concordo que a LEU use estes dados só para responder este contato.',
-    privacidade: 'Política de privacidade',
+    /** The acceptance: `antes`, the link to the policy and `depois`, in one sentence. */
+    aceite: { antes: 'Li a', politica: 'Política de Privacidade', depois: 'e autorizo a LEU a tratar os dados informados para responder a esta mensagem.' },
     enviar: 'Enviar mensagem',
     enviando: 'Enviando…',
     sucesso: {

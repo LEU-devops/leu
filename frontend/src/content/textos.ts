@@ -11,10 +11,10 @@ export const textos = {
         fundacao: '2005-01-28',
         razaoSocial: 'Liga das Engenharias da Universidade Estadual de Campinas – Unicamp',
         cnpj: '08.018.379/0001-79',
-        /** Address as printed in the footer, one line per entry. */
-        endereco: ['Rua Sérgio Buarque de Holanda', 'Ciclo Básico II, Cidade Universitária', 'Campinas, SP, 13083-859'],
-        /** Same address as one line, used to build the Google Maps link. */
-        enderecoBusca: 'Rua Sérgio Buarque de Holanda, Ciclo Básico II, Cidade Universitária, Campinas, SP, 13083-859',
+        /** Printed in the last line of the footer and used to build the Google Maps link. */
+        endereco: 'Rua Sérgio Buarque de Holanda, Ciclo Básico II, Cidade Universitária',
+        cidade: 'Campinas, SP',
+        cep: '13083-859',
         instagram: 'leu.unicamp',
         redes: {
             instagram: 'https://www.instagram.com/leu.unicamp',
@@ -250,6 +250,8 @@ export const textos = {
             subtitulo: 'Leva menos de um minuto. O resto do perfil você completa depois.',
             botao: 'Criar conta',
             enviando: 'Criando conta…',
+            /** Notice under the button: `antes`, the link to the policy and a full stop. */
+            ciencia: { antes: 'Ao criar a conta, você declara que leu a', politica: 'Política de Privacidade' },
             outraPergunta: 'Já tem conta?',
             outraAcao: 'Entrar',
         },

@@ -23,12 +23,12 @@ Direção visual do site público da LEU: profissional e premium, com energia de
 - Animação ao rolar, fora das exceções abaixo.
 - Contador animado, fora dos números de "O que é a LEU" (veja "Movimento").
 - Rótulo em caixa alta acima de título.
-- Numeração 01/02/03.
+- Numeração 01/02/03. Exceção: as seções das páginas de política.
 - Imagem gerada por IA.
 
 Exceção, só na estante de troféus da página de time (seção "Sala de troféus", abaixo): animação ao entrar na tela e degradê para representar o metal.
 
-Exceções a "Animação ao rolar": os números e, no celular, as fotos de "Campeonatos da LEU", na página LEU (veja "Movimento"), o balanço da página Social e o rodapé. No rodapé, é o parallax do conteúdo do rodapé, no fim de todas as páginas do site. É só CSS (`.rodape-parallax`, em `styles/base.css`), sem JavaScript de rolagem, e fica desligado com `prefers-reduced-motion`. No fim da rolagem, tudo está no lugar normal.
+Exceções a "Animação ao rolar": os números e, no celular, as fotos de "Campeonatos da LEU", na página LEU (veja "Movimento") e o balanço da página Social.
 
 ## Movimento
 
@@ -103,6 +103,25 @@ Vale para as capas de LEU, Times, Social, Parcerias, de cada time e de cada camp
 - **Ordem para dar leitura:** primeiro, pôr o texto onde a foto já é escura ou vazia, nunca sobre um rosto; depois, a sombra suave da própria letra; só se não bastar, uma sombra do tamanho do texto, desfocada até não ter borda.
 - **Como fazer:** classe `sobre-foto` (`styles/base.css`) no texto e `isolate` na caixa em volta. A sombra localizada tem a força em `--forca`, de 0 a 1; nos times e nos campeonatos, ela fica em `forca`, nos dados de cada capa (`capasTimes.ts`, `capasEventos.ts`).
 - **Força:** a menor que passa. Contraste mínimo de 4,5:1 no texto pequeno e de 3:1 no título e nos ícones, medido sobre a foto, ao redor das letras, em 390, 820, 1440 e 1920px e no celular deitado. Trocou a foto, mede de novo.
+
+## Rodapé
+
+Continuação normal da página, sem animação. Duas partes, nas mesmas duas colunas a partir de 768 px:
+
+- **Em cima:** a pata com "LEU", as páginas do site em duas colunas, com "Como chegar" (Google Maps) no fim da segunda, e os ícones das redes. Sem títulos de coluna.
+- **Última linha:** separada por uma linha fina, letra de 13 px. As duas políticas e a identificação da liga (ano automático, nome completo, CNPJ e endereço, de `content/textos.ts`). No celular, os links ficam em cima.
+
+CNPJ, endereço e nome completo aparecem só na última linha. Não crie link para página que não existe.
+
+## Páginas de política
+
+`/privacidade` e `/cookies` usam `PaginaPolitica`: título e data da última atualização sobre preto; depois, seções numeradas com sumário. A partir de 960px, o sumário fica fixo na primeira coluna, a mesma do rodapé; no celular, fica fechado acima do texto. É o único lugar do site com títulos numerados, porque texto jurídico precisa ser citado pelo número. Tabelas (`QuadroPolitica`) viram blocos no celular.
+
+- **Linguagem formal, na terceira pessoa:** LEU, titular, Site. Não use os termos simples das outras páginas.
+- **Só escreva o que o site faz.** Se o código passar a coletar, guardar ou enviar outro dado, atualize o texto e a data (`content/politicas.ts`) antes de publicar.
+- O que o site guarda no navegador tem prazo e pode ser excluído pelo botão de `/cookies`. Se for algo não necessário para o site funcionar, precisa também de um aviso com escolha.
+- Todo formulário que pede dado pessoal tem link para a Política de Privacidade, em nova aba, para não perder o que foi escrito.
+- Os cabeçalhos de segurança ficam em `vercel.json`. Conteúdo de outro endereço (fonte, imagem, vídeo, script) é bloqueado até entrar nessa lista.
 
 ## Abertura da página de time
 

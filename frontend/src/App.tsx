@@ -29,6 +29,7 @@ const ParceirosPage = lazy(() => import('./pages/site/parceiros/ParceirosPage'))
 const ContatoPage = lazy(() => import('./pages/site/contato/ContatoPage'))
 const ContatosAdminPage = lazy(() => import('./pages/site/contato/ContatosAdminPage'))
 const PrivacidadePage = lazy(() => import('./pages/site/contato/PrivacidadePage'))
+const CookiesPage = lazy(() => import('./pages/site/contato/CookiesPage'))
 const SocialPage = lazy(() => import('./pages/site/social/SocialPage'))
 const TimesPage = lazy(() => import('./pages/site/times/TimesPage'))
 
@@ -57,6 +58,7 @@ export default function App() {
                 <Route path="/social" element={<SocialPage />} />
                 <Route path="/contato" element={<ContatoPage />} />
                 <Route path="/privacidade" element={<PrivacidadePage />} />
+                <Route path="/cookies" element={<CookiesPage />} />
 
                 <Route path="/campeonatos" element={<EventosPage />} />
                 <Route path="/campeonatos/:slug" element={<EventoPage />} />

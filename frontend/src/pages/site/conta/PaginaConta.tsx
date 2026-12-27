@@ -111,6 +111,12 @@ export default function PaginaConta({ modo }: { modo: Modo }) {
                         />
                         <p role="alert" className="m-0 rounded-xl bg-leu-red-soft px-4 py-3 text-sm font-semibold text-leu-red-hover empty:hidden">{erroGeral}</p>
                         <Button type="submit" larguraTotal disabled={enviando}>{enviando ? texto.enviando : texto.botao}</Button>
+                        {criando && (
+                            <p className="m-0 text-sm text-leu-gray-700">
+                                {t.criar.ciencia.antes}{' '}
+                                <Link to="/privacidade" target="_blank" className="font-semibold text-leu-black underline underline-offset-4">{t.criar.ciencia.politica}<span className="sr-only"> (abre em nova aba)</span></Link>.
+                            </p>
+                        )}
                     </form>
 
                     <p className="mt-6 mb-0 text-center text-[15px] text-leu-gray-700">
