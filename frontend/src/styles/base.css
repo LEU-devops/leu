@@ -266,6 +266,16 @@
 ::view-transition-group(cabecalho) {
 	z-index: 1;
 }
+/* The paw on its way (Patada) stays whole over both pages, without a frozen copy of it. */
+::view-transition-group(patada) {
+	z-index: 2;
+}
+::view-transition-old(patada) {
+	display: none;
+}
+::view-transition-new(patada) {
+	animation: none;
+}
 /* The colour of the block of an atlética grows into the top of its page, with the shield and the name; the shield goes ahead, so that the name does not run over it, and the rest of the text comes in once the colour is there. */
 ::view-transition-group(atl-cor),
 ::view-transition-group(atl-nome) {

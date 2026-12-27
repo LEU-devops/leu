@@ -66,13 +66,15 @@ const altura = (n: number) => `calc(${n} * var(--degrau))`
 /** Up to this many, each trophy has its own plate; from there on, they are grouped by placing. */
 const MAXIMO_COM_PLACA = 4
 
-/** The shelf writes the placings in the masculine for every team: "Campeã" → "Campeão", "Vice-campeã" → "Vice-campeão". */
+/** The men's and the mixed teams are written in the masculine: "Campeã" → "Campeão", "Vice-campeã" → "Vice-campeão". */
 const noMasculino = (colocacao: string) => colocacao.replace(/campeã(?!o)/gi, (palavra) => `${palavra}o`)
 
-/** Results of a team as a shelf of trophies, one for each, newest first. */
-export default function ConquistasTime({ conquistas }: { conquistas: ConquistaTime[] }) {
-    const emOrdem = conquistas.map((c) => ({ ...c, colocacao: noMasculino(c.colocacao) })).sort((a, b) => (b.ano ?? 0) - (a.ano ?? 0))
-    return emOrdem.length > MAXIMO_COM_PLACA ? <PodioPorColocacao conquistas={emOrdem} /> : <EstanteComPlacas emOrdem={emOrdem} />
+/** Results of a team as a shelf of trophies, one for each, newest first. A women's team is "Campeã", and so is, where each trophy has its plate, the women's side of a mixed one. */
+export default function ConquistasTime({ conquistas, feminino }: { conquistas: ConquistaTime[]; feminino?: boolean }) {
+    const agrupar = conquistas.length > MAXIMO_COM_PLACA
+    const noFeminino = (c: ConquistaTime) => feminino || (!agrupar && c.competicao.includes('(feminino)'))
+    const emOrdem = conquistas.map((c) => (noFeminino(c) ? c : { ...c, colocacao: noMasculino(c.colocacao) })).sort((a, b) => (b.ano ?? 0) - (a.ano ?? 0))
+    return agrupar ? <PodioPorColocacao conquistas={emOrdem} /> : <EstanteComPlacas emOrdem={emOrdem} />
 }
 
 /**

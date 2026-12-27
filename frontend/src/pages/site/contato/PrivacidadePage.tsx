@@ -168,7 +168,7 @@ const secoes: SecaoPolitica[] = [
 
 /** /privacidade: formal privacy policy (LGPD). It describes what the code does: when that changes, change the text and the date in content/politicas.ts. */
 export default function PrivacidadePage() {
-    usePageMeta('Política de Privacidade', 'Como a LEU trata os dados pessoais de quem utiliza o site: finalidades, bases legais, prazos, segurança e direitos do titular.')
+    usePageMeta(textos.paginas.privacidade.titulo, textos.paginas.privacidade.descricao)
     return (
         <PaginaPolitica
             id="privacidade"

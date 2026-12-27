@@ -9,6 +9,7 @@ import BotaoRasgo from './BotaoRasgo'
 import { lugarNoComputador, noPreto } from './escudosNaQuadra'
 import { comCirculo, linhas, nomePiso, nomesQuadras, type Pagina } from './quadras'
 import { sobre } from './sobre'
+import { useConvite } from './useConvite'
 
 /** Each area of the LEU on the board and its corner. */
 const jogadas = [
@@ -30,9 +31,10 @@ const textosNaQuadra = [
 export default function QuadraComputador() {
     const [ativa, setAtiva] = useState<Pagina | null>(null)
     const atleticas = useAsync(listarAtleticas, [])
+    const quadra = useConvite<HTMLDivElement>(!!atleticas.dados?.length)
 
     return (
-        <div className="@container relative mt-10 h-[640px]">
+        <div ref={quadra} className="@container relative mt-10 h-[640px]">
             <svg viewBox="0 0 1200 640" preserveAspectRatio="none" fill="none" aria-hidden="true" className="absolute inset-0 size-full">
                 <defs>
                     <filter id="quadra-borda-suave" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="640">
@@ -66,7 +68,7 @@ export default function QuadraComputador() {
             <ul className="m-0 list-none p-0" aria-label={sobre.reune}>
                 {atleticas.dados?.map((a, i) => (
                     <li key={a.siglaCompleta} className="absolute top-1/2 left-1/2 transition-[translate] duration-600 ease-[cubic-bezier(0.3,1.2,0.5,1)]" style={lugarNoComputador(i, ativa)}>
-                        <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={a.siglaCompleta} className="flex rounded-full transition-transform duration-300 ease-elastico hover:scale-115 focus-visible:rounded-full">
+                        <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={a.siglaCompleta} data-convite={i === 0 || undefined} className="flex rounded-full transition-transform duration-300 ease-elastico hover:scale-115 focus-visible:rounded-full">
                             <EscudoAtletica atletica={a} decorativo semMoldura className={cx('[--tamanho:min(8.8vw,84px)]', noPreto[a.siglaCompleta])} />
                         </Link>
                     </li>

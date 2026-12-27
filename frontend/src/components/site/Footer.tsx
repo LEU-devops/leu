@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { menuEventos, menuInstitucional } from '../../config/navegacao'
 import { textos } from '../../content/textos'
 import { IconeCheers, IconeInstagram, IconeLinkedin, IconeMapa } from '../ui'
+import { BotaoSimbolo } from './patada/SimboloLeu'
 
 /** Year of the copyright: 2027 since the end of 2026, as the LEU asked, and then the current one. */
 const ano = Math.max(2027, new Date().getFullYear())
@@ -56,7 +57,7 @@ export default function Footer() {
             <div className={`container-site pt-10 md:pt-14 ${grade}`}>
                 {/* As tall as the four rows of pages beside it, so that both have the same middle. */}
                 <div className="flex items-center gap-4 self-start md:h-[calc(4*var(--tap-min))] md:gap-5 md:pointer-fine:h-36">
-                    <img src="/LEU/branco_transparente.webp" alt="" width={112} height={112} loading="lazy" className="size-16 shrink-0 md:size-24 leu-md:size-28" />
+                    <BotaoSimbolo cor="branco" className="size-16 shrink-0 md:size-24 leu-md:size-28" />
                     <p className="m-0 font-display text-[40px] leading-none font-extrabold md:text-5xl leu-md:text-[56px]">{nome}</p>
                 </div>
 

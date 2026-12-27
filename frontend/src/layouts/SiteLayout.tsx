@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import BarraRolagem from '../components/site/BarraRolagem'
 import Footer from '../components/site/Footer'
 import Header from '../components/site/Header'
+import Patada from '../components/site/patada/Patada'
 import { temCapa } from '../components/site/rotasComCapa'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useTransicaoDePagina } from '../hooks/useTransicaoDePagina'
@@ -60,6 +61,7 @@ export default function SiteLayout() {
                 </Suspense>
             </main>
             <Footer />
+            <Patada />
             {comMouse && <BarraRolagem />}
         </div>
     )

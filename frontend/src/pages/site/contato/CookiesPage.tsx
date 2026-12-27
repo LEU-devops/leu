@@ -127,7 +127,7 @@ const secoes: SecaoPolitica[] = [
  * - Cloudflare Turnstile on /contato (components/contato/Turnstile.tsx).
  */
 export default function CookiesPage() {
-    usePageMeta('Política de Cookies', 'O que o site da LEU guarda no navegador, para qual finalidade, por quanto tempo e como excluir.')
+    usePageMeta(textos.paginas.cookies.titulo, textos.paginas.cookies.descricao)
     return (
         <PaginaPolitica
             id="cookies"

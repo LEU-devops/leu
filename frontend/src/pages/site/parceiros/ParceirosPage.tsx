@@ -4,6 +4,7 @@ import { usePageMeta } from '../../../hooks/usePageMeta'
 import { listarParceiros, obterPropostaParceria } from '../../../services/leu'
 import ApoioAosTimes from './ApoioAosTimes'
 import HeroParceiros from './HeroParceiros'
+import OndeAparece from './OndeAparece'
 import OQueApoiar from './OQueApoiar'
 import OutrosParceiros from './OutrosParceiros'
 import Patrocinadores from './Patrocinadores'
@@ -21,6 +22,7 @@ export default function ParceirosPage() {
             <ApoioAosTimes />
             <OutrosParceiros parceiros={parceiros} />
             <OQueApoiar />
+            <OndeAparece />
             <SejaParceiro proposta={proposta} />
         </>
     )

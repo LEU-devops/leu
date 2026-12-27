@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { paginasEventos } from '../../../../data/paginasEventos'
+import { BotaoSimbolo } from '../../../../components/site/patada/SimboloLeu'
 import Paragrafos from '../../../../components/site/Paragrafos'
 import TextoLongo from '../../../../components/site/TextoLongo'
 import { textoCorrido } from '../../../../components/site/estilosPagina'
@@ -35,7 +36,7 @@ export default function PaginaDaLeu({ evento, nome, logo, redes, campeas, childr
                 <Secao id="sobre" titulo="Sobre">
                     <Paragrafos texto={texto.sobre} className={paragrafo}>{(p) => <ComNegrito texto={p} />}</Paragrafos>
                     <div className="mt-8 flex items-center gap-4 leu-md:mt-10">
-                        <img src={texto.organizacao.simbolo} alt="" width={80} height={80} decoding="async" className="block size-[72px] shrink-0 object-contain leu-md:size-20" />
+                        <BotaoSimbolo cor="preto" className="size-[72px] shrink-0 leu-md:size-20" />
                         <dl className="m-0">
                             <dt className="text-leu-gray-700">Organização</dt>
                             <dd className="m-0 mt-1 max-w-[30ch] text-lg leading-snug font-semibold text-pretty">{texto.organizacao.nome}</dd>

@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { paginasCompartilhadas } from './paginasCompartilhadas'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), paginasCompartilhadas()],
   server: {
     // Listen on the LAN so other devices can open the dev server.
     host: true,

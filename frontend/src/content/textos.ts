@@ -76,7 +76,7 @@ export const textos = {
     atleticas: {
         hero: {
             titulo: '9 atléticas, 1 liga',
-            texto: 'Atlética é a associação de alunos que cuida do esporte e das festas de um curso. Cada uma tem suas cores, seu escudo e sua torcida, e as nove juntas formam a LEU. Procure a do seu curso.',
+            texto: 'Atlética é a associação de alunos que cuida do esporte, das festas e da venda de produtos de um curso. Cada uma tem suas cores, seu escudo e sua torcida, e as nove juntas formam a LEU. Procure a do seu curso.',
         },
         /** Courses of engineering whose atlética is not in the LEU. */
         cursosDeFora: {
@@ -139,6 +139,15 @@ export const textos = {
             campeonatos: { titulo: 'Campeonatos', texto: 'A COPA ENG, a COPA BIXE e o JUBILEU juntam as atléticas todo ano, na quadra e na arquibancada.', acao: 'Ver os campeonatos' },
             social: { titulo: 'Ações sociais', texto: (kg?: string, ano?: number) => `Doação de sangue, reciclagem, Operação Natal${kg ? ` e arrecadação de alimentos: foram ${kg} kg em ${ano}` : ' e arrecadação de alimentos'}.`, acao: 'Ver o balanço social' },
         },
+        ondeAparece: {
+            titulo: 'Onde a sua marca aparece',
+            foto: 'Camisa 1 do basquete masculino vista de costas, com as marcas da Lavateria Fast e da Norven',
+            lugares: [
+                { nome: 'Camisa do time', texto: () => 'Lavateria Fast e Norven já estão na camisa do basquete masculino.' },
+                { nome: 'Site', texto: () => 'Logo na página de Parcerias e na página do time apoiado.' },
+                { nome: 'Instagram', texto: (mil: string) => `+${mil} mil seguidores em um perfil que representa todas as engenharias da Unicamp.` },
+            ],
+        },
         outros: {
             titulo: 'Projetos e instituições que caminham com a LEU',
             texto: 'Projetos sociais, entidades e iniciativas que realizam ações com a LEU, sem envolver patrocínio.',
@@ -146,7 +155,7 @@ export const textos = {
         },
         sejaParceiro: {
             titulo: 'Quer patrocinar a LEU?',
-            texto: 'Ao apoiar a LEU, sua marca chega aos alunos de 14 cursos de engenharia da Unicamp. Conte para a gente o que você tem em mente.',
+            texto: 'A LEU representa todas as engenharias da Unicamp. Ao apoiar a liga, sua marca chega aos alunos de 14 cursos. Conte para a gente o que você tem em mente.',
             numeros: { atleticas: 'atléticas associadas', seguidores: 'seguidores no Instagram' },
             botao: 'Falar sobre patrocínio',
             parceria: { texto: 'Prefere oferecer um produto, um serviço, um desconto ou vagas? Isso também é parceria.', botao: 'Propor uma parceria' },
@@ -203,6 +212,7 @@ export const textos = {
                 itens: [{ chave: 'eventosSociais', rotulo: 'eventos sociais realizados pelas atléticas' }],
             },
         ],
+        fotoBalanco: 'Alunos da LEU sentados no ginásio com dois troféus e o Ursão, o mascote, em pé atrás deles',
         /** The invitation again, after the balance; the button is the one of the cover. */
         convite: 'Dá para participar sem ser de um time.',
         participar: {
@@ -299,7 +309,7 @@ export const textos = {
     /** Notice of components/site/AvisoCookies. If the site starts to keep something else, see VERSAO in lib/escolhaCookies. */
     cookies: {
         titulo: 'Permitir Cookies no site',
-        aviso: 'Se você aceitar, o site lembra a edição da Copa que você escolher. Veja a',
+        aviso: 'Aceite e o site lembra a edição da Copa que você escolher. Veja a',
         politica: 'Política de Cookies',
         rejeitar: 'Rejeitar',
         aceitar: 'Aceitar',
@@ -319,17 +329,36 @@ export const textos = {
         },
         parceiros: {
             titulo: 'Parcerias',
-            descricao: 'As empresas que apoiam o esporte das engenharias da Unicamp e como a sua pode participar.',
+            descricao: 'As empresas que apoiam o esporte de todas as engenharias da Unicamp, onde a marca aparece e como a sua pode participar.',
         },
         social: {
             titulo: 'Social',
             descricao: 'As campanhas da LEU, como participar e o balanço social de 2026: doações, reciclagem e ações das atléticas.',
         },
+        /** The description is also the text of the cover. */
+        campeonatos: { titulo: 'Campeonatos', descricao: 'Três campeonatos são da LEU, entre as atléticas. Nos outros, as nove jogam juntas contra outras universidades.' },
+        contato: { titulo: 'Contato', descricao: 'Fale com a Liga das Engenharias da Unicamp. Envie sua mensagem pelo formulário.' },
+        privacidade: { titulo: 'Política de Privacidade', descricao: 'Como a LEU trata os dados pessoais de quem utiliza o site: finalidades, bases legais, prazos, segurança e direitos do titular.' },
+        cookies: { titulo: 'Política de Cookies', descricao: 'O que o site da LEU guarda no navegador, para qual finalidade, por quanto tempo e como excluir.' },
         entrar: { titulo: 'Entrar', descricao: 'Acesse sua conta da LEU.' },
         criarConta: { titulo: 'Criar conta', descricao: 'Crie sua conta na LEU.' },
         minhaArea: { titulo: 'Minha área', descricao: 'Sua área na LEU.' },
         gestao: { titulo: 'Gerenciar gestão', descricao: 'Cargos e histórico de gestões da LEU e das atléticas.' },
         entidade: { titulo: 'Gerenciar entidade', descricao: 'Nome, identidade visual e textos da LEU e das atléticas.' },
-        naoEncontrada: { titulo: 'Página não encontrada', descricao: 'Esta página não existe.' },
+        naoEncontrada: {
+            titulo: 'Página não encontrada',
+            descricao: 'Esta página não existe.',
+            texto: 'O endereço que você abriu não existe ou mudou de lugar.',
+            voltar: 'Voltar para o início',
+            pata: 'Pata da LEU: rasgar a página',
+            atalhos: {
+                rotulo: 'Outras páginas',
+                links: [
+                    { rotulo: 'Atléticas', para: '/atleticas' },
+                    { rotulo: 'Times', para: '/times' },
+                    { rotulo: 'Campeonatos', para: '/campeonatos' },
+                ],
+            },
+        },
     },
 } as const

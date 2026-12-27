@@ -16,6 +16,22 @@
           "continue": true
         },
         {
+          "src": "/(atleticas|times|campeonatos|social|parcerias|contato|privacidade|cookies)/?",
+          "destination": "/compartilhar/$1.html"
+        },
+        {
+          "src": "/times/(basquete-masculino|basquete-feminino|futsal-masculino|futsal-feminino|futebol-de-campo-masculino|handebol-masculino|handebol-feminino|volei-masculino|volei-feminino|beisebol-e-softbol|tenis|tenis-de-mesa|xadrez|atletismo|natacao|judo|cybears)/?",
+          "destination": "/compartilhar/times/$1.html"
+        },
+        {
+          "src": "/atleticas/(AAAFEE|AAAFEA|AAAFEAGRI|AAAFEQ|AAAMEC|AAAECA|AAAETA|AAAKI|AAAXD)/?",
+          "destination": "/compartilhar/atleticas/$1.html"
+        },
+        {
+          "src": "/campeonatos/(jubileu|copa-bixe|copa-eng|tusca|ndu|cuc|tuc|cuv|lhi|juc|integramix|copa-barao|tuf|olimpiadas-unicamp|calouriadas|engenhariadas|fupe|laai)/?",
+          "destination": "/compartilhar/campeonatos/$1.html"
+        },
+        {
           "src": "/((?!.*\\.).*)",
           "destination": "/index.html"
         }

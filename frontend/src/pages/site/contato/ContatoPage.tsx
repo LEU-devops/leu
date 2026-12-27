@@ -17,7 +17,7 @@ const { redes, instagram } = textos.liga
  * The whole page is data-capa: the header stays transparent on it, over a black strip that hides what scrolls under.
  */
 export default function ContatoPage() {
-    usePageMeta('Contato', t.descricao)
+    usePageMeta(textos.paginas.contato.titulo, textos.paginas.contato.descricao)
     const [params] = useSearchParams()
     const pronto = params.get('assunto') ?? ''
 

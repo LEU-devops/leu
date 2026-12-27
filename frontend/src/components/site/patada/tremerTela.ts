@@ -22,6 +22,22 @@ export function tremerTela(site: Element | null, duracao: number): () => void {
     })
     // The zoom must not make the page wider for a moment.
     raiz.style.overflowX = 'clip'
-    void Promise.allSettled(animacoes.map((a) => a.finished)).then(() => raiz.style.removeProperty('overflow-x'))
+    // Inside something that moves, a fixed photo (Hero `fixo`) is no longer fixed to the screen, and would jump as far as the page is scrolled: it stays where it is by other means.
+    const fixas = [...(site?.querySelectorAll<HTMLElement>('main [data-fixo]') ?? [])]
+    const topos = fixas.map((foto) => foto.parentElement!.getBoundingClientRect().top)
+    fixas.forEach((foto, i) => Object.assign(foto.style, { position: 'absolute', top: `${-topos[i]}px` }))
+    void Promise.allSettled(animacoes.map((a) => a.finished)).then(() => {
+        raiz.style.removeProperty('overflow-x')
+        fixas.forEach((foto) => { foto.style.removeProperty('position'); foto.style.removeProperty('top') })
+    })
     return () => animacoes.forEach((a) => a.cancel())
+}
+
+/** Where the middle of something will be once the screen stops shaking. */
+export function centroSemTremor(el: Element): DOMPoint {
+    const { left, top, width, height } = el.getBoundingClientRect()
+    const parte = el.closest('.site > *')
+    const [meioX, meioY] = [innerWidth / 2, innerHeight / 2]
+    const ponto = new DOMMatrix(parte ? getComputedStyle(parte).transform : 'none').inverse().transformPoint({ x: left + width / 2 - meioX, y: top + height / 2 - meioY })
+    return new DOMPoint(ponto.x + meioX, ponto.y + meioY)
 }

@@ -54,8 +54,6 @@
 	/* Only the trophies of the team page (ConquistasTime): each one lands on the shelf, then light passes over the metal. */
 	--animate-assentar: assentar 520ms backwards;
 	--animate-reluzir: reluzir 520ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
-	/* Only the court of the home page (SobreLeu): a claw mark opens from end to end in less than a tenth of a second, stays for a moment and goes away: 450ms in all, with the delay of the last one (Rasgo). */
-	--animate-rasgar: rasgar 410ms both;
 	/* Only the court of the phones (QuadraCelular): the lines draw themselves (pathLength 1) and then the text comes in. */
 	--animate-tracar: tracar 700ms cubic-bezier(0.4, 0, 0.2, 1) both;
 	/* Only the pop-up of /times (EscolhaNaipe): the claws rip the red sheet and open, and what is left of it goes away. 300ms in all. */
@@ -95,12 +93,6 @@
 	@keyframes reluzir {
 		from { transform: translateX(-50px); }
 		to { transform: translateX(240px); }
-	}
-	@keyframes rasgar {
-		0% { clip-path: inset(0 0 100% 0); animation-timing-function: cubic-bezier(0.5, 0.1, 0.7, 0.8); }
-		20% { clip-path: inset(0); }
-		60% { clip-path: inset(0); opacity: 1; }
-		100% { clip-path: inset(0); opacity: 0; }
 	}
 }
 

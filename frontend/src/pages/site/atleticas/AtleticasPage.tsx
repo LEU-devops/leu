@@ -4,6 +4,7 @@ import { EstadoAsync } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
 import { usePageMeta } from '../../../hooks/usePageMeta'
+import { metaDaAtletica } from '../../../lib/metaPaginas'
 import { listarAtleticas } from '../../../services/leu'
 import FaixaInfo from './FaixaInfo'
 import HeroAtleticas from './HeroAtleticas'
@@ -16,8 +17,7 @@ export default function AtleticasPage() {
     const atleticas = useAsync(listarAtleticas, [])
     const selecionada = sigla ? atleticas.dados?.find((a) => [a.sigla, a.siglaCompleta].some((nome) => nome.toLowerCase() === sigla.toLowerCase())) : undefined
 
-    const titulo = selecionada ? `${selecionada.siglaCompleta}, ${textos.paginas.atleticas.titulo}` : textos.paginas.atleticas.titulo
-    const descricao = selecionada ? `Atlética ${selecionada.siglaCompleta}: cursos, conquistas e modalidades.` : textos.paginas.atleticas.descricao
+    const { titulo, descricao } = selecionada ? metaDaAtletica(selecionada) : textos.paginas.atleticas
     usePageMeta(titulo, descricao)
 
     // Old links by short sigla (/atleticas/FEEC) go to the full name (/atleticas/AAAFEE).

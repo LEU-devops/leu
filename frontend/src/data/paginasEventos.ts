@@ -13,6 +13,7 @@ export interface TextoEvento {
      * Who organises it, with the symbol when the site has the file. More than one organiser: `atleticas`, shown only by their
      * symbols, with the names for screen readers. No dates here: the page does not say when it happens.
      */
+    /** The LEU events show its own symbol (PaginaDaLeu), with no file here. */
     organizacao: { nome?: string; simbolo?: string; atleticas?: { nome: string; simbolo: string }[] }
     onde?: string
     /** Left out in the LEU events, where the shields of the atléticas say it all. */
@@ -29,7 +30,7 @@ export interface TextoEvento {
     notaModalidades?: string
 }
 
-const LEU = { nome: 'LEU - Liga das Engenharias da UNICAMP', simbolo: '/LEU/preto_transparente.webp' }
+const LEU = { nome: 'LEU - Liga das Engenharias da UNICAMP' }
 
 export const paginasEventos: Record<string, TextoEvento> = {
     'copa-bixe': {

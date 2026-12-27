@@ -1,4 +1,5 @@
 import Hero from '../../../components/site/Hero'
+import type { PataNaFoto } from '../../../components/site/patada/SimboloNoUniforme'
 import { Button } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { cx } from '../../../lib/cx'
@@ -14,6 +15,9 @@ const foto: Imagem = {
     alt: 'Atleta segura o escudo da LEU no peito, com a marca de um patrocinador na camisa do time',
 }
 const fotoCelular: Imagem = { url: '/fotos/parcerias-celular.webp', alt: foto.alt }
+/** The LEU shield the athlete holds, in each file: the phone one is a cut of the other. */
+const pata: PataNaFoto = { foto: [1638, 1365], centro: [1210.6, 759.6], largura: 49.3, giro: 2.4, inclina: 2.3, estica: 0.945, tecido: ['#ff1735', '#8c0b1c'] }
+const pataCelular: PataNaFoto = { ...pata, foto: [727, 1365], centro: [544.6, 759.6] }
 
 /** Cover: a sponsor where it really shows, on the shirt of a team. The text goes over the dark gym beside the athlete, above the banner; on phones, over the shirt, below the shield of the LEU. */
 export default function HeroParceiros({ parceiros }: { parceiros: EstadoParceiros }) {
@@ -29,6 +33,7 @@ export default function HeroParceiros({ parceiros }: { parceiros: EstadoParceiro
             titulo={<span className="md:block md:max-w-[5.4em]">{t.titulo}</span>}
             texto={t.texto}
             foto={celular ? fotoCelular : foto}
+            pata={celular ? pataCelular : pata}
             acoes={
                 <>
                     <Button to="/contato?assunto=patrocinio" className="max-sm:grow max-sm:px-3">{t.botaoSejaParceiro}</Button>

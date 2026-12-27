@@ -45,7 +45,6 @@ export const textosContato = {
         titulo: 'Fale com a LEU',
         chamada: 'Como podemos ajudar?',
         mascote: { nome: 'Ursão', legenda: 'Mascote da LEU' },
-        descricao: 'Fale com a Liga das Engenharias da Unicamp. Envie sua mensagem pelo formulário.',
     },
     campos: {
         nome: 'Nome',

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import TextoLongo from './TextoLongo'
+import SimboloNoUniforme, { type PataNaFoto } from './patada/SimboloNoUniforme'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { cx } from '../../lib/cx'
 import type { Imagem } from '../../types/site'
 import { FonteImagem } from '../ui'
@@ -24,6 +26,8 @@ interface Props {
     classeFoto?: string
     /** With a photo: where the text goes (the photo decides: over its dark or empty part, never over a face) and how strong its shade is (--forca). */
     classeTexto?: string
+    /** With a photo: the paw of the LEU symbol on the shirt of the athlete, which claws the screen. It takes clicks through the empty parts of the text. */
+    pata?: PataNaFoto
     /** With a photo: the title stays at the top, and the text and the buttons go to the bottom, away from the people in the middle. */
     separado?: boolean
 }
@@ -33,8 +37,10 @@ interface Props {
  * whole cover, from the very top, behind the header, with no gradient over it, and the text reads by its place and by the
  * shade of its own letters (`sobre-foto`, in styles/base.css).
  */
-export default function Hero({ tom, titulo, texto, acoes, foto, idTitulo, altura, fixo, classeFoto, classeTexto, separado }: Props) {
+export default function Hero({ tom, titulo, texto, acoes, foto, idTitulo, altura, fixo, classeFoto, classeTexto, pata, separado }: Props) {
     const classeParagrafo = 'mb-0 max-w-[60ch] max-sm:text-[length:clamp(16px,4.7vw,18px)] leading-[1.5] font-normal'
+    const parado = useMediaQuery('(prefers-reduced-motion: reduce)')
+    const comPata = pata !== undefined && !parado
     if (foto === undefined) {
         return (
             <section data-capa className={cx('on-dark pt-(--header-h) text-leu-paper', fundos[tom])} aria-labelledby={idTitulo}>
@@ -51,14 +57,15 @@ export default function Hero({ tom, titulo, texto, acoes, foto, idTitulo, altura
     return (
         <section
             data-capa
-            className={cx('on-dark relative grid overflow-hidden text-leu-paper *:[grid-area:1/1]', fundos[tom], fixo && '[clip-path:inset(0)]')}
+            className={cx('on-dark relative grid overflow-clip text-leu-paper *:[grid-area:1/1]', fundos[tom], fixo && '[clip-path:inset(0)]')}
             aria-labelledby={idTitulo}
         >
             <span aria-hidden="true" className={cx('block w-full', altura)} />
-            <div className={cx('absolute inset-0', fixo && 'fixed inset-x-0 top-0 bottom-auto h-svh')}>
+            <div data-fixo={fixo || undefined} className={cx('absolute inset-0', fixo && 'fixed inset-x-0 top-0 bottom-auto h-svh')}>
                 {foto && <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className={cx('size-full object-cover', classeFoto)} />}
+                {foto && comPata && <SimboloNoUniforme {...pata} />}
             </div>
-            <div className={cx('container-site relative isolate flex min-w-0 flex-col pt-[calc(var(--header-h)+12px)] pb-6 md:pb-10 leu-md:pb-14', classeTexto)}>
+            <div className={cx('container-site relative isolate flex min-w-0 flex-col pt-[calc(var(--header-h)+12px)] pb-6 md:pb-10 leu-md:pb-14', comPata && 'pointer-events-none [&_:is(h1,p,a)]:pointer-events-auto', classeTexto)}>
                 <h1 id={idTitulo} className="sobre-foto m-0 w-fit">{titulo}</h1>
                 <div className={cx(separado && 'mt-auto pt-10 md:flex md:items-end md:justify-between md:gap-10')}>
                     {texto && <TextoLongo className={cx('sobre-foto', classeParagrafo, !separado && 'mt-4')}>{texto}</TextoLongo>}
