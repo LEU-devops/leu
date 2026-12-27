@@ -32,12 +32,11 @@ export function lugarNoComputador(i: number, ativa: Pagina | null): CSSPropertie
     return { translate: mover(`${((jogador[0] - 600) / 12).toFixed(2)}cqw`, `${jogador[1] - 320}px`) }
 }
 
-/** Phones: the whole court keeps its shape, so everything follows the width. `--do-centro` is where the shield comes from. */
-export function lugarNoCelular(i: number, ativa: Pagina): CSSProperties {
-    const [x, y] = posicoes[ativa][i] ?? [600, 320]
-    return {
-        translate: mover(`${((x - 600) / 12).toFixed(2)}cqw`, `${((y - 320) / 12).toFixed(2)}cqw`),
-        '--do-centro': mover(...noCirculo(i, '9cqw')),
-        animationDelay: `${150 + i * 20}ms`,
-    } as CSSProperties
+/** Phones, at rest: round the LEU in the whole height of the court, because in the centre circle there is no room for nine fingertips (44px each, from a court 280px wide on). */
+const emVoltaNoCelular = [[600, 110], [825, 132], [1020, 225], [1020, 415], [785, 530], [415, 530], [180, 415], [180, 225], [375, 132]] as const
+
+/** Phones: the whole court keeps its shape, so everything follows the width. At rest (`ativa` null), round the LEU. */
+export function lugarNoCelular(i: number, ativa: Pagina | null): CSSProperties {
+    const [x, y] = (ativa ? posicoes[ativa] : emVoltaNoCelular)[i] ?? [600, 320]
+    return { translate: mover(`${((x - 600) / 12).toFixed(2)}cqw`, `${((y - 320) / 12).toFixed(2)}cqw`), transitionDelay: `${i * 20}ms` }
 }

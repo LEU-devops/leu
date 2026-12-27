@@ -51,7 +51,7 @@ export default function PaginaDaLeu({ evento, nome, logo, nasCopas, redes, campe
                         <>
                             <h3 className={subtitulo}>Modalidades</h3>
                             <GradeModalidades modalidades={texto.modalidades} />
-                            {texto.notaModalidades && <p className="m-0 mt-6 max-w-[65ch] text-leu-gray-700">{texto.notaModalidades}</p>}
+                            {texto.notaModalidades && <TextoLongo className="mt-6 max-w-[65ch] text-leu-gray-700">{texto.notaModalidades}</TextoLongo>}
                         </>
                     )}
                 </Secao>
@@ -61,7 +61,7 @@ export default function PaginaDaLeu({ evento, nome, logo, nasCopas, redes, campe
                             {texto.provas.map((p) => (
                                 <li key={p.nome} className="border-b border-leu-gray-200 py-4 last:border-b-0 last:pb-0 sm:nth-last-[-n+2]:border-b-0 leu-md:py-6 leu-md:nth-last-[-n+3]:border-b-0">
                                     <p className="m-0 text-lg leading-snug font-semibold">{p.nome}</p>
-                                    <p className="m-0 mt-1 text-leu-gray-700">{p.texto}</p>
+                                    <TextoLongo className="mt-1 text-leu-gray-700">{p.texto}</TextoLongo>
                                 </li>
                             ))}
                         </ul>

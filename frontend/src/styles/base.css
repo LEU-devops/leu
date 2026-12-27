@@ -152,26 +152,32 @@
 	);
 }
 
-/* A card under the mouse, the keyboard or the finger, or that says so itself (data-tocado). Without the hover of a mouse a phone would keep the last card marked. */
-@custom-variant tocado {
-	.group:is(:focus-visible, :active, [data-tocado]) & { @slot; }
+/*
+ * A block that is one big link (Organizados and Disputadas, in /campeonatos): under the mouse, with the focus of the keyboard,
+ * under the finger, or already on the way to its page (data-indo).
+ */
+@custom-variant aceso {
+	&:is(:active, :has(:focus-visible), [data-indo]) { @slot; }
 	@media (hover: hover) {
-		.group:hover & { @slot; }
+		&:hover { @slot; }
 	}
 }
 
+/* A card of /times that has the claw (data-tocado): only one at a time, whoever the mouse, the keyboard or the finger is on (times/umaGarraPorVez.ts). */
+@custom-variant tocado (.group[data-tocado] &);
+
 /*
- * One of the claw marks of a card of /times (MarcasDeGarra): it rips from top to bottom in 200ms, one 25ms after the other,
- * and closes by fading. When the card is already on its way to the team (data-tocado="indo") the mark is whole at once.
+ * One of the claw marks of a card of /times (MarcasDeGarra): it rips from top to bottom in 200ms, with the three of them (RASGO, in umaGarraPorVez.ts),
+ * and closes by fading, in 120ms (FECHO). When the card is already on its way to the team (data-tocado="indo") the mark is whole at once.
  */
 @utility marca-de-garra {
 	clip-path: inset(0 0 100% 0);
 	opacity: 0;
-	transition: opacity 160ms, clip-path 0s 160ms;
+	transition: opacity 120ms, clip-path 0s 120ms;
 	@variant tocado {
 		clip-path: inset(0);
 		opacity: 1;
-		transition: clip-path 200ms cubic-bezier(0.4, 0, 0.6, 1) calc(var(--garra) * 25ms);
+		transition: clip-path 160ms cubic-bezier(0.4, 0, 0.6, 1) calc(var(--garra) * 20ms);
 	}
 	.group[data-tocado="indo"] & {
 		transition: none;

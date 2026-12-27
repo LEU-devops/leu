@@ -176,7 +176,7 @@ export function CorpoEvento({ children }: { children: ReactNode }) {
 export function ComoFunciona({ texto, children }: { texto: string; children?: ReactNode }) {
     return (
         <Secao titulo="Como funciona" id="como-funciona">
-            <p className="m-0 max-w-[72ch] text-lg leading-[1.6] text-pretty">{texto}</p>
+            <TextoLongo className="max-w-[72ch] text-[17px] sm:text-lg leading-[1.6]">{texto}</TextoLongo>
             {children}
         </Secao>
     )
@@ -290,10 +290,10 @@ export function CampeasPorAno({ evento, nome, online, semEdicao, children }: { e
         <>
             <Mural itens={edicoes.map((e) => ({ ano: e.ano, codigo: e.podio[0], online: e.evento === online ? online : undefined }))} />
             {(anosSem.length > 0 || children) && (
-                <p className="m-0 mt-8 max-w-[65ch] text-pretty text-leu-gray-700">
+                <TextoLongo className="mt-8 max-w-[65ch] text-leu-gray-700">
                     {anosSem.length > 0 && <>Não teve {nome} em {new Intl.ListFormat('pt-BR').format(anosSem.map(String))}. </>}
                     {children}
-                </p>
+                </TextoLongo>
             )}
         </>
     )
@@ -357,7 +357,7 @@ export function AberturaEvento({ texto, campeoes, children }: { texto: TextoEven
             {texto.modalidades && (
                 <Secao titulo="Modalidades" id="modalidades" empilhada>
                     <GradeModalidades modalidades={texto.modalidades} comTimes />
-                    {texto.notaModalidades && <p className="m-0 mt-8 max-w-[65ch] text-leu-gray-700">{texto.notaModalidades}</p>}
+                    {texto.notaModalidades && <TextoLongo className="mt-8 max-w-[65ch] text-leu-gray-700">{texto.notaModalidades}</TextoLongo>}
                 </Secao>
             )}
         </>

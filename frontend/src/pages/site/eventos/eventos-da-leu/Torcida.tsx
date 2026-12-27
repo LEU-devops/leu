@@ -16,7 +16,7 @@ export default function Torcida({ evento }: { evento: 'copa-bixe' | 'copa-eng' }
     return (
         <Secao id="torcida" titulo="Troféu Torcida" principal>
             <div className="grid gap-10 leu-md:mt-4 leu-md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] leu-md:gap-16">
-                <div><TextoLongo className="max-w-[52ch] text-lg leading-[1.6]">{paginasEventos[evento].trofeuTorcida}</TextoLongo></div>
+                <div><TextoLongo className="max-w-[52ch] text-[17px] leading-[1.6] sm:text-lg">{paginasEventos[evento].trofeuTorcida}</TextoLongo></div>
                 <ol className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-8 p-0 sm:grid-cols-4">
                     {torcidaDoEvento(evento).map(({ ano, atletica }) => {
                         const id = nomeDaAtletica(atletica)

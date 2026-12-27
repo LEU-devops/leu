@@ -1,4 +1,5 @@
 import { IconSend } from '@tabler/icons-react'
+import TextoLongo from '../../../components/site/TextoLongo'
 import Secao from '../../../components/site/Secao'
 import Paragrafos from '../../../components/site/Paragrafos'
 import { corpoPagina, textoCorrido, tituloSecao } from '../../../components/site/estilosPagina'
@@ -82,9 +83,9 @@ export default function PaginaTime({ time, todos }: Props) {
                     {(sobre || treinos) && (
                         <section aria-labelledby="sobre-time">
                             <h2 id="sobre-time" className={tituloSecao}>Sobre</h2>
-                            <div className={cx('mt-4 text-justify hyphens-none', textoCorrido)}>
+                            <div className={cx('mt-4', textoCorrido)}>
                                 {sobre && <Paragrafos texto={sobre} className="max-w-none" />}
-                                {treinos && <p className="m-0 mt-5 max-w-none first:mt-0"><strong>Treinos:</strong> {treinos}.</p>}
+                                {treinos && <TextoLongo className="mt-5 max-w-none first:mt-0"><strong>Treinos:</strong> {treinos}.</TextoLongo>}
                             </div>
                         </section>
                     )}

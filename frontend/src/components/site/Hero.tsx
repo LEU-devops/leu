@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import TextoLongo from './TextoLongo'
 import { cx } from '../../lib/cx'
 import type { Imagem } from '../../types/site'
 import { FonteImagem } from '../ui'
@@ -70,7 +71,7 @@ export default function Hero({ tom, titulo, texto, abaixoDoTitulo, acoes, latera
                 <div className={cx('container-site grid items-center gap-10 pt-10 pb-12 leu-md:pt-14 leu-md:pb-16', sombraNoCanto && 'max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:pt-0! max-md:pb-5!', sobreposicao && 'relative max-md:pt-0 max-md:pb-10 max-md:before:absolute max-md:before:inset-x-0 max-md:before:-top-24 max-md:before:bottom-0 max-md:before:bg-[linear-gradient(180deg,transparent_0,rgb(10_10_10/0.72)_96px,rgb(10_10_10/0.9)_100%)]', sobreposicao, sobreFotoLarga && 'md:absolute md:inset-x-0 md:bottom-0 md:pt-0 md:pb-10 leu-md:pb-14', lateral ? 'leu-md:grid-cols-[1.15fr_1fr] leu-md:gap-14' : undefined)}>
                     <div className="relative max-w-[1040px]">
                         <h1 id={idTitulo} className="m-0">{titulo}</h1>
-                        {texto && <p className="mt-4 mb-0 max-w-[60ch] leading-[1.5] font-normal text-leu-paper/85">{texto}</p>}
+                        {texto && <TextoLongo className="mt-4 mb-0 max-w-[60ch] max-sm:text-[length:clamp(16px,4.7vw,18px)] leading-[1.5] font-normal text-leu-paper/85">{texto}</TextoLongo>}
                         {abaixoDoTitulo}
                         {acoes && <div className="mt-8 flex flex-wrap gap-3">{acoes}</div>}
                     </div>
@@ -93,7 +94,7 @@ export default function Hero({ tom, titulo, texto, abaixoDoTitulo, acoes, latera
             <div className={cx('container-site relative z-1 grid items-center gap-10', lateral ? 'leu-md:grid-cols-[1.15fr_1fr] leu-md:gap-14' : undefined)}>
                 <div className={cx(colunaTexto ? 'max-w-[1040px] leu-md:max-w-[56%]' : 'max-w-[1040px]')}>
                     <h1 id={idTitulo} className="m-0">{titulo}</h1>
-                    {texto && <p className="mt-5 mb-0 max-w-[60ch] leading-[1.5] font-normal text-leu-paper/85">{texto}</p>}
+                    {texto && <TextoLongo className="mt-5 mb-0 max-w-[60ch] max-sm:text-[length:clamp(16px,4.7vw,18px)] leading-[1.5] font-normal text-leu-paper/85">{texto}</TextoLongo>}
                     {abaixoDoTitulo}
                     {acoes && <div className="mt-8 flex flex-wrap gap-3">{acoes}</div>}
                 </div>

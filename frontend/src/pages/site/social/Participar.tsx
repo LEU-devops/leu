@@ -1,5 +1,6 @@
 import { IconArrowRight, IconPlus } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
+import TextoLongo from '../../../components/site/TextoLongo'
 import { Button, IconeInstagram } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
@@ -19,11 +20,11 @@ function Detalhes({ c }: { c: Campanha }) {
         <>
             <dl className="m-0 grid gap-x-6 gap-y-3 sm:grid-cols-[136px_minmax(0,1fr)] sm:gap-y-2.5 [&_dd]:m-0 [&_dt]:font-bold max-sm:[&_dd]:-mt-2.5">
                 <dt>{t.rotulos[c.rotulo]}</dt>
-                <dd>{c.texto}</dd>
+                <dd><TextoLongo>{c.texto}</TextoLongo></dd>
                 {'naoVale' in c && (
                     <>
                         <dt>{t.rotulos.naoVale}</dt>
-                        <dd>{c.naoVale}</dd>
+                        <dd><TextoLongo>{c.naoVale}</TextoLongo></dd>
                     </>
                 )}
                 <dt>{t.rotulos.onde}</dt>
@@ -51,7 +52,7 @@ export default function Participar() {
             <div className="container-site grid gap-x-16 gap-y-10 leu-md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                 <div className="leu-md:sticky leu-md:top-[calc(var(--header-h)+32px)] leu-md:self-start">
                     <h2 id="participar-titulo">{t.titulo}</h2>
-                    <p className="m-0 mt-4 max-w-[44ch] text-lg">{t.texto}</p>
+                    <TextoLongo className="mt-4 max-w-[44ch] text-[17px] sm:text-lg">{t.texto}</TextoLongo>
                     <div className="mt-7 flex flex-wrap gap-3 max-sm:flex-col">
                         <Button to={t.passos.social.para}>{t.passos.social.rotulo}</Button>
                         <Button href={urlInstagram(textos.liga.instagram)} target="_blank" rel="noopener noreferrer" variante="contorno" icone={<IconeInstagram tamanho={18} />}>

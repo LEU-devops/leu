@@ -1,5 +1,6 @@
 import { IconArrowLeft } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
+import TextoLongo from '../../../components/site/TextoLongo'
 import Paragrafos from '../../../components/site/Paragrafos'
 import Secao from '../../../components/site/Secao'
 import { corpoPagina, textoCorrido } from '../../../components/site/estilosPagina'
@@ -64,7 +65,7 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
                 </Secao>
 
                 <Secao titulo="Como participar" id="participar-atletica">
-                    <p className={cx(textoCorrido, 'm-0 max-w-none')}>{textos.atleticas.participar}</p>
+                    <TextoLongo className={cx(textoCorrido, 'max-w-none')}>{textos.atleticas.participar}</TextoLongo>
                     {instagram && (
                         <a href={urlInstagram(instagram)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-(--tap-min) items-center text-lg font-bold text-leu-red underline decoration-2 underline-offset-4 hover:decoration-4">
                             @{instagram}<span className="sr-only"> (abre em nova aba)</span>

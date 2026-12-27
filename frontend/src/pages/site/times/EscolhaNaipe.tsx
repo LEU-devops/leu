@@ -2,10 +2,33 @@ import { IconX } from '@tabler/icons-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cliqueSimples } from '../../../lib/transicao'
+import type { Time } from '../../../types/site'
 import FotoTime from './FotoTime'
 import MarcasDeGarra from './MarcasDeGarra'
 import type { Esporte } from './esportes'
 import { subtituloDoTime } from './naipes'
+import { useUmaGarraPorVez } from './umaGarraPorVez'
+
+/** One of the teams to choose from, with the same claw as the cards. */
+function Opcao({ time, search }: { time: Time; search: string }) {
+    const [indo, setIndo] = useState(false)
+    const { rasgado, assumir, eventos } = useUmaGarraPorVez()
+    return (
+        <Link
+            to={{ pathname: `/times/${time.id}`, search }}
+            data-tocado={indo ? 'indo' : rasgado ? 'sim' : undefined}
+            {...eventos}
+            onClick={(e) => { if (cliqueSimples(e)) { assumir(); setIndo(true) } }}
+            className="group block rounded-xl text-lg font-bold"
+        >
+            <span data-transicao="time-foto" className="relative flex flex-col items-center gap-4 overflow-hidden rounded-xl bg-leu-gray-100 px-3 py-5 transition-colors duration-150 group-data-[tocado=indo]:transition-none tocado:bg-leu-red tocado:text-white">
+                <MarcasDeGarra className="marca-de-garra fill-leu-red-fundo" />
+                <FotoTime time={time} prioridade className="relative size-24 sm:size-32" />
+                <span className="relative">{subtituloDoTime(time)}</span>
+            </span>
+        </Link>
+    )
+}
 
 interface Props {
     esporte: Esporte
@@ -22,7 +45,6 @@ interface Props {
  */
 export default function EscolhaNaipe({ esporte, search, onFechar }: Props) {
     const dialogo = useRef<HTMLDialogElement>(null)
-    const [indo, setIndo] = useState<string | null>(null)
 
     // Layout effect: on unmount it closes the dialog while still in the page, which gives the focus back.
     useLayoutEffect(() => {
@@ -63,18 +85,7 @@ export default function EscolhaNaipe({ esporte, search, onFechar }: Props) {
                 <ul className="m-0 mt-5 grid list-none auto-cols-fr grid-flow-col gap-3 p-0">
                     {esporte.times.map((t) => (
                         <li key={t.id}>
-                            <Link
-                                to={{ pathname: `/times/${t.id}`, search }}
-                                data-tocado={indo === t.id ? 'indo' : undefined}
-                                onClick={(e) => { if (cliqueSimples(e)) setIndo(t.id) }}
-                                className="group block rounded-xl text-lg font-bold"
-                            >
-                                <span data-transicao="time-foto" className="relative flex flex-col items-center gap-4 overflow-hidden rounded-xl bg-leu-gray-100 px-3 py-5 transition-colors duration-150 group-data-[tocado=indo]:transition-none tocado:bg-leu-red tocado:text-white">
-                                    <MarcasDeGarra className="marca-de-garra fill-leu-red-fundo" />
-                                    <FotoTime time={t} prioridade className="relative size-24 sm:size-32" />
-                                    <span className="relative">{subtituloDoTime(t)}</span>
-                                </span>
-                            </Link>
+                            <Opcao time={t} search={search} />
                         </li>
                     ))}
                 </ul>
