@@ -1,5 +1,6 @@
 import Paragrafos from '../../../components/site/Paragrafos'
 import TextoLongo from '../../../components/site/TextoLongo'
+import { BotaoSimbolo } from '../../../components/site/patada/SimboloLeu'
 import { textoCorrido } from '../../../components/site/estilosPagina'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { cx } from '../../../lib/cx'
@@ -10,11 +11,6 @@ import { sobre } from './sobre'
 
 const corrido = cx(textoCorrido, 'max-w-[56ch] leu-lg:text-xl')
 
-/** One team made of all the courses. On computers it fills what is left of the first column, so that the two end together. */
-function Foto({ className }: { className?: string }) {
-    return <img src={sobre.foto.url} alt={sobre.foto.alt} width={1200} height={800} loading="lazy" decoding="async" className={cx('block object-cover object-[50%_40%]', className)} />
-}
-
 /** What the LEU is and what it does, right after the cover. */
 export default function SobreLeu() {
     const larga = useMediaQuery('(min-width: 60rem)')
@@ -24,15 +20,15 @@ export default function SobreLeu() {
                 <div className="grid gap-x-16 gap-y-6 leu-md:grid-cols-2">
                     <div className="flex flex-col">
                         <h2 id="sobre-titulo">{sobre.titulo}</h2>
-                        <TextoLongo className="mt-6 max-w-[27ch] text-[clamp(24px,2.7vw,36px)] leading-[1.2] font-bold max-leu-md:max-w-none">{sobre.definicao}</TextoLongo>
-                        {larga && <div className="relative mt-10 min-h-60 grow"><Foto className="absolute inset-0 size-full" /></div>}
+                        <TextoLongo className="mt-6 max-w-[27ch] text-[clamp(22px,2.7vw,36px)] leading-[1.2] font-bold max-leu-md:max-w-none">{sobre.definicao}</TextoLongo>
+                        {larga && <div className="mt-10 flex grow items-center justify-center"><BotaoSimbolo cor="preto" className="size-[280px]" /></div>}
                     </div>
                     {larga ? (
                         <div className="pt-1.5"><Paragrafos texto={sobre.paragrafos} className={corrido} /></div>
                     ) : (
                         <div>
                             <Paragrafos texto={sobre.paragrafosCelular.slice(0, 2)} className={corrido} />
-                            <Foto className="my-7 aspect-[3/2] w-full" />
+                            <BotaoSimbolo cor="preto" className="mx-auto my-8 size-[200px]" />
                             <Paragrafos texto={sobre.paragrafosCelular.slice(2)} className={corrido} />
                         </div>
                     )}

@@ -76,7 +76,7 @@ export const textos = {
     atleticas: {
         hero: {
             titulo: '9 atléticas, 1 liga',
-            texto: 'Atlética é a associação de alunos que cuida do esporte, das festas e da venda de produtos de um curso. Cada uma tem suas cores, seu escudo e sua torcida, e as nove juntas formam a LEU. Procure a do seu curso.',
+            texto: 'Atlética é a associação de alunos que cuida do esporte, dos eventos e da venda de produtos de um curso. Cada uma tem suas cores, seu escudo e sua torcida, e as nove juntas formam a LEU. Procure a do seu curso.',
         },
         /** Courses of engineering whose atlética is not in the LEU. */
         cursosDeFora: {
@@ -212,7 +212,6 @@ export const textos = {
                 itens: [{ chave: 'eventosSociais', rotulo: 'eventos sociais realizados pelas atléticas' }],
             },
         ],
-        fotoBalanco: 'Alunos da LEU sentados no ginásio com dois troféus e o Ursão, o mascote, em pé atrás deles',
         /** The invitation again, after the balance; the button is the one of the cover. */
         convite: 'Dá para participar sem ser de um time.',
         participar: {

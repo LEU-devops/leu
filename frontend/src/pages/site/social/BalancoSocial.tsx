@@ -115,11 +115,6 @@ function EmEscala({ balanco }: { balanco: Balanco }) {
                     <Quantidade n={n.lacresL} vale={litros} colunas={colunas.volume} />
                 </div>
             </section>
-            {/* A breath between the symbols: people of the LEU, from one edge of the screen to the other. */}
-            <picture className="block bg-leu-black">
-                <source media="(max-width: 639px)" srcSet="/fotos/social-balanco-celular.webp" />
-                <img src="/fotos/social-balanco.webp" alt={t.fotoBalanco} width={2048} height={1050} loading="lazy" decoding="async" className="block h-auto max-h-[min(84svh,860px)] w-full object-cover object-[50%_60%]" />
-            </picture>
             <section className={bloco} aria-label="Pessoas, doações e eventos">
                 <div className="container-site">
                     <p className={cx(legenda, 'mb-5 sm:mb-8')}>{t.escala('um')}</p>

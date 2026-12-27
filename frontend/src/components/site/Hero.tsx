@@ -30,6 +30,10 @@ interface Props {
     pata?: PataNaFoto
     /** With a photo: the title stays at the top, and the text and the buttons go to the bottom, away from the people in the middle. */
     separado?: boolean
+    /** With a light photo: black letters, without the shade that the white ones need. */
+    textoPreto?: boolean
+    /** With a photo: nothing over it; the title and the text come under it, on the colour of `tom`. */
+    textoEmbaixo?: boolean
 }
 
 /**
@@ -37,7 +41,7 @@ interface Props {
  * whole cover, from the very top, behind the header, with no gradient over it, and the text reads by its place and by the
  * shade of its own letters (`sobre-foto`, in styles/base.css).
  */
-export default function Hero({ tom, titulo, texto, acoes, foto, idTitulo, altura, fixo, classeFoto, classeTexto, pata, separado }: Props) {
+export default function Hero({ tom, titulo, texto, acoes, foto, idTitulo, altura, fixo, classeFoto, classeTexto, pata, separado, textoPreto, textoEmbaixo }: Props) {
     const classeParagrafo = 'mb-0 max-w-[60ch] max-sm:text-[length:clamp(16px,4.7vw,18px)] leading-[1.5] font-normal'
     const parado = useMediaQuery('(prefers-reduced-motion: reduce)')
     const comPata = pata !== undefined && !parado
@@ -54,10 +58,25 @@ export default function Hero({ tom, titulo, texto, acoes, foto, idTitulo, altura
             </section>
         )
     }
+    if (textoEmbaixo) {
+        return (
+            <section data-capa className={cx('on-dark text-leu-paper', fundos[tom])} aria-labelledby={idTitulo}>
+                <div className={cx('w-full', altura)}>
+                    {foto && <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className={cx('size-full object-cover', classeFoto)} />}
+                </div>
+                <div className="container-site pt-8 pb-12">
+                    <h1 id={idTitulo} className="m-0">{titulo}</h1>
+                    {texto && <TextoLongo className={cx(classeParagrafo, 'mt-4 text-leu-paper/85')}>{texto}</TextoLongo>}
+                    {acoes && <div className="mt-8 flex flex-wrap gap-3">{acoes}</div>}
+                </div>
+            </section>
+        )
+    }
+    const sombra = !textoPreto && 'sobre-foto'
     return (
         <section
             data-capa
-            className={cx('on-dark relative grid overflow-clip text-leu-paper *:[grid-area:1/1]', fundos[tom], fixo && '[clip-path:inset(0)]')}
+            className={cx('relative grid overflow-clip *:[grid-area:1/1]', textoPreto ? 'bg-leu-gray-200 text-leu-black' : cx('on-dark text-leu-paper', fundos[tom]), fixo && '[clip-path:inset(0)]')}
             aria-labelledby={idTitulo}
         >
             <span aria-hidden="true" className={cx('block w-full', altura)} />
@@ -66,9 +85,9 @@ export default function Hero({ tom, titulo, texto, acoes, foto, idTitulo, altura
                 {foto && comPata && <SimboloNoUniforme {...pata} />}
             </div>
             <div className={cx('container-site relative isolate flex min-w-0 flex-col pt-[calc(var(--header-h)+12px)] pb-6 md:pb-10 leu-md:pb-14', comPata && 'pointer-events-none [&_:is(h1,p,a)]:pointer-events-auto', classeTexto)}>
-                <h1 id={idTitulo} className="sobre-foto m-0 w-fit">{titulo}</h1>
+                <h1 id={idTitulo} className={cx(sombra, 'm-0 w-fit')}>{titulo}</h1>
                 <div className={cx(separado && 'mt-auto pt-10 md:flex md:items-end md:justify-between md:gap-10')}>
-                    {texto && <TextoLongo className={cx('sobre-foto', classeParagrafo, !separado && 'mt-4')}>{texto}</TextoLongo>}
+                    {texto && <TextoLongo className={cx(sombra, classeParagrafo, !separado && 'mt-4')}>{texto}</TextoLongo>}
                     {acoes && <div className={cx('mt-6 flex flex-wrap gap-3 md:mt-8', separado && 'md:mt-0 md:shrink-0')}>{acoes}</div>}
                 </div>
             </div>
