@@ -1,3 +1,4 @@
+import TextoLongo from '../../../components/site/TextoLongo'
 import { Badge, Card, EstadoAsync, EsqueletoCards, SectionTitle } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { temDado } from '../../../lib/temDado'
@@ -25,7 +26,7 @@ export default function OutrosParceiros({ parceiros }: { parceiros: EstadoParcei
                                         <div className="flex min-w-0 flex-col items-start gap-2">
                                             <Badge tom="escuro">{rotuloTipoOutro[p.tipoOutro]}</Badge>
                                             <h3 className="m-0 text-xl">{p.nome}</h3>
-                                            {p.frase && <p className="m-0 text-leu-gray-700">{p.frase}</p>}
+                                            {p.frase && <TextoLongo className="text-leu-gray-700">{p.frase}</TextoLongo>}
                                             {temDado(p.link) && (
                                                 <a href={p.link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-(--tap-min) items-center gap-1.5 font-bold text-leu-red underline-offset-4 hover:text-leu-red-hover hover:underline">
                                                     {t.link}

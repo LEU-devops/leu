@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import TextoLongo from '../../../components/site/TextoLongo'
 import EscudoAtletica from '../../../components/site/EscudoAtletica'
 import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
@@ -78,7 +79,7 @@ export default function QuadraComputador() {
                 {jogadas.map((j) => {
                     const f = sobre.frentes[j.id]
                     return (
-                        <li key={j.id} className={cx('absolute w-[min(265px,23%)]', j.lugar)}>
+                        <li key={j.id} className={cx('absolute w-[23%] leu-lg:w-[min(288px,25%)]', j.lugar)}>
                             <Link
                                 to={f.para}
                                 className="block text-leu-paper"
@@ -88,7 +89,7 @@ export default function QuadraComputador() {
                                 onBlur={() => setAtiva(null)}
                             >
                                 <h3 className={cx('condensada text-[clamp(28px,3.2vw,42px)] leading-[0.95] transition-colors duration-200', ativa === j.id && 'text-leu-red-vivo')}>{f.nome}</h3>
-                                <p className={cx('m-0 mt-2 leading-snug', j.id === 'social' && 'pr-4')}>{f.texto}</p>
+                                <TextoLongo className="mt-2 text-base leading-snug text-leu-gray-400 leu-lg:text-[17px]">{f.texto}</TextoLongo>
                             </Link>
                         </li>
                     )

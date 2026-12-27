@@ -2,7 +2,7 @@ import Secao from '../../../components/site/Secao'
 import { paginasEventos } from '../../../data/paginasEventos'
 import { useAsync } from '../../../hooks/useAsync'
 import { listarTimes } from '../../../services/leu'
-import { AberturaEvento, CabecalhoEvento, Colocacao, ColocacaoGeral, ComoFunciona, CorpoEvento, OutrosEventos, RodapeFonte } from './componentes'
+import { AberturaEvento, CabecalhoEvento, Colocacao, ColocacaoGeral, ComoFunciona, CorpoEvento, OutrosEventos } from './componentes'
 import { colocacaoPorExtenso, posicaoNumerica, resumoDeTitulos, titulosDe, type Campeonato, type ResultadoCampeonato } from './dados'
 import NomeDoTime from './ResultadoComLink'
 import TimesCampeoes from './TimesCampeoes'
@@ -64,7 +64,6 @@ export default function PaginaCampeonato({ campeonato }: { campeonato: Campeonat
                     </ul>
                 </Secao>
                 <OutrosEventos atual={campeonato.slug} />
-                <RodapeFonte fontes={texto?.fontes} />
             </CorpoEvento>
         </>
     )

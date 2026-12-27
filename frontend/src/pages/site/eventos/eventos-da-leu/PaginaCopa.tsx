@@ -1,4 +1,4 @@
-import { anosSemEdicao } from '../../../../data/historicoCampeoes'
+import { anosSemCampea } from '../../../../data/historicoCampeoes'
 import { CampeasPorAno, RankingAtleticas } from '../componentes'
 import Campeas from './Campeas'
 import ImpactoSocial from './ImpactoSocial'
@@ -13,13 +13,12 @@ export default function PaginaCopa({ copa }: { copa: 'copa-bixe' | 'copa-eng' })
         <PaginaDaLeu
             evento={copa}
             nome={nome}
-            nasCopas
             campeas={
                 <Campeas
                     porAtletica={<RankingAtleticas evento={copa} online={online} />}
                     porAno={
-                        <CampeasPorAno evento={copa} nome={nome} online={online} semEdicao={anosSemEdicao[copa]}>
-                            {copa === 'copa-eng' && <>Em 2020 e 2021, a COPA ENG foi online, com o nome de Copa <span className="whitespace-nowrap">E-ngenharia</span>. A AAAFEEC também venceu a Cyber Cup, em 2021.</>}
+                        <CampeasPorAno evento={copa} nome={nome} online={online} semEdicao={anosSemCampea[copa]}>
+                            {copa === 'copa-eng' && <>Em 2020 e 2021, a COPA ENG foi online, com o nome de Copa <span className="whitespace-nowrap">E-ngenharia</span>. A FEEC também venceu a Cyber Cup, em 2021.</>}
                         </CampeasPorAno>
                     }
                 />

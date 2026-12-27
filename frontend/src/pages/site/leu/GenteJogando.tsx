@@ -1,3 +1,4 @@
+import TextoLongo from '../../../components/site/TextoLongo'
 import { Button } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
@@ -25,7 +26,7 @@ export default function GenteJogando() {
             <div className="container-site flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
                 <div>
                     <h2 id="gente-titulo">{t.titulo}</h2>
-                    <p className="m-0 mt-4 max-w-[46ch] text-lg leu-md:text-xl">{t.texto(times?.length)}</p>
+                    <TextoLongo className="mt-4 max-w-[46ch] text-[17px] sm:text-lg leu-md:text-xl">{t.texto(times?.length)}</TextoLongo>
                 </div>
                 <Button to="/times" variante="contorno" className="max-md:hidden">{t.botao}</Button>
             </div>

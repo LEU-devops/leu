@@ -1,6 +1,6 @@
 import { usuariosMock, type UsuarioMockChave } from '../../mocks/usuarios'
 import type { Usuario } from '../../types/site'
-import { getToken, type UserProfile } from '../auth'
+import { clearToken, getToken, type UserProfile } from '../auth'
 import { buscar, ErroServico, getJson, usandoMock } from './fonte'
 
 function paraUsuario(perfil: UserProfile): Usuario {
@@ -27,11 +27,16 @@ export async function obterUsuarioAtual(): Promise<Usuario | null> {
         if (chave === 'visitante' || !(chave in usuariosMock)) return null
         return buscar('/auth/me', () => usuariosMock[chave] as Usuario)
     }
-    if (!getToken()) return null
+    const token = getToken()
+    if (!token) return null
     try {
         return paraUsuario(await getJson<UserProfile>('/auth/me'))
     } catch (erro) {
-        if (erro instanceof ErroServico && erro.status === 401) return null
+        // Expired or refused: it must not stay in the browser (see /cookies).
+        if (erro instanceof ErroServico && erro.status === 401) {
+            if (getToken() === token) clearToken()
+            return null
+        }
         throw erro
     }
 }

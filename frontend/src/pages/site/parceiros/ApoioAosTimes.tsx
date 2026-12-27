@@ -1,3 +1,4 @@
+import TextoLongo from '../../../components/site/TextoLongo'
 import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
 import { listarTimes } from '../../../services/leu'
@@ -16,7 +17,7 @@ export default function ApoioAosTimes() {
     return (
         <section className="container-site border-t border-leu-gray-200 py-(--section-y)" aria-labelledby="apoio-times">
             <h2 id="apoio-times" className="text-(length:--text-title)">{t.titulo}</h2>
-            <p className="m-0 mt-3 mb-9 max-w-[56ch] text-lg text-leu-gray-700">{t.texto}</p>
+            <TextoLongo className="mt-3 mb-9 max-w-[56ch] text-[17px] sm:text-lg text-leu-gray-700">{t.texto}</TextoLongo>
             <PatrocinadoresTime patrocinadores={lista} />
         </section>
     )

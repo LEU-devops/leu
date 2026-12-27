@@ -1,10 +1,10 @@
-import { Link } from 'react-router-dom'
 import { EstadoAsync, Esqueleto } from '../../../components/ui'
 import type { EstadoAsync as Estado } from '../../../hooks/useAsync'
 import type { Atletica } from '../../../types/site'
 import BlocoAtletica from './BlocoAtletica'
+import CursosDeFora from './CursosDeFora'
 
-/** 3x3 grid of atlética blocks (one column on phones), plus the link to send missing results through Contato. */
+/** 3x3 grid of atlética blocks (one column on phones) and, under it, the answer for the courses whose atlética is not in the LEU. */
 export default function ListaAtleticas({ estado }: { estado: Estado<Atletica[]> & { recarregar: () => void } }) {
     return (
         <section className="py-(--section-y)" aria-label="Atléticas">
@@ -19,9 +19,7 @@ export default function ListaAtleticas({ estado }: { estado: Estado<Atletica[]> 
                             <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-3">
                                 {[...lista].sort((a, b) => a.siglaCompleta.localeCompare(b.siglaCompleta, 'pt-BR')).map((a, i) => <li key={a.sigla}><BlocoAtletica atletica={a} noMeio={i % 3 === 1} /></li>)}
                             </ul>
-                            <p className="m-0 mt-8">
-                                <Link to="/contato?assunto=conquistas" className="toque font-semibold underline underline-offset-4 hover:text-leu-red">Sua atlética tem conquistas que não estão aqui? Envie pelo Contato</Link>
-                            </p>
+                            <CursosDeFora />
                         </>
                     )}
                 </EstadoAsync>

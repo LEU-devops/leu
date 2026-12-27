@@ -11,10 +11,12 @@ export const textos = {
         fundacao: '2005-01-28',
         razaoSocial: 'Liga das Engenharias da Universidade Estadual de Campinas – Unicamp',
         cnpj: '08.018.379/0001-79',
-        /** Address as printed in the footer, one line per entry. */
-        endereco: ['Rua Sérgio Buarque de Holanda', 'Ciclo Básico II, Cidade Universitária', 'Campinas, SP, 13083-859'],
-        /** Same address as one line, used to build the Google Maps link. */
-        enderecoBusca: 'Rua Sérgio Buarque de Holanda, Ciclo Básico II, Cidade Universitária, Campinas, SP, 13083-859',
+        /** Printed in the footer and used to build the Google Maps link. */
+        endereco: 'Rua Sérgio Buarque de Holanda, Ciclo Básico II, Cidade Universitária',
+        /** Floor of the building, printed only in the footer: the map search works without it. */
+        andar: '3º andar',
+        cidade: 'Campinas, SP',
+        cep: '13083-859',
         instagram: 'leu.unicamp',
         redes: {
             instagram: 'https://www.instagram.com/leu.unicamp',
@@ -56,7 +58,7 @@ export const textos = {
                 { titulo: 'Sou calouro', texto: 'Jogue a COPA BIXE, a copa só para calouros, e venha para o JUBILEU.', acao: 'Conhecer a COPA BIXE', para: '/campeonatos/copa-bixe' },
                 { titulo: 'Quero jogar', texto: 'Escolha a modalidade e fale com o time. Vale para todos os cursos, inclusive Engenharia Física.', acao: 'Ver os times', para: '/times' },
                 { titulo: 'Minha atlética', texto: 'Encontre a atlética do seu curso e conheça quem faz parte dela.', acao: 'Ver as atléticas', para: '/atleticas' },
-                { titulo: 'Quero apoiar', texto: 'Sua empresa pode apoiar os times, os campeonatos e as ações sociais da liga.', acao: 'Ver como apoiar', para: '/parceiros' },
+                { titulo: 'Quero apoiar', texto: 'Sua empresa pode apoiar os times, os campeonatos e as ações sociais da liga.', acao: 'Ver como apoiar', para: '/parcerias' },
             ],
         },
     },
@@ -76,6 +78,23 @@ export const textos = {
             titulo: '9 atléticas, 1 liga',
             texto: 'Atlética é a associação de alunos que cuida do esporte e das festas de um curso. Cada uma tem suas cores, seu escudo e sua torcida, e as nove juntas formam a LEU. Procure a do seu curso.',
         },
+        /** Courses of engineering whose atlética is not in the LEU. */
+        cursosDeFora: {
+            pergunta: 'Sou da Engenharia de Computação ou da Engenharia Física. Cadê a minha atlética?',
+            respostas: [
+                {
+                    curso: 'Engenharia de Computação',
+                    texto: 'O curso fazia parte da AAAFEEC, junto com a Engenharia Elétrica. Depois se separou e passou para a AAACEC, a atlética da Ciência e da Engenharia de Computação. Na COPA ENG e na COPA BIXE, os dois cursos continuam competindo juntos, com o nome FEEC.',
+                    instagram: '_aaacec',
+                },
+                {
+                    curso: 'Engenharia Física',
+                    texto: 'O curso faz parte do Cursão, o ingresso conjunto com Física e Matemática, e participa da AAACeL, a Associação Atlética Acadêmica César Lattes.',
+                    instagram: 'polvounicamp',
+                },
+            ],
+            times: { texto: 'Nos dois casos, você pode jogar nos times da LEU.', rotulo: 'Ver os times', para: '/times' },
+        },
         participar: 'Se você é do curso, esta é a sua atlética. No primeiro ano, é por ela que você joga a COPA BIXE. Depois, a COPA ENG. Não é de esporte? Tem lugar na torcida e na organização.',
         naoEncontrada: { titulo: 'Atlética não encontrada', texto: 'Escolha uma das atléticas abaixo.' },
         faixa: [
@@ -89,7 +108,7 @@ export const textos = {
     times: {
         hero: {
             titulo: 'Quem joga pela LEU',
-            texto: 'Alunos de Civil, Química, Mecânica e das outras engenharias treinam juntos e jogam como um time só, a Engenharia Unicamp. Escolha um esporte para conhecer a equipe e saber como entrar.',
+            texto: 'Estudantes de todas as engenharias da Unicamp treinam e competem juntos, da quadra à piscina. Escolha uma modalidade, conheça o time e veja como entrar.',
         },
         naoEncontrado: { titulo: 'Time não encontrado', texto: 'Escolha uma das modalidades abaixo.' },
         cta: {
@@ -184,7 +203,6 @@ export const textos = {
                 itens: [{ chave: 'eventosSociais', rotulo: 'eventos sociais realizados pelas atléticas' }],
             },
         ],
-        fonte: 'Fonte: Área de Social da LEU, 2026.',
         /** The invitation again, after the balance; the button is the one of the cover. */
         convite: 'Dá para participar sem ser de um time.',
         participar: {
@@ -250,6 +268,8 @@ export const textos = {
             subtitulo: 'Leva menos de um minuto. O resto do perfil você completa depois.',
             botao: 'Criar conta',
             enviando: 'Criando conta…',
+            /** Notice under the button: `antes`, the link to the policy and a full stop. */
+            ciencia: { antes: 'Ao criar a conta, você declara que leu a', politica: 'Política de Privacidade' },
             outraPergunta: 'Já tem conta?',
             outraAcao: 'Entrar',
         },

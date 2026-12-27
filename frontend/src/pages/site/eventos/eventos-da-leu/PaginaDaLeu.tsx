@@ -5,7 +5,7 @@ import TextoLongo from '../../../../components/site/TextoLongo'
 import { textoCorrido } from '../../../../components/site/estilosPagina'
 import { cx } from '../../../../lib/cx'
 import ComNegrito from '../ComNegrito'
-import { AsAtleticas, CabecalhoEvento, RodapeFonte, type RedesDoEvento } from '../componentes'
+import { AsAtleticas, CabecalhoEvento, type RedesDoEvento } from '../componentes'
 import type { EventoComCampea } from '../dados'
 import GradeModalidades from '../GradeModalidades'
 import OutrosCampeonatos from './OutrosCampeonatos'
@@ -26,7 +26,7 @@ const corpo = 'container-site [&>*+*]:border-t [&>*+*]:border-leu-gray-200 [&>[d
  * champions (`campeas`), how it works with who takes part and the modalities (or the kinds of challenge), what only that one
  * has (`children`) and the way out. `redes` shows beside the name.
  */
-export default function PaginaDaLeu({ evento, nome, logo, nasCopas, redes, campeas, children }: { evento: EventoComCampea; nome: string; logo?: string; nasCopas?: boolean; redes?: RedesDoEvento; campeas: ReactNode; children?: ReactNode }) {
+export default function PaginaDaLeu({ evento, nome, logo, redes, campeas, children }: { evento: EventoComCampea; nome: string; logo?: string; redes?: RedesDoEvento; campeas: ReactNode; children?: ReactNode }) {
     const texto = paginasEventos[evento]
     return (
         <div className={letras}>
@@ -46,12 +46,12 @@ export default function PaginaDaLeu({ evento, nome, logo, nasCopas, redes, campe
                 <Secao id="como-funciona" titulo="Como funciona">
                     <TextoLongo className={paragrafo}>{texto.comoFunciona}</TextoLongo>
                     <h3 className={subtitulo}>Quem participa</h3>
-                    <AsAtleticas nasCopas={nasCopas} />
+                    <AsAtleticas />
                     {texto.modalidades && (
                         <>
                             <h3 className={subtitulo}>Modalidades</h3>
                             <GradeModalidades modalidades={texto.modalidades} />
-                            {texto.notaModalidades && <p className="m-0 mt-6 max-w-[65ch] text-leu-gray-700">{texto.notaModalidades}</p>}
+                            {texto.notaModalidades && <TextoLongo className="mt-6 max-w-[65ch] text-leu-gray-700">{texto.notaModalidades}</TextoLongo>}
                         </>
                     )}
                 </Secao>
@@ -61,7 +61,7 @@ export default function PaginaDaLeu({ evento, nome, logo, nasCopas, redes, campe
                             {texto.provas.map((p) => (
                                 <li key={p.nome} className="border-b border-leu-gray-200 py-4 last:border-b-0 last:pb-0 sm:nth-last-[-n+2]:border-b-0 leu-md:py-6 leu-md:nth-last-[-n+3]:border-b-0">
                                     <p className="m-0 text-lg leading-snug font-semibold">{p.nome}</p>
-                                    <p className="m-0 mt-1 text-leu-gray-700">{p.texto}</p>
+                                    <TextoLongo className="mt-1 text-leu-gray-700">{p.texto}</TextoLongo>
                                 </li>
                             ))}
                         </ul>
@@ -69,7 +69,6 @@ export default function PaginaDaLeu({ evento, nome, logo, nasCopas, redes, campe
                 )}
                 {children}
                 <OutrosCampeonatos atual={evento} />
-                <RodapeFonte fontes={texto.fontes} />
             </div>
         </div>
     )

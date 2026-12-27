@@ -8,16 +8,20 @@ const tremor = [
     'scale(1)',
 ].map((transform) => ({ transform }))
 
-/** Shakes the header, the page and the footer together, as one picture that has its centre in the middle of the screen. */
-export function tremerTela(site: Element | null) {
+/** In ms: the screen jumps when the claws are already halfway down. */
+const ATRASO = 40
+
+/** Shakes the header, the page and the footer together, as one picture that has its centre in the middle of the screen. `duracao`: in ms, from the click to the last movement. Returns what stops it. */
+export function tremerTela(site: Element | null, duracao: number): () => void {
     const raiz = document.documentElement
     const partes = [...(site?.querySelectorAll(':scope > header, :scope > main, :scope > footer') ?? [])]
     const animacoes = partes.map((parte) => {
         const { left, top } = parte.getBoundingClientRect()
         const transformOrigin = `${innerWidth / 2 - left}px ${innerHeight / 2 - top}px`
-        return parte.animate(tremor.map((quadro) => ({ ...quadro, transformOrigin })), { duration: 380, delay: 50, easing: 'ease-out' })
+        return parte.animate(tremor.map((quadro) => ({ ...quadro, transformOrigin })), { duration: duracao - ATRASO, delay: ATRASO, easing: 'ease-out' })
     })
     // The zoom must not make the page wider for a moment.
     raiz.style.overflowX = 'clip'
     void Promise.allSettled(animacoes.map((a) => a.finished)).then(() => raiz.style.removeProperty('overflow-x'))
+    return () => animacoes.forEach((a) => a.cancel())
 }
