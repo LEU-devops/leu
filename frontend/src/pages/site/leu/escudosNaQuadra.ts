@@ -11,7 +11,7 @@ type Ponto = readonly [x: number, y: number, yLarga?: number]
 /**
  * Where each of the nine shields stands when they become the players of the sport, in the 1200 x 640 board of `linhas`. No sport
  * plays with nine, so the first ones are a whole team in a real formation, on the left or attacking to the right, and the others
- * are the opponents that matter to it. On computers they keep away from the texts of the four corners and from the LEU, so whoever
+ * are the opponents that matter to it; in volleyball they split in five and four, each side in a formation of that many. On computers they keep away from the texts of the four corners and from the LEU, so whoever
  * plays near a corner comes a little to the middle; phones have the whole court (`noCelular`).
  */
 const noComputador: Record<Pagina, readonly Ponto[]> = {
@@ -19,8 +19,9 @@ const noComputador: Record<Pagina, readonly Ponto[]> = {
     times: [[430, 320], [398, 118], [398, 522], [150, 264], [150, 372], [770, 320], [802, 118], [802, 522], [1050, 320]],
     // Futsal, 3-1 (diamond) attacking to the right: goalkeeper, fixo, two alas, pivô | goalkeeper, fixo on the pivô, two alas.
     campeonatos: [[72, 320], [400, 320], [600, 100], [600, 540], [880, 320], [1128, 320], [1000, 320], [755, 165], [755, 475]],
-    // Volleyball, positions 1 to 6: front row 4, 3 and 2, at the net, and back row 5, 6 and 1, behind the attack line, with 6 further back | the front row of the other side.
-    social: [[455, 118], [430, 320], [455, 522], [250, 264, 226], [135, 320], [250, 376, 414], [745, 118], [770, 320], [745, 522]],
+    // Volleyball, five waiting for the serve in a W, three in front and two behind | four in a diamond, the base of the teams of four: one at the net, two wings, one at the back.
+    // Each shield goes to the side of the court where it already is in the circle: 0 and 5 to 8 to the left, 1 to 4 to the right.
+    social: [[395, 118], [815, 118], [770, 320], [985, 320], [815, 522], [395, 522], [190, 376, 414], [375, 320], [190, 264, 226]],
     // Handball, 3-3 attacking to the right: goalkeeper, centre back, two backs, two wings, pivot on the 6 m line | goalkeeper, who marks the pivot.
     atleticas: [[72, 320], [775, 320], [720, 178], [720, 462], [804, 76], [804, 564], [970, 266], [1128, 320], [970, 374]],
 }
@@ -28,7 +29,7 @@ const noComputador: Record<Pagina, readonly Ponto[]> = {
 const noCelular: typeof noComputador = {
     times: [[415, 320], [300, 95], [300, 545], [150, 225], [150, 415], [785, 320], [900, 95], [900, 545], [1050, 320]],
     campeonatos: [[72, 320], [390, 320], [600, 95], [600, 545], [862, 320], [1128, 320], [995, 320], [770, 175], [770, 465]],
-    social: [[445, 105], [440, 320], [445, 535], [215, 125], [160, 320], [215, 515], [755, 105], [760, 320], [755, 535]],
+    social: [[400, 320], [890, 110], [775, 320], [1055, 320], [890, 530], [400, 530], [185, 425], [185, 215], [400, 110]],
     atleticas: [[72, 320], [785, 320], [800, 115], [800, 525], [1080, 92], [1080, 548], [960, 230], [1128, 320], [960, 410]],
 }
 
