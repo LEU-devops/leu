@@ -89,11 +89,20 @@ Uma só família, Archivo (sem Archivo Black), em dois papéis:
 
 ## Menu sobre a capa
 
-- Vale para todas as páginas e telas: a capa começa no topo, atrás do menu transparente, com um escurecimento leve que só cobre a capa.
+- Vale para todas as páginas e telas: a capa começa no topo, atrás do menu transparente, com uma sombra leve, a mesma em todas as capas, que só cobre a capa. A leitura vem mais da sombra das próprias letras do que da sombra atrás delas.
 - Se a capa é de cor clara (o amarelo da AAAECA, o laranja da AAAFEQ), use `data-capa="clara"`: as letras do menu ficam pretas. Nas páginas de atlética, o menu não escurece a cor, e a marca da aba atual tem a cor do texto.
 - Página nova com capa entra em `rotasComCapa.ts`, para a tela de carregamento já nascer preta.
 - **Menu no celular** (`MenuCelular.tsx`): tela preta inteira, itens condensados e grandes, com uma barra vermelha no item atual.
 - O menu fica branco só quando a capa inteira passou por ele, não na primeira rolagem. A área da capa é marcada com `data-capa`.
+
+## Texto sobre foto de capa
+
+Vale para as capas de LEU, Times, Social, Parcerias, de cada time e de cada campeonato, e para os blocos de campeonatos da página LEU.
+
+- **A foto é a protagonista.** Nada de faixa, degradê ou caixa preta atrás do texto, nem de outra cor chapada. A foto ocupa a capa inteira, também no celular, e não termina em um bloco preto.
+- **Ordem para dar leitura:** primeiro, pôr o texto onde a foto já é escura ou vazia, nunca sobre um rosto; depois, a sombra suave da própria letra; só se não bastar, uma sombra do tamanho do texto, desfocada até não ter borda.
+- **Como fazer:** classe `sobre-foto` (`styles/base.css`) no texto e `isolate` na caixa em volta. A sombra localizada tem a força em `--forca`, de 0 a 1; nos times e nos campeonatos, ela fica em `forca`, nos dados de cada capa (`capasTimes.ts`, `capasEventos.ts`).
+- **Força:** a menor que passa. Contraste mínimo de 4,5:1 no texto pequeno e de 3:1 no título e nos ícones, medido sobre a foto, ao redor das letras, em 390, 820, 1440 e 1920px e no celular deitado. Trocou a foto, mede de novo.
 
 ## Abertura da página de time
 
@@ -104,7 +113,7 @@ Nos dois, a foto vai de ponta a ponta e começa no topo da página, atrás do me
 **Horizontal** (computador, notebook, tablet e celular deitados)
 
 - Escudo, "Voltar para os times", nome e redes em branco, dentro da foto, no canto inferior esquerdo do container.
-- Atrás do texto, só um escurecimento suave na base da foto, que não pode parecer uma faixa.
+- Atrás do texto, nenhum degradê: vale "Texto sobre foto de capa".
 - Altura natural da foto, com no máximo uma tela (`100svh`, `object-fit: cover`). O corte segue o `enquadramento` do time (`object-position: 50% Y`); sem valor, 20%.
 - `fotoInteira` é exceção, para foto com gente deitada na frente (atletismo): sem limite de altura, e o nome pode aparecer só ao rolar.
 - Com menos de 500px de altura: escudo de 64px e nome de 32px.
@@ -187,27 +196,27 @@ Só os campeonatos que a LEU organiza (`SalaDeTrofeus.tsx`, `TrofeuDaLeu.tsx`), 
 Valem para `/`, `/campeonatos`, `/social` e `/parceiros`. Exceções pedidas só para elas: h3 na letra condensada, mais de um bloco de cor por página e "Quer fazer parte?" sobre foto com escurecimento. As capas e o rodapé seguem as regras gerais. Página sem foto de capa fica com a capa preta.
 
 - **LEU, nesta ordem:** capa, O que é a LEU, Como a LEU atua, Escolha o seu time, Campeonatos da LEU, Quer fazer parte?.
-- **Capa** (`HeroLeu.tsx`): o que a LEU é e faz, em um parágrafo, e dois botões que descem a própria página: "Conheça a LEU" e "Quero fazer parte". Times e atléticas já estão no menu. No celular, título, texto e botões cabem na primeira tela; em tela baixa, a foto perde a parte de baixo.
+- **Capa** (`HeroLeu.tsx`): o que a LEU é e faz, em um parágrafo, e dois botões que descem a própria página: "Conheça a LEU" e "Quero fazer parte". Times e atléticas já estão no menu. No celular, a foto é vertical e ocupa a capa inteira: a bola e o rosto em cima, e título, texto e botões sobre a camisa, na primeira tela.
 - **O que é e Como atua** (`SobreLeu.tsx`, textos em `leu/sobre.ts`): a definição em letra grande à esquerda e a explicação à direita; depois, uma quadra de prancheta em fundo preto, com as nove atléticas no círculo central e uma jogada para Times, Campeonatos, Social e Atléticas. Até 960px (`QuadraCelular.tsx`), as quatro opções e, embaixo, a quadra poliesportiva deitada, com todas as linhas discretas e cada escudo levando à página da sua atlética. O primeiro toque em uma opção marca a opção e transforma a quadra na do esporte, no mesmo lugar, com o texto e o botão; o segundo toque leva à página. Em "Atléticas", os escudos continuam sendo links.
 - **Números** (`NumerosLeu.tsx`): embaixo da definição, anos, atléticas, cursos e modalidades em uma linha, condensados e em preto, sem caixa. Contam ao entrar na tela. Anos e modalidades são calculados dos dados; atléticas e cursos vêm de `content/textos.ts`. São 14 cursos porque Engenharia Física entra, mesmo sem atlética.
 - **Escolha o seu time** (`GenteJogando.tsx`): mosaico com seis times, em formatos diferentes, com fotos só dele (`public/times/mosaico`): lance de jogo ou time reunido, nunca retrato posado de um atleta. O nome não passa por cima de rosto. Cada foto é o link do time.
-- **Campeonatos da LEU** (`CampeonatosLeu.tsx`): três blocos de cor (preto, vermelho e cinza claro), de ponta a ponta, com a atual campeã. Com o mouse, o bloco cresce e mostra a foto. No celular, a foto aparece sozinha no bloco que está no meio da tela.
+- **Campeonatos da LEU** (`CampeonatosLeu.tsx`): três blocos de cor (preto, vermelho e cinza claro), de ponta a ponta, com a atual campeã. Com o mouse, o bloco cresce e mostra a foto inteira, sem degradê; COPA BIXE e JUBILEU, que são fotos de grupo, abrem mais. No celular, a foto aparece sozinha no bloco que está no meio da tela; no JUBILEU, ela começa abaixo do nome, porque os rostos vão até o topo.
 - **Quer fazer parte?** (`FazerParte.tsx`): quatro caminhos sobre a foto (Sou calouro, Quero jogar, Minha atlética, Quero apoiar), cada um com um link. Não dizer que todo curso tem atlética.
 - **Campeonatos, abertura:** só o título e uma frase, na mesma faixa preta de Atléticas, para "Campeonatos que a LEU organiza" aparecer já na primeira tela. As campeãs ficam em "Campeãs ano a ano" e na página de cada campeonato.
 - **Campeonatos que a LEU organiza** (`Organizados.tsx`): um capítulo por campeonato, com foto até a borda da tela, alternando o lado. No celular, só a frase; o resto está na página do campeonato. A seção inteira é um link só: com o mouse, o foco do teclado ou o toque, o fundo muda em 250 ms para a cor do campeonato (preto na COPA ENG, vermelho na COPA BIXE, `--color-leu-gray-200` no JUBILEU, um tom acima do cinza da página LEU para aparecer sobre o branco), o link ganha seta e a foto chega um pouco mais perto. A cor fica até a página trocar (variante `aceso`, em `styles/base.css`).
 - **Campeãs ano a ano** (`MuralDasCampeas.tsx`): os três campeonatos juntos, escudo e sigla por ano, com botões para destacar uma atlética. Os anos são colunas a partir de 1200px (sigla sem o "AAA", para caber) e linhas nas telas menores, onde aparecem 8 anos e um botão mostra o resto. O traço marca ano sem edição presencial; espaço vazio, sem registro.
 - **Competições que a LEU disputa** (`Disputadas.tsx`): a imagem de cada uma em um bloco de cor, o número de títulos e o resumo de `data/paginasEventos.ts`. O bloco inteiro é o link, e o fundo dele fica vermelho do mesmo jeito que nos campeonatos da LEU. O logo do TUC (`public/eventos/tuc.svg`) foi redesenhado em vetor a partir do original.
-- **Social, nesta ordem:** capa, Por que esporte e doação andam juntos (`PorQue.tsx`), balanço com símbolos, o convite sobre o bloco preto e Como participar. O botão da capa e o do convite têm a mesma frase, "Quero participar".
+- **Social, nesta ordem:** capa (gente da LEU com o Ursão e dois troféus: título em cima, no escuro do ginásio, e texto e botão embaixo, sobre o chão), Por que esporte e doação andam juntos (`PorQue.tsx`), balanço com símbolos, o convite sobre o bloco preto e Como participar. O botão da capa e o do convite têm a mesma frase, "Quero participar".
 - **Balanço social** (`BalancoSocial.tsx`, `numeros.ts`): cada quantidade desenhada com o símbolo do que foi doado, no bloco vermelho (alimentos e roupas), no preto (tampinhas e lacres) e no branco (sangue, higiene, crianças e eventos). A legenda diz quanto vale cada símbolo: 10 kg, 1 litro e um; abaixo de 640px, 50 kg, 10 litros e um, para o balanço caber em 2.200px a 390px de largura. O último símbolo é cortado quando a conta não é exata.
 - **Contagem do balanço** (`useContagem`): os símbolos começam apagados e se preenchem junto com o número, em 1,2 s, uma vez, quando a quantidade entra na tela. Com `prefers-reduced-motion`, já aparece tudo.
 - **Como participar** (`Participar.tsx`, textos em `content/textos.ts`): cada campanha diz o que levar, o que não vale (só quando o regulamento diz) e em qual campeonato acontece, e termina com o próximo passo: a aba Atléticas ou o Contato com o assunto "Projeto social". No celular, é uma lista que abre e fecha, com a primeira aberta. Não publicar instituição que recebeu doação, data, prazo, pontos nem dado de doador.
-- **Parcerias, nesta ordem:** capa com um patrocinador na camisa de um time, Patrocinadores, Quem apoia os times (tirado das páginas dos times), O que a sua empresa apoia (times, campeonatos e ações sociais, com números do próprio site) e o convite no bloco vermelho. Não prometer contrapartida que a LEU não confirmou.
+- **Parcerias, nesta ordem:** capa com um patrocinador na camisa de um time (no computador, o texto fica ao lado do atleta, acima da faixa), Patrocinadores, Quem apoia os times (tirado das páginas dos times), O que a sua empresa apoia (times, campeonatos e ações sociais, com números do próprio site) e o convite no bloco vermelho. Não prometer contrapartida que a LEU não confirmou.
 
 ## Páginas de campeonato
 
 Valem para `/campeonatos/:slug` (`pages/site/eventos`).
 
-- **Capa com foto** (`CapaEvento`, `data/capasEventos.ts`): nos eventos da LEU (Copa Eng, Copa Bixe e JubiLEU) e na TUSCA. Na TUSCA, no lugar da campeã, fica o número de títulos da LEU. Na horizontal, a foto começa atrás do menu, com no máximo uma tela; o nome fica no canto inferior esquerdo e a última campeã no direito, só com escudo, sigla e edição. Na vertical, a foto fica em cima, com o escudo da última campeã no canto inferior direito e a edição embaixo dele; fora da foto fica só o nome do evento, em preto no fundo branco, sem repetir a campeã, sem bloco preto e sem a logo. No JubiLEU, os ícones do Instagram e da Cheers ficam ao lado do nome, como nas páginas dos times. Sem "Voltar para os campeonatos": a volta é pelo menu. Se a foto não carrega, volta a capa preta.
+- **Capa com foto** (`CapaEvento`, `data/capasEventos.ts`): nos eventos da LEU (Copa Eng, Copa Bixe e JubiLEU) e na TUSCA. Na TUSCA, no lugar da campeã, fica o número de títulos da LEU. Na horizontal, a foto começa atrás do menu, com no máximo uma tela; o nome fica no canto inferior esquerdo e a última campeã no direito, só com escudo, sigla e edição. Na vertical, a foto fica em cima, com o escudo da última campeã no canto inferior direito e a edição embaixo dele; fora da foto fica só o nome do evento, em preto no fundo branco, sem repetir a campeã, sem bloco preto e sem a logo. No JubiLEU, os ícones do Instagram e da Cheers ficam ao lado do nome, como nas páginas dos times. Sem "Voltar para os campeonatos": a volta é pelo menu. A foto não tem degradê nem a logo do evento, que tem fundo preto. Se a foto não carrega, volta a capa preta.
 - **Capa preta:** nome à esquerda. À direita, nas competições, o número de títulos da LEU, calculado dos dados. Logo que só repete o nome (NDU) não aparece.
 - **Nomes:** no site é sempre "Copa Eng". O nome oficial, Copa Engenharia, aparece só no Sobre da página dela.
 - **Ordem, eventos da LEU:** Sobre, Campeãs, Como funciona (com quem participa e as modalidades; no JubiLEU, as Provas vêm depois), Troféu Torcida, Impacto social e Outros campeonatos. O resultado vem antes da regra.

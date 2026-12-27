@@ -87,7 +87,7 @@ export default function LinkRede({ href, nome, descricao, icone, posicao, classN
                     aberta ? 'block opacity-100 starting:opacity-0' : 'pointer-events-none hidden opacity-0',
                 )}
             >
-                <span className={cx('block rounded-campo bg-leu-paper px-2.5 py-1.5 font-body text-sm leading-[1.3] font-semibold tracking-normal whitespace-nowrap text-leu-black normal-case font-stretch-normal', classeEtiqueta)}>{nome}</span>
+                <span className={cx('block rounded-campo bg-leu-paper px-2.5 py-1.5 font-body text-sm leading-[1.3] font-semibold tracking-normal whitespace-nowrap [text-shadow:none] text-leu-black normal-case font-stretch-normal', classeEtiqueta)}>{nome}</span>
             </span>
         </a>
     )

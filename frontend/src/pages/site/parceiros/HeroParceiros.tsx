@@ -1,6 +1,9 @@
 import Hero from '../../../components/site/Hero'
 import { Button } from '../../../components/ui'
 import { textos } from '../../../content/textos'
+import { cx } from '../../../lib/cx'
+import { useMediaQuery } from '../../../hooks/useMediaQuery'
+import { celularEmPe } from '../../../lib/telas'
 import type { Imagem } from '../../../types/site'
 import type { EstadoParceiros } from './tipos'
 
@@ -8,28 +11,27 @@ const t = textos.parceiros.hero
 const foto: Imagem = {
     url: '/fotos/parcerias.webp',
     alt: 'Atleta segura o escudo da LEU no peito, com a marca de um patrocinador na camisa do time',
-    proporcao: 1638 / 1365,
-    variantes: [{ larguraMax: 767, url: '/fotos/parcerias-celular.webp', proporcao: 1 }],
 }
+const fotoCelular: Imagem = { url: '/fotos/parcerias-celular.webp', alt: foto.alt }
 
-/** Cover: a sponsor where it really shows, on the shirt of a team. On phones the photo comes first and the text goes over its base. */
+/** Cover: a sponsor where it really shows, on the shirt of a team. The text goes over the dark gym beside the athlete, above the banner; on phones, over the shirt, below the shield of the LEU. */
 export default function HeroParceiros({ parceiros }: { parceiros: EstadoParceiros }) {
+    const celular = useMediaQuery(celularEmPe)
     const temPatrocinio = (parceiros.dados ?? []).some((p) => p.tipo === 'patrocinador')
     return (
         <Hero
             tom="preto"
             idTitulo="hero-parceiros"
-            tituloAbaixo
-            sobreposicao="max-md:-mt-[22%]"
-            sobreFotoLarga
-            classeFoto="md:max-h-svh md:object-[center_22%]"
+            altura={celular ? 'aspect-[727/1365] max-h-svh' : 'aspect-[1638/1365] max-h-svh'}
+            classeFoto={celular ? 'object-top' : 'object-[center_22%]'}
+            classeTexto={celular ? 'justify-end [--forca:0.3] [&_p]:[--forca:0.5]' : 'leu-md:pt-[calc(var(--header-h)+max(24px,5svh))]'}
             titulo={<span className="md:block md:max-w-[5.4em]">{t.titulo}</span>}
             texto={<span className="md:block md:max-w-[38ch]">{t.texto}</span>}
-            foto={foto}
+            foto={celular ? fotoCelular : foto}
             acoes={
                 <>
-                    <Button to="/contato?assunto=patrocinio">{t.botaoSejaParceiro}</Button>
-                    {temPatrocinio && <Button href="#patrocinadores" variante="contornoClaro">{t.botaoVer}</Button>}
+                    <Button to="/contato?assunto=patrocinio" className="max-sm:grow max-sm:px-3">{t.botaoSejaParceiro}</Button>
+                    {temPatrocinio && <Button href="#patrocinadores" variante="contornoClaro" className={cx('max-sm:grow max-sm:px-3', celular && 'bg-leu-black/45')}>{t.botaoVer}</Button>}
                 </>
             }
         />

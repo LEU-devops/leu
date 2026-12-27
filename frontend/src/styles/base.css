@@ -123,6 +123,29 @@
 	}
 }
 
+/*
+ * Text over a cover photo. The photo has no gradient: the text goes over its dark or empty part, with a soft shade on the
+ * letters. Only where that is not enough, --forca (0 to 1) adds a patch of the size of the text, blurred until it has no edge.
+ * The box around the texts needs `isolate`: the patches go behind all of them, so that none darkens the letters of another.
+ */
+@utility sobre-foto {
+	position: relative;
+	text-shadow: 0 0 2px rgb(10 10 10 / 0.55), 0 1px 14px rgb(10 10 10 / 0.6);
+	&::before {
+		content: '';
+		position: absolute;
+		inset: -10px -24px;
+		z-index: -1;
+		border-radius: 40px;
+		background: rgb(10 10 10 / var(--forca, 0));
+		filter: blur(22px);
+		pointer-events: none;
+	}
+	:where(& svg) {
+		filter: drop-shadow(0 1px 5px rgb(10 10 10 / 0.6));
+	}
+}
+
 /* Scoreboard voice: Archivo at width 75 with tabular figures, for numbers, tables and labels. */
 @utility num {
 	font-family: var(--font-condensada);
