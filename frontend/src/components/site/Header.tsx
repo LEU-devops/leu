@@ -9,11 +9,6 @@ import MenuConta from './MenuConta'
 import { iconeBotao } from './estilosHeader'
 import { temCapa } from './rotasComCapa'
 
-/** Pages that open with a photo of their own, which shows behind the header. */
-function comFotoNoTopo(pathname: string) {
-    return pathname.startsWith('/times/') || /^\/campeonatos\/(copa-eng|copa-bixe|jubileu)\/?$/.test(pathname)
-}
-
 function Itens({ itens, evento }: { itens: ItemMenu[]; evento?: boolean }) {
     return (
         <ul className="m-0 flex list-none gap-0.5 p-0">
@@ -135,7 +130,8 @@ function Abas({ sobreCapa }: { sobreCapa: boolean }) {
     )
 }
 
-const sombraLeve = 'before:bg-[linear-gradient(180deg,rgb(10_10_10/0.62)_0%,rgb(10_10_10/0.42)_55%,rgb(10_10_10/0)_100%)]'
+/** Light shade behind the menu, the same on every cover: the photo shows through it, and the letters have a soft shade of their own. */
+const sombraDoMenu = 'before:bg-[linear-gradient(180deg,rgb(10_10_10/0.54)_0%,rgb(10_10_10/0.4)_55%,rgb(10_10_10/0)_100%)] [text-shadow:0_0_3px_rgb(10_10_10/0.7),0_0_7px_rgb(10_10_10/0.6),0_1px_14px_rgb(10_10_10/0.7)] [&_button_svg]:drop-shadow-[0_0_4px_rgb(10_10_10/0.9)]'
 
 /** Header: logo, tabs, account. Over the cover photo at the top of the page, solid white once the whole cover is above it. */
 export default function Header() {
@@ -178,10 +174,9 @@ export default function Header() {
                 'sticky top-0 z-50',
                 // The cover starts at the very top: the header, with its 1px line, takes no space of its own there.
                 comCapa && '-mb-[calc(var(--header-h)+1px)]',
-                sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-leu-paper before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[calc(100%+48px)] before:[clip-path:inset(0_0_calc(100%-var(--fim-capa,100%))_0)]' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',
-                // On team pages, LEU events and on portrait screens the shade is lighter, so the photo shows behind the header.
+                sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-leu-paper before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[calc(100%+24px)] before:[clip-path:inset(0_0_calc(100%-var(--fim-capa,100%))_0)]' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',
                 // Atlética pages open on a black strip: no shade, which would stain the colour below it. The contact page is all black, and the shade would fall on its title.
-                sobreCapa && !/^\/(atleticas\/|contato)/.test(pathname) && (comFotoNoTopo(pathname) ? sombraLeve : cx('landscape:before:bg-[linear-gradient(180deg,rgb(10_10_10/0.94)_0%,rgb(10_10_10/0.82)_55%,rgb(10_10_10/0)_100%)]', 'portrait:before:bg-[linear-gradient(180deg,rgb(10_10_10/0.62)_0%,rgb(10_10_10/0.42)_55%,rgb(10_10_10/0)_100%)]')),
+                sobreCapa && !/^\/(atleticas\/|contato)/.test(pathname) && sombraDoMenu,
             )}
         >
             <div className={'container-site flex h-(--header-h) items-center justify-between gap-6'}>

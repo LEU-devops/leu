@@ -31,11 +31,20 @@ export function storeToken(token: string) {
 }
 
 export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    // Storage blocked in the browser: a visitor, and the pages still open (see /cookies).
+    return null;
+  }
 }
 
 export function clearToken() {
-  localStorage.removeItem(TOKEN_KEY);
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // Nothing was stored.
+  }
 }
 
 function decodeBase64Url(value: string): string {

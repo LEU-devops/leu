@@ -1,23 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { EditionContext } from '../contexts/edition'
 import { getEditions } from '../services/competition'
+import { guardarEdicao, lerEdicao } from '../lib/edicaoGuardada'
 import type { CopaEdition } from '../types/competition'
-
-const STORAGE_KEY = 'leu_copa_edition'
-
-function storedId(): number | null {
-    try {
-        const value = Number(localStorage.getItem(STORAGE_KEY))
-        return Number.isInteger(value) && value > 0 ? value : null
-    } catch {
-        return null
-    }
-}
 
 /** Loads the Copa editions and remembers which one the viewer is looking at (per browser). */
 export default function EditionProvider({ children }: { children: ReactNode }) {
     const [editions, setEditions] = useState<CopaEdition[]>([])
-    const [pickedId, setPickedId] = useState<number | null>(storedId)
+    const [pickedId, setPickedId] = useState<number | null>(lerEdicao)
 
     const reload = useCallback(async () => {
         setEditions(await getEditions())
@@ -29,11 +19,7 @@ export default function EditionProvider({ children }: { children: ReactNode }) {
 
     const setEditionId = useCallback((id: number) => {
         setPickedId(id)
-        try {
-            localStorage.setItem(STORAGE_KEY, String(id))
-        } catch {
-            // Private mode: the choice just is not remembered.
-        }
+        guardarEdicao(id)
     }, [])
 
     const value = useMemo(() => ({

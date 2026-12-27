@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
+import TextoLongo from '../../../components/site/TextoLongo'
 import FormularioContato from '../../../components/contato/FormularioContato'
 import { IconeInstagram, IconeLinkedin, LinkRede } from '../../../components/ui'
 import { assuntosProntos, textosContato } from '../../../content/contato'
@@ -16,7 +17,7 @@ const { redes, instagram } = textos.liga
  * The whole page is data-capa: the header stays transparent on it, over a black strip that hides what scrolls under.
  */
 export default function ContatoPage() {
-    usePageMeta('Contato', t.descricao)
+    usePageMeta(textos.paginas.contato.titulo, textos.paginas.contato.descricao)
     const [params] = useSearchParams()
     const pronto = params.get('assunto') ?? ''
 
@@ -47,7 +48,7 @@ export default function ContatoPage() {
                     {/* 14.9cqi: at this size the line is as wide as the form. */}
                     <h1 id="titulo-contato" className="max-w-none text-[14.9cqi] whitespace-nowrap">{t.titulo}</h1>
                     <div className="mt-3 mb-6 flex items-center justify-between gap-4">
-                        <p className="m-0 text-lg text-leu-gray-400 sm:text-xl">{t.chamada}</p>
+                        <TextoLongo className="text-lg text-leu-gray-400 sm:text-xl">{t.chamada}</TextoLongo>
                         <div className="-mr-[7px] flex shrink-0">
                             <LinkRede href={redes.instagram} nome={`@${instagram}`} descricao={`Instagram @${instagram}`} icone={<IconeInstagram tamanho={28} />} posicao="acima" />
                             <LinkRede href={redes.linkedin} nome="LinkedIn" descricao="LEU no LinkedIn" icone={<IconeLinkedin tamanho={28} />} posicao="acima" />

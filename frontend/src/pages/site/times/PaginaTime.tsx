@@ -1,4 +1,5 @@
 import { IconSend } from '@tabler/icons-react'
+import TextoLongo from '../../../components/site/TextoLongo'
 import Secao from '../../../components/site/Secao'
 import Paragrafos from '../../../components/site/Paragrafos'
 import { corpoPagina, textoCorrido, tituloSecao } from '../../../components/site/estilosPagina'
@@ -60,7 +61,7 @@ export default function PaginaTime({ time, todos }: Props) {
     const contato = (instagram || linkTreinar) && (
         <section aria-labelledby="contato-time" className={lateral ? undefined : 'leu-md:col-start-2'}>
             <h2 id="contato-time" className={tituloSecao}>Fale com o time</h2>
-            {instagram && <p className="m-0 mt-4 text-leu-gray-700">Quer treinar ou tirar dúvidas? Chame no Instagram.</p>}
+            {instagram && <TextoLongo className="mt-4 text-leu-gray-700">Quer treinar ou tirar dúvidas? Chame no Instagram.</TextoLongo>}
             <div className="mt-5 flex flex-col gap-3 sm:max-leu-md:flex-row">
                 {instagram && (
                     <Button href={urlDmInstagram(instagram)} target="_blank" rel="noopener noreferrer">
@@ -82,9 +83,9 @@ export default function PaginaTime({ time, todos }: Props) {
                     {(sobre || treinos) && (
                         <section aria-labelledby="sobre-time">
                             <h2 id="sobre-time" className={tituloSecao}>Sobre</h2>
-                            <div className={cx('mt-4 text-justify hyphens-none', textoCorrido)}>
+                            <div className={cx('mt-4', textoCorrido)}>
                                 {sobre && <Paragrafos texto={sobre} className="max-w-none" />}
-                                {treinos && <p className="m-0 mt-5 max-w-none first:mt-0"><strong>Treinos:</strong> {treinos}.</p>}
+                                {treinos && <TextoLongo className="mt-5 max-w-none first:mt-0"><strong>Treinos:</strong> {treinos}.</TextoLongo>}
                             </div>
                         </section>
                     )}
@@ -94,7 +95,7 @@ export default function PaginaTime({ time, todos }: Props) {
                         <div className="grid content-start gap-10 leu-md:gap-16 leu-md:landscape:col-start-1 leu-md:portrait:col-span-full [&>*]:border-t [&>*]:border-leu-gray-200 [&>*]:pt-10 leu-md:[&>*]:pt-16">
                             {conquistas.length > 0 && (
                                 <Secao empilhada titulo="Sala de troféus" id="conquistas-time" aoLado={<ContagemConquistas conquistas={conquistas} />}>
-                                    <ConquistasTime key={time.id} conquistas={conquistas} />
+                                    <ConquistasTime key={time.id} conquistas={conquistas} feminino={time.naipe === 'feminino'} />
                                 </Secao>
                             )}
 

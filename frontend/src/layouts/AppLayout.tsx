@@ -159,7 +159,6 @@ export default function AppLayout() {
         }
         setMenuOpen((open) => !open)
     }
-    console.log(user)
     return (
         <div className="relative z-10 flex min-h-screen flex-col">
             <header className="sticky top-0 z-20 border-b border-white/10 bg-black/65 backdrop-blur">

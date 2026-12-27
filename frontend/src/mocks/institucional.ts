@@ -27,19 +27,16 @@ export const contatosMock: ContatosLeu = {
  */
 export const imagensSiteMock: ImagensSite = {
     heroLeu: {
-        url: '/fotos/hero-leu-16x9.webp',
-        alt: '[Descrição da foto de capa da página LEU]',
-        proporcao: 16 / 9,
-        variantes: [
-            { larguraMax: 639, url: '/fotos/hero-leu-9x16.webp', proporcao: 9 / 16 },
-            { larguraMax: 959, url: '/fotos/hero-leu-3x4.webp', proporcao: 3 / 4 },
-        ],
+        url: '/capa.webp',
+        alt: 'Atleta de basquete da Engenharia Unicamp girando a bola no dedo',
+        proporcao: 2560 / 1045,
+        variantes: [{ larguraMax: 767, url: '/capa-mobile.webp', proporcao: 1080 / 2024 }],
     },
     heroSocial: {
-        url: '/fotos/hero-leu-16x9.webp',
-        alt: '[Descrição da foto de capa da página Social]',
-        proporcao: 16 / 9,
-        variantes: [{ larguraMax: 639, url: '/fotos/hero-leu-3x4.webp', proporcao: 4 / 5 }],
+        url: '/fotos/social-grupo.webp',
+        alt: 'Treze pessoas da LEU reunidas no ginásio, sorrindo, com camisas da Engenharia Unicamp',
+        proporcao: 2000 / 1681,
+        variantes: [{ larguraMax: 959, url: '/fotos/social-grupo-celular.webp', proporcao: 1710 / 1410 }],
     },
-    torcida: { url: '/fotos/hero-leu-3x4.webp', alt: '[Descrição da foto da torcida]', proporcao: 4 / 5 },
+    torcida: null,
 }

@@ -1,3 +1,4 @@
+import TextoLongo from '../../../../components/site/TextoLongo'
 import { RankingAtleticas } from '../componentes'
 import { eventosJson } from '../dados'
 import PaginaDaLeu from './PaginaDaLeu'
@@ -16,7 +17,7 @@ export default function PaginaJubileu() {
             campeas={
                 <Secao id="campeas" titulo="Campeãs" principal>
                     <RankingAtleticas evento="jubileu" />
-                    <p className="m-0 mt-6 text-leu-gray-700">A edição de 2018 terminou sem campeã. Em 2019 e 2021 não houve JUBILEU.</p>
+                    <TextoLongo className="mt-6 text-leu-gray-700">A edição de 2018 terminou sem campeã. Em 2019 e 2021 não houve JUBILEU.</TextoLongo>
                 </Secao>
             }
         />

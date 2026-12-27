@@ -24,6 +24,7 @@
   "slug": "tusca",
   "nome": "TUSCA",
   "instagramOficial": "sigatusca",
+  "siteOficial": "https://sigatusca.com.br/",
   "geral": [
    {
     "ano": 2018,
@@ -269,6 +270,27 @@
     "obs": "equipes @bs_unicamp representando a LEU"
    },
    {
+    "ano": 2019,
+    "modalidade": "LoL",
+    "colocacao": "Vice-campeã",
+    "fonte": "acidadeon.com, e-sports na 40ª Tusca",
+    "obs": "Unicamp Tritons, pela LEU"
+   },
+   {
+    "ano": 2019,
+    "modalidade": "CS:GO",
+    "colocacao": "Vice-campeã",
+    "fonte": "acidadeon.com, e-sports na 40ª Tusca",
+    "obs": "Unicamp Tritons, pela LEU"
+   },
+   {
+    "ano": 2019,
+    "modalidade": "FIFA",
+    "colocacao": "3º lugar",
+    "fonte": "acidadeon.com, e-sports na 40ª Tusca",
+    "obs": "Unicamp Tritons, pela LEU"
+   },
+   {
     "ano": 2018,
     "modalidade": "Beisebol & Softbol (beisebol)",
     "colocacao": "1º lugar",
@@ -365,6 +387,12 @@
     "fonte": "Instagram @leu.unicamp"
    },
    {
+    "ano": 2017,
+    "modalidade": "Rugby Masculino",
+    "colocacao": "Campeão",
+    "fonte": "rugbysaocarlos.com.br, 18/10/2017 (final contra a LAURP)"
+   },
+   {
     "ano": 2016,
     "modalidade": "Futsal Masculino",
     "colocacao": "3º lugar",
@@ -383,6 +411,12 @@
     "fonte": "instagram.com/p/8s8ZuUkiVm"
    },
    {
+    "ano": 2015,
+    "modalidade": "Rugby Masculino",
+    "colocacao": "3º lugar",
+    "fonte": "rugbysaocarlos.com.br, 13/10/2015"
+   },
+   {
     "ano": 2014,
     "modalidade": "Vôlei Masculino",
     "colocacao": "Campeão",
@@ -399,6 +433,18 @@
     "modalidade": "Judô",
     "colocacao": "3º lugar",
     "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2012,
+    "modalidade": "Vôlei Feminino",
+    "colocacao": "Campeã",
+    "fonte": "jornalpp.com.br, 04/11/2012 (final contra o CAASO)"
+   },
+   {
+    "ano": 2010,
+    "modalidade": "Rugby Masculino",
+    "colocacao": "Campeão",
+    "fonte": "rugbysaocarlos.com.br, 18/11/2010 (final contra a UNIFEI)"
    },
    {
     "ano": 2010,

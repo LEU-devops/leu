@@ -5,11 +5,11 @@ import { EstadoAsync } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
 import { usePageMeta } from '../../../hooks/usePageMeta'
+import { metaDoTime, type MetaPagina } from '../../../lib/metaPaginas'
 import { listarTimes } from '../../../services/leu'
 import CtaModalidade from './CtaModalidade'
 import GradeTimes from './GradeTimes'
 import HeroTimes from './HeroTimes'
-import { subtituloDoTime } from './naipes'
 import PaginaTime from './PaginaTime'
 
 /** /times (list of sports) and /times/:id (page of one team). */
@@ -24,11 +24,8 @@ export default function TimesPage() {
         if (aberto) window.scrollTo(0, 0)
     }, [aberto])
 
-    usePageMeta(
-        time ? `${time.modalidade} ${subtituloDoTime(time)}` : textos.paginas.times.titulo,
-        time ? `${time.modalidade} ${subtituloDoTime(time)}: sobre, treinos, conquistas e como entrar no time.` : textos.paginas.times.descricao,
-        time ? `${time.modalidade} ${subtituloDoTime(time)} | Times | LEU` : undefined,
-    )
+    const meta: MetaPagina = time ? metaDoTime(time) : textos.paginas.times
+    usePageMeta(meta.titulo, meta.descricao, meta.tituloCompleto)
 
     if (id) {
         return (

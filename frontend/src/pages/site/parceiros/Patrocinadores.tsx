@@ -1,3 +1,4 @@
+import TextoLongo from '../../../components/site/TextoLongo'
 import { EstadoAsync, EsqueletoCards, SectionTitle } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { temDado } from '../../../lib/temDado'
@@ -30,8 +31,8 @@ function ColunaPatrocinador({ p }: { p: Patrocinador }) {
                 {p.cota && <span> · {ROTULO_COTA[p.cota]}</span>}
             </p>
             <h3 className="m-0 mt-1">{p.nome}</h3>
-            {p.frase && <p className="m-0 mt-3 text-base leading-[1.6] text-leu-gray-700">{p.frase}</p>}
-            {p.detalhe && <p className="m-0 mt-3 text-sm text-leu-gray-700">{p.detalhe}</p>}
+            {p.frase && <TextoLongo className="mt-3 text-base leading-[1.6] text-leu-gray-700">{p.frase}</TextoLongo>}
+            {p.detalhe && <TextoLongo className="mt-3 text-sm text-leu-gray-700">{p.detalhe}</TextoLongo>}
             {temDado(p.site) && (
                 <a href={p.site} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex min-h-(--tap-min) w-fit items-center gap-1.5 pt-4 font-bold text-leu-red underline-offset-4 hover:text-leu-red-hover hover:underline">
                     {t.linkEmpresa}
@@ -49,7 +50,7 @@ export default function Patrocinadores({ parceiros }: { parceiros: EstadoParceir
     const ordenada = [...lista].sort((a, b) => (a.cota ? ORDEM_COTA[a.cota] : 2) - (b.cota ? ORDEM_COTA[b.cota] : 2))
 
     return (
-        <section id="patrocinadores" className="py-(--section-y)" aria-labelledby="patrocinadores-titulo">
+        <section id="patrocinadores" tabIndex={-1} className="scroll-mt-[-16px] focus:shadow-none focus:outline-none py-(--section-y)" aria-labelledby="patrocinadores-titulo">
             <div className="container-site">
                 <SectionTitle id="patrocinadores-titulo" subtitulo={t.texto}>{t.titulo}</SectionTitle>
                 <EstadoAsync estado={parceiros} esqueleto={<EsqueletoCards quantidade={4} colunas={[1, 2, 4]} proporcao={2} />}>

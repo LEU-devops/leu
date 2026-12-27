@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import RotaProtegida from './auth/RotaProtegida'
+import AvisoCookies from './components/site/AvisoCookies'
 import { rotasConta } from './config/navegacao'
 import SiteLayout from './layouts/SiteLayout'
 import LeuPage from './pages/site/leu/LeuPage'
@@ -24,11 +25,12 @@ const GestaoPage = lazy(() => import('./pages/site/gestao/GestaoPage'))
 const EventoPage = lazy(() => import('./pages/site/eventos/EventoPage'))
 const EventosPage = lazy(() => import('./pages/site/eventos/EventosPage'))
 const MinhaAreaPage = lazy(() => import('./pages/site/paginas').then((m) => ({ default: m.MinhaAreaPage })))
-const NaoEncontradaPage = lazy(() => import('./pages/site/paginas').then((m) => ({ default: m.NaoEncontradaPage })))
+const NaoEncontradaPage = lazy(() => import('./pages/site/erro/NaoEncontradaPage'))
 const ParceirosPage = lazy(() => import('./pages/site/parceiros/ParceirosPage'))
 const ContatoPage = lazy(() => import('./pages/site/contato/ContatoPage'))
 const ContatosAdminPage = lazy(() => import('./pages/site/contato/ContatosAdminPage'))
 const PrivacidadePage = lazy(() => import('./pages/site/contato/PrivacidadePage'))
+const CookiesPage = lazy(() => import('./pages/site/contato/CookiesPage'))
 const SocialPage = lazy(() => import('./pages/site/social/SocialPage'))
 const TimesPage = lazy(() => import('./pages/site/times/TimesPage'))
 
@@ -53,10 +55,11 @@ export default function App() {
                 <Route path="/" element={<LeuPage />} />
                 <Route path="/atleticas/:sigla?" element={<AtleticasPage />} />
                 <Route path="/times/:id?" element={<TimesPage />} />
-                <Route path="/parceiros" element={<ParceirosPage />} />
+                <Route path="/parcerias" element={<ParceirosPage />} />
                 <Route path="/social" element={<SocialPage />} />
                 <Route path="/contato" element={<ContatoPage />} />
                 <Route path="/privacidade" element={<PrivacidadePage />} />
+                <Route path="/cookies" element={<CookiesPage />} />
 
                 <Route path="/campeonatos" element={<EventosPage />} />
                 <Route path="/campeonatos/:slug" element={<EventoPage />} />
@@ -64,6 +67,7 @@ export default function App() {
                 <Route path="/eventos/:slug" element={<RedirecionaEvento />} />
                 <Route path="/jubileu" element={<Navigate to="/campeonatos/jubileu" replace />} />
                 <Route path="/copas" element={<Navigate to="/campeonatos" replace />} />
+                <Route path="/parceiros" element={<Navigate to="/parcerias" replace />} />
                 <Route path="/tusca" element={<Navigate to="/campeonatos/tusca" replace />} />
 
                 <Route path="/entrar" element={<PaginaConta key="entrar" modo="entrar" />} />
@@ -94,6 +98,7 @@ export default function App() {
                 </Route>
             </Route>
         </Routes>
+        <AvisoCookies />
         </Suspense>
     )
 }

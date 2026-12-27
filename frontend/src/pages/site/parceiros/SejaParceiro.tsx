@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import TextoLongo from '../../../components/site/TextoLongo'
 import { Button, StatNumber } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { numerosParceiros } from '../../../data/numerosParceiros'
@@ -14,7 +15,7 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
     const cotas = (proposta.dados?.cotas ?? []).filter((c) => temDado(c.contrapartidas))
     const itens = [
         { rotulo: t.numeros.atleticas, valor: numerosParceiros.atleticas },
-        { rotulo: t.numeros.seguidores, valor: numerosParceiros.seguidoresInstagram },
+        { rotulo: t.numeros.seguidores, valor: numerosParceiros.milSeguidoresInstagram, prefixo: '+', sufixo: ' mil' },
     ]
 
     return (
@@ -23,17 +24,17 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
                 <div className="grid gap-10 leu-md:grid-cols-[3fr_2fr] leu-md:items-center leu-md:gap-14">
                     <div>
                         <h2 id="seja-titulo" className="m-0 max-w-[22ch]">{t.titulo}</h2>
-                        <p className="m-0 mt-4 max-w-[52ch] text-lg text-pretty leu-md:text-xl">{t.texto}</p>
+                        <TextoLongo className="mt-4 max-w-[52ch] text-[17px] sm:text-lg leu-md:text-xl">{t.texto}</TextoLongo>
                         <Button to="/contato?assunto=patrocinio" variante="branco" className="mt-8">{t.botao}</Button>
-                        <p className="m-0 mt-8 max-w-[52ch]">
+                        <TextoLongo className="mt-8 max-w-[52ch]">
                             {t.parceria.texto}{' '}
                             <Link to="/contato?assunto=parceria" className="font-bold whitespace-nowrap text-leu-paper underline decoration-2 underline-offset-4 hover:decoration-4">{t.parceria.botao}</Link>
-                        </p>
+                        </TextoLongo>
                     </div>
 
                     <ul className="m-0 grid list-none grid-cols-2 gap-4 border-t border-leu-paper/35 p-0 pt-8 leu-md:grid-cols-1 leu-md:gap-8 leu-md:border-t-0 leu-md:border-l leu-md:pt-0 leu-md:pl-10" aria-label="Números da LEU">
                         {itens.map((i) => (
-                            <li key={i.rotulo}><StatNumber valor={i.valor} rotulo={i.rotulo} fundo="vermelho" /></li>
+                            <li key={i.rotulo}><StatNumber {...i} fundo="vermelho" /></li>
                         ))}
                     </ul>
                 </div>
@@ -44,7 +45,7 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
                             <li key={c.id} className={cota}>
                                 <h3 className="m-0 mb-3 text-2xl">{c.nome}</h3>
                                 <ul className="m-0 grid gap-1 pl-5 text-leu-gray-700">
-                                    {c.contrapartidas.map((x, i) => <li key={i}>{x}</li>)}
+                                    {c.contrapartidas.map((x, i) => <li key={i}><TextoLongo>{x}</TextoLongo></li>)}
                                 </ul>
                             </li>
                         ))}

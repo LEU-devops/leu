@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import TextoLongo from '../../../components/site/TextoLongo'
 import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
 import { contarModalidades, formatarNumero } from '../../../lib/numeros'
@@ -24,7 +25,7 @@ export default function OQueApoiar() {
                         <li key={i.para} className="grid items-baseline gap-x-12 gap-y-3 border-t border-leu-paper/25 py-7 leu-md:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] leu-md:py-10">
                             <h3 className="condensada text-[length:clamp(46px,6.2vw,88px)] leading-[0.86]">{i.titulo}</h3>
                             <div>
-                                <p className="m-0 max-w-[46ch] text-lg text-leu-gray-200 leu-md:text-xl leu-md:leading-[1.5]">{i.texto}</p>
+                                <TextoLongo className="max-w-[46ch] text-[17px] sm:text-lg text-leu-gray-200 leu-md:text-xl leu-md:leading-[1.5]">{i.texto}</TextoLongo>
                                 <Link to={i.para} className="mt-1 inline-flex min-h-(--tap-min) items-center font-bold text-leu-paper underline decoration-2 underline-offset-4 hover:decoration-4">{i.acao}</Link>
                             </div>
                         </li>

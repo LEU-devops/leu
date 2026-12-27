@@ -1,5 +1,5 @@
 import { cx } from '../../../lib/cx'
-import { garras } from '../leu/garras'
+import { garras } from '../../../components/site/patada/garras'
 
 /** Three of the five claws of the paw of the home page: in a card, five would leave no room for the symbol. */
 const marcas = garras.slice(1, 4)

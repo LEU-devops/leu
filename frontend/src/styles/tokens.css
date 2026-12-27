@@ -54,11 +54,8 @@
 	/* Only the trophies of the team page (ConquistasTime): each one lands on the shelf, then light passes over the metal. */
 	--animate-assentar: assentar 520ms backwards;
 	--animate-reluzir: reluzir 520ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
-	/* Only the court of the home page (SobreLeu): a claw mark opens from end to end in a tenth of a second, stays for a moment and goes away. */
-	--animate-rasgar: rasgar 950ms both;
-	/* Only the court of the phones (QuadraCelular): the lines draw themselves (pathLength 1) the shields go to their places (escudosNaQuadra) and then the text comes in. */
+	/* Only the court of the phones (QuadraCelular): the lines draw themselves (pathLength 1) and then the text comes in. */
 	--animate-tracar: tracar 700ms cubic-bezier(0.4, 0, 0.2, 1) both;
-	--animate-posicionar: posicionar 600ms cubic-bezier(0.3, 1.2, 0.5, 1) backwards;
 	/* Only the pop-up of /times (EscolhaNaipe): the claws rip the red sheet and open, and what is left of it goes away. 300ms in all. */
 	--animate-romper: romper 240ms both;
 	--animate-descobrir: descobrir 300ms linear both;
@@ -74,9 +71,6 @@
 	@keyframes tracar {
 		from { stroke-dashoffset: 1; }
 		to { stroke-dashoffset: 0; }
-	}
-	@keyframes posicionar {
-		from { translate: var(--do-centro); opacity: 0; }
 	}
 	@keyframes romper {
 		0% { clip-path: inset(0 0 100% 0); stroke-width: 0; animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
@@ -99,12 +93,6 @@
 	@keyframes reluzir {
 		from { transform: translateX(-50px); }
 		to { transform: translateX(240px); }
-	}
-	@keyframes rasgar {
-		0% { clip-path: inset(0 0 100% 0); animation-timing-function: cubic-bezier(0.5, 0.1, 0.7, 0.8); }
-		12% { clip-path: inset(0); }
-		58% { clip-path: inset(0); opacity: 1; }
-		100% { clip-path: inset(0); opacity: 0; }
 	}
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import TextoLongo from '../../components/site/TextoLongo'
 import { Button } from '../ui'
 import { textosContato, topicosContato } from '../../content/contato'
 import { useFormularioContato, type ValoresContato } from '../../hooks/useFormularioContato'
@@ -15,7 +16,7 @@ function Enviado({ email, onOutra }: { email: string; onOutra: () => void }) {
     return (
         <div className="flex flex-col items-start" role="status">
             <h2 ref={titulo} tabIndex={-1} className="focus:outline-none focus-visible:shadow-none">{t.sucesso.titulo}</h2>
-            <p className="m-0 mt-4 text-lg [overflow-wrap:anywhere]">{t.sucesso.texto(email)}</p>
+            <TextoLongo className="mt-4 text-lg [overflow-wrap:anywhere]">{t.sucesso.texto(email)}</TextoLongo>
             <Button variante="contornoClaro" className="mt-8" onClick={onOutra}>{t.outra}</Button>
         </div>
     )
@@ -55,7 +56,10 @@ export default function FormularioContato({ inicial }: { inicial?: Partial<Pick<
 
             <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
                 <Aceite id={f.idDe('aceite')} marcado={f.valores.aceite} erro={f.erroDe('aceite')} onMudar={(v) => { f.definir('aceite', v); f.aoSair('aceite') }}>
-                    {t.aceite} <Link to="/privacidade" className="font-semibold text-leu-paper underline underline-offset-2 hover:no-underline">{t.privacidade}</Link>
+                    {t.aceite.antes}{' '}
+                    {/* In a new tab: what was already written in the form stays. */}
+                    <Link to="/privacidade" target="_blank" className="font-semibold text-leu-paper underline underline-offset-2 hover:no-underline">{t.aceite.politica}<span className="sr-only"> (abre em nova aba)</span></Link>{' '}
+                    {t.aceite.depois}
                 </Aceite>
                 <Button type="submit" className="min-h-14 shrink-0 px-9 text-lg max-sm:order-last max-sm:w-full" disabled={enviando} aria-busy={enviando}>{enviando ? t.enviando : t.enviar}</Button>
             </div>

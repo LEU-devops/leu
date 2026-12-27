@@ -11,10 +11,12 @@ export const textos = {
         fundacao: '2005-01-28',
         razaoSocial: 'Liga das Engenharias da Universidade Estadual de Campinas – Unicamp',
         cnpj: '08.018.379/0001-79',
-        /** Address as printed in the footer, one line per entry. */
-        endereco: ['Rua Sérgio Buarque de Holanda', 'Ciclo Básico II, Cidade Universitária', 'Campinas, SP, 13083-859'],
-        /** Same address as one line, used to build the Google Maps link. */
-        enderecoBusca: 'Rua Sérgio Buarque de Holanda, Ciclo Básico II, Cidade Universitária, Campinas, SP, 13083-859',
+        /** Printed in the footer and used to build the Google Maps link. */
+        endereco: 'Rua Sérgio Buarque de Holanda, Ciclo Básico II, Cidade Universitária',
+        /** Floor of the building, printed only in the footer: the map search works without it. */
+        andar: '2º andar',
+        cidade: 'Campinas, SP',
+        cep: '13083-859',
         instagram: 'leu.unicamp',
         redes: {
             instagram: 'https://www.instagram.com/leu.unicamp',
@@ -56,7 +58,7 @@ export const textos = {
                 { titulo: 'Sou calouro', texto: 'Jogue a COPA BIXE, a copa só para calouros, e venha para o JUBILEU.', acao: 'Conhecer a COPA BIXE', para: '/campeonatos/copa-bixe' },
                 { titulo: 'Quero jogar', texto: 'Escolha a modalidade e fale com o time. Vale para todos os cursos, inclusive Engenharia Física.', acao: 'Ver os times', para: '/times' },
                 { titulo: 'Minha atlética', texto: 'Encontre a atlética do seu curso e conheça quem faz parte dela.', acao: 'Ver as atléticas', para: '/atleticas' },
-                { titulo: 'Quero apoiar', texto: 'Sua empresa pode apoiar os times, os campeonatos e as ações sociais da liga.', acao: 'Ver como apoiar', para: '/parceiros' },
+                { titulo: 'Quero apoiar', texto: 'Sua empresa pode apoiar os times, os campeonatos e as ações sociais da liga.', acao: 'Ver como apoiar', para: '/parcerias' },
             ],
         },
     },
@@ -74,14 +76,31 @@ export const textos = {
     atleticas: {
         hero: {
             titulo: '9 atléticas, 1 liga',
-            texto: 'Atlética é a associação de alunos que cuida do esporte e das festas de um curso. Cada uma tem suas cores, seu escudo e sua torcida, e as nove juntas formam a LEU. Procure a do seu curso.',
+            texto: 'Atlética é a associação de alunos que cuida do esporte, dos eventos e da venda de produtos de um curso. Cada uma tem suas cores, seu escudo e sua torcida, e as nove juntas formam a LEU. Procure a do seu curso.',
+        },
+        /** Courses of engineering whose atlética is not in the LEU. */
+        cursosDeFora: {
+            pergunta: 'Sou da Engenharia de Computação ou da Engenharia Física. Cadê a minha atlética?',
+            respostas: [
+                {
+                    curso: 'Engenharia de Computação',
+                    texto: 'O curso fazia parte da AAAFEEC, junto com a Engenharia Elétrica. Depois se separou e passou para a AAACEC, a atlética da Ciência e da Engenharia de Computação. Na COPA ENG e na COPA BIXE, os dois cursos continuam competindo juntos, com o nome FEEC.',
+                    instagram: '_aaacec',
+                },
+                {
+                    curso: 'Engenharia Física',
+                    texto: 'O curso faz parte do Cursão, o ingresso conjunto com Física e Matemática, e participa da AAACeL, a Associação Atlética Acadêmica César Lattes.',
+                    instagram: 'polvounicamp',
+                },
+            ],
+            times: { texto: 'Nos dois casos, você pode jogar nos times da LEU.', rotulo: 'Ver os times', para: '/times' },
         },
         participar: 'Se você é do curso, esta é a sua atlética. No primeiro ano, é por ela que você joga a COPA BIXE. Depois, a COPA ENG. Não é de esporte? Tem lugar na torcida e na organização.',
         naoEncontrada: { titulo: 'Atlética não encontrada', texto: 'Escolha uma das atléticas abaixo.' },
         faixa: [
             { titulo: 'Como a atlética participa', texto: 'Cada atlética tem a própria diretoria, formada por alunos do curso. O presidente e o vice também fazem parte da diretoria da LEU e votam nas decisões da liga.' },
             { titulo: 'Competições internas', texto: 'Duas vezes por ano, as atléticas viram adversárias. A COPA BIXE é só para calouros, e a COPA ENG é aberta a todos os alunos. Os resultados de todos os esportes se somam para decidir a campeã geral.', link: { rotulo: 'Ver as Copas', para: '/campeonatos' } },
-            { titulo: 'Calouro?', texto: 'Procure a atlética do seu curso logo no começo das aulas. É por ela que você joga a COPA BIXE e participa do JUBILEU, a gincana que abre o ano. Se esporte não for a sua, tem lugar na arquibancada e na organização.', link: { rotulo: 'Conheça a COPA BIXE', para: '/campeonatos/copa-bixe' } },
+            { titulo: 'Calouro?', texto: 'Procure a atlética do seu curso logo no começo das aulas. É por ela que você joga a COPA BIXE. Em sete das nove atléticas, você também participa do JUBILEU, a gincana que abre o ano. Se esporte não for a sua, tem lugar na arquibancada e na organização.', link: { rotulo: 'Conheça a COPA BIXE', para: '/campeonatos/copa-bixe' } },
         ],
     },
 
@@ -89,7 +108,7 @@ export const textos = {
     times: {
         hero: {
             titulo: 'Quem joga pela LEU',
-            texto: 'Alunos de Civil, Química, Mecânica e das outras engenharias treinam juntos e jogam como um time só, a Engenharia Unicamp. Escolha um esporte para conhecer a equipe e saber como entrar.',
+            texto: 'Estudantes de todas as engenharias da Unicamp treinam e competem juntos, da quadra à piscina. Escolha uma modalidade, conheça o time e veja como entrar.',
         },
         naoEncontrado: { titulo: 'Time não encontrado', texto: 'Escolha uma das modalidades abaixo.' },
         cta: {
@@ -117,8 +136,17 @@ export const textos = {
         oQueApoiar: {
             titulo: 'O que a sua empresa apoia',
             times: { titulo: 'Times', texto: (times?: number, modalidades?: number) => `São ${times ?? 'vários'} times${modalidades ? ` em ${modalidades} modalidades` : ''}. Eles jogam a TUSCA, o TUC e o NDU com a camisa da Engenharia Unicamp.`, acao: 'Ver os times' },
-            campeonatos: { titulo: 'Campeonatos', texto: 'A COPA ENG, a COPA BIXE e o JUBILEU juntam as nove atléticas todo ano, na quadra e na arquibancada.', acao: 'Ver os campeonatos' },
+            campeonatos: { titulo: 'Campeonatos', texto: 'A COPA ENG, a COPA BIXE e o JUBILEU juntam as atléticas todo ano, na quadra e na arquibancada.', acao: 'Ver os campeonatos' },
             social: { titulo: 'Ações sociais', texto: (kg?: string, ano?: number) => `Doação de sangue, reciclagem, Operação Natal${kg ? ` e arrecadação de alimentos: foram ${kg} kg em ${ano}` : ' e arrecadação de alimentos'}.`, acao: 'Ver o balanço social' },
+        },
+        ondeAparece: {
+            titulo: 'Onde a sua marca aparece',
+            foto: 'Camisa 1 do basquete masculino vista de costas, com as marcas da Lavateria Fast e da Norven',
+            lugares: [
+                { nome: 'Camisa do time', texto: () => 'Lavateria Fast e Norven já estão na camisa do basquete masculino.' },
+                { nome: 'Site', texto: () => 'Logo na página de Parcerias e na página do time apoiado.' },
+                { nome: 'Instagram', texto: (mil: string) => `+${mil} mil seguidores em um perfil que representa todas as engenharias da Unicamp.` },
+            ],
         },
         outros: {
             titulo: 'Projetos e instituições que caminham com a LEU',
@@ -127,7 +155,7 @@ export const textos = {
         },
         sejaParceiro: {
             titulo: 'Quer patrocinar a LEU?',
-            texto: 'Ao apoiar a LEU, sua marca chega aos alunos de 14 cursos de engenharia da Unicamp. Conte para a gente o que você tem em mente.',
+            texto: 'A LEU representa todas as engenharias da Unicamp. Ao apoiar a liga, sua marca chega aos alunos de 14 cursos. Conte para a gente o que você tem em mente.',
             numeros: { atleticas: 'atléticas associadas', seguidores: 'seguidores no Instagram' },
             botao: 'Falar sobre patrocínio',
             parceria: { texto: 'Prefere oferecer um produto, um serviço, um desconto ou vagas? Isso também é parceria.', botao: 'Propor uma parceria' },
@@ -184,9 +212,10 @@ export const textos = {
                 itens: [{ chave: 'eventosSociais', rotulo: 'eventos sociais realizados pelas atléticas' }],
             },
         ],
-        fonte: 'Fonte: Área de Social da LEU, 2026.',
+        /** Under the title of the CompeTUSCA. Source: sigatusca.com.br/festival/esg (27/12/2026). */
+        competusca: 'A CompeTUSCA é a competição solidária da TUSCA, a Taça Universitária de São Carlos. As atléticas participantes juntam tampinhas de plástico e lacres de alumínio, que já ajudaram a Maternidade da Santa Casa e a APAE da cidade.',
         /** The invitation again, after the balance; the button is the one of the cover. */
-        convite: 'Dá para participar sem ser de um time.',
+        convite: 'Dá para participar das ações sociais da LEU sem ser de um time.',
         participar: {
             titulo: 'Como participar',
             texto: 'Escolha uma campanha e procure a atlética do seu curso. Se preferir, fale com a Área de Social da LEU.',
@@ -250,6 +279,8 @@ export const textos = {
             subtitulo: 'Leva menos de um minuto. O resto do perfil você completa depois.',
             botao: 'Criar conta',
             enviando: 'Criando conta…',
+            /** Notice under the button: `antes`, the link to the policy and a full stop. */
+            ciencia: { antes: 'Ao criar a conta, você declara que leu a', politica: 'Política de Privacidade' },
             outraPergunta: 'Já tem conta?',
             outraAcao: 'Entrar',
         },
@@ -276,6 +307,14 @@ export const textos = {
             indisponivel: 'Não foi possível concluir agora. Tente de novo em instantes.',
         },
     },
+    /** Notice of components/site/AvisoCookies. If the site starts to keep something else, see VERSAO in lib/escolhaCookies. */
+    cookies: {
+        titulo: 'Permitir Cookies no site',
+        aviso: 'Aceite e o site lembra a edição da Copa que você escolher. Veja a',
+        politica: 'Política de Cookies',
+        rejeitar: 'Rejeitar',
+        aceitar: 'Aceitar',
+    },
     paginas: {
         leu: {
             titulo: 'LEU - Liga das Engenharias da Unicamp',
@@ -291,17 +330,36 @@ export const textos = {
         },
         parceiros: {
             titulo: 'Parcerias',
-            descricao: 'As empresas que apoiam o esporte das engenharias da Unicamp e como a sua pode participar.',
+            descricao: 'As empresas que apoiam o esporte de todas as engenharias da Unicamp, onde a marca aparece e como a sua pode participar.',
         },
         social: {
             titulo: 'Social',
             descricao: 'As campanhas da LEU, como participar e o balanço social de 2026: doações, reciclagem e ações das atléticas.',
         },
+        /** The description is also the text of the cover. */
+        campeonatos: { titulo: 'Campeonatos', descricao: 'Três campeonatos são da LEU, entre as atléticas. Nos outros, as nove jogam juntas contra outras universidades.' },
+        contato: { titulo: 'Contato', descricao: 'Fale com a Liga das Engenharias da Unicamp. Envie sua mensagem pelo formulário.' },
+        privacidade: { titulo: 'Política de Privacidade', descricao: 'Como a LEU trata os dados pessoais de quem utiliza o site: finalidades, bases legais, prazos, segurança e direitos do titular.' },
+        cookies: { titulo: 'Política de Cookies', descricao: 'O que o site da LEU guarda no navegador, para qual finalidade, por quanto tempo e como excluir.' },
         entrar: { titulo: 'Entrar', descricao: 'Acesse sua conta da LEU.' },
         criarConta: { titulo: 'Criar conta', descricao: 'Crie sua conta na LEU.' },
         minhaArea: { titulo: 'Minha área', descricao: 'Sua área na LEU.' },
         gestao: { titulo: 'Gerenciar gestão', descricao: 'Cargos e histórico de gestões da LEU e das atléticas.' },
         entidade: { titulo: 'Gerenciar entidade', descricao: 'Nome, identidade visual e textos da LEU e das atléticas.' },
-        naoEncontrada: { titulo: 'Página não encontrada', descricao: 'Esta página não existe.' },
+        naoEncontrada: {
+            titulo: 'Página não encontrada',
+            descricao: 'Esta página não existe.',
+            texto: 'O endereço que você abriu não existe ou mudou de lugar.',
+            voltar: 'Voltar para o início',
+            pata: 'Pata da LEU: rasgar a página',
+            atalhos: {
+                rotulo: 'Outras páginas',
+                links: [
+                    { rotulo: 'Atléticas', para: '/atleticas' },
+                    { rotulo: 'Times', para: '/times' },
+                    { rotulo: 'Campeonatos', para: '/campeonatos' },
+                ],
+            },
+        },
     },
 } as const
