@@ -128,7 +128,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
     'beisebol-e-softbol': {
         instagram: 'bs_unicamp',
-        sobre: 'Somos o time de beisebol e softbol da Unicamp. Os dois esportes são parecidos: o softbol usa um campo menor e uma bola maior. Representamos a LEU, liga das engenharias, e a LAU, que reúne as atléticas de toda a universidade.\n\nDisputamos a TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país, e já fomos campeões nas duas modalidades. Também organizamos o Tunicamps, um torneio de softbol misto que dura um fim de semana.\n\nComo pouca gente no Brasil cresce praticando esses esportes, não exigimos experiência e emprestamos o material. Chame no Instagram e venha conhecer o time.',
+        sobre: 'Somos o time de beisebol e softbol da Unicamp. Os dois esportes são parecidos: o softbol usa um campo menor e uma bola maior. Representamos a LEU, liga das engenharias, e a LAU, que reúne as atléticas de toda a universidade.\n\nDisputamos a TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país, e já vencemos nas duas modalidades. Também organizamos o Tunicamps, um torneio de softbol misto que dura um fim de semana.\n\nComo pouca gente no Brasil cresce praticando esses esportes, não exigimos experiência e emprestamos o material. Chame no Instagram e venha conhecer o time.',
         conquistas: [
             c(2026, 'TUSCA (beisebol)', 'Campeã'), c(2026, 'Tunicamps (Chave Ouro)', '3º lugar'), c(2025, 'TUSCA (beisebol)', 'Campeã'), c(2025, 'TUSCA (softbol)', 'Vice-campeã'),
             c(2024, 'TUSCA (softbol)', 'Campeã'), c(2023, 'TUSCA (beisebol)', 'Campeã'), c(2023, 'TUSCA (softbol)', 'Campeã'), c(2023, 'FUPE (softbol)', 'Campeã'),
@@ -153,7 +153,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
     },
     xadrez: {
         instagram: 'xadrez_leu',
-        sobre: 'Somos o time de xadrez das engenharias da Unicamp. Enfrentamos outras universidades em partidas no tabuleiro e pela internet.\n\nJá subimos ao pódio da TUSCA, a grande competição universitária de São Carlos, mais de uma vez. O xadrez também faz parte da COPA ENG e da COPA BIXE, as copas internas entre as atléticas de engenharia.\n\nOs alunos podem começar nessas copas, pela própria atlética, e depois jogar pela LEU. Para saber mais, mande uma mensagem no Instagram e venha conhecer o time.',
+        sobre: 'Somos o time de xadrez das engenharias da Unicamp. Enfrentamos outras universidades no tabuleiro e pela internet.\n\nJá subimos ao pódio da TUSCA, a grande competição universitária de São Carlos, mais de uma vez. O xadrez também faz parte da COPA ENG e da COPA BIXE, as copas internas entre as atléticas de engenharia.\n\nOs alunos podem começar nessas copas, pela própria atlética, e depois jogar pela LEU. Para saber mais, mande uma mensagem no Instagram e venha conhecer o time.',
         conquistas: [c(2023, 'TUSCA', 'Vice-campeã'), c(2021, 'Engenharíadas (online)', 'Campeã'), c(2018, 'TUSCA', 'Vice-campeã')],
     },
     atletismo: {
