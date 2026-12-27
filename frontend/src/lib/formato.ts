@@ -13,3 +13,8 @@ export function urlInstagram(usuario: string): string {
 export function urlDmInstagram(usuario: string): string {
     return `https://ig.me/m/${usuario.replace(/^@/, '')}`
 }
+
+/** Address of a site as people write it: "sigatusca.com.br". */
+export function semProtocolo(url: string): string {
+    return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+}

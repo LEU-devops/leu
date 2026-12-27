@@ -9,8 +9,11 @@ export interface TextoEvento {
     sobre: string
     /** LEU events: their text on /campeonatos. The other competitions show there the first paragraph of `sobre`. */
     previa?: string
-    /** Who organises it, with the symbol when the site has the file. No dates here: the page does not say when it happens. */
-    organizacao: { nome: string; simbolo?: string }
+    /**
+     * Who organises it, with the symbol when the site has the file. More than one organiser: `atleticas`, shown only by their
+     * symbols, with the names for screen readers. No dates here: the page does not say when it happens.
+     */
+    organizacao: { nome?: string; simbolo?: string; atleticas?: { nome: string; simbolo: string }[] }
     onde?: string
     /** Left out in the LEU events, where the shields of the atléticas say it all. */
     quemParticipa?: string
@@ -63,7 +66,12 @@ export const paginasEventos: Record<string, TextoEvento> = {
     },
     tusca: {
         sobre: 'A TUSCA, Taça Universitária de São Carlos, é uma das maiores competições universitárias do país. Todo ano, delegações de várias universidades viajam para a cidade e passam dias entre jogos, torcida e festa.\n\nA LEU vai com seus times para representar a Engenharia Unicamp, e leva junto quem quer só torcer. Para atletas e torcida, a liga organiza um pacote com transporte e alojamento.',
-        organizacao: { nome: 'Atléticas da USP São Carlos (CAASO) e da UFSCar' },
+        organizacao: {
+            atleticas: [
+                { nome: 'CAASO, atlética da USP São Carlos', simbolo: '/eventos/organizadores/caaso.webp' },
+                { nome: 'Atlética UFSCar', simbolo: '/eventos/organizadores/ufscar.webp' },
+            ],
+        },
         onde: 'São Carlos, SP',
         quemParticipa: 'A LEU joga no Grupo Central, ao lado do CAASO, que representa a USP São Carlos, da UFSCar e de outras entidades convidadas. Podem competir alunos de graduação e de pós-graduação das instituições participantes.',
         comoFunciona: 'São muitos esportes ao mesmo tempo, do basquete ao rugby, e o resultado de todos define a campeã geral. No Grupo Central há uma pressão a mais: as duas últimas colocadas caem para o grupo de acesso no ano seguinte. Além da disputa geral, há desafios de bateria, cheerleading, e-sports, futebol americano, futebol feminino e rugby feminino.',

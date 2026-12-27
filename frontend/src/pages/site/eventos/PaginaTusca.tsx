@@ -1,10 +1,12 @@
+import { IconWorld } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import TextoLongo from '../../../components/site/TextoLongo'
 import Secao from '../../../components/site/Secao'
-import { VerTodos } from '../../../components/ui'
+import { IconeInstagram, VerTodos } from '../../../components/ui'
 import { paginasEventos } from '../../../data/paginasEventos'
 import { useAsync } from '../../../hooks/useAsync'
+import { semProtocolo, urlInstagram } from '../../../lib/formato'
 import { listarTimes } from '../../../services/leu'
 import { AberturaEvento, CabecalhoEvento, Colocacao, ColocacaoGeral, CorpoEvento, OutrosEventos } from './componentes'
 import { colocacaoPorExtenso, eventosJson, posicaoNumerica, resumoDeTitulos, type ResultadoTusca } from './dados'
@@ -35,11 +37,11 @@ export default function PaginaTusca() {
     const texto = paginasEventos.tusca
     const [todos, setTodos] = useState(false)
     const times = useAsync(listarTimes, []).dados ?? []
-    const { geral, resultados, instagramOficial } = eventosJson.tusca
+    const { geral, resultados, instagramOficial, siteOficial } = eventosJson.tusca
     const anos = [...new Set(resultados.map((r) => r.ano))].sort((a, b) => b - a)
     return (
         <>
-            <CabecalhoEvento nome="TUSCA" capa="tusca" titulos={resumoDeTitulos(resultados)} />
+            <CabecalhoEvento nome="TUSCA" capa="tusca" redes={{ instagram: instagramOficial, site: siteOficial }} titulos={resumoDeTitulos(resultados)} />
             <CorpoEvento>
                 <AberturaEvento
                     texto={texto}
@@ -48,11 +50,18 @@ export default function PaginaTusca() {
                     <TextoLongo className="mt-8 max-w-[65ch] text-[17px] sm:text-lg">
                         Quer ir com a gente, para jogar ou para torcer? <Link to="/contato?assunto=tusca" className="font-bold text-leu-red underline decoration-2 underline-offset-4 hover:decoration-4">Pergunte sobre o pacote</Link>
                     </TextoLongo>
-                    <p className="m-0 mt-4">
-                        <a href={`https://www.instagram.com/${instagramOficial}/`} target="_blank" rel="noopener noreferrer" className="toque font-semibold underline underline-offset-4 hover:text-leu-red">
-                            @{instagramOficial}<span className="sr-only"> (abre em nova aba)</span>
-                        </a>
-                    </p>
+                    <ul aria-label="TUSCA na internet" className="m-0 mt-4 flex list-none flex-wrap gap-x-8 p-0">
+                        {[
+                            { href: urlInstagram(instagramOficial), texto: `@${instagramOficial}`, icone: <IconeInstagram tamanho={24} /> },
+                            { href: siteOficial, texto: semProtocolo(siteOficial), icone: <IconWorld size={24} stroke={1.5} aria-hidden="true" /> },
+                        ].map((l) => (
+                            <li key={l.href}>
+                                <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-(--tap-min) items-center gap-2 font-semibold hover:text-leu-red">
+                                    {l.icone}<span className="underline underline-offset-4">{l.texto}</span><span className="sr-only"> (abre em nova aba)</span>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
                 </AberturaEvento>
                 <Secao titulo="Resultados da LEU" id="resultados">
                     <div id="anos-tusca" className="grid gap-12">

@@ -1,4 +1,4 @@
-import { IconArrowLeft } from '@tabler/icons-react'
+import { IconArrowLeft, IconWorld } from '@tabler/icons-react'
 import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import EscudoAtletica from '../../../components/site/EscudoAtletica'
@@ -15,7 +15,7 @@ import type { TextoEvento } from '../../../data/paginasEventos'
 import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { ehTitulo } from '../../../lib/conquistas'
-import { urlInstagram } from '../../../lib/formato'
+import { semProtocolo, urlInstagram } from '../../../lib/formato'
 import { listarAtleticas } from '../../../services/leu'
 import { campeaAtualDe, escudoDe, listarItensEventos, nomeDaAtletica, type EventoComCampea } from './dados'
 import Apelido from './Apelido'
@@ -78,8 +78,8 @@ function TitulosDaLeu({ total, ultimo, sobreFoto }: { total: number; ultimo: num
     )
 }
 
-/** Networks of an event of its own (JubiLEU): the Instagram handle, without the @, and the page on Cheers. */
-export interface RedesDoEvento { instagram: string; cheers: string }
+/** Networks of an event (JubiLEU and TUSCA): the Instagram handle, without the @, and the addresses of its page on Cheers and of its site. */
+export interface RedesDoEvento { instagram: string; cheers?: string; site?: string }
 
 /** Name of the event, with the icons of its networks beside it, tied to the name like on the team pages. `sobreFoto`: on portrait screens the name is over white. */
 function NomeDoEvento({ nome, redes, sobreFoto }: { nome: string; redes?: RedesDoEvento; sobreFoto?: boolean }) {
@@ -93,7 +93,8 @@ function NomeDoEvento({ nome, redes, sobreFoto }: { nome: string; redes?: RedesD
         <h1 aria-label={nome} className={cx('m-0 whitespace-nowrap', sobreFoto && 'landscape:sobre-foto')}>
             {nome}
             <LinkRede href={urlInstagram(redes.instagram)} nome="Ver perfil no Instagram" descricao={`Perfil no Instagram @${redes.instagram}`} icone={<IconeInstagram tamanho={34} />} {...rede} />
-            <LinkRede href={redes.cheers} nome="Página na Cheers" descricao={`${nome} na Cheers`} icone={<IconeCheers tamanho={34} />} {...rede} />
+            {redes.cheers && <LinkRede href={redes.cheers} nome="Página na Cheers" descricao={`${nome} na Cheers`} icone={<IconeCheers tamanho={34} />} {...rede} />}
+            {redes.site && <LinkRede href={redes.site} nome="Site oficial" descricao={`Site oficial, ${semProtocolo(redes.site)}`} icone={<IconWorld size={34} stroke={1.5} aria-hidden="true" />} {...rede} />}
         </h1>
     )
 }
@@ -326,7 +327,12 @@ export function AberturaEvento({ texto, campeoes, children }: { texto: TextoEven
                     <dl className="m-0 flex flex-wrap items-start gap-x-14 gap-y-6">
                         <div>
                             <dt className="text-leu-gray-700">Organização</dt>
-                            <dd className="m-0 mt-1 max-w-[30ch] text-lg leading-snug font-semibold text-pretty">{texto.organizacao.nome}</dd>
+                            {texto.organizacao.nome && <dd className="m-0 mt-1 max-w-[30ch] text-lg leading-snug font-semibold text-pretty">{texto.organizacao.nome}</dd>}
+                            {texto.organizacao.atleticas && (
+                                <dd className="m-0 mt-3 flex items-center gap-5">
+                                    {texto.organizacao.atleticas.map((a) => <img key={a.simbolo} src={a.simbolo} alt={a.nome} width={300} height={273} decoding="async" className="block h-24 w-auto leu-md:h-28" />)}
+                                </dd>
+                            )}
                         </div>
                         {texto.onde && (
                             <div>

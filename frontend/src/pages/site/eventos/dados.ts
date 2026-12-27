@@ -23,7 +23,7 @@ export const eventosJson = dados as unknown as {
     jubileu: { descricao_fonte: string; instagram: string; frase: string }
     copas: Record<'copa-bixe' | 'copa-eng', { frase: string }>
     social2026: Record<'copa-eng-2026' | 'copa-bixe-2026', Record<string, number | string>>
-    tusca: { slug: string; nome: string; instagramOficial: string; geral: (ColocacaoGeral & { fonte: string })[]; resultados: ResultadoTusca[] }
+    tusca: { slug: string; nome: string; instagramOficial: string; siteOficial: string; geral: (ColocacaoGeral & { fonte: string })[]; resultados: ResultadoTusca[] }
     campeonatos: Campeonato[]
 }
 

@@ -26,7 +26,7 @@ const opcoes = [
  * the LEU, each one a link to its atlética. With a sport, only its own lines, which draw themselves, and the shields go to
  * stand as its players; in the court of the atléticas they are links too.
  */
-function Piso({ pagina, atleticas }: { pagina: Pagina | null; atleticas: Atletica[] }) {
+function Piso({ pagina, atleticas, aoVoltar }: { pagina: Pagina | null; atleticas: Atletica[]; aoVoltar: () => void }) {
     const comLinks = pagina === null || pagina === 'atleticas'
     return (
         <div className="@container relative mt-4 aspect-[1200/592]">
@@ -46,7 +46,7 @@ function Piso({ pagina, atleticas }: { pagina: Pagina | null; atleticas: Atletic
                 )}
             </svg>
             {/* The black behind the LEU keeps the halfway line out of it. */}
-            <BotaoRasgo className="w-[max(15%,44px)] bg-leu-black! p-[1%]!" />
+            <BotaoRasgo aoVoltar={pagina ? aoVoltar : undefined} className="w-[max(15%,44px)] bg-leu-black! p-[1%]!" />
             <ul aria-label={sobre.reune} inert={!comLinks} className="m-0 list-none p-0">
                 {atleticas.map((a, i) => (
                     <li key={a.siglaCompleta} className="absolute top-1/2 left-1/2 transition-[translate] duration-600 ease-[cubic-bezier(0.3,1.2,0.5,1)]" style={lugarNoCelular(i, pagina)}>
@@ -63,7 +63,7 @@ function Piso({ pagina, atleticas }: { pagina: Pagina | null; atleticas: Atletic
 /**
  * The board on phones and tablets, which have no pointing: the four areas and, below them, the multi-sport floor. The first tap
  * on an area marks it and turns the floor into its court, in the same place, with what the area is and the button to its page.
- * A second tap on the same area goes there too.
+ * A second tap on the same area goes there too, and a tap on the LEU, in the centre, brings the multi-sport floor back.
  */
 export default function QuadraCelular() {
     const [ativa, setAtiva] = useState<Pagina | null>(null)
@@ -97,7 +97,7 @@ export default function QuadraCelular() {
                     )
                 })}
             </ul>
-            <Piso pagina={ativa} atleticas={atleticas} />
+            <Piso pagina={ativa} atleticas={atleticas} aoVoltar={() => setAtiva(null)} />
             {/* Always in the page: a screen reader only announces what changes inside a region that was already there. */}
             <div aria-live="polite">
                 <div key={ativa}>

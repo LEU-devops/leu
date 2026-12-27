@@ -124,6 +124,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
             c(2024, 'Calouríadas', 'Campeã'), c(2024, 'Olimpíadas da Unicamp (vôlei de areia)', 'Vice-campeã'), c(2023, 'Calouríadas', 'Campeã'), c(2023, 'JUC', 'Vice-campeã'),
             c(2022, 'TUC', 'Vice-campeã'), c(2019, 'Olimpíadas da Unicamp', 'Campeã'), c(2019, 'TUC', 'Campeã'), c(2019, 'LAAI', 'Vice-campeã'),
             c(2018, 'TUSCA', '3º lugar'), c(2018, 'TUSCA (vôlei de areia)', 'Vice-campeã'), c(2018, 'LAAI', 'Vice-campeã'), c(2018, 'LAAI (vôlei de areia)', 'Campeã'),
+            c(2012, 'TUSCA', 'Campeã'),
         ],
     },
     'beisebol-e-softbol': {
