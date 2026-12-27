@@ -7,7 +7,7 @@ import { cx } from '../../../lib/cx'
 import ComNegrito from './ComNegrito'
 import { organizados } from './listas'
 
-/** One chapter for each championship: a photo that reaches the edge of the screen, one side at a time, and the text beside it (on phones, only the sentence: the rest is on its page). The current champions are in the opening. */
+/** One chapter for each championship: a photo that reaches the edge of the screen, one side at a time, and the text beside it (on phones, only the sentence: the rest is on its page). */
 export default function Organizados() {
     return (
         <section className="pt-(--section-y)" aria-labelledby="organizados">
