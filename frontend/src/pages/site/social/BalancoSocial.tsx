@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import TextoLongo from '../../../components/site/TextoLongo'
+import Paragrafos from '../../../components/site/Paragrafos'
 import { NumeroContando } from '../../../components/site/Contagem'
 import { Button, EstadoAsync } from '../../../components/ui'
 import { textos } from '../../../content/textos'
@@ -129,7 +129,7 @@ function EmEscala({ balanco }: { balanco: Balanco }) {
             <section className="on-dark bg-leu-black text-leu-paper" aria-labelledby="conquista-social">
                 <div className="container-site py-(--section-y)">
                     <h2 id="conquista-social" className="max-w-[20ch] text-[clamp(40px,6.4vw,88px)]">{balanco.conquista}</h2>
-                    <TextoLongo className="mt-6 text-[17px] sm:text-lg leu-md:mt-8 leu-md:text-xl">{t.convite}</TextoLongo>
+                    <div className="mt-6 leu-md:mt-8"><Paragrafos texto={[t.competusca, t.convite]} className="text-[17px] sm:text-lg leu-md:text-xl" /></div>
                     <Button href="#participar" onClick={rolarAte} className="mt-6">{t.hero.botao}</Button>
                 </div>
             </section>

@@ -212,8 +212,10 @@ export const textos = {
                 itens: [{ chave: 'eventosSociais', rotulo: 'eventos sociais realizados pelas atléticas' }],
             },
         ],
+        /** Under the title of the CompeTUSCA. Source: sigatusca.com.br/festival/esg (27/12/2026). */
+        competusca: 'A CompeTUSCA é a competição solidária da TUSCA, a Taça Universitária de São Carlos. As atléticas participantes juntam tampinhas de plástico e lacres de alumínio, que já ajudaram a Maternidade da Santa Casa e a APAE da cidade.',
         /** The invitation again, after the balance; the button is the one of the cover. */
-        convite: 'Dá para participar sem ser de um time.',
+        convite: 'Dá para participar das ações sociais da LEU sem ser de um time.',
         participar: {
             titulo: 'Como participar',
             texto: 'Escolha uma campanha e procure a atlética do seu curso. Se preferir, fale com a Área de Social da LEU.',
