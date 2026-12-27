@@ -17,6 +17,8 @@ export interface TextoEvento {
     onde?: string
     /** Left out in the LEU events, where the shields of the atléticas say it all. */
     quemParticipa?: string
+    /** LEU events: ids of the atléticas that do not take part. Their shields stay out of "Quem participa", and their pages do not mention the event. */
+    naoParticipam?: string[]
     comoFunciona: string
     /** Copas: what the Troféu Torcida awards, beside its champions. */
     trofeuTorcida?: string
@@ -62,7 +64,8 @@ export const paginasEventos: Record<string, TextoEvento> = {
             { nome: 'Sociais', texto: 'Doação de sangue e arrecadação de alimentos e lacres.' },
             { nome: 'Da festa', texto: 'As últimas provas, na AAAFesta.' },
         ],
-        // Sources: Regulamento do JUBILEU 2026 e arquivo da LEU.
+        naoParticipam: ['AAAKI', 'AAAETA'],
+        // Sources: Regulamento do JUBILEU 2026 e arquivo da LEU. Who does not take part: told by the LEU, 27/12/2026.
     },
     tusca: {
         sobre: 'A TUSCA, Taça Universitária de São Carlos, é uma das maiores competições universitárias do país. Todo ano, delegações de várias universidades viajam para a cidade e passam dias entre jogos, torcida e festa.\n\nA LEU vai com seus times para representar a Engenharia Unicamp, e leva junto quem quer só torcer. Para atletas e torcida, a liga organiza um pacote com transporte e alojamento.',

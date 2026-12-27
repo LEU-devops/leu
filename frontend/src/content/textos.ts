@@ -14,7 +14,7 @@ export const textos = {
         /** Printed in the footer and used to build the Google Maps link. */
         endereco: 'Rua Sérgio Buarque de Holanda, Ciclo Básico II, Cidade Universitária',
         /** Floor of the building, printed only in the footer: the map search works without it. */
-        andar: '3º andar',
+        andar: '2º andar',
         cidade: 'Campinas, SP',
         cep: '13083-859',
         instagram: 'leu.unicamp',
@@ -100,7 +100,7 @@ export const textos = {
         faixa: [
             { titulo: 'Como a atlética participa', texto: 'Cada atlética tem a própria diretoria, formada por alunos do curso. O presidente e o vice também fazem parte da diretoria da LEU e votam nas decisões da liga.' },
             { titulo: 'Competições internas', texto: 'Duas vezes por ano, as atléticas viram adversárias. A COPA BIXE é só para calouros, e a COPA ENG é aberta a todos os alunos. Os resultados de todos os esportes se somam para decidir a campeã geral.', link: { rotulo: 'Ver as Copas', para: '/campeonatos' } },
-            { titulo: 'Calouro?', texto: 'Procure a atlética do seu curso logo no começo das aulas. É por ela que você joga a COPA BIXE e participa do JUBILEU, a gincana que abre o ano. Se esporte não for a sua, tem lugar na arquibancada e na organização.', link: { rotulo: 'Conheça a COPA BIXE', para: '/campeonatos/copa-bixe' } },
+            { titulo: 'Calouro?', texto: 'Procure a atlética do seu curso logo no começo das aulas. É por ela que você joga a COPA BIXE. Em sete das nove atléticas, você também participa do JUBILEU, a gincana que abre o ano. Se esporte não for a sua, tem lugar na arquibancada e na organização.', link: { rotulo: 'Conheça a COPA BIXE', para: '/campeonatos/copa-bixe' } },
         ],
     },
 
@@ -136,7 +136,7 @@ export const textos = {
         oQueApoiar: {
             titulo: 'O que a sua empresa apoia',
             times: { titulo: 'Times', texto: (times?: number, modalidades?: number) => `São ${times ?? 'vários'} times${modalidades ? ` em ${modalidades} modalidades` : ''}. Eles jogam a TUSCA, o TUC e o NDU com a camisa da Engenharia Unicamp.`, acao: 'Ver os times' },
-            campeonatos: { titulo: 'Campeonatos', texto: 'A COPA ENG, a COPA BIXE e o JUBILEU juntam as nove atléticas todo ano, na quadra e na arquibancada.', acao: 'Ver os campeonatos' },
+            campeonatos: { titulo: 'Campeonatos', texto: 'A COPA ENG, a COPA BIXE e o JUBILEU juntam as atléticas todo ano, na quadra e na arquibancada.', acao: 'Ver os campeonatos' },
             social: { titulo: 'Ações sociais', texto: (kg?: string, ano?: number) => `Doação de sangue, reciclagem, Operação Natal${kg ? ` e arrecadação de alimentos: foram ${kg} kg em ${ano}` : ' e arrecadação de alimentos'}.`, acao: 'Ver o balanço social' },
         },
         outros: {
@@ -295,6 +295,14 @@ export const textos = {
             emailEmUso: 'Já existe uma conta com este e-mail.',
             indisponivel: 'Não foi possível concluir agora. Tente de novo em instantes.',
         },
+    },
+    /** Notice of components/site/AvisoCookies. If the site starts to keep something else, see VERSAO in lib/escolhaCookies. */
+    cookies: {
+        titulo: 'Permitir Cookies no site',
+        aviso: 'Se você aceitar, o site lembra a edição da Copa que você escolher. Veja a',
+        politica: 'Política de Cookies',
+        rejeitar: 'Rejeitar',
+        aceitar: 'Aceitar',
     },
     paginas: {
         leu: {

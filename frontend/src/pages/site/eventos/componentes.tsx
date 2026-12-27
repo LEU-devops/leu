@@ -294,13 +294,14 @@ export function CampeasPorAno({ evento, nome, online, semEdicao, children }: { e
     )
 }
 
-/** The nine atléticas, side by side, only the shields: each one is a link, named for screen readers and in the browser's tip. */
-export function AsAtleticas() {
+/** The atléticas that take part (all nine, but the ones in `fora`), side by side, only the shields: each one is a link, named for screen readers and in the browser's tip. */
+export function AsAtleticas({ fora = [] }: { fora?: string[] }) {
     const atleticas = useAsync(listarAtleticas, [])
-    if (!atleticas.dados?.length) return null
+    const participam = atleticas.dados?.filter((a) => !fora.includes(a.siglaCompleta))
+    if (!participam?.length) return null
     return (
-        <ul className="m-0 grid list-none grid-cols-3 justify-items-start gap-x-2 gap-y-6 p-0 sm:grid-cols-5 leu-md:grid-cols-9">
-            {atleticas.dados.map((a) => (
+        <ul className={cx('m-0 grid list-none grid-cols-3 justify-items-start gap-x-2 gap-y-6 p-0', participam.length > 7 ? 'sm:grid-cols-5 leu-md:grid-cols-9' : 'sm:grid-cols-4 leu-md:grid-cols-7')}>
+            {participam.map((a) => (
                 <li key={a.siglaCompleta}>
                     <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={`${apelidoDe(a.siglaCompleta)}, ${a.siglaCompleta}`} title={apelidoDe(a.siglaCompleta)} className="group block">
                         <EscudoAtletica atletica={a} semMoldura decorativo className={cx('[--tamanho:80px]', escudoReage)} />

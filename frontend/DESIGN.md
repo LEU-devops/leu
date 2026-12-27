@@ -119,7 +119,8 @@ CNPJ e nome completo aparecem só na última linha, e o endereço, só em "Conhe
 
 - **Linguagem formal, na terceira pessoa:** LEU, titular, Site. Não use os termos simples das outras páginas.
 - **Só escreva o que o site faz.** Se o código passar a coletar, guardar ou enviar outro dado, atualize o texto e a data (`content/politicas.ts`) antes de publicar.
-- O que o site guarda no navegador tem prazo e pode ser excluído pelo botão de `/cookies`. Se for algo não necessário para o site funcionar, precisa também de um aviso com escolha.
+- O que o site guarda no navegador tem prazo e pode ser excluído pelo botão de `/cookies`. O que não é necessário para o site funcionar só é guardado depois do "Aceitar" no aviso de cookies.
+- **Aviso de cookies** (`AvisoCookies.tsx`, `lib/escolhaCookies.ts`): faixa preta no pé da tela, em todas as páginas, até a pessoa responder. O símbolo do cookie, o título "Permitir Cookies no site", uma frase que diz o que é guardado, com o link da política, e dois botões iguais, "Rejeitar" e "Aceitar": nenhum dos dois pode chamar mais atenção. No fim da página, a faixa fica depois do rodapé, sem cobrir nada. A resposta vale 12 meses e pode ser trocada em `/cookies`. Para guardar algo opcional novo, inclua a chave em `chavesOpcionais`, mude a frase do aviso e a política e aumente `VERSAO`, para o site perguntar de novo.
 - Todo formulário que pede dado pessoal tem link para a Política de Privacidade, em nova aba, para não perder o que foi escrito.
 - Os cabeçalhos de segurança ficam em `vercel.json`. Conteúdo de outro endereço (fonte, imagem, vídeo, script) é bloqueado até entrar nessa lista.
 
@@ -243,7 +244,7 @@ Valem para `/campeonatos/:slug` (`pages/site/eventos`).
 - **Nomes:** no site é sempre "Copa Eng". O nome oficial, Copa Engenharia, aparece só no Sobre da página dela.
 - **Ordem, eventos da LEU:** Sobre, Campeãs, Como funciona (com quem participa e as modalidades; no JubiLEU, as Provas vêm depois), Troféu Torcida, Impacto social e Outros campeonatos. O resultado vem antes da regra.
 - **Ordem, competições que a LEU disputa:** Sobre, Já foram campeões (fila de times, quando são 4 ou mais), Quem participa, Como funciona, Modalidades, Resultados. A página não diz quando o evento acontece. O texto fica em `data/paginasEventos.ts`, tirado dos regulamentos.
-- **Quem participa:** nos eventos da LEU, só os escudos das nove atléticas, sem texto.
+- **Quem participa:** nos eventos da LEU, só os escudos das atléticas que participam, sem texto: as nove nas Copas e sete no JubiLEU, sem a AAAKI e a AAAETA (`naoParticipam`, em `data/paginasEventos.ts`).
 - **Modalidades** (`GradeModalidades.tsx`): grade em ordem alfabética, com o símbolo do esporte em preto e o nome embaixo. Nas competições que a LEU disputa, o esporte que tem time na LEU leva para ele, com o nome sublinhado; com dois times, leva para a aba Times já com o esporte buscado.
 - **Eventos da LEU:** só campeãs, nunca 2º e 3º lugar. Nas Copas, uma seção só, "Campeãs" (`Campeas.tsx`), com dois modos: "Por atlética" (o ranking) e "Por ano". O segundo é um mural de escudos embaixo do título, na largura toda do conteúdo, do mais recente ao mais antigo. Ano em que não teve a Copa fica fora do mural e aparece na legenda embaixo ("Não teve Copa Bixe em 2020 e 2021."). Os títulos da Copa E-ngenharia (2020 e 2021) entram no ranking e no mural da Copa Eng, sempre com "Copa E-ngenharia" escrito. Que foi online aparece só na legenda embaixo do mural.
 - **Ranking e murais por ano:** fundo branco, sem caixa em volta e sem fundo cinza. No ranking, uma linha preta de 2px abre cada número de títulos. No mural, cada ano fica em branco em um retângulo preto de canto reto, separado do vizinho, com o escudo e a sigla embaixo, no centro.

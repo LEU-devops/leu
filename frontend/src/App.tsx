@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import RotaProtegida from './auth/RotaProtegida'
+import AvisoCookies from './components/site/AvisoCookies'
 import { rotasConta } from './config/navegacao'
 import SiteLayout from './layouts/SiteLayout'
 import LeuPage from './pages/site/leu/LeuPage'
@@ -97,6 +98,7 @@ export default function App() {
                 </Route>
             </Route>
         </Routes>
+        <AvisoCookies />
         </Suspense>
     )
 }

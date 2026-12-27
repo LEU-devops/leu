@@ -152,7 +152,7 @@ const secoes: SecaoPolitica[] = [
     {
         id: 'cookies',
         titulo: 'Cookies e armazenamento local',
-        conteudo: <TextoPolitica>As informações guardadas no navegador, os seus prazos e a forma de excluí-las estão descritos na <Link to="/cookies" className={link}>Política de Cookies</Link>, que integra esta Política.</TextoPolitica>,
+        conteudo: <TextoPolitica>As informações guardadas no navegador, os seus prazos e a forma de excluí-las estão descritos na <Link to="/cookies" className={link}>Política de Cookies</Link>, que integra esta Política. As que não são necessárias ao funcionamento do Site dependem do consentimento do titular, que pode ser revogado naquela página.</TextoPolitica>,
     },
     {
         id: 'terceiros',

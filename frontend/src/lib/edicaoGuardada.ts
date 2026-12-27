@@ -1,11 +1,14 @@
+import { chavesOpcionais, escolhaAtual } from './escolhaCookies'
+
 /**
- * The Copa edition the visitor picked, kept in the browser for twelve months after the last choice.
+ * The Copa edition the visitor picked, kept in the browser for twelve months after the last choice, only for who accepted the optional cookies.
  * The Política de Cookies (/cookies) states this name and this term: change them together.
  */
-const CHAVE = 'leu_copa_edition'
+const CHAVE = chavesOpcionais.edicaoDaCopa
 const VALIDADE_MS = 365 * 24 * 60 * 60 * 1000
 
 export function guardarEdicao(id: number) {
+    if (escolhaAtual() !== 'aceitos') return
     try {
         localStorage.setItem(CHAVE, JSON.stringify({ id, ate: Date.now() + VALIDADE_MS }))
     } catch {

@@ -46,7 +46,7 @@ export default function PaginaDaLeu({ evento, nome, logo, redes, campeas, childr
                 <Secao id="como-funciona" titulo="Como funciona">
                     <TextoLongo className={paragrafo}>{texto.comoFunciona}</TextoLongo>
                     <h3 className={subtitulo}>Quem participa</h3>
-                    <AsAtleticas />
+                    <AsAtleticas fora={texto.naoParticipam} />
                     {texto.modalidades && (
                         <>
                             <h3 className={subtitulo}>Modalidades</h3>
