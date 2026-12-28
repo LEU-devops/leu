@@ -140,27 +140,27 @@ router.get("/:id/positions", authMiddleware, async (req: Request, res: Response)
 router.post("/:id/positions", authMiddleware, async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
     await assertCanManageMembers(req.user!.email, id);
-    res.status(201).json(await createOrganizationPosition(id, req.body ?? {}));
+    res.status(201).json(await createOrganizationPosition(req.user!.email, id, req.body ?? {}));
 });
 
 /** Body: any of `{ role, director_area, started_on, ended_on }`. */
 router.put("/:id/positions/:positionId", authMiddleware, async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
     await assertCanManageMembers(req.user!.email, id);
-    res.json(await updateOrganizationPosition(id, parseId(req.params.positionId), req.body ?? {}));
+    res.json(await updateOrganizationPosition(req.user!.email, id, parseId(req.params.positionId), req.body ?? {}));
 });
 
 router.delete("/:id/positions/:positionId", authMiddleware, async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
     await assertCanManageMembers(req.user!.email, id);
-    res.json(await deleteOrganizationPosition(id, parseId(req.params.positionId)));
+    res.json(await deleteOrganizationPosition(req.user!.email, id, parseId(req.params.positionId)));
 });
 
 /** Batch of member changes: `{ add: [{ email, role, director_area }], remove: [email] }`. */
 router.put("/:id/members", authMiddleware, async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
     await assertCanManageMembers(req.user!.email, id);
-    res.json(await updateOrganizationMembers(id, req.body ?? {}));
+    res.json(await updateOrganizationMembers(req.user!.email, id, req.body ?? {}));
 });
 
 router.use((err: Error, _req: Request, res: Response, next: NextFunction) => {

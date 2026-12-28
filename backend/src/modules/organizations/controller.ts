@@ -5,7 +5,16 @@ import type { Organization, OrganizationRole } from "../../types/organizations";
 import { MAX_COURSE_LENGTH, normalizeCourse } from "../../utils/courses";
 import { isIsoDate, today } from "../../utils/dates";
 import { siteCode } from "../site/view";
-import { isDirectorOf, managesIdentityOf, managesMembersOf, type HeldPosition, type Position } from "./permissions";
+import {
+  canChangePosition,
+  isDirectorOf,
+  managesIdentityOf,
+  managesMembersOf,
+  managesPresidencyOf,
+  type HeldPosition,
+  type Position,
+  type PositionChange,
+} from "./permissions";
 
 export type { OrganizationRole };
 
@@ -55,8 +64,8 @@ function isSportsManager(position: Position): boolean {
 }
 
 /** Every position `email` holds now. */
-async function currentPositions(email: string): Promise<HeldPosition[]> {
-  return db
+async function currentPositions(email: string, trx: Database = db): Promise<HeldPosition[]> {
+  return trx
     .select({
       organization_id: organization_positions.organization_id,
       kind: organizations.kind,
@@ -73,6 +82,8 @@ async function currentPositions(email: string): Promise<HeldPosition[]> {
 
 export interface OrganizationPermissions {
   canManageMembers: boolean;
+  /** Give, change and take the positions of president, vice and secretary. */
+  canManagePresidency: boolean;
   canManageIdentity: boolean;
   /** Teams, rosters, DMs and awards of the organization. */
   canManageSports: boolean;
@@ -87,6 +98,7 @@ export async function getOrganizationPermissions(
   const positions = held.filter((position) => position.organization_id === organizationId || position.kind === "leu");
   return {
     canManageMembers: held.some((position) => managesMembersOf(position, organizationId)),
+    canManagePresidency: held.some((position) => managesPresidencyOf(position, organizationId)),
     canManageIdentity: held.some((position) => managesIdentityOf(position, organizationId)),
     canManageSports: positions.some(isSportsManager),
   };
@@ -136,6 +148,40 @@ export async function assertCanManageIdentity(
   await assertOrganizationExists(organizationId);
   if (!(await getOrganizationPermissions(email, organizationId)).canManageIdentity)
     throw new ForbiddenError("Only the presidency and the marketing directors of the organization or of the LEU can edit it");
+}
+
+async function hasPresident(trx: Database, organizationId: number): Promise<boolean> {
+  return Boolean(await first(trx.select({ id: organization_positions.id }).from(organization_positions).where(and(
+    eq(organization_positions.organization_id, organizationId),
+    eq(organization_positions.role, "presidente"),
+    isNull(organization_positions.ended_on),
+  ))));
+}
+
+/**
+ * Every change in the positions of an organization goes through here. `run` receives the transaction and
+ * calls `allow` with each change before writing it. The changes of one organization run one at a time and
+ * the permissions of `actor` are read inside, so they count what was saved just before.
+ */
+async function changePositions(
+  actor: string,
+  organizationId: number,
+  run: (trx: Database, allow: (change: PositionChange) => void) => Promise<void>,
+): Promise<void> {
+  await db.transaction(async (trx) => {
+    const [organization] = await trx.select({ kind: organizations.kind }).from(organizations)
+      .where(eq(organizations.id, organizationId)).for("update");
+    if (!organization) throw new NotFoundError(`Organization ${organizationId} not found`);
+
+    const held = await currentPositions(actor, trx);
+    const mustKeepPresident = organization.kind === "leu" && (await hasPresident(trx, organizationId));
+    await run(trx, (change) => {
+      if (!canChangePosition({ email: actor, held }, organizationId, change))
+        throw new ForbiddenError("You cannot make this change in the positions");
+    });
+    if (mustKeepPresident && !(await hasPresident(trx, organizationId)))
+      throw new ConflictError("The LEU must keep a president");
+  });
 }
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
@@ -347,6 +393,17 @@ export interface MembersChangeInput {
   remove?: unknown;
 }
 
+const MAX_AREA_LENGTH = 60;
+
+function parseRoleAndArea(input: { role?: unknown; director_area?: unknown }) {
+  if (typeof input.role !== "string" || !ORGANIZATION_ROLES.includes(input.role as OrganizationRole))
+    throw new ValidationError(`Invalid role: ${String(input.role)}`);
+  const area = input.role === "diretor" ? optionalText(input.director_area, "director_area", MAX_AREA_LENGTH) : null;
+  if (input.role === "diretor" && area === null)
+    throw new ValidationError("Directors need a director_area");
+  return { role: input.role as OrganizationRole, director_area: area };
+}
+
 function parseAdditions(raw: unknown): MemberAddition[] {
   if (raw === undefined) return [];
   if (!Array.isArray(raw)) throw new ValidationError("add must be an array");
@@ -354,21 +411,10 @@ function parseAdditions(raw: unknown): MemberAddition[] {
   return raw.map((item) => {
     if (typeof item !== "object" || item === null)
       throw new ValidationError("Each addition must be an object");
-    const { email, role, director_area } = item as Record<string, unknown>;
-
+    const { email, ...position } = item as Record<string, unknown>;
     if (typeof email !== "string" || email.trim().length === 0)
       throw new ValidationError("Each addition needs an email");
-    if (typeof role !== "string" || !ORGANIZATION_ROLES.includes(role as OrganizationRole))
-      throw new ValidationError(`Invalid role: ${String(role)}`);
-
-    let area: string | null = null;
-    if (role === "diretor") {
-      if (typeof director_area !== "string" || director_area.trim().length === 0)
-        throw new ValidationError("Directors need a director_area");
-      area = director_area.trim();
-    }
-
-    return { email: email.trim(), role: role as OrganizationRole, director_area: area };
+    return { email: email.trim(), ...parseRoleAndArea(position) };
   });
 }
 
@@ -399,6 +445,7 @@ export async function closePeriods(
  * email in one call changes that member's role.
  */
 export async function updateOrganizationMembers(
+  actor: string,
   organizationId: number,
   input: MembersChangeInput,
 ): Promise<OrganizationHierarchy> {
@@ -412,7 +459,10 @@ export async function updateOrganizationMembers(
   if (new Set(addedEmails).size !== addedEmails.length)
     throw new ValidationError("The same user cannot be added twice");
 
-  await db.transaction(async (trx) => {
+  await changePositions(actor, organizationId, async (trx, allow) => {
+    for (const { email, ...position } of additions)
+      if (!removals.includes(email)) allow({ email, before: null, after: { ...position, ended_on: null } });
+
     if (removals.length > 0) {
       const existing = await trx.select().from(organization_positions).where(and(
         eq(organization_positions.organization_id, organizationId),
@@ -421,6 +471,10 @@ export async function updateOrganizationMembers(
       ));
       if (existing.length !== new Set(removals).size)
         throw new ValidationError("Some removed users are not members");
+      for (const position of existing) {
+        const added = additions.find((addition) => addition.email === position.user_email);
+        allow({ email: position.user_email, before: position, after: added ? { ...added, ended_on: null } : null });
+      }
 
       await closePeriods(trx, organization_positions, existing.map((position) => position.id));
     }
@@ -631,18 +685,6 @@ export async function listOrganizationPositions(organizationId: number): Promise
     .orderBy(sql`${organization_positions.ended_on} desc nulls first`, desc(organization_positions.started_on));
 }
 
-function parseRoleAndArea(input: { role?: unknown; director_area?: unknown }) {
-  if (typeof input.role !== "string" || !ORGANIZATION_ROLES.includes(input.role as OrganizationRole))
-    throw new ValidationError(`Invalid role: ${String(input.role)}`);
-  let area: string | null = null;
-  if (input.role === "diretor") {
-    if (typeof input.director_area !== "string" || input.director_area.trim().length === 0)
-      throw new ValidationError("Directors need a director_area");
-    area = input.director_area.trim();
-  }
-  return { role: input.role as OrganizationRole, director_area: area };
-}
-
 export interface PositionInput {
   email?: unknown;
   role?: unknown;
@@ -662,50 +704,52 @@ async function savePosition(write: () => Promise<unknown>) {
 }
 
 /** Adds a period by hand, usually a past one from before the app existed. */
-export async function createOrganizationPosition(organizationId: number, input: PositionInput): Promise<PositionView[]> {
-  await assertOrganizationExists(organizationId);
+export async function createOrganizationPosition(actor: string, organizationId: number, input: PositionInput): Promise<PositionView[]> {
   if (typeof input.email !== "string" || !(await first(db.select().from(users).where(eq(users.email, input.email)))))
     throw new ValidationError("User does not exist");
-  const { role, director_area } = parseRoleAndArea(input);
-  const period = parsePeriod(input);
+  const email = input.email;
+  const position = { ...parseRoleAndArea(input), ...parsePeriod(input) };
 
-  await savePosition(() => db.insert(organization_positions).values({
-    organization_id: organizationId,
-    user_email: input.email as string,
-    role,
-    director_area,
-    ...period,
+  await savePosition(() => changePositions(actor, organizationId, async (trx, allow) => {
+    allow({ email, before: null, after: position });
+    await trx.insert(organization_positions).values({ organization_id: organizationId, user_email: email, ...position });
   }));
   return listOrganizationPositions(organizationId);
 }
 
-async function positionRow(organizationId: number, id: number) {
-  const row = await first(db.select().from(organization_positions)
+async function positionRow(trx: Database, organizationId: number, id: number) {
+  const row = await first(trx.select().from(organization_positions)
     .where(and(eq(organization_positions.id, id), eq(organization_positions.organization_id, organizationId))));
   if (!row) throw new NotFoundError(`Position ${id} not found`);
   return row;
 }
 
 /** Fixes the role or the dates of a period. */
-export async function updateOrganizationPosition(organizationId: number, id: number, input: PositionInput): Promise<PositionView[]> {
-  const row = await positionRow(organizationId, id);
-  const { role, director_area } = parseRoleAndArea({
-    role: input.role ?? row.role,
-    director_area: input.director_area === undefined ? row.director_area : input.director_area,
-  });
-  const period = parsePeriod({
-    started_on: input.started_on ?? row.started_on,
-    ended_on: input.ended_on === undefined ? row.ended_on : input.ended_on,
-  });
-  await savePosition(() => db.update(organization_positions)
-    .set({ role, director_area, ...period })
-    .where(eq(organization_positions.id, id)));
+export async function updateOrganizationPosition(actor: string, organizationId: number, id: number, input: PositionInput): Promise<PositionView[]> {
+  await savePosition(() => changePositions(actor, organizationId, async (trx, allow) => {
+    const row = await positionRow(trx, organizationId, id);
+    const position = {
+      ...parseRoleAndArea({
+        role: input.role ?? row.role,
+        director_area: input.director_area === undefined ? row.director_area : input.director_area,
+      }),
+      ...parsePeriod({
+        started_on: input.started_on ?? row.started_on,
+        ended_on: input.ended_on === undefined ? row.ended_on : input.ended_on,
+      }),
+    };
+    allow({ email: row.user_email, before: row, after: position });
+    await trx.update(organization_positions).set(position).where(eq(organization_positions.id, id));
+  }));
   return listOrganizationPositions(organizationId);
 }
 
 /** Deletes a period entered by mistake (to end a current one, set its `ended_on`). */
-export async function deleteOrganizationPosition(organizationId: number, id: number): Promise<PositionView[]> {
-  await positionRow(organizationId, id);
-  await db.delete(organization_positions).where(eq(organization_positions.id, id));
+export async function deleteOrganizationPosition(actor: string, organizationId: number, id: number): Promise<PositionView[]> {
+  await changePositions(actor, organizationId, async (trx, allow) => {
+    const row = await positionRow(trx, organizationId, id);
+    allow({ email: row.user_email, before: row, after: null });
+    await trx.delete(organization_positions).where(eq(organization_positions.id, id));
+  });
   return listOrganizationPositions(organizationId);
 }
