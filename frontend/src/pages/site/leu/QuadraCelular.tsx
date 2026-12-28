@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type Ref } from 'react'
 import { IconChevronRight, IconHeartHandshake, IconShield, IconShirtSport, IconTrophy } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
 import TextoLongo from '../../../components/site/TextoLongo'
@@ -9,11 +9,12 @@ import { cx } from '../../../lib/cx'
 import { menosMovimento } from '../../../lib/rolar'
 import { listarAtleticas } from '../../../services/leu'
 import type { Atletica } from '../../../types/site'
+import BolaDaJogada from './BolaDaJogada'
 import BotaoRasgo from './BotaoRasgo'
 import { lugarNoCelular, noPreto } from './escudosNaQuadra'
 import { comCirculo, linhas, nomePiso, nomesQuadras, type Pagina } from './quadras'
 import { sobre } from './sobre'
-import { useConvite } from './useConvite'
+import { useJogada } from './useJogada'
 
 const opcoes = [
     { id: 'times', Icone: IconShirtSport },
@@ -25,11 +26,12 @@ const opcoes = [
 /**
  * The court, lying down. At rest (`pagina` null) it is the multi-sport floor: all the lines, faint, and the nine shields round
  * the LEU, each one a link to its atlética. With a sport, only its own lines, which draw themselves, and the shields go to
- * stand as its players; in the court of the atléticas they are links too.
+ * stand as its players; in the court of the atléticas they are links too. `jogando`: the basketball court of the play it makes
+ * on its own (useJogada.ts).
  */
-function Piso({ pagina, atleticas, aoVoltar }: { pagina: Pagina | null; atleticas: Atletica[]; aoVoltar: () => void }) {
-    const comLinks = pagina === null || pagina === 'atleticas'
-    const quadra = useConvite<HTMLDivElement>(atleticas.length > 0)
+function Piso({ aberta, jogando, atleticas, aoVoltar, quadra, bola }: { aberta: Pagina | null; jogando: boolean; atleticas: Atletica[]; aoVoltar: () => void; quadra: Ref<HTMLDivElement>; bola: Ref<HTMLSpanElement> }) {
+    const pagina = aberta ?? (jogando ? 'times' : null)
+    const comLinks = aberta === null || aberta === 'atleticas'
     return (
         <div ref={quadra} className="@container relative mt-4 aspect-[1200/592]">
             <svg viewBox="0 24 1200 592" fill="none" stroke="#fff" strokeWidth="8" aria-hidden="true" className="absolute inset-0 size-full sm:[stroke-width:5]">
@@ -48,16 +50,17 @@ function Piso({ pagina, atleticas, aoVoltar }: { pagina: Pagina | null; atletica
                 )}
             </svg>
             {/* The black behind the LEU keeps the halfway line out of it. */}
-            <BotaoRasgo aoVoltar={pagina ? aoVoltar : undefined} className="w-[max(15%,44px)] bg-leu-black! p-[1%]!" />
+            <BotaoRasgo aoVoltar={aberta ? aoVoltar : undefined} className="w-[max(15%,44px)] bg-leu-black! p-[1%]!" />
             <ul aria-label={sobre.reune} inert={!comLinks} className="m-0 list-none p-0">
                 {atleticas.map((a, i) => (
                     <li key={a.siglaCompleta} className="absolute top-1/2 left-1/2 transition-[translate] duration-600 ease-[cubic-bezier(0.3,1.2,0.5,1)]" style={lugarNoCelular(i, pagina)}>
-                        <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={a.siglaCompleta} data-convite={i === 0 || undefined} className="flex size-[max(var(--tap-min),11.5cqw)] items-center justify-center rounded-full transition-[scale,background-color] duration-150 focus-visible:rounded-full active:scale-115 active:bg-white/20">
+                        <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={a.siglaCompleta} className="flex size-[max(var(--tap-min),11.5cqw)] items-center justify-center rounded-full transition-[scale,background-color] duration-150 focus-visible:rounded-full active:scale-115 active:bg-white/20">
                             <EscudoAtletica atletica={a} decorativo semMoldura className={cx('[--tamanho:clamp(32px,9.6cqw,68px)]', noPreto[a.siglaCompleta])} />
                         </Link>
                     </li>
                 ))}
             </ul>
+            <BolaDaJogada ref={bola} />
         </div>
     )
 }
@@ -72,6 +75,7 @@ export default function QuadraCelular() {
     const atleticas = useAsync(listarAtleticas, []).dados ?? []
     const bloco = useRef<HTMLDivElement>(null)
     const acao = useRef<HTMLDivElement>(null)
+    const { quadra, bola, jogando } = useJogada<HTMLDivElement>('celular', atleticas.length > 0, ativa !== null)
 
     // What opened stays whole on screen, with the four areas above it.
     useEffect(() => {
@@ -89,7 +93,7 @@ export default function QuadraCelular() {
                                 type="button"
                                 aria-pressed={marcada}
                                 onClick={() => (marcada ? acao.current?.querySelector('a')?.click() : setAtiva(id))}
-                                className={cx('relative flex min-h-19 w-full cursor-pointer flex-col items-start justify-between gap-2 border-0 p-3 text-left text-leu-paper transition-colors duration-200', marcada ? 'bg-leu-red' : 'bg-leu-graphite')}
+                                className={cx('relative flex min-h-19 w-full cursor-pointer flex-col items-start justify-between gap-2 border-0 p-3 text-left text-leu-paper transition-colors duration-200', marcada || (jogando && id === 'times') ? 'bg-leu-red' : 'bg-leu-graphite')}
                             >
                                 <Icone size={26} stroke={1.6} aria-hidden="true" className="shrink-0" />
                                 <span className="condensada text-[clamp(17px,5.4vw,24px)] leading-none">{sobre.frentes[id].nome}</span>
@@ -99,7 +103,7 @@ export default function QuadraCelular() {
                     )
                 })}
             </ul>
-            <Piso pagina={ativa} atleticas={atleticas} aoVoltar={() => setAtiva(null)} />
+            <Piso aberta={ativa} jogando={jogando} atleticas={atleticas} aoVoltar={() => setAtiva(null)} quadra={quadra} bola={bola} />
             {/* Always in the page: a screen reader only announces what changes inside a region that was already there. */}
             <div aria-live="polite">
                 <div key={ativa}>

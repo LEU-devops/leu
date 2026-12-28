@@ -6,7 +6,7 @@ import type { Time } from '../../../types/site'
 import BarraBusca from './BarraBusca'
 import CartaoEsporte from './CartaoEsporte'
 import EscolhaNaipe from './EscolhaNaipe'
-import { agruparPorEsporte, filtrarNaipe, passaNaBusca, type Esporte, type FiltroNaipes } from './esportes'
+import { agruparPorEsporte, filtrarNaipe, parecidos, passaNaBusca, type Esporte, type FiltroNaipes } from './esportes'
 
 interface Props {
     estado: Estado<Time[]> & { recarregar: () => void }
@@ -39,10 +39,24 @@ export default function GradeTimes({ estado }: Props) {
     }
 
     const todos = useMemo(() => agruparPorEsporte(estado.dados ?? []), [estado.dados])
-    const visiveis = todos.map((e) => filtrarNaipe(e, filtro)).filter((e) => e.times.length > 0 && passaNaBusca(e, q))
+    const doNaipe = todos.map((e) => filtrarNaipe(e, filtro)).filter((e) => e.times.length > 0)
+    const visiveis = doNaipe.filter((e) => passaNaBusca(e, q))
+    // Nothing found: the sports with a name like it or, without any, all the ones there are.
+    const proximos = visiveis.length === 0 ? parecidos(doNaipe, q) : []
+    const sugestoes = proximos.length > 0 ? proximos : doNaipe
     const filtrando = Boolean(q.trim())
     const unidade = visiveis.length === 1 ? 'modalidade' : 'modalidades'
     const resumo = filtrando ? `${visiveis.length} ${unidade} para "${q.trim()}"` : `${visiveis.length} ${unidade}`
+
+    const grade = (esportes: Esporte[]) => (
+        <ul id="grade-times" className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 leu-lg:grid-cols-4">
+            {esportes.map((esporte) => (
+                <li key={esporte.chave}>
+                    <CartaoEsporte esporte={esporte} search={search} aberto={escolhendo?.chave === esporte.chave} onEscolher={setEscolhendo} />
+                </li>
+            ))}
+        </ul>
+    )
 
     return (
         <section className="py-(--section-y)" aria-label="Times">
@@ -66,10 +80,12 @@ export default function GradeTimes({ estado }: Props) {
                     {() =>
                         visiveis.length === 0 ? (
                             filtrando || filtrandoNaipe ? (
-                                <div className="grid justify-items-start gap-4 py-6">
-                                    <p className="m-0 text-lg font-semibold">{filtrando ? `Nenhum time encontrado para "${q.trim()}"` : 'Nenhuma modalidade com esse naipe'}</p>
-                                    <div className="flex flex-wrap gap-3">
-                                        {filtrando && <Button variante="contorno" onClick={() => atualizar({ q: '' })}>Limpar busca</Button>}
+                                <div>
+                                    <h2 className="m-0 text-[length:28px] leu-md:text-[length:32px]">{filtrando ? `Nenhum time encontrado para "${q.trim()}"` : 'Nenhuma modalidade com esse naipe'}</h2>
+                                    {sugestoes.length > 0 && <p className="m-0 mt-3 text-lg text-leu-gray-700">{proximos.length > 0 ? 'Talvez você esteja procurando por:' : filtrandoNaipe ? 'Estas são as modalidades desse naipe:' : 'Estas são as modalidades da LEU:'}</p>}
+                                    <div className="mt-6">{grade(sugestoes)}</div>
+                                    <div className="mt-6 flex flex-wrap gap-3">
+                                        {filtrando && <Button variante="contorno" onClick={() => atualizar({ q: '' })}>{proximos.length > 0 ? 'Ver todas as modalidades' : 'Limpar busca'}</Button>}
                                         {filtrandoNaipe && <Button variante="contorno" onClick={() => atualizar({ filtro: { masculino: false, feminino: false } })}>Buscar em todos os naipes</Button>}
                                     </div>
                                 </div>
@@ -77,13 +93,7 @@ export default function GradeTimes({ estado }: Props) {
                                 <Vazio mensagem="Nenhum time cadastrado ainda." />
                             )
                         ) : (
-                            <ul id="grade-times" className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 leu-lg:grid-cols-4">
-                                {visiveis.map((esporte) => (
-                                    <li key={esporte.chave}>
-                                        <CartaoEsporte esporte={esporte} search={search} aberto={escolhendo?.chave === esporte.chave} onEscolher={setEscolhendo} />
-                                    </li>
-                                ))}
-                            </ul>
+                            grade(visiveis)
                         )
                     }
                 </EstadoAsync>

@@ -5,11 +5,12 @@ import EscudoAtletica from '../../../components/site/EscudoAtletica'
 import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { listarAtleticas } from '../../../services/leu'
+import BolaDaJogada from './BolaDaJogada'
 import BotaoRasgo from './BotaoRasgo'
 import { lugarNoComputador, noPreto } from './escudosNaQuadra'
 import { comCirculo, linhas, nomePiso, nomesQuadras, type Pagina } from './quadras'
 import { sobre } from './sobre'
-import { useConvite } from './useConvite'
+import { useJogada } from './useJogada'
 
 /** Each area of the LEU on the board and its corner. */
 const jogadas = [
@@ -29,9 +30,10 @@ const textosNaQuadra = [
 
 /** Tactical board on a multi-sport floor, from 960 px on: the nine atléticas round the LEU in the centre circle and each thing the league does, in the corners. Pointing at one lights up its court and its title, and the nine shields leave the circle to stand as the players of that sport. */
 export default function QuadraComputador() {
-    const [ativa, setAtiva] = useState<Pagina | null>(null)
+    const [apontada, setApontada] = useState<Pagina | null>(null)
     const atleticas = useAsync(listarAtleticas, [])
-    const quadra = useConvite<HTMLDivElement>(!!atleticas.dados?.length)
+    const { quadra, bola, jogando } = useJogada<HTMLDivElement>('computador', !!atleticas.dados?.length, apontada !== null)
+    const ativa = apontada ?? (jogando ? 'times' : null)
 
     return (
         <div ref={quadra} className="@container relative mt-10 h-[640px]">
@@ -68,12 +70,13 @@ export default function QuadraComputador() {
             <ul className="m-0 list-none p-0" aria-label={sobre.reune}>
                 {atleticas.dados?.map((a, i) => (
                     <li key={a.siglaCompleta} className="absolute top-1/2 left-1/2 transition-[translate] duration-600 ease-[cubic-bezier(0.3,1.2,0.5,1)]" style={lugarNoComputador(i, ativa)}>
-                        <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={a.siglaCompleta} data-convite={i === 0 || undefined} className="flex rounded-full transition-transform duration-300 ease-elastico hover:scale-115 focus-visible:rounded-full">
+                        <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={a.siglaCompleta} className="flex rounded-full transition-transform duration-300 ease-elastico hover:scale-115 focus-visible:rounded-full">
                             <EscudoAtletica atletica={a} decorativo semMoldura className={cx('[--tamanho:min(8.8vw,84px)]', noPreto[a.siglaCompleta])} />
                         </Link>
                     </li>
                 ))}
             </ul>
+            <BolaDaJogada ref={bola} />
 
             <p aria-hidden="true" className={cx('condensada absolute right-[1.6%] bottom-0 m-0 max-w-none text-right text-[20px] leading-none uppercase transition-colors duration-200', ativa ? 'text-leu-red-vivo' : 'text-leu-gray-400')}>{ativa ? nomesQuadras[ativa] : nomePiso}</p>
 
@@ -85,10 +88,10 @@ export default function QuadraComputador() {
                             <Link
                                 to={f.para}
                                 className="block text-leu-paper"
-                                onPointerEnter={() => setAtiva(j.id)}
-                                onPointerLeave={() => setAtiva(null)}
-                                onFocus={() => setAtiva(j.id)}
-                                onBlur={() => setAtiva(null)}
+                                onPointerEnter={() => setApontada(j.id)}
+                                onPointerLeave={() => setApontada(null)}
+                                onFocus={() => setApontada(j.id)}
+                                onBlur={() => setApontada(null)}
                             >
                                 <h3 className={cx('condensada text-[clamp(28px,3.2vw,42px)] leading-[0.95] transition-colors duration-200', ativa === j.id && 'text-leu-red-vivo')}>{f.nome}</h3>
                                 <TextoLongo className="mt-2 text-base leading-snug text-leu-gray-400 leu-lg:text-[17px]">{f.texto}</TextoLongo>

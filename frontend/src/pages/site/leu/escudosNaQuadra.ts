@@ -41,6 +41,15 @@ function noCirculo(i: number, raio: string): [x: string, y: string] {
 
 const mover = (x: string, y: string) => `calc(-50% + ${x}) calc(-50% + ${y})`
 
+export type Tela = 'computador' | 'celular'
+
+/** The one-two of the basketball team, for the ball of useJogada.ts: the point guard, a wing and the basket. */
+export function jogadaDeBasquete(tela: Tela) {
+    const [armador, ala] = (tela === 'computador' ? noComputador : noCelular).times
+    const lugar = ([x, y]: Ponto) => mover(`${((x - 600) / 12).toFixed(2)}cqw`, tela === 'computador' ? `${y - 320}px` : `${((y - 320) / 12).toFixed(2)}cqw`)
+    return { armador: lugar(armador), ala: lugar(ala), cesta: lugar([64, 320]) }
+}
+
 /** Computers: the court is stretched to the width of the page, 640px tall. At rest (`ativa` null), in the circle. */
 export function lugarNoComputador(i: number, ativa: Pagina | null): CSSProperties {
     const jogador = ativa && noComputador[ativa][i]

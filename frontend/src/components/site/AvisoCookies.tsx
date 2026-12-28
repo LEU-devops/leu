@@ -1,4 +1,4 @@
-import { IconCheck, IconCookie } from '@tabler/icons-react'
+import { IconCookie } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
 import { textos } from '../../content/textos'
 import { useEscolhaCookies } from '../../hooks/useEscolhaCookies'
@@ -9,8 +9,7 @@ import TextoLongo from './TextoLongo'
 const t = textos.cookies
 
 /**
- * Cookies notice, until the visitor answers. "Aceitar" calls for the click with its colour, its size and its place, a choice of the LEU;
- * "Rejeitar" stays a button in plain sight, one click away too, with a text that reads well.
+ * Cookies notice, until the visitor answers. "Rejeitar" and "Aceitar" weigh the same: one size, one colour, side by side.
  * It sticks to the bottom of the screen but has its own place after the footer, so at the end of the page it covers nothing.
  */
 export default function AvisoCookies() {
@@ -37,9 +36,9 @@ export default function AvisoCookies() {
                             </TextoLongo>
                         </div>
                     </div>
-                    <div className="grid shrink-0 grid-cols-[auto_1fr] items-center gap-3 sm:grid-cols-[auto_auto] sm:justify-start leu-md:gap-4">
-                        <Button variante="contornoClaro" tamanho="sm" className="border border-white/50" onClick={() => responder('rejeitados')}>{t.rejeitar}</Button>
-                        <Button icone={<IconCheck size={22} stroke={3} />} className="min-h-14 px-8 text-lg font-bold sm:px-12 leu-md:min-h-16 leu-md:text-xl [&>span]:size-[22px]" onClick={() => responder('aceitos')}>{t.aceitar}</Button>
+                    <div className="grid shrink-0 grid-cols-2 gap-3 sm:w-80">
+                        <Button variante="branco" className="px-4" onClick={() => responder('rejeitados')}>{t.rejeitar}</Button>
+                        <Button variante="branco" className="px-4" onClick={() => responder('aceitos')}>{t.aceitar}</Button>
                     </div>
                 </div>
             </section>
