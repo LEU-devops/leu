@@ -1,7 +1,25 @@
 import { config as loadEnv } from "dotenv";
-import type { PoolConfig } from "pg";
+import { Client, type PoolConfig } from "pg";
 
 loadEnv({ quiet: true });
+
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "::1", "[::1]"];
+
+/** The host the driver connects to, which reads more than the address itself ("?host=" wins). */
+function hostOf(connectionString: string): string {
+    return new Client({ connectionString }).host;
+}
+
+/** Whether the database runs in this computer. */
+export function isLocalDatabase(connectionString: string): boolean {
+    return LOCAL_HOSTS.includes(hostOf(connectionString));
+}
+
+/** For what erases or invents data: throws unless the database runs in this computer, whatever NODE_ENV says. */
+export function assertLocalDatabase(connectionString = databaseConfig().connectionString!): void {
+    if (!isLocalDatabase(connectionString))
+        throw new Error(`This only runs on a database in this computer, not on ${hostOf(connectionString)}.`);
+}
 
 /** Postgres everywhere: `DATABASE_URL` in development, `SUPABASE_POSTGRES_URL` in production. */
 export function databaseConfig(): PoolConfig {

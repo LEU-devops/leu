@@ -4,13 +4,14 @@
  *  - the first LEU president, from the PRESIDENT_* variables (see .env.example).
  *
  * It never erases or changes anything, so it can run again: a table that already has rows is left
- * alone, and so is the presidency while the LEU has a president. The database must be migrated.
+ * alone, and so is the presidency while the LEU has a president. The database must be migrated, and
+ * without the sample accounts of data/seeds, whose password is public.
  */
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, like, or, sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 
 import { CUPS, MODALITIES, ORGANIZATIONS, VENUES } from "../data/catalog";
-import { syncSequences } from "../data/seed-utils";
+import { DEV_EMAIL, syncSequences } from "../data/seed-utils";
 import { databaseConfig } from "../src/db/config";
 import { cups, modalities, organization_positions, organizations, users, venues } from "../src/db/schema";
 import { registerUser } from "../src/modules/auth/controller";
@@ -21,6 +22,11 @@ async function fillIfEmpty<T extends PgTable>(trx: Database, name: string, table
     const existing = await trx.$count(table);
     if (existing === 0) await trx.insert(table).values(rows);
     console.log(existing === 0 ? `${name}: ${rows.length} created.` : `${name}: already has ${existing}, left as is.`);
+}
+
+async function refuseSampleAccounts(): Promise<void> {
+    const total = await db.$count(users, or(eq(users.email, DEV_EMAIL), like(users.email, "%@example.com")));
+    if (total > 0) throw new Error(`This database has ${total} sample accounts (see data/seed-utils.ts). Delete them first.`);
 }
 
 async function seedCatalog(): Promise<void> {
@@ -65,6 +71,7 @@ async function seedPresident(): Promise<void> {
 
 async function main() {
     console.log(`Database: ${new URL(databaseConfig().connectionString!).host}`);
+    await refuseSampleAccounts();
     await seedCatalog();
     await seedPresident();
     console.log("Done.");
