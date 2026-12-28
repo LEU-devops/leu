@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { config as loadEnv } from "dotenv";
 
 loadEnv({ quiet: true });
@@ -13,3 +14,8 @@ function requireSecret(name: string): string {
 }
 
 export const JWT_SECRET = requireSecret("JWT_SECRET");
+
+/** Stands for some values without showing them: without the key of the server nobody can find out what they are. */
+export function fingerprint(...parts: string[]): string {
+    return createHmac("sha256", JWT_SECRET).update(JSON.stringify(parts)).digest("hex");
+}

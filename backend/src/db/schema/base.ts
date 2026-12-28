@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, pgTable, serial, text, unique, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+import { index, integer, pgTable, serial, text, unique, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import type { OrganizationKind, OrganizationRole } from "../../types/organizations";
 import type { StintRole } from "../../types/sports";
 
@@ -7,11 +7,12 @@ import type { StintRole } from "../../types/sports";
 
 export const users = pgTable("users", {
     email: varchar({ length: 255 }).primaryKey(),
+    /** Identifies the person in the API: the e-mail only goes to who manages them. */
+    public_id: uuid().notNull().unique().defaultRandom(),
     password: varchar({ length: 255 }).notNull(),
     nickname: varchar({ length: 255 }).notNull(),
     full_name: text(),
     ra: text().unique(),
-    cpf: text().unique(),
     profile_photo_url: text(),
     /** Without "Engenharia", e.g. "Elétrica" (see utils/courses). */
     course: text(),

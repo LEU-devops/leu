@@ -2,27 +2,30 @@ import express, { NextFunction, Request, Response, Router } from "express";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { authMiddleware } from "../../middlewares/auth.middleware";
+import { clientIp } from "../../utils/clientIp";
 import { signToken } from "../../utils/jwt";
 import {
   changePassword,
   ConflictError,
   getProfile,
   getUserPayload,
-  registerUser,
+  LeakedPasswordError,
+  logIn,
+  signUp,
+  TurnstileError,
   UnauthorizedError,
   updateProfile,
   updateProfilePhoto,
-  validateUserAuth,
   ValidationError,
 } from "./controller";
+import { TooManyAttemptsError } from "./attempts";
 
 const router = Router();
 
 // --- LOGIN ---
+/** Body: `{ email, password, turnstileToken? }`. The token is only needed when the answer asks for it (400, code "turnstile"). */
 router.post("/login", async (req: Request, res: Response) => {
-  const { email: typedEmail, password } = req.body ?? {};
-
-  const email = await validateUserAuth(typedEmail, password);
+  const email = await logIn(req.body ?? {}, clientIp(req));
   if (email === null) return res.sendStatus(401);
 
   return res.json({
@@ -31,9 +34,9 @@ router.post("/login", async (req: Request, res: Response) => {
 });
 
 // --- REGISTER ---
-/** Body: `{ email, password, nickname, fullName?, ra?, cpf?, course? }`. Answers like the login. */
+/** Body: `{ email, password, nickname, fullName?, ra?, course?, turnstileToken }`. Answers like the login. */
 router.post("/register", async (req: Request, res: Response) => {
-  const email = await registerUser(req.body ?? {});
+  const email = await signUp(req.body ?? {}, clientIp(req));
 
   return res.status(201).json({
     token: signToken(await getUserPayload(email)),
@@ -44,7 +47,7 @@ router.get("/me", authMiddleware, async (req: Request, res: Response) => {
   res.json(await getProfile(req.user!.email));
 });
 
-/** Body: any of `{ nickname, fullName, ra, cpf, course }`; null clears an optional field. */
+/** Body: any of `{ nickname, fullName, ra, course }`; null clears an optional field. */
 router.put("/me", authMiddleware, async (req: Request, res: Response) => {
   res.json(await updateProfile(req.user!.email, req.body ?? {}));
 });
@@ -97,6 +100,10 @@ router.put(
 );
 
 router.use((err: Error, _req: Request, res: Response, next: NextFunction) => {
+  if (err instanceof TooManyAttemptsError)
+    return res.status(429).set("Retry-After", String(err.wait)).json({ message: err.message });
+  if (err instanceof TurnstileError || err instanceof LeakedPasswordError)
+    return res.status(400).json({ message: err.message, code: err.code });
   if (err instanceof ValidationError)
     return res.status(400).json({ message: err.message });
   if (err instanceof UnauthorizedError)

@@ -14,25 +14,6 @@ export function hashIp(ip: string): string {
     return createHash("sha256").update(`${JWT_SECRET}:${ip}`).digest("hex");
 }
 
-/** Cloudflare Turnstile: true when the widget token is valid. Without a secret key only development passes. */
-export async function verifyTurnstile(token: unknown, ip: string): Promise<boolean> {
-    const secret = process.env.TURNSTILE_SECRET_KEY;
-    if (!secret) return process.env.NODE_ENV !== "production";
-    if (typeof token !== "string" || token.length === 0) return false;
-    try {
-        const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams({ secret, response: token, remoteip: ip }),
-        });
-        const result = (await response.json()) as { success?: boolean };
-        return result.success === true;
-    } catch (error) {
-        console.error("[contato] Turnstile check failed:", error);
-        return false;
-    }
-}
-
 /** Whether this IP already sent the limit of messages in the last hour. */
 export async function overLimit(ipHash: string): Promise<boolean> {
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();

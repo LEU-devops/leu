@@ -48,6 +48,28 @@ export async function seed(): Promise<void> {
     await seedCopas();
 }
 
+/** What the outside services answer. Nothing leaves this computer: any other address is an error. */
+export const outside = {
+    turnstile: { success: true, hostname: "leu.app.br" } as { success: boolean; hostname?: string },
+    /** Lines of the leaked passwords service ("SUFFIX:COUNT"), or an error to simulate it down. */
+    leaked: "" as string | Error,
+    /** Addresses the server asked for. */
+    asked: [] as string[],
+};
+
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (input, init) => {
+    const url = input instanceof Request ? input.url : String(input);
+    if (url.startsWith("http://127.0.0.1:")) return realFetch(input, init);
+    outside.asked.push(url);
+    if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") return Response.json(outside.turnstile);
+    if (url.startsWith("https://api.pwnedpasswords.com/range/")) {
+        if (outside.leaked instanceof Error) throw outside.leaked;
+        return new Response(outside.leaked);
+    }
+    throw new Error(`The tests cannot reach ${url}`);
+};
+
 export interface Answer {
     status: number;
     headers: Headers;

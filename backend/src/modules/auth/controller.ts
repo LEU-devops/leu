@@ -1,11 +1,14 @@
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { organization_positions, organizations, users } from "../../db/schema";
 import { db, first, isUniqueViolation } from "../../services/db";
+import { isLeakedPassword } from "../../services/leakedPasswords";
+import { hasTurnstile, verifyTurnstile } from "../../services/turnstile";
 import { User, UserPayload } from "../../types/users";
 import { MAX_COURSE_LENGTH, normalizeCourse } from "../../utils/courses";
-import { hashPassword, verifyPassword } from "../../utils/passwords";
+import { hashPassword, MAX_PASSWORD_BYTES, MIN_PASSWORD_LENGTH, verifyPassword } from "../../utils/passwords";
 import { managesIdentityOf, managesMembersOf } from "../organizations/permissions";
 import { siteCode } from "../site/view";
+import { deleteExpired, forget, giveBack, LIMITS, take, TooManyAttemptsError } from "./attempts";
 
 export interface RegisterUserInput extends UpdateProfileInput {
   email?: unknown;
@@ -16,7 +19,6 @@ export interface UpdateProfileInput {
   nickname?: unknown;
   fullName?: unknown;
   ra?: unknown;
-  cpf?: unknown;
   course?: unknown;
 }
 
@@ -28,6 +30,16 @@ export class ConflictError extends Error {
   name = "Conflict Error";
 }
 
+/** Its own class so the site can say it next to the field. */
+export class LeakedPasswordError extends ValidationError {
+  code = "password_leaked";
+}
+
+/** The robot check is missing or did not pass. */
+export class TurnstileError extends ValidationError {
+  code = "turnstile";
+}
+
 /** The token is valid but its user no longer exists. */
 export class UnauthorizedError extends Error {
   name = "Unauthorized Error";
@@ -37,29 +49,24 @@ export function onlyDigits(value: string): string {
   return value.replace(/\D/g, "");
 }
 
-function normalizeOptionalText(value: unknown): string | null {
+function normalizeOptionalText(value: unknown, field: string, maxLength: number): string | null {
   if (value === undefined || value === null) return null;
   if (typeof value !== "string")
-    throw new ValidationError("Field must be a string");
+    throw new ValidationError(`${field} must be a string`);
   const trimmed = value.trim();
+  if (trimmed.length > maxLength)
+    throw new ValidationError(`${field} must have at most ${maxLength} characters`);
   return trimmed.length > 0 ? trimmed : null;
 }
 
+const MAX_FULL_NAME_LENGTH = 120;
+
 function normalizeRa(value: unknown): string | null {
-  const text = normalizeOptionalText(value);
+  const text = normalizeOptionalText(value, "ra", 20);
   if (text === null) return null;
   const digits = onlyDigits(text);
   if (!/^\d{6}$/.test(digits))
     throw new ValidationError("RA must have exactly 6 digits");
-  return digits;
-}
-
-function normalizeCpf(value: unknown): string | null {
-  const text = normalizeOptionalText(value);
-  if (text === null) return null;
-  const digits = onlyDigits(text);
-  if (!/^\d{11}$/.test(digits))
-    throw new ValidationError("CPF must have exactly 11 digits");
   return digits;
 }
 
@@ -73,7 +80,7 @@ function normalizeNickname(value: unknown): string {
 }
 
 function normalizeCourseInput(value: unknown): string | null {
-  const text = normalizeOptionalText(value);
+  const text = normalizeOptionalText(value, "course", 255);
   if (text === null) return null;
   const course = normalizeCourse(text);
   if (course.length > MAX_COURSE_LENGTH)
@@ -90,10 +97,6 @@ function normalizeEmail(value: unknown): string {
   return email;
 }
 
-const MIN_PASSWORD_LENGTH = 8;
-/** bcrypt ignores everything after this. */
-const MAX_PASSWORD_BYTES = 72;
-
 function validatePassword(value: unknown): string {
   if (typeof value !== "string" || value.length < MIN_PASSWORD_LENGTH)
     throw new ValidationError(`password must have at least ${MIN_PASSWORD_LENGTH} characters`);
@@ -107,17 +110,29 @@ async function findUser(email: string): Promise<User | undefined> {
   return first(db.select().from(users).where(sql`lower(${users.email}) = ${email.trim().toLowerCase()}`));
 }
 
+async function refuseLeaked(password: string): Promise<void> {
+  if (await isLeakedPassword(password))
+    throw new LeakedPasswordError("This password appears in known data leaks");
+}
+
+/** Everything the sign-up form can get wrong, before counting it or asking other services. */
+function parseRegistration(input: RegisterUserInput) {
+  return {
+    email: normalizeEmail(input.email),
+    password: validatePassword(input.password),
+    profile: {
+      nickname: normalizeNickname(input.nickname),
+      full_name: normalizeOptionalText(input.fullName, "full name", MAX_FULL_NAME_LENGTH),
+      ra: normalizeRa(input.ra),
+      course: normalizeCourseInput(input.course),
+    },
+  };
+}
+
 /** Creates the account and returns its e-mail as stored. */
 export async function registerUser(input: RegisterUserInput): Promise<string> {
-  const email = normalizeEmail(input.email);
-  const password = validatePassword(input.password);
-  const profile = {
-    nickname: normalizeNickname(input.nickname),
-    full_name: normalizeOptionalText(input.fullName),
-    ra: normalizeRa(input.ra),
-    cpf: normalizeCpf(input.cpf),
-    course: normalizeCourseInput(input.course),
-  };
+  const { email, password, profile } = parseRegistration(input);
+  await refuseLeaked(password);
   if (await findUser(email)) throw new ConflictError("E-mail already registered");
 
   const passwordHash = await hashPassword(password);
@@ -125,10 +140,20 @@ export async function registerUser(input: RegisterUserInput): Promise<string> {
     await db.insert(users).values({ email, password: passwordHash, ...profile });
   } catch (error) {
     if (!isUniqueViolation(error)) throw error;
-    // Two simultaneous registrations, or an RA/CPF that is taken.
-    throw new ConflictError((await findUser(email)) ? "E-mail already registered" : "RA or CPF already used by another user");
+    // Two simultaneous registrations, or an RA that is taken.
+    throw new ConflictError((await findUser(email)) ? "E-mail already registered" : "RA already used by another user");
   }
   return email;
+}
+
+/** Sign-up through the site: the same, for people, a few per hour from each address. */
+export async function signUp(input: RegisterUserInput & { turnstileToken?: unknown }, ip: string): Promise<string> {
+  parseRegistration(input);
+  if (!(await verifyTurnstile(input.turnstileToken, ip))) throw new TurnstileError("Turnstile check failed");
+  await deleteExpired();
+  const attempt = await take(LIMITS.registerOfAddress, ip);
+  if (!attempt.allowed) throw new TooManyAttemptsError(attempt.wait);
+  return registerUser(input);
 }
 
 export async function getUserPayload(email: string): Promise<UserPayload> {
@@ -148,13 +173,43 @@ export async function getUserPayload(email: string): Promise<UserPayload> {
 export async function validateUserAuth(email: unknown, password: unknown): Promise<string | null> {
   if (typeof email !== "string" || typeof password !== "string") return null;
   const user = await findUser(email);
-  if (!user) return null;
-  return (await verifyPassword(password, user.password)) ? user.email : null;
+  return (await verifyPassword(password, user?.password)) ? user!.email : null;
+}
+
+/**
+ * Login through the site: the stored e-mail, or null when the credentials do not match. Accounts that do not
+ * exist count and take the same time as the others, so the answer does not tell which ones exist.
+ */
+export async function logIn(input: { email?: unknown; password?: unknown; turnstileToken?: unknown }, ip: string): Promise<string | null> {
+  const { email, password, turnstileToken } = input;
+  if (typeof email !== "string" || typeof password !== "string") return null;
+  const account = email.trim().toLowerCase();
+
+  await deleteExpired();
+  const fromAddress = await take(LIMITS.loginFromAddress, account, ip);
+  if (!fromAddress.allowed) throw new TooManyAttemptsError(fromAddress.wait);
+  const ofAddress = await take(LIMITS.loginOfAddress, ip);
+  if (!ofAddress.allowed) {
+    await giveBack(fromAddress);
+    throw new TooManyAttemptsError(ofAddress.wait);
+  }
+  const ofAccount = await take(LIMITS.loginOfAccount, account);
+  // Without the key of Turnstile nobody could pass the check, and the account would be locked.
+  if (!ofAccount.allowed && hasTurnstile() && !(await verifyTurnstile(turnstileToken, ip))) {
+    await giveBack(fromAddress, ofAddress, ofAccount);
+    throw new TurnstileError("Turnstile check failed");
+  }
+
+  const stored = await validateUserAuth(email, password);
+  if (stored !== null) {
+    await forget(fromAddress);
+    await giveBack(ofAddress, ofAccount);
+  }
+  return stored;
 }
 
 export interface Profile extends UserPayload {
   ra: string | null;
-  cpf: string | null;
   course: string | null;
   /** Whether the user is in the LEU's board now (president, vice or director). */
   leu_board: boolean;
@@ -203,7 +258,6 @@ export async function getProfile(email: string): Promise<Profile> {
     nickname: user.nickname,
     full_name: user.full_name,
     ra: user.ra,
-    cpf: user.cpf,
     course: user.course,
     profile_photo_url: user.profile_photo_url,
     ...(await getBoards(email)),
@@ -215,9 +269,8 @@ export async function updateProfile(email: string, input: UpdateProfileInput): P
   const changes: Partial<User> = {};
 
   if (input.nickname !== undefined) changes.nickname = normalizeNickname(input.nickname);
-  if (input.fullName !== undefined) changes.full_name = normalizeOptionalText(input.fullName);
+  if (input.fullName !== undefined) changes.full_name = normalizeOptionalText(input.fullName, "full name", MAX_FULL_NAME_LENGTH);
   if (input.ra !== undefined) changes.ra = normalizeRa(input.ra);
-  if (input.cpf !== undefined) changes.cpf = normalizeCpf(input.cpf);
   if (input.course !== undefined) changes.course = normalizeCourseInput(input.course);
 
   if (Object.keys(changes).length === 0)
@@ -227,7 +280,7 @@ export async function updateProfile(email: string, input: UpdateProfileInput): P
     await db.update(users).set(changes).where(eq(users.email, email));
   } catch (error) {
     if (isUniqueViolation(error))
-      throw new ConflictError("RA or CPF already used by another user");
+      throw new ConflictError("RA already used by another user");
     throw error;
   }
 
@@ -239,8 +292,13 @@ export async function changePassword(
   input: { currentPassword?: unknown; newPassword?: unknown },
 ): Promise<void> {
   const newPassword = validatePassword(input.newPassword);
+  await deleteExpired();
+  const attempt = await take(LIMITS.passwordOfAccount, email);
+  if (!attempt.allowed) throw new TooManyAttemptsError(attempt.wait);
   if (!(await validateUserAuth(email, input.currentPassword)))
     throw new ValidationError("Current password is incorrect");
+  await forget(attempt);
+  await refuseLeaked(newPassword);
   await db.update(users).set({ password: await hashPassword(newPassword) }).where(eq(users.email, email));
 }
 
