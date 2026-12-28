@@ -1,4 +1,4 @@
-import { atuar, bico, bola, chao, cores, estilhacos, foco, gol, impacto, linhaDeBase, linhasDaBola, passagem, poeira, puxarRede, rastro, sombraNoChao, traco, trajeto, urso, valor, velocidade, voo, type Cena, type Gol, type Ponto } from './motor'
+import { atuar, bico, bola, cores, estilhacos, foco, gol, grama, gramado, gramaNaFrente, impacto, linhaDeBase, linhasDaBola, passagem, poeira, puxarRede, rastro, sombraNoChao, traco, trajeto, urso, valor, velocidade, voo, type Cena, type Gol, type Ponto } from './motor'
 
 const CHUTE = 1.5
 const GOL = CHUTE + 0.24
@@ -32,24 +32,22 @@ const morre = voo(naRede, [-112, -8], GOL, GOL + 0.42, 0)
 const quica = voo([-112, -8], [-103, -7], GOL + 0.42, GOL + 0.72, 9)
 const ondeBola = (t: number): Ponto => (t < CHUTE ? vem(t) : t < GOL ? vai(t) : t < GOL + 0.42 ? morre(t) : t < GOL + 0.72 ? quica(t) : [-103, -7])
 
-const camera = trajeto([[0, -74, -84], [0.5, -74, -84], [1.1, -74, -92], [CHUTE, -74, -92], [2, -74, -82], [3.2, -74, -82]])
-const perto = valor([[0, 0.79], [0.5, 0.79], [1.4, 0.82], [1.62, 0.77], [2.2, 0.8], [3.2, 0.82]])
+const camera = trajeto([[0, -72, -76], [0.5, -72, -76], [1.1, -72, -82], [CHUTE, -72, -82], [2, -72, -75], [3.2, -72, -75]])
+const perto = valor([[0, 0.72], [0.5, 0.72], [1.4, 0.75], [1.62, 0.71], [2.2, 0.73], [3.2, 0.74]])
 
 export const futebol: Cena = {
     dura: 3.2,
     capa: CHUTE + 0.035,
     largo: 258,
+    piso: grama.sombra,
     camera: (t) => ({ em: camera(t), perto: perto(t) }),
     tremores: [[CHUTE, 6], [2.08, 4]],
     desenhar(ctx, t) {
         const u = heroi(t)
         foco(ctx, [-6, -116], t, passagem(t, 0.8, 1.05) * (1 - passagem(t, CHUTE, CHUTE + 0.1)))
         velocidade(ctx, [-40, -90], t, 218, 0.7 * passagem(t, CHUTE, CHUTE + 0.03) * (1 - passagem(t, GOL, GOL + 0.25)))
-        chao(ctx)
-        let grama = ''
-        for (let i = 0; i < 40; i++) { const x = -240 + i * 12 + 6 * Math.sin(i * 7); grama += `M${x} -14l-2 -5M${x} -14l1 -7M${x} -14l3.4 -4` }
-        traco(ctx, grama, 1.1, cores.escuro)
-        traco(ctx, `${linhaDeBase(alvo.x, alvo.largo, -1)}`, 1.6, 'rgb(255 255 255 / 0.4)')
+        gramado(ctx, alvo.largo, -1)
+        traco(ctx, linhaDeBase(alvo.x, alvo.largo, -1), 2, 'rgb(255 255 255 / 0.85)')
         const puxa = puxarRede(t - GOL, 36)
         gol(ctx, alvo, puxa, naRede[1])
         if (t >= CHUTE + 0.1) {
@@ -61,9 +59,11 @@ export const futebol: Cena = {
         if (t < CHUTE) rastro(ctx, vem, t, 0.12, 6, cores.branco, 0.4)
         poeira(ctx, [2, 0], t - 0.5, 9)
         poeira(ctx, [-16, 0], t - 2.06, 14)
-        estilhacos(ctx, [-16, -2], t - 2.06, { n: 14, forca: 130, tamanho: 2.4, abertura: 130, forma: 'caco' })
+        estilhacos(ctx, [-16, -2], t - 2.06, { n: 22, forca: 140, tamanho: 2.8, abertura: 130, forma: 'caco', cor: grama.clara })
+        estilhacos(ctx, [4, -2], t - 0.5, { n: 10, forca: 90, tamanho: 2.2, abertura: 120, forma: 'caco', cor: grama.clara, semente: 3 })
         impacto(ctx, encontro, t - CHUTE, 44, 2)
         urso(ctx, u, { bracoAtras: t > 2.62 })
+        gramaNaFrente(ctx, -300, 300)
         if (t < CHUTE + 0.1) {
             if (t >= CHUTE) rastro(ctx, ondeBola, t, t - CHUTE, 10)
             bola(ctx, ondeBola(t), 8, t * 14, linhasDaBola.futebol)

@@ -600,6 +600,68 @@ export function chao(ctx: Pincel, cor: string = cores.escuro, linha: string = co
     ctx.fillRect(-1200, FUNDO - 0.7, 2400, 1.4)
 }
 
+export const grama = { clara: '#4cb868', faixa: '#25853f', corte: '#1b6e33', sombra: '#0f4a22' } as const
+
+/** Bands cut by the mower, in the direction of the goal line, wider as they come closer. */
+const FAIXAS = [-22, -13, -2, 13, 33, 59, 92, 134, 190]
+/** The blades: `chao` covers the floor, in rows that get taller as they come closer; `borda` closes the back of it; `frente` stands before the feet. */
+let folhas: { claras: Path2D; escuras: Path2D; borda: Path2D; frente: Path2D; frenteEscura: Path2D } | undefined
+function plantar() {
+    const novas = { claras: new Path2D(), escuras: new Path2D(), borda: new Path2D(), frente: new Path2D(), frenteEscura: new Path2D() }
+    const folha = (d: Path2D, x: number, y: number, alto: number, n: number) => {
+        const vira = (acaso(n) - 0.5) * alto * 1.1
+        const k = alto * (0.65 + 0.5 * acaso(n + 0.3))
+        d.moveTo(x, y)
+        d.quadraticCurveTo(x + vira * 0.2, y - k * 0.6, x + vira, y - k)
+    }
+    let n = 0
+    for (let y = FUNDO + 3, alto = 3.4; y < 150; y += alto * 1.05, alto *= 1.13) {
+        for (let x = -300; x < 300; x += alto * 0.95) folha(n % 3 ? novas.escuras : novas.claras, x + (acaso(n + 0.7) - 0.5) * alto, y + (acaso(n + 0.1) - 0.5) * alto * 0.8, alto, n++)
+    }
+    for (let x = -340; x < 340; x += 2.1) folha(novas.borda, x, FUNDO + 1.5, 6.5, n++)
+    for (let x = -300; x < 300; x += 2.6) folha(n % 2 ? novas.frente : novas.frenteEscura, x, 5 + 2 * acaso(n), 8.5, n++)
+    return novas
+}
+
+/** The floor of a pitch: thick grass to the bottom of the card, cut in bands that go to `lado` as they come closer. */
+export function gramado(ctx: Pincel, largo: number, lado = 1) {
+    folhas ??= plantar()
+    ctx.save()
+    traco(ctx, folhas.borda, 1.5, grama.faixa)
+    ctx.beginPath()
+    ctx.rect(-1200, FUNDO, 2400, 400)
+    ctx.clip()
+    ctx.fillStyle = grama.faixa
+    ctx.fillRect(-1200, FUNDO, 2400, 400)
+    ctx.fillStyle = grama.corte
+    const inclina = (lado * DESCE) / largo
+    for (let i = 0; i < FAIXAS.length - 1; i += 2) {
+        const [a, b] = [FAIXAS[i], FAIXAS[i + 1]]
+        ctx.beginPath()
+        ctx.moveTo(-400, a - 400 * inclina)
+        ctx.lineTo(400, a + 400 * inclina)
+        ctx.lineTo(400, b + 400 * inclina)
+        ctx.lineTo(-400, b - 400 * inclina)
+        ctx.fill()
+    }
+    ctx.lineCap = 'butt'
+    traco(ctx, folhas.escuras, 1.1, grama.sombra)
+    traco(ctx, folhas.claras, 1.2, grama.clara)
+    ctx.restore()
+}
+
+/** The blades in front of the feet and of the ball, from `de` to `ate`: they stand in the grass, not on it. */
+export function gramaNaFrente(ctx: Pincel, de: number, ate: number) {
+    if (!folhas) return
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(de, -6, ate - de, 20)
+    ctx.clip()
+    traco(ctx, folhas.frenteEscura, 1.5, grama.corte)
+    traco(ctx, folhas.frente, 1.4, grama.clara)
+    ctx.restore()
+}
+
 /** A line painted across the floor, at `x`. */
 export const riscoNoChao = (x: number, lado = 1) => { const [a, b] = [naQuadra(x, 0, FUNDO / 0.15, lado), naQuadra(x, 0, 300, lado)]; return `M${a}L${b}` }
 
@@ -702,6 +764,8 @@ export interface Cena {
     camera: (t: number) => { em: Ponto; perto: number }
     /** Width that has to be whole in a narrow card, as a goal and who shoots at it: the scene gets smaller for it. */
     largo?: number
+    /** Colour of the floor under the name of the sport, when it is not the dark red. */
+    piso?: string
     /** Moments that shake the camera: [when, how much]. */
     tremores?: [t: number, forca: number][]
     desenhar: (ctx: Pincel, t: number) => void
