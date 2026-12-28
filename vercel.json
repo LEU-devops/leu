@@ -23,6 +23,13 @@
           "continue": true
         },
         {
+          "src": "/(?:entrar|criar-conta|login|register|minha-area|contatos-recebidos|gestao|entidade|home|chaveamentos|tabela|pontuacao|atletismo|natacao|admin)(?:/.*)?",
+          "headers": {
+            "X-Robots-Tag": "noindex"
+          },
+          "continue": true
+        },
+        {
           "src": "/",
           "destination": "/compartilhar/inicio.html"
         },

@@ -100,6 +100,29 @@ function mapaDoSite(enderecos: string[]): string {
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${visiveis.map((e) => `  <url><loc>${SITE}/${e}</loc></url>`).join('\n')}\n</urlset>\n`
 }
 
+/** Who the site belongs to, for Google (JSON-LD), only in the home page. It is data, not a script: the CSP does not block it. */
+function dadosDaLiga(): string {
+    const { fundacao, endereco, cidade, cep, redes } = textos.liga
+    const [addressLocality, addressRegion] = cidade.split(', ')
+    const nomes = { name: 'LEU', alternateName: ['LEU Unicamp', 'Liga das Engenharias da Unicamp', 'leu.app.br'], url: `${SITE}/` }
+    const dados = {
+        '@context': 'https://schema.org',
+        '@graph': [
+            { '@type': 'WebSite', ...nomes },
+            {
+                '@type': 'SportsOrganization',
+                ...nomes,
+                logo: `${SITE}/icon-512.png`,
+                foundingDate: fundacao,
+                address: { '@type': 'PostalAddress', streetAddress: endereco, addressLocality, addressRegion, postalCode: cep, addressCountry: 'BR' },
+                sameAs: Object.values(redes),
+            },
+        ],
+    }
+    // A "<" in a text could close the block before its end.
+    return `<script type="application/ld+json">${JSON.stringify(dados).replace(/</g, '\\u003c')}</script>`
+}
+
 /**
  * WhatsApp and the others that show the preview of a link do not run the site: they only read the HTML. So the build writes a
  * copy of index.html for each public page (compartilhar/<address>.html; inicio.html for the home page), the same but for the title,
@@ -141,6 +164,7 @@ export function paginasCompartilhadas(): Plugin {
                 } else {
                     html = trocar(html, /\s*<\/head>/, `${codigo.map((f) => `\n    <link rel="modulepreload" crossorigin href="${f}">`).join('')}\n  </head>`)
                 }
+                if (!endereco) html = trocar(html, /\s*<\/head>/, `\n    ${dadosDaLiga()}\n  </head>`)
                 this.emitFile({ type: 'asset', fileName: `compartilhar/${endereco || 'inicio'}.html`, source: html })
             }
             this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: mapaDoSite(Object.keys(paginas())) })
