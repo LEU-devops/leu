@@ -48,7 +48,7 @@ export default function GradeTimes({ estado }: Props) {
         <section className="py-(--section-y)" aria-label="Times">
             <div className="container-site">
                 {/* Follows the scroll only where there is height to spare: not on phones, upright or on their side. */}
-                <div className="top-(--header-h) z-20 -mt-2 bg-leu-paper pt-2 pb-3 sm:[@media(min-height:500px)]:sticky">
+                <div className="top-(--menu-topo) z-20 -mt-2 bg-leu-paper transition-[top] duration-300 ease-leu pt-2 pb-3 sm:[@media(min-height:500px)]:sticky">
                     <BarraBusca
                         valor={q}
                         onMudar={(valor) => atualizar({ q: valor })}

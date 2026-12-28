@@ -14,7 +14,7 @@ const { redes, instagram } = textos.liga
  *
  * The photo is a plain block, like the fields of the form, with its caption under it and no text over it. Upright phones
  * and tablets show it first and the form under it; wider screens (lado-a-lado) put them side by side.
- * The whole page is data-capa: the header stays transparent on it, over a black strip that hides what scrolls under.
+ * The whole page is data-capa: the header is transparent at its top and black over the rest of it.
  */
 export default function ContatoPage() {
     usePageMeta(textos.paginas.contato.titulo, textos.paginas.contato.descricao)
@@ -23,7 +23,7 @@ export default function ContatoPage() {
 
     return (
         <section data-capa className="on-dark scheme-dark bg-leu-black text-leu-paper" aria-labelledby="titulo-contato">
-            <div aria-hidden="true" className="sticky top-0 z-10 h-(--header-h) bg-leu-black" />
+            <div aria-hidden="true" className="h-(--header-h)" />
             <div className="container-site grid gap-y-10 pt-3 pb-14 [--foto:clamp(256px,33vw,480px)] lado-a-lado:min-h-[calc(100svh-var(--header-h))] lado-a-lado:grid-cols-[var(--foto)_minmax(0,680px)] lado-a-lado:content-center lado-a-lado:justify-between lado-a-lado:gap-x-10 lado-a-lado:py-2">
                 <figure className="m-0 lado-a-lado:self-start lado-a-lado:pt-3">
                     {/* Side by side: as tall as the screen allows, up to the proportion of the photo itself. */}

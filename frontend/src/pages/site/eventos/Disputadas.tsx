@@ -34,7 +34,7 @@ function Competicao({ item: c }: { item: ItemEvento }) {
 /** Competitions the LEU plays: the image of each one, what it is and how many titles the LEU has there. */
 export default function Disputadas() {
     return (
-        <section className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-labelledby="disputa">
+        <section data-cor-menu className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-labelledby="disputa">
             <div className="container-site">
                 <h2 id="disputa">Competições que a LEU disputa</h2>
                 <TextoLongo className="mt-4 text-[17px] sm:text-lg leu-md:text-xl">Contra outras universidades, as nove atléticas jogam como um time só: a Engenharia Unicamp.</TextoLongo>

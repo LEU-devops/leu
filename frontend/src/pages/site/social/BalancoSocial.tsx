@@ -100,7 +100,7 @@ function EmEscala({ balanco }: { balanco: Balanco }) {
     const colunas = celular ? { peso: 14, volume: 14, pequeno: 22, medio: 11 } : largo ? { peso: 32, volume: 44, pequeno: 21, medio: 10 } : { peso: 24, volume: 32, pequeno: 24, medio: 14 }
     return (
         <>
-            <section className={cx('bg-leu-red text-leu-paper', bloco)} aria-labelledby="balanco-social">
+            <section data-cor-menu className={cx('bg-leu-red text-leu-paper', bloco)} aria-labelledby="balanco-social">
                 <div className="container-site">
                     <h2 id="balanco-social" className="text-(length:--text-title)">{t.balanco}</h2>
                     <p className={cx(legenda, 'mt-2 mb-7 sm:mb-10')}>{t.escala(`${quilos} kg`)}</p>
@@ -108,7 +108,7 @@ function EmEscala({ balanco }: { balanco: Balanco }) {
                     <Quantidade n={n.roupasKg} vale={quilos} colunas={colunas.peso} />
                 </div>
             </section>
-            <section className={cx('bg-leu-black text-leu-paper', bloco)} aria-label="Reciclagem">
+            <section data-cor-menu className={cx('bg-leu-black text-leu-paper', bloco)} aria-label="Reciclagem">
                 <div className="container-site">
                     <p className={cx(legenda, 'mb-6 sm:mb-10')}>{t.escala(litros === 1 ? '1 litro' : `${litros} litros`)}</p>
                     <Quantidade n={n.tampinhasL} vale={litros} colunas={colunas.volume} />
@@ -126,7 +126,7 @@ function EmEscala({ balanco }: { balanco: Balanco }) {
                     </ul>
                 </div>
             </section>
-            <section className="on-dark bg-leu-black text-leu-paper" aria-labelledby="conquista-social">
+            <section data-cor-menu className="on-dark bg-leu-black text-leu-paper" aria-labelledby="conquista-social">
                 <div className="container-site py-(--section-y)">
                     <h2 id="conquista-social" className="max-w-[20ch] text-[clamp(40px,6.4vw,88px)]">{balanco.conquista}</h2>
                     <div className="mt-6 leu-md:mt-8"><Paragrafos texto={[t.competusca, t.convite]} className="text-[17px] sm:text-lg leu-md:text-xl" /></div>

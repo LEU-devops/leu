@@ -50,7 +50,7 @@ export default function Participar() {
     return (
         <section id="participar" tabIndex={-1} className="scroll-mt-[-16px] focus:shadow-none focus:outline-none py-(--section-y)" aria-labelledby="participar-titulo">
             <div className="container-site grid gap-x-16 gap-y-10 leu-md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-                <div className="leu-md:sticky leu-md:top-[calc(var(--header-h)+32px)] leu-md:self-start">
+                <div className="transition-[top] duration-300 ease-leu leu-md:sticky leu-md:top-[calc(var(--menu-topo)+32px)] leu-md:self-start">
                     <h2 id="participar-titulo">{t.titulo}</h2>
                     <TextoLongo className="mt-4 max-w-[44ch] text-[17px] sm:text-lg">{t.texto}</TextoLongo>
                     <div className="mt-7 flex flex-wrap gap-3 max-sm:flex-col">

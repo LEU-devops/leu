@@ -86,6 +86,7 @@ export default function CampeonatosLeu() {
                     return (
                         <li
                             key={e.slug}
+                            data-cor-menu={empilhado || undefined}
                             className={cx('min-w-0 overflow-hidden transition-[flex-grow,flex-basis]', movimento, fundo, !ativo ? 'leu-md:flex-[1_1_0px]' : amplo ? 'leu-md:flex-[0_0_var(--aberto)]' : 'leu-md:flex-[1.25_1_0px] leu-lg:flex-[1.55_1_0px]')}
                         >
                             <Link

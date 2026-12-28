@@ -11,7 +11,7 @@ import { usePopover } from './usePopover'
 
 /**
  * Right side of the header.
- * Visitor: red "Entrar" button opening the "Acesse sua conta" panel.
+ * Visitor: quiet "Entrar" button opening the "Acesse sua conta" panel. The button that stands out is the invitation (Header.tsx).
  * Logged in: pill with avatar + nickname opening the user menu.
  * `compacto` (mobile): icon-only trigger.
  */
@@ -21,7 +21,7 @@ const menuItem = 'box-border flex min-h-(--tap-min) w-full cursor-pointer items-
 
 export default function MenuConta({ compacto = false }: { compacto?: boolean }) {
     const { usuario, carregando } = useAuth()
-    if (carregando) return <span className={cx('inline-block h-(--tap-min) w-[110px] rounded-full bg-leu-gray-100', compacto && 'w-(--tap-min)')} aria-hidden="true" />
+    if (carregando) return <span className={cx('inline-block h-(--tap-min) w-[81px]', compacto && 'w-(--tap-min)')} aria-hidden="true" />
     return usuario ? <MenuUsuario compacto={compacto} usuario={usuario} /> : <PainelVisitante compacto={compacto} />
 }
 
@@ -36,8 +36,7 @@ function PainelVisitante({ compacto }: { compacto: boolean }) {
                     <IconeUsuario />
                 </button>
             ) : (
-                <button {...gatilho} className="inline-flex min-h-(--tap-min) cursor-pointer items-center gap-2 rounded-full border-0 bg-leu-red pr-5 pl-4 text-base font-semibold text-leu-paper transition-colors duration-160 ease-leu [text-shadow:none] hover:bg-leu-red-hover aria-expanded:bg-leu-red-hover [&_svg]:drop-shadow-none!">
-                    <IconeUsuario />
+                <button {...gatilho} className="inline-flex min-h-(--tap-min) cursor-pointer items-center rounded-full border-0 bg-transparent px-4 text-base font-semibold text-inherit transition-colors duration-160 ease-leu hover:bg-[color-mix(in_srgb,currentColor_14%,transparent)] aria-expanded:bg-[color-mix(in_srgb,currentColor_14%,transparent)]">
                     Entrar
                 </button>
             )}

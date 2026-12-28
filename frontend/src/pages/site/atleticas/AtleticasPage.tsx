@@ -26,8 +26,8 @@ export default function AtleticasPage() {
     if (sigla) {
         return (
             <>
-                {/* The header floats over this page: black strip behind it, then the colour of the atlética. */}
-                {(selecionada || atleticas.status !== 'ok') && <div className="h-(--header-h) bg-leu-black" />}
+                {/* The header floats over this page: a black strip behind it until the colour of the atlética arrives. */}
+                {!selecionada && atleticas.status !== 'ok' && <div className="h-(--header-h) bg-leu-black" />}
                 <EstadoAsync estado={atleticas} mensagemVazio="Nenhuma atlética cadastrada ainda.">
                     {(lista) =>
                         selecionada ? (

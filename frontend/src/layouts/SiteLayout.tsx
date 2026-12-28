@@ -8,6 +8,7 @@ import { temCapa } from '../components/site/rotasComCapa'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useTransicaoDePagina } from '../hooks/useTransicaoDePagina'
 import { cx } from '../lib/cx'
+import { menosMovimento, segurarMenu } from '../lib/rolar'
 
 /**
  * On navigation: scroll to the #hash target (waiting a little for async sections to render)
@@ -30,7 +31,8 @@ function useRolagemNaNavegacao(mainRef: React.RefObject<HTMLElement | null>) {
                 const alvo = document.getElementById(id)
                 if (alvo || ++tentativas > 20) {
                     window.clearInterval(timer)
-                    alvo?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    segurarMenu()
+                    alvo?.scrollIntoView({ behavior: menosMovimento() ? 'instant' : 'smooth', block: 'start' })
                 }
             }, 100)
             return () => window.clearInterval(timer)

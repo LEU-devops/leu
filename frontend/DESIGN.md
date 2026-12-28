@@ -94,10 +94,12 @@ Uma só família, Archivo (sem Archivo Black), em dois papéis:
 ## Menu sobre a capa
 
 - Vale para todas as páginas e telas: a capa começa no topo, atrás do menu transparente, com uma sombra leve, a mesma em todas as capas, que só cobre a capa. A leitura vem mais da sombra das próprias letras do que da sombra atrás delas.
-- Se a capa é de cor clara (o amarelo da AAAECA, o laranja da AAAFEQ), use `data-capa="clara"`: as letras do menu ficam pretas. Nas páginas de atlética, o menu não escurece a cor, e a marca da aba atual tem a cor do texto.
+- **Sempre na cor do bloco de baixo** (`corDoMenu.ts`): fora do topo da página, o menu tem fundo inteiro, na cor do bloco que encosta nele, e os dois viram um só. Branco no branco, preto no preto e nas capas, vermelho no vermelho e, nas páginas de atlética, a cor da atlética desde o topo, com letras pretas ou brancas, a que ler melhor. Bloco novo, de lado a lado, com fundo escuro ou colorido, leva `data-cor-menu`; as cores são lidas dele.
+- **Some ao descer e volta ao subir:** 8px em uma direção bastam. Não some com um painel aberto, com o foco do teclado nele nem quando é o próprio site que rola (`rolarPara`). O que fica preso embaixo dele usa `--menu-topo`, e não `--header-h`, para subir junto.
+- **Botão de destaque:** "Quero fazer parte", que leva ao fim da página LEU. É vermelho; sobre outra cor, tem a cor do texto, com as letras na cor do bloco. "Entrar" fica ao lado, sem fundo.
 - Página nova com capa entra em `rotasComCapa.ts`, para a tela de carregamento já nascer preta.
-- **Menu no celular** (`MenuCelular.tsx`): tela preta inteira, itens condensados e grandes, com uma barra vermelha no item atual.
-- O menu fica branco só quando a capa inteira passou por ele, não na primeira rolagem. A área da capa é marcada com `data-capa`.
+- **Menu no celular** (`MenuCelular.tsx`): tela preta inteira, itens condensados e grandes, uma linha fina entre eles, uma barra vermelha no item atual, "Fechar" por escrito e o botão "Quero fazer parte" no fim.
+- No topo da página, a capa aparece atrás do menu. A área da capa é marcada com `data-capa`.
 
 ## Texto sobre foto de capa
 
@@ -222,7 +224,7 @@ Valem para `/atleticas` e `/atleticas/:sigla` (`pages/site/atleticas`).
 - **Mouse, teclado ou dedo no bloco** (`BlocoAtletica.tsx`): o escudo cresce e outro, gigante e bem claro, aparece ao fundo, cortado pelo bloco e sumindo atrás do texto: centralizado na coluna do meio, para a direita nas outras duas. No computador, surge "Conhecer a AAAFEE", com a sigla de cada uma.
 - **Entrada:** a cor do bloco se expande e vira o topo da página, com o escudo e o nome (veja "Passagem entre páginas").
 - **Cor e escudo** (`naCor.ts`): a cor é a do próprio escudo (AAAFEE `#0020F8`, AAAKI `#B00309`, o vermelho das letras). O texto é branco ou preto, o que tiver contraste. Escudo de uma cor só é redesenhado na cor do texto; escudo com partes grandes na cor do fundo (`escudosComContorno`) ganha um contorno branco.
-- **Página:** topo na cor da atlética, abaixo da faixa preta do menu, com escudo, sigla, "Também conhecida como…", curso e redes. Depois, Sobre, Como participar e a Sala de troféus.
+- **Página:** topo na cor da atlética, que passa por trás do menu, com escudo, sigla, "Também conhecida como…", curso e redes. Depois, Sobre, Como participar e a Sala de troféus.
 
 ## Sala de troféus na página de atlética
 

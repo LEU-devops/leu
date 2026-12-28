@@ -19,7 +19,7 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
     ]
 
     return (
-        <section id="seja-parceiro" className="on-dark scroll-mt-(--header-h) bg-leu-red py-(--section-y) text-leu-paper" aria-labelledby="seja-titulo">
+        <section id="seja-parceiro" data-cor-menu className="on-dark scroll-mt-(--header-h) bg-leu-red py-(--section-y) text-leu-paper" aria-labelledby="seja-titulo">
             <div className="container-site">
                 <div className="grid gap-10 leu-md:grid-cols-[3fr_2fr] leu-md:items-center leu-md:gap-14">
                     <div>

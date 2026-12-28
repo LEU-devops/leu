@@ -17,7 +17,7 @@ export default function OQueApoiar() {
         { ...t.social, texto: t.social.texto(social && formatarNumero(social.alimentosKg), social?.ano), para: '/social' },
     ]
     return (
-        <section className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-labelledby="o-que-apoiar">
+        <section data-cor-menu className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-labelledby="o-que-apoiar">
             <div className="container-site">
                 <h2 id="o-que-apoiar" className="text-(length:--text-title)">{t.titulo}</h2>
                 <ul className="m-0 mt-8 list-none p-0 leu-md:mt-10">
