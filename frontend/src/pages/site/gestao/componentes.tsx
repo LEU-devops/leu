@@ -4,16 +4,13 @@ import { Button } from '../../../components/ui'
 import { cx } from '../../../lib/cx'
 import { searchUsers, uploadUrl } from '../../../services/organizations'
 import type { OrganizationRole, UserSearchResult } from '../../../types/organizations'
-import { ROLE_OPTIONS } from '../../../utils/roles'
 import { campo } from './estilos'
 import type { Periodo } from './periodo'
-import { ehGestao, type Cargo } from './rascunho'
+import type { Cargo } from './rascunho'
+import { CARGOS, type Opcoes } from './regras'
 
 /** Field that reads as text until hovered or focused, for cards where the person comes first. */
 const campoDiscreto = 'box-border min-h-(--tap-min) max-w-full min-w-0 cursor-pointer rounded-lg border-0 bg-transparent px-0 text-center text-base text-leu-gray-700 hover:bg-leu-gray-100 focus:bg-leu-gray-100 sm:min-h-8 sm:text-sm'
-
-/** "Aluno" is an affiliation to the AAA, not a position of the gestão. */
-const CARGOS = ROLE_OPTIONS.filter(({ value }) => ehGestao({ role: value }))
 
 export function Campo({ rotulo, children }: { rotulo: string; children: ReactNode }) {
     return (
@@ -31,6 +28,12 @@ export function Avatar({ nome, foto, className }: { nome: string; foto: string |
     return <span aria-hidden="true" className={cx(forma, 'flex items-center justify-center bg-leu-black font-bold text-leu-paper')}>{iniciais(nome)}</span>
 }
 
+/** The options of a select: the ones the person may give, plus the one already there. */
+function OpcoesDeCargo({ cargo, opcoes }: { cargo: Cargo; opcoes: Opcoes }) {
+    return CARGOS.filter((opcao) => opcao.value === cargo.role || opcoes.cargos.includes(opcao))
+        .map(({ value, label }) => <option key={value} value={value}>{label}</option>)
+}
+
 function SelectArea({ cargo, areas, rotulo, className, onMudar }: { cargo: Cargo; areas: string[]; rotulo: string; className: string; onMudar: (cargo: Cargo) => void }) {
     return (
         <select className={className} aria-label={rotulo} value={cargo.director_area ?? ''} onChange={(e) => onMudar({ ...cargo, director_area: e.target.value })}>
@@ -41,7 +44,7 @@ function SelectArea({ cargo, areas, rotulo, className, onMudar }: { cargo: Cargo
 }
 
 /** Position select, plus the area for directors. `nome` tells screen readers whose position it is. */
-export function CamposCargo({ cargo, areas, nome, onMudar }: { cargo: Cargo; areas: string[]; nome?: string; onMudar: (cargo: Cargo) => void }) {
+export function CamposCargo({ cargo, opcoes, nome, onMudar }: { cargo: Cargo; opcoes: Opcoes; nome?: string; onMudar: (cargo: Cargo) => void }) {
     const de = nome ? ` de ${nome}` : ''
     return (
         <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-2">
@@ -52,12 +55,12 @@ export function CamposCargo({ cargo, areas, nome, onMudar }: { cargo: Cargo; are
                     value={cargo.role}
                     onChange={(e) => onMudar({ ...cargo, role: e.target.value as OrganizationRole })}
                 >
-                    {CARGOS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                    <OpcoesDeCargo cargo={cargo} opcoes={opcoes} />
                 </select>
             </Campo>
             {cargo.role === 'diretor' && (
                 <Campo rotulo="Diretoria">
-                    <SelectArea className={campo} rotulo={`Diretoria${de}`} cargo={cargo} areas={areas} onMudar={onMudar} />
+                    <SelectArea className={campo} rotulo={`Diretoria${de}`} cargo={cargo} areas={opcoes.areas} onMudar={onMudar} />
                 </Campo>
             )}
         </div>
@@ -65,18 +68,18 @@ export function CamposCargo({ cargo, areas, nome, onMudar }: { cargo: Cargo; are
 }
 
 /** The same fields without labels or boxes, for the person cards. */
-export function CargoDiscreto({ cargo, areas, nome, onMudar }: { cargo: Cargo; areas: string[]; nome: string; onMudar: (cargo: Cargo) => void }) {
+export function CargoDiscreto({ cargo, opcoes, nome, onMudar }: { cargo: Cargo; opcoes: Opcoes; nome: string; onMudar: (cargo: Cargo) => void }) {
     return (
         <div className="flex w-full flex-col items-center">
             <select className={cx(campoDiscreto, 'field-sizing-content')} aria-label={`Cargo de ${nome}`} value={cargo.role} onChange={(e) => onMudar({ ...cargo, role: e.target.value as OrganizationRole })}>
-                {CARGOS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                <OpcoesDeCargo cargo={cargo} opcoes={opcoes} />
             </select>
             {cargo.role === 'diretor' && (
                 <SelectArea
                     className={cx(campoDiscreto, 'field-sizing-content font-semibold text-leu-black', !cargo.director_area && 'bg-leu-red-soft')}
                     rotulo={`Diretoria de ${nome}`}
                     cargo={cargo}
-                    areas={areas}
+                    areas={opcoes.areas}
                     onMudar={onMudar}
                 />
             )}
@@ -84,8 +87,8 @@ export function CargoDiscreto({ cargo, areas, nome, onMudar }: { cargo: Cargo; a
     )
 }
 
-/** Start and end dates; "Atual" means no end. */
-export function CamposPeriodo({ periodo, hoje, onMudar }: { periodo: Periodo; hoje: string; onMudar: (periodo: Periodo) => void }) {
+/** Start and end dates; "Atual" means no end, and is only offered with `podeSerAtual`. */
+export function CamposPeriodo({ periodo, hoje, podeSerAtual, onMudar }: { periodo: Periodo; hoje: string; podeSerAtual: boolean; onMudar: (periodo: Periodo) => void }) {
     return (
         <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
             <Campo rotulo="Início">
@@ -102,7 +105,7 @@ export function CamposPeriodo({ periodo, hoje, onMudar }: { periodo: Periodo; ho
                     onChange={(e) => onMudar({ ...periodo, ended_on: e.target.value })}
                 />
             </Campo>
-            <label className="flex min-h-(--tap-min) items-center gap-2 text-sm font-semibold">
+            {podeSerAtual && <label className="flex min-h-(--tap-min) items-center gap-2 text-sm font-semibold">
                 <input
                     type="checkbox"
                     className="size-5 accent-leu-red"
@@ -110,13 +113,16 @@ export function CamposPeriodo({ periodo, hoje, onMudar }: { periodo: Periodo; ho
                     onChange={(e) => onMudar({ ...periodo, ended_on: e.target.checked ? null : '' })}
                 />
                 Atual
-            </label>
+            </label>}
         </div>
     )
 }
 
+/** The API does not search with less. */
+const MINIMO_DE_LETRAS = 3
+
 /** Finds a person with an account; `indisponivel` says why someone cannot be picked. */
-export function BuscaPessoa({ onEscolher, indisponivel }: { onEscolher: (pessoa: UserSearchResult) => void; indisponivel?: (email: string) => string | null }) {
+export function BuscaPessoa({ onEscolher, indisponivel }: { onEscolher: (pessoa: UserSearchResult) => void; indisponivel?: (pessoa: UserSearchResult) => string | null }) {
     const [texto, setTexto] = useState('')
     /** Latest answer and the term it is for; while they differ, a search is pending. */
     const [resposta, setResposta] = useState<{ termo: string; pessoas: UserSearchResult[]; falhou?: boolean }>({ termo: '', pessoas: [] })
@@ -124,7 +130,7 @@ export function BuscaPessoa({ onEscolher, indisponivel }: { onEscolher: (pessoa:
     const buscando = resposta.termo !== termo
 
     useEffect(() => {
-        if (termo.length < 2) return
+        if (termo.length < MINIMO_DE_LETRAS) return
         let ativo = true
         const timer = setTimeout(() => {
             searchUsers(termo).then(
@@ -143,7 +149,7 @@ export function BuscaPessoa({ onEscolher, indisponivel }: { onEscolher: (pessoa:
             <Campo rotulo="Pessoa">
                 <input type="search" className={campo} placeholder="Nome, apelido ou e-mail" value={texto} onChange={(e) => setTexto(e.target.value)} />
             </Campo>
-            {termo.length >= 2 && (
+            {termo.length >= MINIMO_DE_LETRAS && (
                 <div className="max-h-72 overflow-y-auto rounded-xl border border-leu-gray-200" aria-live="polite">
                     {buscando ? <p className="m-0 p-4 text-sm text-leu-gray-700">Buscando…</p>
                         : resposta.falhou ? <p className="m-0 p-4 text-sm text-leu-red">Não foi possível buscar agora. Tente de novo.</p>
@@ -151,9 +157,9 @@ export function BuscaPessoa({ onEscolher, indisponivel }: { onEscolher: (pessoa:
                                 : (
                                     <ul className="m-0 list-none p-1">
                                         {resposta.pessoas.map((pessoa) => {
-                                            const motivo = indisponivel?.(pessoa.email) ?? null
+                                            const motivo = indisponivel?.(pessoa) ?? null
                                             return (
-                                                <li key={pessoa.email}>
+                                                <li key={pessoa.public_id}>
                                                     <button
                                                         type="button"
                                                         disabled={motivo !== null}

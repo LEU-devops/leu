@@ -3,7 +3,7 @@ import { Button, Card } from '../../../components/ui'
 import { cx } from '../../../lib/cx'
 import { createOrganizationPosition, deleteOrganizationPosition, updateOrganizationPosition } from '../../../services/organizations'
 import { sportsErrorMessage } from '../../../services/sports'
-import type { OrganizationHierarchy, UserSearchResult } from '../../../types/organizations'
+import type { ManagedOrganization, UserSearchResult } from '../../../types/organizations'
 import type { PositionPeriod } from '../../../types/sports'
 import { periodDates, todayIso } from '../../../utils/periods'
 import { roleLabel } from '../../../utils/roles'
@@ -11,19 +11,24 @@ import { areasDisponiveis } from './areas'
 import { Avatar, Aviso, BuscaPessoa, CamposCargo, CamposPeriodo, Dialogo, Identificacao } from './componentes'
 import { periodoValido, type Periodo } from './periodo'
 import type { Cargo } from './rascunho'
+import { opcoesPara, podeMudar } from './regras'
 
 const acao = 'min-h-(--tap-min) cursor-pointer border-0 bg-transparent p-0 text-sm text-leu-gray-700 underline-offset-4 hover:text-leu-red hover:underline disabled:cursor-not-allowed disabled:opacity-50'
 
 interface Props {
-    entidade: OrganizationHierarchy
+    entidade: ManagedOrganization
     periodos: PositionPeriod[]
+    /** `public_id` of the person using the page. */
+    meuId: string | null
+    /** The person may change the presidency and the Secretaria (see regras.ts). */
+    presidencia: boolean
     /** There is an unsaved draft of the current gestão, which an edit here would discard. */
     bloqueado: boolean
     onMudou: () => Promise<void>
 }
 
 /** Every period, current and past. Unlike the draft above, each edit is saved right away. */
-export default function HistoricoGestao({ entidade, periodos, bloqueado, onMudou }: Props) {
+export default function HistoricoGestao({ entidade, periodos, meuId, presidencia, bloqueado, onMudou }: Props) {
     const [editando, setEditando] = useState<{ id: number; periodo: Periodo } | null>(null)
     const [adicionando, setAdicionando] = useState(false)
     const [excluindo, setExcluindo] = useState<PositionPeriod | null>(null)
@@ -66,6 +71,8 @@ export default function HistoricoGestao({ entidade, periodos, bloqueado, onMudou
             {adicionando && (
                 <FormPeriodo
                     entidade={entidade}
+                    meuId={meuId}
+                    presidencia={presidencia}
                     hoje={hoje}
                     ocupado={ocupado || bloqueado}
                     onCancelar={() => setAdicionando(false)}
@@ -77,35 +84,41 @@ export default function HistoricoGestao({ entidade, periodos, bloqueado, onMudou
 
             {daGestao.length === 0 && <p className="m-0 text-leu-gray-700">Nenhum período registrado.</p>}
             <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 sm:gap-5 leu-md:grid-cols-3">
-                {daGestao.map((linha) => (
-                    <Card key={linha.id} como="li" className={cx('gap-3 p-5', editando?.id === linha.id && 'sm:col-span-full')}>
-                        <div className="flex flex-col gap-3">
-                            <div className="flex min-w-0 items-center gap-4">
-                                <Avatar nome={linha.name} foto={linha.profile_photo_url} className="size-18 text-xl" />
-                                <div className="min-w-0">
-                                    <h3 className="text-lg wrap-break-word">{linha.name}</h3>
-                                    <p className="m-0 text-sm">{roleLabel(linha)}</p>
-                                    <p className="m-0 text-sm text-leu-gray-700">{periodDates(linha)}</p>
+                {daGestao.map((linha) => {
+                    const quem = { presidencia, proprio: linha.public_id === meuId }
+                    /** The person may close this period, or fix its dates when it is already closed. */
+                    const editavel = podeMudar(quem, linha, { ...linha, ended_on: linha.ended_on ?? hoje })
+                    const excluivel = podeMudar(quem, linha, null)
+                    return (
+                        <Card key={linha.id} como="li" className={cx('gap-3 p-5', editando?.id === linha.id && 'sm:col-span-full')}>
+                            <div className="flex flex-col gap-3">
+                                <div className="flex min-w-0 items-center gap-4">
+                                    <Avatar nome={linha.name} foto={linha.profile_photo_url} className="size-18 text-xl" />
+                                    <div className="min-w-0">
+                                        <h3 className="text-lg wrap-break-word">{linha.name}</h3>
+                                        <p className="m-0 text-sm">{roleLabel(linha)}</p>
+                                        <p className="m-0 text-sm text-leu-gray-700">{periodDates(linha)}</p>
+                                    </div>
                                 </div>
+                                {editando?.id !== linha.id && (editavel || excluivel) && (
+                                    <div className="flex gap-4">
+                                        {editavel && <button type="button" className={acao} disabled={bloqueado || ocupado} aria-label={`Editar datas de ${linha.name}`} onClick={() => { setErro(null); setEditando({ id: linha.id, periodo: { started_on: linha.started_on, ended_on: linha.ended_on } }) }}>Editar datas</button>}
+                                        {excluivel && <button type="button" className={acao} disabled={bloqueado || ocupado} aria-label={`Excluir período de ${linha.name}`} onClick={() => { setErro(null); setExcluindo(linha) }}>Excluir</button>}
+                                    </div>
+                                )}
                             </div>
-                            {editando?.id !== linha.id && (
-                                <div className="flex gap-4">
-                                    <button type="button" className={acao} disabled={bloqueado || ocupado} aria-label={`Editar datas de ${linha.name}`} onClick={() => { setErro(null); setEditando({ id: linha.id, periodo: { started_on: linha.started_on, ended_on: linha.ended_on } }) }}>Editar datas</button>
-                                    <button type="button" className={acao} disabled={bloqueado || ocupado} aria-label={`Excluir período de ${linha.name}`} onClick={() => { setErro(null); setExcluindo(linha) }}>Excluir</button>
-                                </div>
+                            {editando?.id === linha.id && (
+                                <>
+                                    <CamposPeriodo periodo={editando.periodo} hoje={hoje} podeSerAtual={podeMudar(quem, linha, { ...linha, ended_on: null })} onMudar={(periodo) => setEditando({ id: linha.id, periodo })} />
+                                    <div className="flex gap-2">
+                                        <Button tamanho="sm" disabled={bloqueado || ocupado || !periodoValido(editando.periodo)} onClick={() => void executar(() => updateOrganizationPosition(entidade.id, linha.id, editando.periodo))}>Salvar datas</Button>
+                                        <Button variante="contorno" tamanho="sm" disabled={ocupado} onClick={() => setEditando(null)}>Cancelar</Button>
+                                    </div>
+                                </>
                             )}
-                        </div>
-                        {editando?.id === linha.id && (
-                            <>
-                                <CamposPeriodo periodo={editando.periodo} hoje={hoje} onMudar={(periodo) => setEditando({ id: linha.id, periodo })} />
-                                <div className="flex gap-2">
-                                    <Button tamanho="sm" disabled={bloqueado || ocupado || !periodoValido(editando.periodo)} onClick={() => void executar(() => updateOrganizationPosition(entidade.id, linha.id, editando.periodo))}>Salvar datas</Button>
-                                    <Button variante="contorno" tamanho="sm" disabled={ocupado} onClick={() => setEditando(null)}>Cancelar</Button>
-                                </div>
-                            </>
-                        )}
-                    </Card>
-                ))}
+                        </Card>
+                    )
+                })}
             </ul>
 
             {excluindo && (
@@ -118,8 +131,10 @@ export default function HistoricoGestao({ entidade, periodos, bloqueado, onMudou
     )
 }
 
-function FormPeriodo({ entidade, hoje, ocupado, onSalvar, onCancelar }: {
-    entidade: OrganizationHierarchy
+function FormPeriodo({ entidade, meuId, presidencia, hoje, ocupado, onSalvar, onCancelar }: {
+    entidade: ManagedOrganization
+    meuId: string | null
+    presidencia: boolean
     hoje: string
     ocupado: boolean
     onSalvar: (pessoa: UserSearchResult, cargo: Cargo, periodo: Periodo) => void
@@ -128,7 +143,11 @@ function FormPeriodo({ entidade, hoje, ocupado, onSalvar, onCancelar }: {
     const [pessoa, setPessoa] = useState<UserSearchResult | null>(null)
     const [cargo, setCargo] = useState<Cargo>({ role: 'membro', director_area: null })
     const [periodo, setPeriodo] = useState<Periodo>({ started_on: '', ended_on: '' })
-    const pronto = pessoa !== null && periodoValido(periodo) && (cargo.role !== 'diretor' || !!cargo.director_area?.trim())
+    const quem = { presidencia, proprio: pessoa !== null && pessoa.public_id === meuId }
+    /** A past period gives nothing now, so it can also be the person's own. */
+    const opcoes = opcoesPara({ presidencia, proprio: false }, null, areasDisponiveis(entidade))
+    const podeSerAtual = podeMudar(quem, null, cargo)
+    const pronto = pessoa !== null && (podeSerAtual || periodo.ended_on !== null) && periodoValido(periodo) && (cargo.role !== 'diretor' || !!cargo.director_area?.trim())
 
     return (
         <Card como="div" className="gap-4">
@@ -140,8 +159,8 @@ function FormPeriodo({ entidade, hoje, ocupado, onSalvar, onCancelar }: {
                     <Button variante="contorno" tamanho="sm" onClick={() => setPessoa(null)}>Trocar</Button>
                 </div>
             ) : <BuscaPessoa onEscolher={setPessoa} />}
-            <CamposCargo cargo={cargo} areas={areasDisponiveis(entidade)} onMudar={setCargo} />
-            <CamposPeriodo periodo={periodo} hoje={hoje} onMudar={setPeriodo} />
+            <CamposCargo cargo={cargo} opcoes={opcoes} onMudar={setCargo} />
+            <CamposPeriodo periodo={periodo} hoje={hoje} podeSerAtual={podeSerAtual} onMudar={setPeriodo} />
             <div className="flex gap-3">
                 <Button disabled={!pronto || ocupado} onClick={() => pessoa && onSalvar(pessoa, cargo, periodo)}>Salvar período</Button>
                 <Button variante="contorno" disabled={ocupado} onClick={onCancelar}>Cancelar</Button>

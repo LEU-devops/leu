@@ -56,10 +56,10 @@ function canManageSports(member: OrganizationMember): boolean {
     return member.role === 'presidente' || isDirectorOf(member, 'esportes')
 }
 
-function organizationsToManage(organizations: OrganizationHierarchy[], userEmail: string): ManageOrganizationItem[] {
+function organizationsToManage(organizations: OrganizationHierarchy[], publicId: string): ManageOrganizationItem[] {
     return organizations
         .map((organization) => {
-            const positions = organization.members.filter((member) => member.email === userEmail)
+            const positions = organization.members.filter((member) => member.public_id === publicId)
             return {
                 id: organization.id,
                 short_name: organization.short_name,
@@ -98,7 +98,7 @@ export default function AppLayout() {
             .then((organizations) => {
                 if (cancelled)
                     return
-                setManageOrgs(organizationsToManage(organizations, user.email))
+                setManageOrgs(organizationsToManage(organizations, user.public_id))
             })
             .catch(() => {
                 if (!cancelled)
@@ -107,7 +107,7 @@ export default function AppLayout() {
         getSportsTeams()
             .then((teams) => {
                 if (!cancelled)
-                    setDmTeams(teams.filter((team) => team.members.some((member) => member.email === user.email && member.is_dm)))
+                    setDmTeams(teams.filter((team) => team.members.some((member) => member.public_id === user.public_id && member.is_dm)))
             })
             .catch(() => {
                 if (!cancelled)
@@ -117,7 +117,7 @@ export default function AppLayout() {
         return () => {
             cancelled = true
         }
-    }, [user?.email])
+    }, [user?.public_id])
 
     useEffect(() => {
         setMenuOpen(false)
@@ -221,7 +221,7 @@ export default function AppLayout() {
                                     Gerenciar Perfil
                                 </Link>
                                 <Link
-                                    to={`/pessoas/${encodeURIComponent(user.email)}`}
+                                    to={`/pessoas/${encodeURIComponent(user.public_id)}`}
                                     className="block rounded-xl px-3 py-2 text-sm text-zinc-200 transition hover:bg-white/10"
                                 >
                                     Ver Perfil Público

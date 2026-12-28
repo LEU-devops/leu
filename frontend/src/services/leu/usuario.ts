@@ -6,7 +6,7 @@ import { buscar, ErroServico, getJson, usandoMock } from './fonte'
 function paraUsuario(perfil: UserProfile): Usuario {
     const atleticaSigla = perfil.board_of[0]
     return {
-        id: perfil.email,
+        id: perfil.public_id,
         apelido: perfil.nickname,
         curso: perfil.course ?? undefined,
         perfis: ['socio', ...(atleticaSigla ? (['diretor_atletica'] as const) : []), ...(perfil.leu_board ? (['diretoria_leu'] as const) : [])],

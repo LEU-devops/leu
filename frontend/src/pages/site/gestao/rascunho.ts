@@ -1,4 +1,4 @@
-import type { MembersChange, OrganizationMember, OrganizationRole } from '../../../types/organizations'
+import type { ManagedOrganization, MembersChange, OrganizationRole } from '../../../types/organizations'
 
 export interface Cargo {
     role: OrganizationRole
@@ -7,6 +7,8 @@ export interface Cargo {
 
 /** A person in the draft: the position held now and the one after saving. */
 export interface Linha {
+    /** `public_id` of the person. */
+    id: string
     email: string
     nome: string
     foto: string | null
@@ -18,10 +20,10 @@ export interface Linha {
 
 export type Mudanca = 'entra' | 'troca' | 'sai'
 
-export function rascunhoDe(membros: OrganizationMember[]): Linha[] {
-    return membros.map(({ email, name, profile_photo_url, role, director_area }) => {
+export function rascunhoDe(membros: ManagedOrganization['members']): Linha[] {
+    return membros.map(({ public_id, email, name, profile_photo_url, role, director_area }) => {
         const cargo = { role, director_area }
-        return { email, nome: name, foto: profile_photo_url, atual: cargo, novo: cargo }
+        return { id: public_id, email, nome: name, foto: profile_photo_url, atual: cargo, novo: cargo }
     })
 }
 
