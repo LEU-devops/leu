@@ -23,7 +23,8 @@ const pataCelular: PataNaFoto = { ...pata, foto: [727, 1365], centro: [544.6, 75
 export default function HeroParceiros({ parceiros }: { parceiros: EstadoParceiros }) {
     const celular = useMediaQuery(celularEmPe)
     const vertical = useMediaQuery(emPe)
-    const temPatrocinio = (parceiros.dados ?? []).some((p) => p.tipo === 'patrocinador')
+    // While the list is on its way the button is already there, so that it does not blink nor push the other one.
+    const temPatrocinio = parceiros.status === 'carregando' || (parceiros.dados ?? []).some((p) => p.tipo === 'patrocinador')
     return (
         <Hero
             tom="preto"

@@ -6,8 +6,8 @@ import Secao from '../../../components/site/Secao'
 import Paragrafos from '../../../components/site/Paragrafos'
 import TextoLongo from '../../../components/site/TextoLongo'
 import { textoCorrido } from '../../../components/site/estilosPagina'
-import { IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
-import { apelidoDe } from '../../../data/atleticas'
+import { Esqueleto, IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
+import { apelidoDe, apelidosAtleticas } from '../../../data/atleticas'
 import { capasEventos } from '../../../data/capasEventos'
 import { capaCelular } from '../../../data/capasTimes'
 import { edicoesDoEvento, idDaAtletica, nomeEvento, rankingDeTitulos, type Evento } from '../../../data/historicoCampeoes'
@@ -301,18 +301,23 @@ export function CampeasPorAno({ evento, nome, online, semEdicao, children }: { e
     )
 }
 
-/** The atléticas that take part (all nine, but the ones in `fora`), side by side, only the shields: each one is a link, named for screen readers and in the browser's tip. */
+/**
+ * The atléticas that take part (all nine, but the ones in `fora`), side by side, only the shields: each one is a link, named for screen readers and in the browser's tip.
+ * While the list is on its way, grey circles keep their places; if it does not come, the shields are the ones of the site itself.
+ */
 export function AsAtleticas({ fora = [] }: { fora?: string[] }) {
     const atleticas = useAsync(listarAtleticas, [])
-    const participam = atleticas.dados?.filter((a) => !fora.includes(a.siglaCompleta))
-    if (!participam?.length) return null
+    const carregando = atleticas.status === 'carregando'
+    const participam = (atleticas.dados?.map((a) => a.siglaCompleta) ?? Object.keys(apelidosAtleticas)).filter((id) => !fora.includes(id))
     return (
-        <ul className={cx('m-0 grid list-none grid-cols-3 justify-items-start gap-x-2 gap-y-6 p-0', participam.length > 7 ? 'sm:grid-cols-5 leu-md:grid-cols-9' : 'sm:grid-cols-4 leu-md:grid-cols-7')}>
-            {participam.map((a) => (
-                <li key={a.siglaCompleta}>
-                    <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={`${apelidoDe(a.siglaCompleta)}, ${a.siglaCompleta}`} title={apelidoDe(a.siglaCompleta)} className="group block">
-                        <EscudoAtletica atletica={a} semMoldura decorativo className={cx('[--tamanho:80px]', escudoReage)} />
-                    </Link>
+        <ul aria-hidden={carregando || undefined} className={cx('m-0 grid list-none grid-cols-3 justify-items-start gap-x-2 gap-y-6 p-0', participam.length > 7 ? 'sm:grid-cols-5 leu-md:grid-cols-9' : 'sm:grid-cols-4 leu-md:grid-cols-7')}>
+            {participam.map((id) => (
+                <li key={id}>
+                    {carregando ? <Esqueleto redondo largura={80} altura={80} className="inline-block!" /> : (
+                        <Link to={`/atleticas/${id}`} aria-label={`${apelidoDe(id)}, ${id}`} title={apelidoDe(id)} className="group block">
+                            <EscudoAtletica atletica={escudoDe(id, atleticas.dados)} semMoldura decorativo className={cx('[--tamanho:80px]', escudoReage)} />
+                        </Link>
+                    )}
                 </li>
             ))}
         </ul>

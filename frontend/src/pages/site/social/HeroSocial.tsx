@@ -1,5 +1,6 @@
 import { cx } from '../../../lib/cx'
 import { Button, FonteImagem } from '../../../components/ui'
+import CapaInicial from '../../../components/site/CapaInicial'
 import Hero from '../../../components/site/Hero'
 import TextoLongo from '../../../components/site/TextoLongo'
 import { textos } from '../../../content/textos'
@@ -24,6 +25,8 @@ export default function HeroSocial() {
     const imagens = useAsync(obterImagensSite, [])
     const foto = imagens.dados?.heroSocial
     const vertical = useMediaQuery(emPe)
+    // The cover that came with the HTML stays until the photo is known: without it, the photo would vanish for a moment.
+    if (imagens.status === 'carregando') return <CapaInicial senao={<div className="min-h-svh bg-leu-black" />} />
     if (vertical) {
         return (
             <Hero

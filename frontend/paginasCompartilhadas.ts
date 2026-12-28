@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
-import type { Plugin, Rollup } from 'vite'
-import { capaInicial } from './capasIniciais'
+import { fileURLToPath } from 'node:url'
+import { createServer, type Plugin, type Rollup } from 'vite'
 import { textos } from './src/content/textos'
 import eventos from './src/data/eventos.json'
 import { metaDaAtletica, metaDoCampeonato, metaDoTime, nomesCampeonatos, tituloDaAba, type MetaPagina } from './src/lib/metaPaginas'
@@ -37,17 +37,61 @@ function trocar(html: string, padrao: RegExp, novo: string): string {
     return html.replace(padrao, () => novo)
 }
 
-/** The file with the code of a page, which the browser would only ask for after starting the site; "" when it comes with the first file. */
-function codigoDaPagina(endereco: string, bundle: Rollup.OutputBundle): string {
+const partes = (bundle: Rollup.OutputBundle) => Object.values(bundle).filter((p) => p.type === 'chunk')
+
+/** The files with the code of a page, which the browser would only ask for after starting the site; none when it comes with the first file. */
+function codigoDaPagina(endereco: string, bundle: Rollup.OutputBundle, inicio: Rollup.OutputChunk): string[] {
     const [secao, item] = endereco.split('/')
     const arquivo = { atleticas: 'AtleticasPage', times: 'TimesPage', campeonatos: item ? 'EventoPage' : 'EventosPage', social: 'SocialPage', parcerias: 'ParceirosPage', contato: 'ContatoPage' }[secao]
-    if (!arquivo) return ''
-    const partes = Object.values(bundle).filter((p) => p.type === 'chunk')
-    const pagina = partes.find((p) => p.facadeModuleId?.endsWith(`/${arquivo}.tsx`))
+    if (!arquivo) return []
+    const pagina = partes(bundle).find((p) => p.facadeModuleId?.endsWith(`/${arquivo}.tsx`))
     if (!pagina) throw new Error(`Não achei o código de ${arquivo}`)
-    const doInicio = partes.find((p) => p.isEntry)
-    const arquivos = [pagina.fileName, ...pagina.imports].filter((f) => f !== doInicio?.fileName && !doInicio?.imports.includes(f))
-    return arquivos.map((f) => `\n    <link rel="modulepreload" crossorigin href="/${f}">`).join('')
+    return [pagina.fileName, ...pagina.imports].filter((f) => f !== inicio.fileName && !inicio.imports.includes(f)).map((f) => `/${f}`)
+}
+
+/** The hooks that need a browser, and the ones that take their place while the build writes the opening of the pages. */
+const semNavegador = /\/src\/hooks\/(useAsync|useMediaQuery|useJustificado)\.ts$/
+
+/** Runs src/abertura/paginas.tsx, which writes the menu and the cover of each page as HTML, with the components of the site. */
+async function escreverAberturas(enderecos: string[], avisar: (texto: string) => void): Promise<Record<string, string>> {
+    const raiz = fileURLToPath(new URL('.', import.meta.url))
+    const vite = await createServer({
+        root: raiz,
+        configFile: false,
+        logLevel: 'error',
+        appType: 'custom',
+        cacheDir: 'node_modules/.vite-abertura',
+        optimizeDeps: { noDiscovery: true },
+        server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+        plugins: [{
+            name: 'sem-navegador',
+            enforce: 'pre',
+            async resolveId(origem, quem, opcoes) {
+                const achado = await this.resolve(origem, quem, { ...opcoes, skipSelf: true })
+                return achado && semNavegador.test(achado.id) ? this.resolve('/src/abertura/hooks.ts') : achado
+            },
+        }],
+    })
+    const prontas: Record<string, string> = {}
+    try {
+        const { abertura } = await vite.ssrLoadModule('/src/abertura/paginas.tsx') as { abertura: (endereco: string) => Promise<string> }
+        for (const endereco of enderecos) {
+            // Without it, the page still opens, only later: not a reason to stop the site from being published.
+            try { prontas[endereco] = await abertura(endereco) } catch (erro) { avisar(`/${endereco} vai sem a abertura pronta: ${erro}`) }
+        }
+    } catch (erro) {
+        avisar(`As páginas vão sem a abertura pronta: ${erro}`)
+    } finally {
+        await vite.close()
+    }
+    return prontas
+}
+
+/** The photos of a cover have to exist: a wrong name would only show as an empty cover. */
+function conferirFotos(endereco: string, html: string) {
+    for (const [, arquivo] of html.matchAll(/ src(?:Set)?="(\/[^" ]+)/g)) {
+        if (!existsSync(new URL(`./public${arquivo}`, import.meta.url))) throw new Error(`Não achei ${arquivo}, da abertura de /${endereco}`)
+    }
 }
 
 /** Map of the site, for Google and the others: every public page, by its only address. */
@@ -59,18 +103,26 @@ function mapaDoSite(enderecos: string[]): string {
 /**
  * WhatsApp and the others that show the preview of a link do not run the site: they only read the HTML. So the build writes a
  * copy of index.html for each public page (compartilhar/<address>.html; inicio.html for the home page), the same but for the title,
- * the text, the picture, the official address (canonical) and the photo of its cover, and vercel.json serves it at the address of
- * the page. A page missing there opens as before, with the preview of the first page. It also writes the map of the site (sitemap.xml).
+ * the text, the picture, the official address (canonical) and its opening, already written (src/abertura), and vercel.json serves it at
+ * the address of the page. In a page with a photo on the cover, the code of the site waits for it (src/abertura/comeco.ts). A page missing
+ * there opens as before, with the preview of the first page. It also writes the map of the site (sitemap.xml).
  */
 export function paginasCompartilhadas(): Plugin {
     return {
         name: 'paginas-compartilhadas',
         apply: 'build',
         enforce: 'post',
-        generateBundle(_, bundle) {
+        buildStart() {
+            this.emitFile({ type: 'chunk', id: 'src/abertura/comeco.ts', name: 'comeco' })
+        },
+        async generateBundle(_, bundle) {
             const index = bundle['index.html']
             if (index?.type !== 'asset') throw new Error('index.html não está no build')
             const base = String(index.source)
+            const inicio = partes(bundle).find((p) => p.facadeModuleId?.endsWith('/index.html'))
+            const comeco = partes(bundle).find((p) => p.facadeModuleId?.endsWith('/comeco.ts'))
+            if (!inicio || !comeco) throw new Error('Não achei o código do início do site')
+            const aberturas = await escreverAberturas(Object.keys(paginas()), (texto) => this.warn(texto))
             for (const [endereco, meta] of Object.entries(paginas())) {
                 const titulo = escapar(tituloDaAba(meta))
                 const descricao = escapar(meta.descricao)
@@ -79,10 +131,16 @@ export function paginasCompartilhadas(): Plugin {
                 html = trocar(html, /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${titulo}" />\n    <link rel="canonical" href="${SITE}/${endereco}" />\n    <meta property="og:url" content="${SITE}/${endereco}" />`)
                 html = trocar(html, /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${descricao}" />`)
                 html = trocar(html, /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/, `<meta property="og:image" content="${SITE}/${foto(endereco)}" />`)
-                const capa = capaInicial(endereco)
-                for (const arquivo of capa.arquivos) if (!existsSync(new URL(`./public${arquivo}`, import.meta.url))) throw new Error(`Não achei a foto ${arquivo}, da capa de /${endereco}`)
-                html = trocar(html, /<div id="root"><\/div>/, `<div id="root">${capa.html}</div>`)
-                html = trocar(html, /\s*<\/head>/, `${codigoDaPagina(endereco, bundle)}\n  </head>`)
+                const abertura = aberturas[endereco] ?? ''
+                conferirFotos(endereco, abertura)
+                html = trocar(html, /<div id="root"><\/div>/, `<div id="root">${abertura}</div>`)
+                const codigo = codigoDaPagina(endereco, bundle, inicio)
+                if (/<img[^>]*fetchPriority="high"/.test(abertura)) {
+                    html = html.replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
+                    html = trocar(html, /<script type="module"[^>]*><\/script>/, `<script type="module" crossorigin src="/${comeco.fileName}" data-codigo="${[`/${inicio.fileName}`, ...inicio.imports.map((f) => `/${f}`), ...codigo].join(' ')}"></script>`)
+                } else {
+                    html = trocar(html, /\s*<\/head>/, `${codigo.map((f) => `\n    <link rel="modulepreload" crossorigin href="${f}">`).join('')}\n  </head>`)
+                }
                 this.emitFile({ type: 'asset', fileName: `compartilhar/${endereco || 'inicio'}.html`, source: html })
             }
             this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: mapaDoSite(Object.keys(paginas())) })

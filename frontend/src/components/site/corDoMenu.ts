@@ -25,6 +25,8 @@ const media = (cor: string) => canais(cor).reduce((s, c) => s + c, 0) / 3
  * data-capa. Everything else is white.
  */
 export function corDoMenu(altura: number, comCapa: boolean): CorDoMenu {
+    // The opening written by the build (abertura/paginas.tsx).
+    if (typeof document === 'undefined') return comCapa ? foto : branco
     const linha = altura + 1
     let bloco: HTMLElement | undefined
     for (const el of document.querySelectorAll<HTMLElement>('main [data-capa], [data-cor-menu]')) {
