@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Ref } from 'react'
-import { IconChevronRight, IconHeartHandshake, IconShield, IconShirtSport, IconTrophy } from '@tabler/icons-react'
+import { IconHeartHandshake, IconShield, IconShirtSport, IconTrophy, IconX } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
 import TextoLongo from '../../../components/site/TextoLongo'
 import EscudoAtletica from '../../../components/site/EscudoAtletica'
@@ -67,13 +67,12 @@ function Piso({ aberta, pagina, atleticas, aoVoltar, quadra, escudos, bola }: { 
 /**
  * The board on phones and tablets, which have no pointing: the four areas and, below them, the multi-sport floor. The first tap
  * on an area marks it and turns the floor into its court, in the same place, with what the area is and the button to its page.
- * A second tap on the same area goes there too, and a tap on the LEU, in the centre, brings the multi-sport floor back.
+ * A second tap on the same area brings the multi-sport floor back, and so does a tap on the LEU, in the centre.
  */
 export default function QuadraCelular() {
     const [ativa, setAtiva] = useState<Pagina | null>(null)
     const atleticas = useAsync(listarAtleticas, []).dados ?? []
     const bloco = useRef<HTMLDivElement>(null)
-    const acao = useRef<HTMLDivElement>(null)
     const { quadra, escudos, bola, pagina } = useJogada<HTMLDivElement>('celular', atleticas.length > 0, ativa)
 
     // What opened stays whole on screen, with the four areas above it.
@@ -91,12 +90,12 @@ export default function QuadraCelular() {
                             <button
                                 type="button"
                                 aria-pressed={marcada}
-                                onClick={() => (marcada ? acao.current?.querySelector('a')?.click() : setAtiva(id))}
+                                onClick={() => setAtiva(marcada ? null : id)}
                                 className={cx('relative flex min-h-19 w-full cursor-pointer flex-col items-start justify-between gap-2 border-0 p-3 text-left text-leu-paper transition-colors duration-200', marcada || (!ativa && id === pagina) ? 'bg-leu-red' : 'bg-leu-graphite')}
                             >
                                 <Icone size={26} stroke={1.6} aria-hidden="true" className="shrink-0" />
                                 <span className="condensada text-[clamp(17px,5.4vw,24px)] leading-none">{sobre.frentes[id].nome}</span>
-                                {marcada && <IconChevronRight size={20} stroke={2} aria-hidden="true" className="absolute top-3.5 right-2.5" />}
+                                {marcada && <IconX size={20} stroke={2} aria-hidden="true" className="absolute top-3.5 right-2.5" />}
                             </button>
                         </li>
                     )
@@ -112,7 +111,7 @@ export default function QuadraCelular() {
                 </div>
             </div>
             {ativa && (
-                <div key={`acao-${ativa}`} ref={acao} className="mt-4 animate-entrar [animation-delay:450ms]">
+                <div key={`acao-${ativa}`} className="mt-4 animate-entrar [animation-delay:450ms]">
                     <Button to={sobre.frentes[ativa].para} className="min-h-12 max-sm:w-full">{sobre.frentes[ativa].acao}</Button>
                 </div>
             )}

@@ -9,8 +9,6 @@ export interface Jogada {
     altura: readonly (readonly [ms: number, escala: number])[]
     /** Who runs, by the number of the shield: how far from the place in the formation, and `salto` when up in the air. They go back at the end. */
     corridas: Readonly<Record<number, readonly (readonly [ms: number, dx: number, dy: number, salto?: number])[]>>
-    /** When the ball gets to the basket, the goal or the floor. */
-    impacto: number
     fim: number
 }
 
@@ -42,7 +40,6 @@ export const jogadas: Record<Pagina, (tela: Tela) => Jogada> = {
             ],
             altura: [[720, 1], [1640, 1], [1950, 1.9], [2260, 0.8]],
             corridas: { 0: [[1540, 0, 0], [1680, 0, 0, 1.12], [1900, 0, 0]] },
-            impacto: 2260,
             fim: 2700,
         }
     },
@@ -73,7 +70,6 @@ export const jogadas: Record<Pagina, (tela: Tela) => Jogada> = {
                 7: [[780, 0, 0], [1100, -55, -75]],
                 8: [[1380, 0, 0], [1980, 60, 50]],
             },
-            impacto: 2300,
             fim: 3100,
         }
     },
@@ -107,7 +103,6 @@ export const jogadas: Record<Pagina, (tela: Tela) => Jogada> = {
                 [ATACA]: [[2060, 0, 0], [2440, salto[0] * 0.85, salto[1] * 0.85], [2600, ...salto, 1.18], [2780, ...salto]],
                 [BLOQUEIA]: [[2160, 0, 0], [2520, largo ? -145 : -212, largo ? 28 : 34], [2620, largo ? -145 : -212, largo ? 28 : 34, 1.12], [2800, largo ? -145 : -212, largo ? 28 : 34]],
             },
-            impacto: 2780,
             fim: 3700,
         }
     },
@@ -139,7 +134,6 @@ export const jogadas: Record<Pagina, (tela: Tela) => Jogada> = {
                 7: [[1860, 0, 0], [2100, 0, 60]],
                 8: [[1400, 0, 0], [1740, largo ? -38 : -8, 10]],
             },
-            impacto: 2200,
             fim: 3000,
         }
     },

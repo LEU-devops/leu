@@ -14,15 +14,13 @@ const DESCE = 'cubic-bezier(0.6,0,0.8,0.4)'
 
 /** Plays the sport of `pagina` once, with the shields of the list and the ball (BolaDaJogada.tsx). Returns how to stop it. */
 function jogar(tela: Tela, pagina: Pagina, escudos: HTMLElement, bola: HTMLElement): () => void {
-    const { bola: caminho, altura, corridas, impacto, fim } = jogadas[pagina](tela)
+    const { bola: caminho, altura, corridas, fim } = jogadas[pagina](tela)
     const em = (ms: number) => ms / fim
-    const [corpo, onda] = bola.children
-    const sobe = corpo.firstElementChild
+    const sobe = bola.firstElementChild
     const gira = sobe?.firstElementChild
     const [surge, some] = [caminho[0][0] - SURGE, caminho[caminho.length - 1][0] + SURGE]
     const no = (p: Ponto) => lugar(tela, p)
     const [primeiro, ultimo] = [no(caminho[0][1]), no(caminho[caminho.length - 1][1])]
-    const alvo = no(caminho.find(([ms]) => ms === impacto)?.[1] ?? caminho[caminho.length - 1][1])
 
     // Only on the way it turns: a ball in the hands stays still.
     let graus = 0
@@ -33,7 +31,7 @@ function jogar(tela: Tela, pagina: Pagina, escudos: HTMLElement, bola: HTMLEleme
     })
 
     const animacoes = [
-        corpo.animate([
+        bola.animate([
             { translate: primeiro, opacity: 0, offset: 0 },
             { translate: primeiro, opacity: 0, offset: em(surge) },
             ...caminho.map(([ms, onde, ritmo]) => ({ translate: no(onde), opacity: 1, offset: em(ms), easing: ritmo ?? PASSO })),
@@ -48,10 +46,6 @@ function jogar(tela: Tela, pagina: Pagina, escudos: HTMLElement, bola: HTMLEleme
             { scale: 0.35, offset: 1 },
         ], fim),
         gira?.animate([{ rotate: '0deg', offset: 0 }, ...giros, { rotate: `${graus.toFixed(0)}deg`, offset: 1 }], fim),
-        onda.animate([
-            { translate: alvo, scale: 0.25, opacity: 0.9, easing: 'cubic-bezier(0.16,1,0.3,1)' },
-            { translate: alvo, scale: 1, opacity: 0 },
-        ], { delay: impacto, duration: 520 }),
     ]
 
     // The link inside the item, because the item itself has the place in the formation.
