@@ -1,10 +1,9 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { NavLink, useLocation } from 'react-router-dom'
-import { convite, menuEventos, menuInstitucional } from '../../config/navegacao'
+import { menuEventos, menuInstitucional } from '../../config/navegacao'
 import { cx } from '../../lib/cx'
-import { rolarPara, voltarAoInicio } from '../../lib/rolar'
-import { Button } from '../ui'
+import { voltarAoInicio } from '../../lib/rolar'
 import Logo from './Logo'
 
 const grupo = 'm-0 mb-2 text-label font-semibold text-leu-gray-400'
@@ -15,7 +14,7 @@ interface Props {
     onFechar: () => void
 }
 
-/** Full-screen menu on black: the items as big as the screen allows, with a line between them, and the invitation at the end. Modal: traps focus, Escape closes, page scroll locked. */
+/** Full-screen menu on black: the items as big as the screen allows, with a line between them. Modal: traps focus, Escape closes, page scroll locked. */
 export default function MenuCelular({ id, aberto, onFechar }: Props) {
     const painelRef = useRef<HTMLDivElement>(null)
     const { pathname } = useLocation()
@@ -69,15 +68,6 @@ export default function MenuCelular({ id, aberto, onFechar }: Props) {
                         <ul>{menuEventos.map((i) => item(i.para, i.rotulo))}</ul>
                     </>
                 )}
-                <Button
-                    to={convite.para}
-                    larguraTotal
-                    className="mt-3 min-h-15 shrink-0 text-lg"
-                    // On the LEU page itself the menu closes first: it locks the scroll.
-                    onClick={(e) => { if (pathname === '/') { e.preventDefault(); onFechar(); requestAnimationFrame(() => rolarPara('fazer-parte')) } }}
-                >
-                    {convite.rotulo}
-                </Button>
             </nav>
         </div>,
         document.body,

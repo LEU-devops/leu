@@ -43,26 +43,28 @@ function Detalhes({ c }: { c: Campanha }) {
 
 /**
  * How to take part: each campaign with what to bring, what is not accepted, the championship it goes with and the next step.
- * On phones the campaigns are a list that opens and closes, with the first one open.
+ * On wide screens the campaigns are in two columns; on phones, a list that opens and closes, with the first one open.
  */
 export default function Participar() {
     const celular = useMediaQuery('(max-width: 639px)')
     return (
         <section id="participar" tabIndex={-1} className="scroll-mt-[-16px] focus:shadow-none focus:outline-none py-(--section-y)" aria-labelledby="participar-titulo">
-            <div className="container-site grid gap-x-16 gap-y-10 leu-md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-                <div className="transition-[top] duration-300 ease-leu leu-md:sticky leu-md:top-[calc(var(--menu-topo)+32px)] leu-md:self-start">
-                    <h2 id="participar-titulo">{t.titulo}</h2>
-                    <TextoLongo className="mt-4 max-w-[44ch] text-[17px] sm:text-lg">{t.texto}</TextoLongo>
-                    <div className="mt-7 flex flex-wrap gap-3 max-sm:flex-col">
+            <div className="container-site grid gap-y-10">
+                <div className="grid gap-x-16 gap-y-7 leu-md:grid-cols-2 leu-md:items-end">
+                    <div>
+                        <h2 id="participar-titulo">{t.titulo}</h2>
+                        <TextoLongo className="mt-4 max-w-[52ch] text-[17px] sm:text-lg">{t.texto}</TextoLongo>
+                    </div>
+                    <div className="flex flex-wrap gap-3 max-sm:flex-col">
                         <Button to={t.passos.social.para}>{t.passos.social.rotulo}</Button>
                         <Button href={urlInstagram(textos.liga.instagram)} target="_blank" rel="noopener noreferrer" variante="contorno" icone={<IconeInstagram tamanho={18} />}>
                             {t.instagram}<span className="sr-only"> (abre em nova aba)</span>
                         </Button>
                     </div>
                 </div>
-                <ul className="m-0 list-none p-0">
+                <ul className="m-0 grid list-none gap-x-16 p-0 leu-md:grid-cols-2">
                     {t.campanhas.map((c, i) => (
-                        <li key={c.titulo} className="border-t border-leu-gray-200 max-sm:last:border-b sm:py-7 sm:first:border-t-0 sm:first:pt-0 sm:last:pb-0">
+                        <li key={c.titulo} className="border-t border-leu-gray-200 max-sm:last:border-b sm:py-7">
                             {celular ? (
                                 <details open={i === 0} className="group">
                                     <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">

@@ -1,9 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
-import { useAuth } from '../../auth/useAuth'
-import { convite, menuEventos, menuInstitucional, type ItemMenu } from '../../config/navegacao'
+import { NavLink, useLocation } from 'react-router-dom'
+import { menuEventos, menuInstitucional, type ItemMenu } from '../../config/navegacao'
 import { cx } from '../../lib/cx'
-import { menuSeguro, rolarPara, voltarAoInicio } from '../../lib/rolar'
+import { menuSeguro, voltarAoInicio } from '../../lib/rolar'
 import { IconeMenu } from '../ui'
 import Logo from './Logo'
 import MenuCelular from './MenuCelular'
@@ -144,7 +143,7 @@ const sombraDoMenu = 'before:bg-[linear-gradient(180deg,rgb(10_10_10/0.54)_0%,rg
 const PASSO = 8
 
 /**
- * Header: logo, tabs, account and the invitation.
+ * Header: logo, tabs and account, the only button in it.
  *
  * At the top of a page with a cover it is transparent over the photo. From there on it goes away while the page goes down
  * and comes back as soon as it goes up a little, solid, in the colour of the block right under it (corDoMenu.ts), so the
@@ -153,7 +152,6 @@ const PASSO = 8
 export default function Header() {
     const idMenu = useId()
     const { pathname } = useLocation()
-    const { usuario } = useAuth()
     // Remember on which page the menu was opened: navigating closes it.
     const [menuAbertoEm, setMenuAbertoEm] = useState<string | null>(null)
     const menuAberto = menuAbertoEm === pathname
@@ -225,18 +223,8 @@ export default function Header() {
                 <Abas cor={cor} />
 
                 <div className="hidden items-center gap-2 leu-lg:flex">
-                    <MenuConta />
-                    {!usuario && (
-                        <Link
-                            to={convite.para}
-                            onClick={(e) => { if (pathname === '/' && rolarPara(e.currentTarget.hash.slice(1))) e.preventDefault() }}
-                            className="inline-flex min-h-(--tap-min) items-center rounded-full px-5 text-base font-semibold whitespace-nowrap transition-[background-color,color,transform] duration-300 ease-elastico [text-shadow:none] hover:scale-[1.05] active:scale-95"
-                            // Red stands out on white, on black and on the photos. Over any other colour the button is the text colour, with the letters cut out in the colour of the block.
-                            style={tipo === 'cor' ? { backgroundColor: cor.texto, color: cor.fundo } : { backgroundColor: 'var(--color-leu-red)', color: 'var(--color-leu-paper)' }}
-                        >
-                            {convite.rotulo}
-                        </Link>
-                    )}
+                    {/* Red stands out on white, on black and on the photos. Over any other colour the button is the text colour, with the letters cut out in the colour of the block. */}
+                    <MenuConta cores={tipo === 'cor' ? { backgroundColor: cor.texto, color: cor.fundo } : { backgroundColor: 'var(--color-leu-red)', color: 'var(--color-leu-paper)' }} />
                 </div>
 
                 <div className="flex items-center gap-1 leu-lg:hidden">

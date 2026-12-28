@@ -35,9 +35,6 @@ const todosEventos: ItemMenu[] = [
 
 export const menuEventos: ItemMenu[] = todosEventos.filter((i) => eventosPublicados[i.para.slice(1) as keyof typeof eventosPublicados])
 
-/** The invitation at the end of the LEU page, for who is arriving: the button that stands out in the menu. */
-export const convite: ItemMenu = { rotulo: 'Quero fazer parte', para: '/#fazer-parte' }
-
 export const rotasConta = {
     entrar: '/entrar',
     criarConta: '/criar-conta',

@@ -9,7 +9,7 @@ import ComNegrito from '../ComNegrito'
 import { AsAtleticas, CabecalhoEvento, type RedesDoEvento } from '../componentes'
 import type { EventoComCampea } from '../dados'
 import GradeModalidades from '../GradeModalidades'
-import OutrosCampeonatos from './OutrosCampeonatos'
+import ListaDeCampeonatos from '../ListaDeCampeonatos'
 import Secao from './Secao'
 
 /** The last line and the top come from shared components: only here their small letters follow the scale of the page. */
@@ -69,7 +69,7 @@ export default function PaginaDaLeu({ evento, nome, logo, redes, campeas, childr
                     </Secao>
                 )}
                 {children}
-                <OutrosCampeonatos atual={evento} />
+                <Secao id="outros-campeonatos" titulo="Outros campeonatos"><ListaDeCampeonatos atual={evento} /></Secao>
             </div>
         </div>
     )

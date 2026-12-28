@@ -9,7 +9,7 @@ import TextoLongo from './TextoLongo'
 const t = textos.cookies
 
 /**
- * Cookies notice, until the visitor answers. "Rejeitar" and "Aceitar" weigh the same: one size, one colour, side by side.
+ * Cookies notice, until the visitor answers. "Rejeitar" (white outline, see-through) and "Aceitar" (red) are side by side, in the same size, one tap each.
  * It sticks to the bottom of the screen but has its own place after the footer, so at the end of the page it covers nothing.
  */
 export default function AvisoCookies() {
@@ -37,8 +37,8 @@ export default function AvisoCookies() {
                         </div>
                     </div>
                     <div className="grid shrink-0 grid-cols-2 gap-3 sm:w-80">
-                        <Button variante="branco" className="px-4" onClick={() => responder('rejeitados')}>{t.rejeitar}</Button>
-                        <Button variante="branco" className="px-4" onClick={() => responder('aceitos')}>{t.aceitar}</Button>
+                        <Button variante="contornoClaro" className="px-4" onClick={() => responder('rejeitados')}>{t.rejeitar}</Button>
+                        <Button className="px-4" onClick={() => responder('aceitos')}>{t.aceitar}</Button>
                     </div>
                 </div>
             </section>

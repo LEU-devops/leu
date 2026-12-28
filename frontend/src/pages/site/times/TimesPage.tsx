@@ -7,7 +7,6 @@ import { useAsync } from '../../../hooks/useAsync'
 import { usePageMeta } from '../../../hooks/usePageMeta'
 import { metaDoTime, type MetaPagina } from '../../../lib/metaPaginas'
 import { listarTimes } from '../../../services/leu'
-import CtaModalidade from './CtaModalidade'
 import GradeTimes from './GradeTimes'
 import HeroTimes from './HeroTimes'
 import PaginaTime from './PaginaTime'
@@ -52,7 +51,6 @@ export default function TimesPage() {
         <>
             <HeroTimes />
             <GradeTimes estado={times} />
-            <CtaModalidade />
         </>
     )
 }

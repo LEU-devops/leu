@@ -5,6 +5,7 @@ import type { EstadoAsync as Estado } from '../../../hooks/useAsync'
 import type { Time } from '../../../types/site'
 import BarraBusca from './BarraBusca'
 import CartaoEsporte from './CartaoEsporte'
+import CartaoNovaModalidade from './CartaoNovaModalidade'
 import EscolhaNaipe from './EscolhaNaipe'
 import { agruparPorEsporte, filtrarNaipe, parecidos, passaNaBusca, type Esporte, type FiltroNaipes } from './esportes'
 
@@ -49,12 +50,13 @@ export default function GradeTimes({ estado }: Props) {
     const resumo = filtrando ? `${visiveis.length} ${unidade} para "${q.trim()}"` : `${visiveis.length} ${unidade}`
 
     const grade = (esportes: Esporte[]) => (
-        <ul id="grade-times" className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 leu-lg:grid-cols-4">
-            {esportes.map((esporte) => (
+        <ul id="grade-times" className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 leu-md:gap-4">
+            {esportes.map((esporte, i) => (
                 <li key={esporte.chave}>
-                    <CartaoEsporte esporte={esporte} search={search} aberto={escolhendo?.chave === esporte.chave} onEscolher={setEscolhendo} />
+                    <CartaoEsporte esporte={esporte} search={search} ordem={i} aberto={escolhendo?.chave === esporte.chave} onEscolher={setEscolhendo} />
                 </li>
             ))}
+            <CartaoNovaModalidade esportes={esportes.length} />
         </ul>
     )
 

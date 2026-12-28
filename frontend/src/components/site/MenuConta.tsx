@@ -1,4 +1,4 @@
-import { useEffect, type KeyboardEvent } from 'react'
+import { useEffect, type CSSProperties, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { iniciais } from '../../auth/permissoes'
@@ -11,7 +11,7 @@ import { usePopover } from './usePopover'
 
 /**
  * Right side of the header.
- * Visitor: quiet "Entrar" button opening the "Acesse sua conta" panel. The button that stands out is the invitation (Header.tsx).
+ * Visitor: "Entrar" button opening the "Acesse sua conta" panel. It is the only button of the header, in the `cores` that stand out there.
  * Logged in: pill with avatar + nickname opening the user menu.
  * `compacto` (mobile): icon-only trigger.
  */
@@ -19,13 +19,13 @@ import { usePopover } from './usePopover'
 const painel = 'absolute top-[calc(100%+12px)] right-0 z-60 m-0 box-border flex w-[260px] list-none flex-col gap-2.5 rounded-card border border-leu-gray-200 bg-leu-paper p-5 text-leu-black shadow-[0_12px_32px_rgb(0_0_0/0.18)] [text-shadow:none]'
 const menuItem = 'box-border flex min-h-(--tap-min) w-full cursor-pointer items-center rounded-[10px] border-0 bg-transparent px-3 text-left text-base font-medium text-leu-black hover:bg-leu-gray-100 focus-visible:bg-leu-gray-100'
 
-export default function MenuConta({ compacto = false }: { compacto?: boolean }) {
+export default function MenuConta({ compacto = false, cores }: { compacto?: boolean; cores?: CSSProperties }) {
     const { usuario, carregando } = useAuth()
     if (carregando) return <span className={cx('inline-block h-(--tap-min) w-[81px]', compacto && 'w-(--tap-min)')} aria-hidden="true" />
-    return usuario ? <MenuUsuario compacto={compacto} usuario={usuario} /> : <PainelVisitante compacto={compacto} />
+    return usuario ? <MenuUsuario compacto={compacto} usuario={usuario} /> : <PainelVisitante compacto={compacto} cores={cores} />
 }
 
-function PainelVisitante({ compacto }: { compacto: boolean }) {
+function PainelVisitante({ compacto, cores }: { compacto: boolean; cores?: CSSProperties }) {
     const { aberto, alternar, gatilhoRef, painelRef, painelId } = usePopover()
     const gatilho = { ref: gatilhoRef, type: 'button' as const, onClick: alternar, 'aria-expanded': aberto, 'aria-controls': painelId }
 
@@ -36,7 +36,7 @@ function PainelVisitante({ compacto }: { compacto: boolean }) {
                     <IconeUsuario />
                 </button>
             ) : (
-                <button {...gatilho} className="inline-flex min-h-(--tap-min) cursor-pointer items-center rounded-full border-0 bg-transparent px-4 text-base font-semibold text-inherit transition-colors duration-160 ease-leu hover:bg-[color-mix(in_srgb,currentColor_14%,transparent)] aria-expanded:bg-[color-mix(in_srgb,currentColor_14%,transparent)]">
+                <button {...gatilho} style={cores} className="inline-flex min-h-(--tap-min) cursor-pointer items-center rounded-full border-0 px-6 text-base font-semibold whitespace-nowrap transition-[background-color,color,transform] duration-300 ease-elastico [text-shadow:none] hover:scale-[1.05] active:scale-95">
                     Entrar
                 </button>
             )}
