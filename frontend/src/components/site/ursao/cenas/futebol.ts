@@ -39,7 +39,7 @@ export const futebol: Cena = {
     dura: 3.2,
     capa: CHUTE + 0.035,
     largo: 258,
-    piso: grama.sombra,
+    gramado: true,
     camera: (t) => ({ em: camera(t), perto: perto(t) }),
     tremores: [[CHUTE, 6], [2.08, 4]],
     desenhar(ctx, t) {

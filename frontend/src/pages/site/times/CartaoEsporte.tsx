@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CenaDoUrsao from '../../../components/site/ursao/CenaDoUrsao'
 import { cenas } from '../../../components/site/ursao/cenas'
@@ -43,12 +43,11 @@ export default function CartaoEsporte({ esporte, search, ordem, aberto, onEscolh
         estavaAberto.current = aberto
     })
 
-    const piso = cenas[esporte.chave]?.piso
     const conteudo = (
         <span data-transicao="time-foto" className="absolute inset-0 flex flex-col justify-end overflow-hidden rounded-xl bg-leu-red p-3 text-left sm:p-4 leu-md:p-5">
             <CenaDoUrsao esporte={esporte.chave} tocando={rasgado || aberto} atraso={(ordem % 3) * 160} className="absolute inset-0 size-full" />
             {/* The floor of the scenes is dark; in the ones up in the air, this shade keeps the name readable. Over grass it is lighter, for the grass to be seen. */}
-            <span aria-hidden="true" style={{ '--piso': piso } as CSSProperties} className={cx('absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent', piso ? 'h-[40%] from-(--piso)' : 'h-[46%] from-leu-red-fundo from-68% leu-lg:h-[36%] leu-lg:from-55%')} />
+            <span aria-hidden="true" className={cx('absolute inset-x-0 bottom-0 bg-linear-to-t from-leu-red-fundo to-transparent', cenas[esporte.chave]?.gramado ? 'h-[40%]' : 'h-[46%] from-68% leu-lg:h-[36%] leu-lg:from-55%')} />
             {(indo || aberto) && <MarcasDeGarra className="marca-de-garra fill-leu-red-fundo" />}
             <span className="condensada relative text-[22px] leading-[0.95] text-balance sm:text-2xl leu-md:text-[32px]">{esporte.nome}</span>
             <span className="relative mt-1.5 text-sm leading-tight font-medium text-white/90 leu-md:text-base leu-md:leading-tight">{esporte.times.map(subtituloDoTime).join(' e ')}</span>

@@ -600,7 +600,8 @@ export function chao(ctx: Pincel, cor: string = cores.escuro, linha: string = co
     ctx.fillRect(-1200, FUNDO - 0.7, 2400, 1.4)
 }
 
-export const grama = { clara: '#4cb868', faixa: '#25853f', corte: '#1b6e33', sombra: '#0f4a22' } as const
+/** Grass, in the reds of the floor of the other scenes. */
+export const grama = { clara: '#d83a3a', faixa: '#940000', corte: '#780000', sombra: '#4a0000' } as const
 
 /** Bands cut by the mower, in the direction of the goal line, wider as they come closer. */
 const FAIXAS = [-22, -13, -2, 13, 33, 59, 92, 134, 190]
@@ -764,8 +765,8 @@ export interface Cena {
     camera: (t: number) => { em: Ponto; perto: number }
     /** Width that has to be whole in a narrow card, as a goal and who shoots at it: the scene gets smaller for it. */
     largo?: number
-    /** Colour of the floor under the name of the sport, when it is not the dark red. */
-    piso?: string
+    /** The floor is a pitch: the shade under the name of the sport is lighter, for the grass to be seen. */
+    gramado?: boolean
     /** Moments that shake the camera: [when, how much]. */
     tremores?: [t: number, forca: number][]
     desenhar: (ctx: Pincel, t: number) => void
