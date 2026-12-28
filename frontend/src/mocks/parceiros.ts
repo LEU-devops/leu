@@ -9,7 +9,6 @@ export const parceirosMock: Parceiro[] = [
         logo: { url: '/parceiros/cheers.webp', alt: 'Logo da Cheers', proporcao: 277 / 57 },
         fundo: '#DC0100',
         frase: 'Site de venda de ingressos e produtos feito para o público universitário. É por lá que a LEU e as atléticas vendem ingressos e produtos.',
-        detalhe: 'Venda online',
         site: 'https://cheers.com.br/pagina/leu-liga-das-engenharias-da-unicamp~101',
     },
     {
@@ -20,7 +19,6 @@ export const parceirosMock: Parceiro[] = [
         logo: { url: '/parceiros/cinetica.webp', alt: 'Logo da Cinética Fitness', proporcao: 480 / 172 },
         fundo: '#0A0A0A',
         frase: 'Academia perto do campus da Unicamp, com musculação, aulas coletivas, treino funcional, bike e corrida.',
-        detalhe: 'Barão Geraldo, Campinas',
         site: 'https://www.instagram.com/cineticafitness/',
     },
     {
@@ -31,7 +29,6 @@ export const parceirosMock: Parceiro[] = [
         logo: { url: '/parceiros/lavateria.webp', alt: 'Logo da Lavateria Fast', proporcao: 288 / 93 },
         fundo: '#FFFFFF',
         frase: 'Lavanderia de autosserviço: você leva a roupa, usa as máquinas de lavar e secar e volta para casa com tudo pronto. Também apoia alguns times da LEU.',
-        detalhe: 'Av. Albino José Barbosa de Oliveira, Barão Geraldo',
         site: 'https://www.instagram.com/lavateriaoficial/',
     },
     {

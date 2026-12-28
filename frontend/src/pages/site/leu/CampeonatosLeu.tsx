@@ -8,7 +8,7 @@ import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { cx } from '../../../lib/cx'
 import Apelido from '../eventos/Apelido'
 import Escudo from '../eventos/Escudo'
-import { organizados } from '../eventos/listas'
+import { organizados } from '../eventos/campeonatosDaLeu'
 
 /**
  * The photo fills the open block with no gradient over it: its place decides where the text goes, never over a face.
@@ -19,7 +19,7 @@ const blocos = [
     { fundo: 'on-dark bg-leu-black text-leu-paper', escuro: true, amplo: false, larga: false, folga: false, forca: 0.55, foto: 'object-[66%_22%]', emPe: 'inset-y-0 h-full object-[100%_30%] sm:object-[50%_30%]' },
     { fundo: 'on-dark bg-leu-red text-leu-paper', escuro: true, amplo: true, larga: false, folga: true, forca: 0.55, foto: 'object-[50%_0%]', emPe: 'top-0 h-[108%] object-[50%_0%]' },
     // On phones the faces go up to the top of the photo: it starts below the name.
-    { fundo: 'bg-leu-gray-100 text-leu-black', escuro: false, amplo: true, larga: true, folga: false, forca: 0.5, foto: 'object-[50%_50%]', emPe: 'bottom-0 h-[78%] object-[50%_0%] [mask-image:linear-gradient(transparent,#000_16%)] sm:h-full sm:object-[50%_30%] sm:[mask-image:none]' },
+    { fundo: 'bg-leu-gray-100 text-leu-black', escuro: false, amplo: true, larga: true, folga: false, forca: 0.6, foto: 'object-[50%_50%]', emPe: 'bottom-0 h-[78%] object-[50%_0%] [mask-image:linear-gradient(transparent,#000_16%)] sm:h-full sm:object-[50%_30%] sm:[mask-image:none]' },
 ]
 
 const movimento = 'duration-500 ease-leu'
@@ -77,7 +77,7 @@ export default function CampeonatosLeu() {
         <section aria-labelledby="campeonatos-titulo">
             <h2 id="campeonatos-titulo" className="container-site pt-12 pb-8 leu-md:pt-16 leu-md:pb-12">{textos.home.eventos.titulo}</h2>
             <ul ref={ref} className="m-0 grid list-none p-0 [--aberto:max(44vw,min(60vw,810px))] [--letra:clamp(56px,7vw,108px)] leu-md:flex">
-                {organizados().map((e, i) => {
+                {organizados.map((e, i) => {
                     const { fundo, escuro, amplo, larga, folga, forca, foto, emPe } = blocos[i]
                     const ativo = empilhado ? parado || (aberto ?? noCentro) === i : comMouse && aberto === i
                     const [primeira, segunda] = e.nome.split(' ')
@@ -86,6 +86,7 @@ export default function CampeonatosLeu() {
                     return (
                         <li
                             key={e.slug}
+                            data-cor-menu={empilhado || undefined}
                             className={cx('min-w-0 overflow-hidden transition-[flex-grow,flex-basis]', movimento, fundo, !ativo ? 'leu-md:flex-[1_1_0px]' : amplo ? 'leu-md:flex-[0_0_var(--aberto)]' : 'leu-md:flex-[1.25_1_0px] leu-lg:flex-[1.55_1_0px]')}
                         >
                             <Link

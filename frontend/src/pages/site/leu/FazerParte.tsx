@@ -6,7 +6,7 @@ import { textos } from '../../../content/textos'
 export default function FazerParte() {
     const t = textos.home.fazerParte
     return (
-        <section id="fazer-parte" tabIndex={-1} className="on-dark relative scroll-mt-[calc(-16px-var(--header-h))] focus:shadow-none focus:outline-none bg-leu-black text-leu-paper leu-md:flex leu-md:min-h-svh leu-md:items-end" aria-labelledby="fazer-parte-titulo">
+        <section id="fazer-parte" data-cor-menu tabIndex={-1} className="on-dark relative scroll-mt-[calc(-16px-var(--header-h))] focus:shadow-none focus:outline-none bg-leu-black text-leu-paper leu-md:flex leu-md:min-h-svh leu-md:items-end" aria-labelledby="fazer-parte-titulo">
             {/* Phones: the photo comes first, whole, and fades into the text. Larger screens: it fills the section. */}
             <picture>
                 <source media="(min-width: 768px)" srcSet="/fotos/fazer-parte-jiu-jitsu.webp" />

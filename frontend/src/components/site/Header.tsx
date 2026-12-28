@@ -1,12 +1,15 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { menuEventos, menuInstitucional, type ItemMenu } from '../../config/navegacao'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { cx } from '../../lib/cx'
+import { menuSeguro, voltarAoInicio } from '../../lib/rolar'
 import { IconeMenu } from '../ui'
 import Logo from './Logo'
 import MenuCelular from './MenuCelular'
 import MenuConta from './MenuConta'
 import { iconeBotao } from './estilosHeader'
+import { corDoMenu, type CorDoMenu } from './corDoMenu'
 import { temCapa } from './rotasComCapa'
 
 function Itens({ itens, evento }: { itens: ItemMenu[]; evento?: boolean }) {
@@ -18,6 +21,7 @@ function Itens({ itens, evento }: { itens: ItemMenu[]; evento?: boolean }) {
                         to={i.para}
                         end={i.para === '/'}
                         data-aba
+                        onClick={voltarAoInicio}
                         className={({ isActive }) => cx(
                             'relative z-10 inline-flex min-h-(--tap-min) items-center px-4 text-base font-semibold whitespace-nowrap transition-[opacity,transform] duration-300 ease-elastico active:scale-95',
                             evento && 'opacity-90',
@@ -39,10 +43,11 @@ const ATRASO_VOLTA_MS = 420
 
 /**
  * Tabs with one pill that slides between them: it follows the pointer or the keyboard focus, stays
- * on the last tab for a moment ("sticky") and then springs back to the current page. A red mark
- * under the current page's tab never leaves it. The overshoot easing is the elastic feel.
+ * on the last tab for a moment ("sticky") and then springs back to the current page. A mark under the
+ * current page's tab never leaves it: red, or in the colour of the text over red and over the colour of
+ * an atlética. The overshoot easing is the elastic feel.
  */
-function Abas({ sobreCapa }: { sobreCapa: boolean }) {
+function Abas({ cor }: { cor: CorDoMenu }) {
     const { pathname } = useLocation()
     const navRef = useRef<HTMLElement>(null)
     const [pilula, setPilula] = useState<Pilula>({ x: 0, w: 0, pronta: false })
@@ -94,7 +99,7 @@ function Abas({ sobreCapa }: { sobreCapa: boolean }) {
         <nav
             ref={navRef}
             aria-label="Principal"
-            className="relative hidden items-center gap-2 leu-lg:flex"
+            className="relative flex items-center gap-2"
             onPointerOver={aoEntrar}
             onFocus={aoEntrar}
             onPointerLeave={voltarDepois}
@@ -105,7 +110,8 @@ function Abas({ sobreCapa }: { sobreCapa: boolean }) {
                 className={cx(
                     'pointer-events-none absolute top-1/2 left-0 z-0 h-10 rounded-full',
                     pilula.pronta && 'transition-[transform,width,opacity,background-color] duration-500 ease-elastico',
-                    sobreCapa ? 'bg-leu-paper/20 backdrop-blur-sm' : 'bg-leu-gray-100',
+                    cor.tipo === 'branco' ? 'bg-leu-gray-100' : cor.claro ? 'bg-leu-paper/20' : 'bg-leu-black/12',
+                    cor.tipo === 'foto' && 'backdrop-blur-sm',
                     visivel ? 'opacity-100' : 'opacity-0',
                 )}
                 style={{ transform: `translate(${pilula.x}px, -50%)`, width: pilula.w }}
@@ -113,7 +119,8 @@ function Abas({ sobreCapa }: { sobreCapa: boolean }) {
             <span
                 aria-hidden="true"
                 className={cx(
-                    'pointer-events-none absolute bottom-1 left-0 z-0 h-0.5 rounded-full bg-leu-red-vivo',
+                    'pointer-events-none absolute bottom-1 left-0 z-0 h-0.5 rounded-full',
+                    cor.tipo === 'cor' ? 'bg-current' : 'bg-leu-red-vivo',
                     marca.pronta && 'transition-[transform,width,opacity] duration-500 ease-elastico',
                     marca.w > 0 ? 'opacity-100' : 'opacity-0',
                 )}
@@ -133,59 +140,94 @@ function Abas({ sobreCapa }: { sobreCapa: boolean }) {
 /** Light shade behind the menu, the same on every cover: the photo shows through it, and the letters have a soft shade of their own. */
 const sombraDoMenu = 'before:bg-[linear-gradient(180deg,rgb(10_10_10/0.54)_0%,rgb(10_10_10/0.4)_55%,rgb(10_10_10/0)_100%)] [text-shadow:0_0_3px_rgb(10_10_10/0.7),0_0_7px_rgb(10_10_10/0.6),0_1px_14px_rgb(10_10_10/0.7)] [&_button_svg]:drop-shadow-[0_0_4px_rgb(10_10_10/0.9)]'
 
-/** Header: logo, tabs, account. Over the cover photo at the top of the page, solid white once the whole cover is above it. */
+/** How far the page moves, in one direction, before the menu hides or comes back: a trembling finger does not make it blink. */
+const PASSO = 8
+
+/**
+ * Header: logo, tabs and account, the only button in it.
+ *
+ * At the top of a page with a cover it is transparent over the photo. From there on it goes away while the page goes down
+ * and comes back as soon as it goes up a little, solid, in the colour of the block right under it (corDoMenu.ts), so the
+ * two read as one. It never hides with the keyboard focus or an open panel in it, nor while the site itself scrolls.
+ */
 export default function Header() {
     const idMenu = useId()
     const { pathname } = useLocation()
     // Remember on which page the menu was opened: navigating closes it.
     const [menuAbertoEm, setMenuAbertoEm] = useState<string | null>(null)
     const menuAberto = menuAbertoEm === pathname
-    const [rolou, setRolou] = useState(false)
-    const headerRef = useRef<HTMLElement>(null)
     const comCapa = temCapa(pathname)
-    const sobreCapa = comCapa && !rolou
+    // The same width as leu-lg. Below it the tabs are in the phone menu, and there is nothing here to draw or measure.
+    const comAbas = useMediaQuery('(min-width: 75rem)')
+    const [cor, setCor] = useState<CorDoMenu>(() => corDoMenu(0, comCapa))
+    const [oculto, setOculto] = useState(false)
+    const headerRef = useRef<HTMLElement>(null)
 
-    // The dark opening of the page is marked with data-capa. A page without one turns the header white as soon as it scrolls.
     useEffect(() => {
-        const atualizar = () => {
+        let referencia = window.scrollY
+        const pintar = () => {
+            const nova = corDoMenu(headerRef.current?.offsetHeight ?? 0, comCapa)
+            setCor((atual) => (atual.fundo === nova.fundo && atual.tipo === nova.tipo ? atual : nova))
+        }
+        const aoRolar = () => {
             const header = headerRef.current
             if (!header) return
-            const capas = [...document.querySelectorAll('[data-capa]')]
-            const fim = Math.max(...capas.map((c) => c.getBoundingClientRect().bottom))
-            setRolou(capas.length > 0 ? fim <= header.offsetHeight : window.scrollY > 24)
-            // The shade goes only as far as the cover, never over the white page below it.
-            header.style.setProperty('--fim-capa', capas.length > 0 ? `${fim}px` : '100%')
+            // Phones stretch the page past its ends: there is no going up in that.
+            const y = Math.min(Math.max(window.scrollY, 0), document.documentElement.scrollHeight - window.innerHeight)
+            const emUso = menuSeguro() || header.querySelector(':focus-visible, [aria-expanded="true"]') !== null
+            if (emUso || y <= header.offsetHeight) {
+                referencia = y
+                setOculto(false)
+            } else if (Math.abs(y - referencia) >= PASSO) {
+                setOculto(y > referencia)
+                referencia = y
+            }
+            pintar()
         }
-        atualizar()
+        pintar()
         // The cover arrives with the data and changes size with the screen, without any scroll.
-        const observador = new ResizeObserver(atualizar)
+        const observador = new ResizeObserver(pintar)
         observador.observe(document.body)
-        window.addEventListener('scroll', atualizar, { passive: true })
+        window.addEventListener('scroll', aoRolar, { passive: true })
         return () => {
             observador.disconnect()
-            window.removeEventListener('scroll', atualizar)
+            window.removeEventListener('scroll', aoRolar)
         }
-    }, [pathname])
+    }, [pathname, comCapa])
+
+    // What is fixed under the menu goes up with it (--menu-topo, styles/tokens.css).
+    useEffect(() => {
+        document.documentElement.toggleAttribute('data-menu-oculto', oculto)
+        return () => document.documentElement.removeAttribute('data-menu-oculto')
+    }, [oculto])
+
+    const { tipo, claro } = cor
 
     return (
         <header
             ref={headerRef}
+            onFocus={() => setOculto(false)}
             className={cx(
-                'sticky top-0 z-50',
+                'sticky top-0 z-50 border-b transition-[translate,background-color,border-color,color] duration-300 ease-leu',
+                oculto && '-translate-y-full',
+                claro && 'on-dark',
                 // The cover starts at the very top: the header, with its 1px line, takes no space of its own there.
                 comCapa && '-mb-[calc(var(--header-h)+1px)]',
-                sobreCapa ? 'on-dark border-b border-transparent bg-transparent text-leu-paper before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[calc(100%+24px)] before:[clip-path:inset(0_0_calc(100%-var(--fim-capa,100%))_0)]' : 'border-b border-leu-gray-200 bg-leu-paper text-leu-black',
-                // Atlética pages open on a black strip: no shade, which would stain the colour below it. The contact page is all black, and the shade would fall on its title.
-                sobreCapa && !/^\/(atleticas\/|contato)/.test(pathname) && sombraDoMenu,
+                tipo === 'branco' ? 'border-leu-gray-200' : 'border-transparent',
+                tipo === 'foto' && 'before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[calc(100%+24px)]',
+                // The contact page is all black, and the shade would fall on its title.
+                tipo === 'foto' && pathname !== '/contato' && sombraDoMenu,
             )}
+            style={{ backgroundColor: cor.fundo, color: cor.texto }}
         >
             <div className={'container-site flex h-(--header-h) items-center justify-between gap-6'}>
-                <Logo claro={sobreCapa} />
+                <Logo claro={claro} />
 
-                <Abas sobreCapa={sobreCapa} />
+                {comAbas && <Abas cor={cor} />}
 
-                <div className="hidden items-center gap-5 leu-lg:flex">
-                    <MenuConta />
+                <div className="hidden items-center gap-2 leu-lg:flex">
+                    {/* Red stands out on white, on black and on the photos. Over any other colour the button is the text colour, with the letters cut out in the colour of the block. */}
+                    <MenuConta cores={tipo === 'cor' ? { backgroundColor: cor.texto, color: cor.fundo } : { backgroundColor: 'var(--color-leu-red)', color: 'var(--color-leu-paper)' }} />
                 </div>
 
                 <div className="flex items-center gap-1 leu-lg:hidden">

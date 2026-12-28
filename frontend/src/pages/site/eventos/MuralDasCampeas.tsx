@@ -5,13 +5,11 @@ import { anosSemCampea, edicoesDoEvento, idDaAtletica, quadroDeTitulos } from '.
 import { VerTodos } from '../../../components/ui'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { cx } from '../../../lib/cx'
-import type { EventoComCampea } from './dados'
 import Apelido from './Apelido'
 import Escudo from './Escudo'
-import { organizados } from './listas'
+import { organizados, type EventoComCampea, type EventoOrganizado } from './campeonatosDaLeu'
 
-const eventos = organizados()
-const campeas = Object.fromEntries(eventos.map((e) => [e.slug, new Map(edicoesDoEvento(e.slug).map((ed) => [ed.ano, idDaAtletica(ed.podio[0])]))])) as Record<EventoComCampea, Map<number, string>>
+const campeas = Object.fromEntries(organizados.map((e) => [e.slug, new Map(edicoesDoEvento(e.slug).map((ed) => [ed.ano, idDaAtletica(ed.podio[0])]))])) as Record<EventoComCampea, Map<number, string>>
 const todosAnos = Object.values(campeas).flatMap((m) => [...m.keys()])
 const anos = Array.from({ length: Math.max(...todosAnos) - Math.min(...todosAnos) + 1 }, (_, i) => Math.min(...todosAnos) + i)
 /** Years on phones before "Ver todos". */
@@ -36,7 +34,7 @@ function Celula({ slug, ano, escolhida }: { slug: EventoComCampea; ano: number; 
     )
 }
 
-function NomeDoEvento({ evento }: { evento: (typeof eventos)[number] }) {
+function NomeDoEvento({ evento }: { evento: EventoOrganizado }) {
     return (
         <Link to={`/campeonatos/${evento.slug}`} className="condensada inline-flex min-h-11 min-w-11 items-center text-[clamp(22px,6.4vw,36px)] leading-[0.95] text-leu-black underline-offset-4 hover:underline leu-lg:text-[34px] leu-lg:whitespace-nowrap">
             {evento.nome}
@@ -85,7 +83,7 @@ export default function MuralDasCampeas() {
                             </tr>
                         </thead>
                         <tbody>
-                            {eventos.map((e) => (
+                            {organizados.map((e) => (
                                 <tr key={e.slug} className="h-[96px] border-t border-leu-gray-200">
                                     <th scope="row" className="text-left"><NomeDoEvento evento={e} /></th>
                                     {anos.map((a) => <Celula key={a} slug={e.slug} ano={a} escolhida={escolhida} />)}
@@ -100,14 +98,14 @@ export default function MuralDasCampeas() {
                         <thead>
                             <tr>
                                 <td className="w-[58px]" />
-                                {eventos.map((e) => <th key={e.slug} scope="col" className="px-1 pb-3 align-bottom"><NomeDoEvento evento={e} /></th>)}
+                                {organizados.map((e) => <th key={e.slug} scope="col" className="px-1 pb-3 align-bottom"><NomeDoEvento evento={e} /></th>)}
                             </tr>
                         </thead>
                         <tbody>
                             {[...anos].reverse().slice(0, todos ? undefined : RECENTES).map((a) => (
                                 <tr key={a} className="h-[88px] border-t border-leu-gray-200">
                                     <th scope="row" className="num text-left text-xl font-bold">{a}</th>
-                                    {eventos.map((e) => <Celula key={e.slug} slug={e.slug} ano={a} escolhida={escolhida} />)}
+                                    {organizados.map((e) => <Celula key={e.slug} slug={e.slug} ano={a} escolhida={escolhida} />)}
                                 </tr>
                             ))}
                         </tbody>

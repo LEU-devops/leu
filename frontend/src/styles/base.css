@@ -123,6 +123,12 @@
 	text-justify: inter-word;
 	hyphens: none;
 	text-wrap: wrap;
+	/* With less motion every change gets a duration (above), and letters whose space is still changing are measured wrong (lib/justificar). */
+	transition-property: none;
+
+	:where(& *) {
+		transition-property: none;
+	}
 }
 
 @utility container-site {
@@ -150,7 +156,7 @@
  */
 @utility sobre-foto {
 	position: relative;
-	text-shadow: 0 0 2px rgb(10 10 10 / 0.55), 0 1px 14px rgb(10 10 10 / 0.6);
+	text-shadow: 0 0 2px rgb(10 10 10 / 0.55), 0 1px max(14px, 0.24em) rgb(10 10 10 / 0.75);
 	&::before {
 		content: '';
 		position: absolute;
@@ -163,6 +169,35 @@
 	}
 	:where(& svg) {
 		filter: drop-shadow(0 1px 5px rgb(10 10 10 / 0.6));
+	}
+}
+
+/*
+ * Upright screens: the photo fills the cover and the text goes over its lower part. The shade starts above the text, as wide as
+ * the cover, gets darker and is black at the end of the text (--fim), also when the text is short. It follows the text, not the
+ * photo, so it is right in any height of screen. --sombra: stronger where the photo has letters of its own under the text.
+ * --sombra-antes: how far above the text it starts.
+ */
+@utility sombreado {
+	position: relative;
+	&::before {
+		content: '';
+		position: absolute;
+		--antes: var(--sombra-antes, 5.5rem);
+		inset: calc(-1 * var(--antes)) -100vw -100vh;
+		z-index: -1;
+		pointer-events: none;
+		--fim: calc(100% - 100vh);
+		background: linear-gradient(
+			to bottom,
+			rgb(10 10 10 / 0),
+			rgb(10 10 10 / 0.08) calc(0.36 * var(--antes)),
+			rgb(10 10 10 / 0.24) calc(0.82 * var(--antes)),
+			rgb(10 10 10 / 0.42) min(var(--antes) + 2.5rem, 0.6 * var(--fim)),
+			rgb(10 10 10 / 0.58) min(var(--antes) + 6.5rem, 0.72 * var(--fim)),
+			rgb(10 10 10 / var(--sombra, 0.7)) min(var(--antes) + 11.5rem, 0.86 * var(--fim)),
+			rgb(10 10 10) var(--fim)
+		);
 	}
 }
 
@@ -206,7 +241,7 @@
 	}
 }
 
-/* A card of /times that has the claw (data-tocado): only one at a time, whoever the mouse, the keyboard or the finger is on (times/umaGarraPorVez.ts). */
+/* A card of /times that has the claw (data-tocado): the sport that was chosen or, in the pop-up, the team the mouse, the keyboard or the finger is on (times/umaGarraPorVez.ts). */
 @custom-variant tocado (.group[data-tocado] &);
 
 /*

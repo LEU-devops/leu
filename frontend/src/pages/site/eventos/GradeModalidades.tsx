@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
+import UrsaoDoEsporte from '../../../components/site/ursao/UrsaoDoEsporte'
 import { chaveEsporte } from '../../../data/iconesEsportes'
 import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { listarTimes } from '../../../services/leu'
 import type { Time } from '../../../types/site'
-import IconeDoEsporte from '../times/IconeDoEsporte'
 
 /** "Beisebol & Softbol" is one team that plays the two sports. */
 const joga = (time: Time, esporte: string) => time.modalidade.split(' & ').some((m) => chaveEsporte(m) === chaveEsporte(esporte)) || chaveEsporte(time.modalidade) === chaveEsporte(esporte)
@@ -13,7 +13,7 @@ const joga = (time: Time, esporte: string) => time.modalidade.split(' & ').some(
 const destino = (times: Time[]) => (times.length === 1 ? `/times/${times[0].id}` : `/times?q=${encodeURIComponent(times[0].modalidade)}`)
 
 /**
- * Modalities of an event in a still grid, in alphabetical order: black symbol on white with the name under it, aligned to
+ * Modalities of an event in a still grid, in alphabetical order: the Ursão playing each one, in black on white, with the name under it, aligned to
  * the left. `comTimes`: the LEU plays there with its own teams, so each sport that has one links to it, with the name underlined.
  */
 export default function GradeModalidades({ modalidades, comTimes }: { modalidades: string[]; comTimes?: boolean }) {
@@ -26,8 +26,7 @@ export default function GradeModalidades({ modalidades, comTimes }: { modalidade
                 const doEsporte = comTimes ? times.filter((t) => joga(t, nome)) : []
                 const conteudo = (
                     <>
-                        {/* The drawing has an empty margin: the negative one lines it up with the name. */}
-                        <span className="-ml-1 block leu-md:-ml-1.5 [&>svg]:block [&>svg]:size-11 leu-md:[&>svg]:size-16"><IconeDoEsporte modalidade={nome} size={64} stroke={1.25} /></span>
+                        <UrsaoDoEsporte esporte={chaveEsporte(nome)} className="size-16 [--corte:var(--color-leu-paper)] leu-md:size-24" />
                         <span className="condensada mt-3 block text-[length:clamp(14px,4.1vw,24px)] leading-none decoration-2 underline-offset-4 group-hover:decoration-4 in-[a]:leading-[1.3] in-[a]:underline leu-md:mt-4">{nome}</span>
                     </>
                 )

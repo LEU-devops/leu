@@ -13,7 +13,7 @@ const mil = formatarNumero(numerosParceiros.milSeguidoresInstagram)
 export default function OndeAparece() {
     return (
         <section className="grid md:min-h-[600px] md:grid-cols-[39%_1fr] leu-md:min-h-[min(84svh,760px)]" aria-labelledby="onde-aparece">
-            <div className="relative overflow-hidden max-md:aspect-[4/5] max-md:max-h-[80svh] max-md:w-full">
+            <div className="relative overflow-hidden max-md:aspect-[5/4] max-md:max-h-[80svh] max-md:w-full">
                 <img src="/times/fotos/basquete-masculino/05-camisa-1.webp" alt={t.foto} loading="lazy" decoding="async" className="absolute inset-0 block size-full object-cover object-[50%_45%]" />
             </div>
             <div className="self-center px-(--gutter) py-(--section-y) md:pr-[max(var(--gutter),calc((100vw-var(--content-max))/2))] md:pl-10 leu-md:pl-12 leu-lg:pl-16">

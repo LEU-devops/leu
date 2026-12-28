@@ -6,21 +6,23 @@ import Secao from '../../../components/site/Secao'
 import Paragrafos from '../../../components/site/Paragrafos'
 import TextoLongo from '../../../components/site/TextoLongo'
 import { textoCorrido } from '../../../components/site/estilosPagina'
-import { IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
-import { apelidoDe, escudosMonocromaticos } from '../../../data/atleticas'
+import { Esqueleto, IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
+import { apelidoDe, apelidosAtleticas } from '../../../data/atleticas'
 import { capasEventos } from '../../../data/capasEventos'
 import { capaCelular } from '../../../data/capasTimes'
-import { edicoesDoEvento, nomeEvento, rankingDeTitulos, type Evento } from '../../../data/historicoCampeoes'
+import { edicoesDoEvento, idDaAtletica, nomeEvento, rankingDeTitulos, type Evento } from '../../../data/historicoCampeoes'
 import type { TextoEvento } from '../../../data/paginasEventos'
 import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { ehTitulo } from '../../../lib/conquistas'
 import { semProtocolo, urlInstagram } from '../../../lib/formato'
 import { listarAtleticas } from '../../../services/leu'
-import { campeaAtualDe, escudoDe, listarItensEventos, nomeDaAtletica, type EventoComCampea } from './dados'
+import { campeaAtualDe, escudoDe, type EventoComCampea } from './campeonatosDaLeu'
 import Apelido from './Apelido'
 import ComNegrito from './ComNegrito'
+import Escudo from './Escudo'
 import GradeModalidades from './GradeModalidades'
+import ListaDeCampeonatos from './ListaDeCampeonatos'
 
 /** The only answer of an atlética to the mouse, on any point of its link (the `group`): the shield grows. Nothing else changes, and nothing around it moves. */
 export const escudoReage = 'transition-transform duration-300 ease-elastico motion-safe:group-hover:scale-110'
@@ -35,36 +37,40 @@ export function LogoEvento({ src, className }: { src?: string; className?: strin
 /** Shield over a photo: the same soft shade as the letters beside it. */
 const sombraDoEscudo = 'drop-shadow-[0_1px_6px_rgb(10_10_10/0.6)]'
 
-/** Current champion of an event, on the black top: shield (a one-colour one is drawn in white, which reads on black), nickname and year; what it is stays only for screen readers. Links to the atlética. */
+/** Current champion of an event, on the black top: shield (a one-colour one is drawn in white, which reads on black), nickname and "Campeã de 2026". Links to the atlética. */
 function CampeaAtual({ evento, sobreFoto }: { evento: EventoComCampea; sobreFoto?: boolean }) {
-    const atleticas = useAsync(listarAtleticas, [])
     const campea = campeaAtualDe(evento)
-    if (!campea) return null
     return (
         <Link to={`/atleticas/${campea.id}`} className={cx('group flex items-center gap-5 text-leu-paper', sobreFoto && 'sobre-foto portrait:hidden')}>
-            <EscudoAtletica atletica={escudoDe(campea.id, atleticas.dados)} semMoldura decorativo className={cx('[--tamanho:72px] leu-md:[--tamanho:104px]', sobreFoto && sombraDoEscudo, escudoReage, escudosMonocromaticos.has(campea.id) && 'brightness-0 invert')} />
+            <Escudo id={campea.id} sobreEscuro className={cx('[--tamanho:72px] leu-md:[--tamanho:104px]', sobreFoto && sombraDoEscudo, escudoReage)} />
             <span className="min-w-0">
-                <span className="sr-only">Atual campeã: </span>
                 <span className="num block text-[36px] leading-none font-extrabold leu-md:text-[44px]"><Apelido id={campea.id} /></span>
-                <span className={cx('mt-1 block text-sm', sobreFoto ? 'font-semibold' : 'text-leu-gray-200')}>Edição <span className="num">{campea.ano}</span></span>
+                <span className={cx('mt-1 block text-sm', sobreFoto ? 'font-semibold' : 'text-leu-gray-200')}>Campeã de <span className="num">{campea.ano}</span></span>
             </span>
         </Link>
     )
 }
 
-/** Portrait screens: shield of the current champion with the year under it, inside the photo, at its bottom right. The name is not written: it stays for screen readers. */
+/** Portrait screens: shield of the current champion with "Campeã de 2026" under it, inside the photo, at its bottom right. The name of the atlética is not written: it stays for screen readers. */
 function EscudoNaFoto({ evento }: { evento: EventoComCampea }) {
-    const atleticas = useAsync(listarAtleticas, [])
     const campea = campeaAtualDe(evento)
-    if (!campea) return null
     return (
         <div className="container-site absolute inset-x-0 bottom-3 isolate flex justify-end md:bottom-8 landscape:hidden">
             <Link to={`/atleticas/${campea.id}`} className="sobre-foto flex flex-col items-center gap-1.5 text-leu-paper focus-visible:shadow-(--focus-ring-dark)">
-                <EscudoAtletica atletica={escudoDe(campea.id, atleticas.dados)} semMoldura decorativo className={cx('[--tamanho:68px] md:[--tamanho:120px]', sombraDoEscudo, escudosMonocromaticos.has(campea.id) && 'brightness-0 invert')} />
-                <span className="sr-only">Atual campeã: <Apelido id={campea.id} />, </span>
-                <span className="block text-sm leading-tight font-semibold md:text-lg">Edição <span className="num">{campea.ano}</span></span>
+                <Escudo id={campea.id} sobreEscuro className={cx('[--tamanho:68px] md:[--tamanho:120px]', sombraDoEscudo)} />
+                <span className="sr-only"><Apelido id={campea.id} />, </span>
+                <span className="block text-sm leading-tight font-semibold md:text-lg">Campeã de <span className="num">{campea.ano}</span></span>
             </Link>
         </div>
+    )
+}
+
+/** Way back, over the name of every championship, with the same icon as the team and atlética pages. */
+function VoltarParaCampeonatos({ className }: { className?: string }) {
+    return (
+        <Link to="/campeonatos" className={cx('inline-flex min-h-(--tap-min) items-center gap-2 font-semibold hover:underline hover:underline-offset-4', className)}>
+            <IconArrowLeft size={20} stroke={1.5} aria-hidden="true" /> Voltar para os campeonatos
+        </Link>
     )
 }
 
@@ -101,7 +107,7 @@ function NomeDoEvento({ nome, redes, sobreFoto }: { nome: string; redes?: RedesD
 
 /**
  * Opening of an event with its cover photo, chosen by the orientation of the screen like the team pages.
- * Landscape: name and current champion (or the titles of the LEU, in the TUSCA) inside the photo, at its base, with no gradient over it (`sobre-foto`). Portrait: whole photo on top, with only the shield and year of the champion over it, and the name on white below.
+ * Landscape: way back, name and current champion (or the titles of the LEU, in the TUSCA) inside the photo, at its base, with no gradient over it (`sobre-foto`). Portrait: whole photo on top, with only the shield and year of the champion over it, and the way back and the name on white below.
  * No logo: its file has a black background, which would be a box over the photo.
  */
 function CapaEvento({ nome, redes, evento, titulos, onError }: { nome: string; redes?: RedesDoEvento; evento: EventoComCampea | 'tusca'; titulos?: { total: number; ultimo: number }; onError: () => void }) {
@@ -117,8 +123,11 @@ function CapaEvento({ nome, redes, evento, titulos, onError }: { nome: string; r
             </div>
             <div className="isolate landscape:absolute landscape:inset-x-0 landscape:bottom-0 landscape:pb-8 landscape:[@media(max-height:499px)]:pb-5">
                 <div className="container-site">
-                    <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-8 portrait:pt-8">
-                        <NomeDoEvento nome={nome} redes={redes} sobreFoto />
+                    <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-8 portrait:pt-4">
+                        <div className="min-w-0">
+                            <VoltarParaCampeonatos className="landscape:sobre-foto portrait:mb-1 landscape:mb-2 landscape:[@media(max-height:499px)]:mb-0" />
+                            <NomeDoEvento nome={nome} redes={redes} sobreFoto />
+                        </div>
                         {evento !== 'tusca' && <CampeaAtual evento={evento} sobreFoto />}
                         {titulos && <TitulosDaLeu {...titulos} sobreFoto />}
                     </div>
@@ -129,7 +138,7 @@ function CapaEvento({ nome, redes, evento, titulos, onError }: { nome: string; r
 }
 
 /**
- * Black top of an event page: back link (same icon as the team and atlética pages), logo, the name in the
+ * Black top of an event page: back link, logo, the name in the
  * h1 size and optional organiser; Copa Eng, Copa Bixe, JubiLEU and TUSCA open with their cover photo (CapaEvento) and
  * only fall back to this one when it does not load.
  */
@@ -139,9 +148,7 @@ export function CabecalhoEvento({ nome, logo, redes, organizacao, campea, capa =
     return (
         <header data-capa className="on-dark bg-leu-black text-leu-paper">
             <div className="container-site pt-[calc(var(--header-h)+24px)]">
-                <Link to="/campeonatos" className="inline-flex min-h-(--tap-min) items-center gap-2 font-semibold text-leu-paper hover:underline hover:underline-offset-4">
-                    <IconArrowLeft size={20} stroke={1.5} aria-hidden="true" /> Voltar para os campeonatos
-                </Link>
+                <VoltarParaCampeonatos />
             </div>
             <div className="container-site grid gap-10 pt-6 pb-12 leu-md:grid-cols-[minmax(0,1fr)_auto] leu-md:items-end leu-md:gap-14 leu-md:pt-10 leu-md:pb-16">
                 <div className="flex min-w-0 items-center gap-5 sm:gap-8">
@@ -160,7 +167,7 @@ export function CabecalhoEvento({ nome, logo, redes, organizacao, campea, capa =
 }
 
 /** Sections split by thin lines, like the team pages, but on large screens the air follows the content: short texts sit close together, the opening has more and the results have the most. */
-const corpoEvento = 'container-site [&>*]:py-10 leu-md:[&>*]:py-12 leu-md:[&>*:has(>#sobre)]:py-16 leu-md:[&>*:has(>#ranking,>#campeas,>#resultados)]:py-20 [&>*+*]:border-t [&>*+*]:border-leu-gray-200 [&>[data-faixa]]:border-t-0 [&>[data-faixa]+*]:border-t-0'
+const corpoEvento = 'container-site [&>*]:py-10 leu-md:[&>*]:py-12 leu-md:[&>*:has(>#sobre)]:py-16 leu-md:[&>*:has(>#ranking,>#campeas,>#resultados,#sala-de-trofeus)]:py-20 [&>*+*]:border-t [&>*+*]:border-leu-gray-200 [&>[data-faixa]]:border-t-0 [&>[data-faixa]+*]:border-t-0'
 
 /** Body of an event page under the black top. */
 export function CorpoEvento({ children }: { children: ReactNode }) {
@@ -192,7 +199,7 @@ interface LinhaDoRanking { codigo: string; id: string; titulos: number; anos: nu
 function linhasDoRanking(evento: Evento, online?: Evento): LinhaDoRanking[] {
     return [evento, ...(online ? [online] : [])]
         .flatMap((ev) => rankingDeTitulos(ev).map(({ codigo, titulos }) => {
-            const id = nomeDaAtletica(codigo)
+            const id = idDaAtletica(codigo)
             const anos = edicoesDoEvento(ev).filter((e) => e.podio[0] === codigo).map((e) => e.ano)
             return { codigo, id, titulos, anos, online: ev === online ? online : undefined }
         }))
@@ -262,10 +269,10 @@ function Mural({ itens }: { itens: { ano: number; codigo: string; online?: Event
         <ol className="m-0 grid list-none grid-cols-3 gap-x-3 gap-y-9 p-0 min-[390px]:grid-cols-4 sm:grid-cols-6 sm:gap-x-5 leu-md:mt-4 leu-md:gap-y-14 leu-lg:grid-cols-8 leu-lg:gap-x-6">
             {[...itens].sort((a, b) => b.ano - a.ano).map(({ ano, codigo, online }) => (
                 <li key={ano}>
-                    <Link to={`/atleticas/${nomeDaAtletica(codigo)}`} className="group flex flex-col items-center text-center text-leu-black">
+                    <Link to={`/atleticas/${idDaAtletica(codigo)}`} className="group flex flex-col items-center text-center text-leu-black">
                         <span className="num w-full bg-leu-black py-2 text-[22px] leading-none font-extrabold text-leu-paper leu-lg:py-2.5 leu-lg:text-[28px]">{ano}</span>
-                        <EscudoAtletica atletica={escudoDe(nomeDaAtletica(codigo), atleticas.dados)} semMoldura decorativo className={cx('mt-4 [--tamanho:64px] sm:[--tamanho:80px] leu-lg:mt-5 leu-lg:[--tamanho:104px]', escudoReage)} />
-                        <span className="mt-3 text-[15px] leading-tight font-bold leu-lg:mt-4 leu-lg:text-lg leu-lg:leading-tight"><Apelido id={nomeDaAtletica(codigo)} /></span>
+                        <EscudoAtletica atletica={escudoDe(idDaAtletica(codigo), atleticas.dados)} semMoldura decorativo className={cx('mt-4 [--tamanho:64px] sm:[--tamanho:80px] leu-lg:mt-5 leu-lg:[--tamanho:104px]', escudoReage)} />
+                        <span className="mt-3 text-[15px] leading-tight font-bold leu-lg:mt-4 leu-lg:text-lg leu-lg:leading-tight"><Apelido id={idDaAtletica(codigo)} /></span>
                         {online && <span className="mt-1 text-[13px] leading-tight text-leu-gray-700 leu-lg:text-sm leu-lg:leading-tight"><NomeSemQuebra evento={online} /></span>}
                     </Link>
                 </li>
@@ -294,18 +301,23 @@ export function CampeasPorAno({ evento, nome, online, semEdicao, children }: { e
     )
 }
 
-/** The atléticas that take part (all nine, but the ones in `fora`), side by side, only the shields: each one is a link, named for screen readers and in the browser's tip. */
+/**
+ * The atléticas that take part (all nine, but the ones in `fora`), side by side, only the shields: each one is a link, named for screen readers and in the browser's tip.
+ * While the list is on its way, grey circles keep their places; if it does not come, the shields are the ones of the site itself.
+ */
 export function AsAtleticas({ fora = [] }: { fora?: string[] }) {
     const atleticas = useAsync(listarAtleticas, [])
-    const participam = atleticas.dados?.filter((a) => !fora.includes(a.siglaCompleta))
-    if (!participam?.length) return null
+    const carregando = atleticas.status === 'carregando'
+    const participam = (atleticas.dados?.map((a) => a.siglaCompleta) ?? Object.keys(apelidosAtleticas)).filter((id) => !fora.includes(id))
     return (
-        <ul className={cx('m-0 grid list-none grid-cols-3 justify-items-start gap-x-2 gap-y-6 p-0', participam.length > 7 ? 'sm:grid-cols-5 leu-md:grid-cols-9' : 'sm:grid-cols-4 leu-md:grid-cols-7')}>
-            {participam.map((a) => (
-                <li key={a.siglaCompleta}>
-                    <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={`${apelidoDe(a.siglaCompleta)}, ${a.siglaCompleta}`} title={apelidoDe(a.siglaCompleta)} className="group block">
-                        <EscudoAtletica atletica={a} semMoldura decorativo className={cx('[--tamanho:80px]', escudoReage)} />
-                    </Link>
+        <ul aria-hidden={carregando || undefined} className={cx('m-0 grid list-none grid-cols-3 justify-items-start gap-x-2 gap-y-6 p-0', participam.length > 7 ? 'sm:grid-cols-5 leu-md:grid-cols-9' : 'sm:grid-cols-4 leu-md:grid-cols-7')}>
+            {participam.map((id) => (
+                <li key={id}>
+                    {carregando ? <Esqueleto redondo largura={80} altura={80} className="inline-block!" /> : (
+                        <Link to={`/atleticas/${id}`} aria-label={`${apelidoDe(id)}, ${id}`} title={apelidoDe(id)} className="group block">
+                            <EscudoAtletica atletica={escudoDe(id, atleticas.dados)} semMoldura decorativo className={cx('[--tamanho:80px]', escudoReage)} />
+                        </Link>
+                    )}
                 </li>
             ))}
         </ul>
@@ -315,10 +327,11 @@ export function AsAtleticas({ fora = [] }: { fora?: string[] }) {
 const paragrafo = cx(textoCorrido, 'max-w-none')
 
 /**
- * Opening of the pages of the competitions the LEU takes part in, always in this order: about (with who organises it), who
- * takes part, how it works and the modalities. The LEU events have the same order in eventos-da-leu/PaginaDaLeu.tsx. The text is in data/paginasEventos.ts. `children` goes under the opening text, and `campeoes` right after that section.
+ * Opening of the pages of the competitions the LEU takes part in, always in the order of the LEU events (eventos-da-leu/PaginaDaLeu.tsx):
+ * about (with who organises it), the results (`resultados`), how it works, who takes part and the modalities. The text is in
+ * data/paginasEventos.ts. `children` goes under the opening text.
  */
-export function AberturaEvento({ texto, campeoes, children }: { texto: TextoEvento; campeoes?: ReactNode; children?: ReactNode }) {
+export function AberturaEvento({ texto, resultados, children }: { texto: TextoEvento; resultados: ReactNode; children?: ReactNode }) {
     return (
         <>
             <Secao titulo="Sobre" id="sobre">
@@ -345,12 +358,12 @@ export function AberturaEvento({ texto, campeoes, children }: { texto: TextoEven
                 </div>
                 {children}
             </Secao>
-            {campeoes}
-            <Secao titulo="Quem participa" id="quem-participa">
-                <TextoLongo className={paragrafo}>{texto.quemParticipa}</TextoLongo>
-            </Secao>
+            {resultados}
             <Secao titulo="Como funciona" id="como-funciona">
                 <TextoLongo className={paragrafo}>{texto.comoFunciona}</TextoLongo>
+            </Secao>
+            <Secao titulo="Quem participa" id="quem-participa">
+                <TextoLongo className={paragrafo}>{texto.quemParticipa}</TextoLongo>
             </Secao>
             {texto.modalidades && (
                 <Secao titulo="Modalidades" id="modalidades" empilhada>
@@ -366,11 +379,7 @@ export function AberturaEvento({ texto, campeoes, children }: { texto: TextoEven
 export function OutrosEventos({ atual }: { atual: string }) {
     return (
         <Secao titulo="Outros campeonatos" id="outros-campeonatos">
-            <ul className="m-0 -mt-2 grid list-none grid-cols-2 gap-x-6 gap-y-2 p-0 sm:grid-cols-3">
-                {listarItensEventos().filter((i) => i.slug !== atual).map((i) => (
-                    <li key={i.slug}><Link to={`/campeonatos/${i.slug}`} className="condensada inline-flex min-h-(--tap-min) items-center text-[28px] leading-none hover:text-leu-red leu-md:text-[36px]">{i.nome}</Link></li>
-                ))}
-            </ul>
+            <ListaDeCampeonatos atual={atual} />
         </Secao>
     )
 }

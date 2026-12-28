@@ -17,12 +17,12 @@ export default function OQueApoiar() {
         { ...t.social, texto: t.social.texto(social && formatarNumero(social.alimentosKg), social?.ano), para: '/social' },
     ]
     return (
-        <section className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-labelledby="o-que-apoiar">
+        <section data-cor-menu className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-labelledby="o-que-apoiar">
             <div className="container-site">
                 <h2 id="o-que-apoiar" className="text-(length:--text-title)">{t.titulo}</h2>
                 <ul className="m-0 mt-8 list-none p-0 leu-md:mt-10">
                     {itens.map((i) => (
-                        <li key={i.para} className="grid items-baseline gap-x-12 gap-y-3 border-t border-leu-paper/25 py-7 leu-md:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] leu-md:py-10">
+                        <li key={i.para} className="grid items-baseline gap-x-12 gap-y-2.5 border-t border-leu-paper/25 py-5 sm:gap-y-3 sm:py-7 leu-md:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] leu-md:py-10">
                             <h3 className="condensada text-[length:clamp(46px,6.2vw,88px)] leading-[0.86]">{i.titulo}</h3>
                             <div>
                                 <TextoLongo className="max-w-[46ch] text-[17px] sm:text-lg text-leu-gray-200 leu-md:text-xl leu-md:leading-[1.5]">{i.texto}</TextoLongo>

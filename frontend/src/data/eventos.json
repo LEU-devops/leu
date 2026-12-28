@@ -2,8 +2,7 @@
  "_sobre": "Dados levantados no Drive LEU COMPARTILHADA e no Instagram @leu.unicamp em 21/12/2026. Pódios dos times completados com o Instagram dos times e da LEU em 23 e 24/12/2026. Copa Bixe, Copa Eng, Copa E-ngenharia, Cyber Cup, JubiLEU (pódios) e Troféu Torcida ficam em src/data/historicoCampeoes.ts (fonte única, também usada pelas Atléticas).",
  "jubileu": {
   "descricao_fonte": "Jogos Universitários Boêmios de Integração da LEU (bio @jubileu.unicamp); gincana entre as atléticas no início do ano, com provas de mídia, presenciais, de objetos e sociais, e entrega do troféu na AAAFesta. 10ª edição em 2025.",
-  "instagram": "jubileu.unicamp",
-  "frase": "A gincana de integração que abre o ano da LEU."
+  "instagram": "jubileu.unicamp"
  },
  "social2026": {
   "copa-eng-2026": {
@@ -1195,13 +1194,5 @@
    ],
    "comoFunciona": "A LAAI, Liga das Associações Atléticas do Interior, é um campeonato disputado em rodadas ao longo do ano entre atléticas do interior paulista, com diversas modalidades coletivas e individuais."
   }
- ],
- "copas": {
-  "copa-bixe": {
-   "frase": "A copa dos calouros, que abre o calendário esportivo."
-  },
-  "copa-eng": {
-   "frase": "O principal campeonato entre as atléticas das engenharias."
-  }
- }
+ ]
 }

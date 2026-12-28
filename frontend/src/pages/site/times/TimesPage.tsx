@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
+import CapaInicial from '../../../components/site/CapaInicial'
 import Hero from '../../../components/site/Hero'
 import { EstadoAsync } from '../../../components/ui'
 import { textos } from '../../../content/textos'
@@ -7,7 +8,6 @@ import { useAsync } from '../../../hooks/useAsync'
 import { usePageMeta } from '../../../hooks/usePageMeta'
 import { metaDoTime, type MetaPagina } from '../../../lib/metaPaginas'
 import { listarTimes } from '../../../services/leu'
-import CtaModalidade from './CtaModalidade'
 import GradeTimes from './GradeTimes'
 import HeroTimes from './HeroTimes'
 import PaginaTime from './PaginaTime'
@@ -25,13 +25,13 @@ export default function TimesPage() {
     }, [aberto])
 
     const meta: MetaPagina = time ? metaDoTime(time) : textos.paginas.times
-    usePageMeta(meta.titulo, meta.descricao, meta.tituloCompleto)
+    usePageMeta(meta.titulo, meta.descricao, meta.tituloCompleto, Boolean(id) && times.status === 'ok' && !time)
 
     if (id) {
         return (
             <>
                 {/* The header floats over these pages: while the teams load, it needs something dark behind it. */}
-                {times.status !== 'ok' && <div className="h-[calc(var(--header-h)+48px)] bg-leu-black" />}
+                {times.status !== 'ok' && <CapaInicial senao={<div className="h-[calc(var(--header-h)+48px)] bg-leu-black" />} />}
                 <EstadoAsync estado={times} mensagemVazio="Nenhum time cadastrado ainda.">
                     {() =>
                         time ? (
@@ -52,7 +52,6 @@ export default function TimesPage() {
         <>
             <HeroTimes />
             <GradeTimes estado={times} />
-            <CtaModalidade />
         </>
     )
 }

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { IconChevronRight, IconHeartHandshake, IconShield, IconShirtSport, IconTrophy } from '@tabler/icons-react'
+import { useEffect, useRef, useState, type Ref } from 'react'
+import { IconHeartHandshake, IconShield, IconShirtSport, IconTrophy, IconX } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
 import TextoLongo from '../../../components/site/TextoLongo'
 import EscudoAtletica from '../../../components/site/EscudoAtletica'
@@ -9,11 +9,12 @@ import { cx } from '../../../lib/cx'
 import { menosMovimento } from '../../../lib/rolar'
 import { listarAtleticas } from '../../../services/leu'
 import type { Atletica } from '../../../types/site'
+import BolaDaJogada from './BolaDaJogada'
 import BotaoRasgo from './BotaoRasgo'
 import { lugarNoCelular, noPreto } from './escudosNaQuadra'
 import { comCirculo, linhas, nomePiso, nomesQuadras, type Pagina } from './quadras'
 import { sobre } from './sobre'
-import { useConvite } from './useConvite'
+import { useJogada } from './useJogada'
 
 const opcoes = [
     { id: 'times', Icone: IconShirtSport },
@@ -25,11 +26,11 @@ const opcoes = [
 /**
  * The court, lying down. At rest (`pagina` null) it is the multi-sport floor: all the lines, faint, and the nine shields round
  * the LEU, each one a link to its atlética. With a sport, only its own lines, which draw themselves, and the shields go to
- * stand as its players; in the court of the atléticas they are links too.
+ * stand as its players and make a play of it (jogadas.ts); in the court of the atléticas they are links too. `aberta`: the sport
+ * somebody chose; `pagina` is also the basketball of the play the court makes on its own (useJogada.ts).
  */
-function Piso({ pagina, atleticas, aoVoltar }: { pagina: Pagina | null; atleticas: Atletica[]; aoVoltar: () => void }) {
-    const comLinks = pagina === null || pagina === 'atleticas'
-    const quadra = useConvite<HTMLDivElement>(atleticas.length > 0)
+function Piso({ aberta, pagina, atleticas, aoVoltar, quadra, escudos, bola }: { aberta: Pagina | null; pagina: Pagina | null; atleticas: Atletica[]; aoVoltar: () => void; quadra: Ref<HTMLDivElement>; escudos: Ref<HTMLUListElement>; bola: Ref<HTMLDivElement> }) {
+    const comLinks = aberta === null || aberta === 'atleticas'
     return (
         <div ref={quadra} className="@container relative mt-4 aspect-[1200/592]">
             <svg viewBox="0 24 1200 592" fill="none" stroke="#fff" strokeWidth="8" aria-hidden="true" className="absolute inset-0 size-full sm:[stroke-width:5]">
@@ -48,16 +49,17 @@ function Piso({ pagina, atleticas, aoVoltar }: { pagina: Pagina | null; atletica
                 )}
             </svg>
             {/* The black behind the LEU keeps the halfway line out of it. */}
-            <BotaoRasgo aoVoltar={pagina ? aoVoltar : undefined} className="w-[max(15%,44px)] bg-leu-black! p-[1%]!" />
-            <ul aria-label={sobre.reune} inert={!comLinks} className="m-0 list-none p-0">
+            <BotaoRasgo aoVoltar={aberta ? aoVoltar : undefined} className="w-[max(15%,44px)] bg-leu-black! p-[1%]!" />
+            <ul ref={escudos} aria-label={sobre.reune} inert={!comLinks} className="m-0 list-none p-0">
                 {atleticas.map((a, i) => (
                     <li key={a.siglaCompleta} className="absolute top-1/2 left-1/2 transition-[translate] duration-600 ease-[cubic-bezier(0.3,1.2,0.5,1)]" style={lugarNoCelular(i, pagina)}>
-                        <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={a.siglaCompleta} data-convite={i === 0 || undefined} className="flex size-[max(var(--tap-min),11.5cqw)] items-center justify-center rounded-full transition-[scale,background-color] duration-150 focus-visible:rounded-full active:scale-115 active:bg-white/20">
+                        <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={a.siglaCompleta} className="flex size-[max(var(--tap-min),11.5cqw)] items-center justify-center rounded-full transition-[scale,background-color] duration-150 focus-visible:rounded-full active:scale-115 active:bg-white/20">
                             <EscudoAtletica atletica={a} decorativo semMoldura className={cx('[--tamanho:clamp(32px,9.6cqw,68px)]', noPreto[a.siglaCompleta])} />
                         </Link>
                     </li>
                 ))}
             </ul>
+            <BolaDaJogada ref={bola} pagina={pagina} />
         </div>
     )
 }
@@ -65,13 +67,13 @@ function Piso({ pagina, atleticas, aoVoltar }: { pagina: Pagina | null; atletica
 /**
  * The board on phones and tablets, which have no pointing: the four areas and, below them, the multi-sport floor. The first tap
  * on an area marks it and turns the floor into its court, in the same place, with what the area is and the button to its page.
- * A second tap on the same area goes there too, and a tap on the LEU, in the centre, brings the multi-sport floor back.
+ * A second tap on the same area brings the multi-sport floor back, and so does a tap on the LEU, in the centre.
  */
 export default function QuadraCelular() {
     const [ativa, setAtiva] = useState<Pagina | null>(null)
     const atleticas = useAsync(listarAtleticas, []).dados ?? []
     const bloco = useRef<HTMLDivElement>(null)
-    const acao = useRef<HTMLDivElement>(null)
+    const { quadra, escudos, bola, pagina } = useJogada<HTMLDivElement>('celular', atleticas.length > 0, ativa)
 
     // What opened stays whole on screen, with the four areas above it.
     useEffect(() => {
@@ -88,18 +90,18 @@ export default function QuadraCelular() {
                             <button
                                 type="button"
                                 aria-pressed={marcada}
-                                onClick={() => (marcada ? acao.current?.querySelector('a')?.click() : setAtiva(id))}
-                                className={cx('relative flex min-h-19 w-full cursor-pointer flex-col items-start justify-between gap-2 border-0 p-3 text-left text-leu-paper transition-colors duration-200', marcada ? 'bg-leu-red' : 'bg-leu-graphite')}
+                                onClick={() => setAtiva(marcada ? null : id)}
+                                className={cx('relative flex min-h-19 w-full cursor-pointer flex-col items-start justify-between gap-2 border-0 p-3 text-left text-leu-paper transition-colors duration-200', marcada || (!ativa && id === pagina) ? 'bg-leu-red' : 'bg-leu-graphite')}
                             >
                                 <Icone size={26} stroke={1.6} aria-hidden="true" className="shrink-0" />
                                 <span className="condensada text-[clamp(17px,5.4vw,24px)] leading-none">{sobre.frentes[id].nome}</span>
-                                {marcada && <IconChevronRight size={20} stroke={2} aria-hidden="true" className="absolute top-3.5 right-2.5" />}
+                                {marcada && <IconX size={20} stroke={2} aria-hidden="true" className="absolute top-3.5 right-2.5" />}
                             </button>
                         </li>
                     )
                 })}
             </ul>
-            <Piso pagina={ativa} atleticas={atleticas} aoVoltar={() => setAtiva(null)} />
+            <Piso aberta={ativa} pagina={pagina} atleticas={atleticas} aoVoltar={() => setAtiva(null)} quadra={quadra} escudos={escudos} bola={bola} />
             {/* Always in the page: a screen reader only announces what changes inside a region that was already there. */}
             <div aria-live="polite">
                 <div key={ativa}>
@@ -109,7 +111,7 @@ export default function QuadraCelular() {
                 </div>
             </div>
             {ativa && (
-                <div key={`acao-${ativa}`} ref={acao} className="mt-4 animate-entrar [animation-delay:450ms]">
+                <div key={`acao-${ativa}`} className="mt-4 animate-entrar [animation-delay:450ms]">
                     <Button to={sobre.frentes[ativa].para} className="min-h-12 max-sm:w-full">{sobre.frentes[ativa].acao}</Button>
                 </div>
             )}

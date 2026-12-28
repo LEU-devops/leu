@@ -11,7 +11,7 @@ const t = textos.paginas.naoEncontrada
 
 /** The paw is the zero of the 404. It claws the page when it opens, and again for whoever touches it (usePatada). */
 export default function NaoEncontradaPage() {
-    usePageMeta(t.titulo, t.descricao)
+    usePageMeta(t.titulo, t.descricao, undefined, true)
     const { cena, pata, lado, baterDeNovo } = usePatada()
     return (
         <section ref={cena} data-capa className="on-dark relative isolate flex min-h-svh flex-col overflow-clip bg-leu-black pt-(--header-h) text-leu-paper" aria-labelledby="titulo-erro">

@@ -97,10 +97,14 @@ export const textos = {
         },
         participar: 'Se você é do curso, esta é a sua atlética. No primeiro ano, é por ela que você joga a COPA BIXE. Depois, a COPA ENG. Não é de esporte? Tem lugar na torcida e na organização.',
         naoEncontrada: { titulo: 'Atlética não encontrada', texto: 'Escolha uma das atléticas abaixo.' },
+        calouro: {
+            titulo: 'Calouro?',
+            texto: 'Procure a atlética do seu curso logo no começo das aulas. É por ela que você joga a COPA BIXE. Em sete das nove atléticas, você também participa do JUBILEU, a gincana que abre o ano. Se esporte não for a sua, tem lugar na arquibancada e na organização.',
+            links: [{ rotulo: 'Conheça a COPA BIXE', para: '/campeonatos/copa-bixe' }, { rotulo: 'Conheça o JUBILEU', para: '/campeonatos/jubileu' }],
+        },
         faixa: [
             { titulo: 'Como a atlética participa', texto: 'Cada atlética tem a própria diretoria, formada por alunos do curso. O presidente e o vice também fazem parte da diretoria da LEU e votam nas decisões da liga.' },
             { titulo: 'Competições internas', texto: 'Duas vezes por ano, as atléticas viram adversárias. A COPA BIXE é só para calouros, e a COPA ENG é aberta a todos os alunos. Os resultados de todos os esportes se somam para decidir a campeã geral.', link: { rotulo: 'Ver as Copas', para: '/campeonatos' } },
-            { titulo: 'Calouro?', texto: 'Procure a atlética do seu curso logo no começo das aulas. É por ela que você joga a COPA BIXE. Em sete das nove atléticas, você também participa do JUBILEU, a gincana que abre o ano. Se esporte não for a sua, tem lugar na arquibancada e na organização.', link: { rotulo: 'Conheça a COPA BIXE', para: '/campeonatos/copa-bixe' } },
         ],
     },
 

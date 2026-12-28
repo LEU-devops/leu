@@ -16,6 +16,24 @@
           "continue": true
         },
         {
+          "src": "/.*\\.(webp|jpg|png|svg|js|css|woff2)",
+          "headers": {
+            "Cache-Control": "public, max-age=86400, stale-while-revalidate=2592000"
+          },
+          "continue": true
+        },
+        {
+          "src": "/(?:entrar|criar-conta|login|register|minha-area|contatos-recebidos|gestao|entidade|home|chaveamentos|tabela|pontuacao|atletismo|natacao|admin)(?:/.*)?",
+          "headers": {
+            "X-Robots-Tag": "noindex"
+          },
+          "continue": true
+        },
+        {
+          "src": "/",
+          "destination": "/compartilhar/inicio.html"
+        },
+        {
           "src": "/(atleticas|times|campeonatos|social|parcerias|contato|privacidade|cookies)/?",
           "destination": "/compartilhar/$1.html"
         },
@@ -26,6 +44,42 @@
         {
           "src": "/atleticas/(AAAFEE|AAAFEA|AAAFEAGRI|AAAFEQ|AAAMEC|AAAECA|AAAETA|AAAKI|AAAXD)/?",
           "destination": "/compartilhar/atleticas/$1.html"
+        },
+        {
+          "src": "/atleticas/(?:[Aa][Aa][Aa][Ff][Ee][Ee]|[Ff][Ee][Ee][Cc])/?",
+          "destination": "/compartilhar/atleticas/AAAFEE.html"
+        },
+        {
+          "src": "/atleticas/(?:[Aa][Aa][Aa][Ff][Ee][Aa]|[Ff][Ee][Aa])/?",
+          "destination": "/compartilhar/atleticas/AAAFEA.html"
+        },
+        {
+          "src": "/atleticas/(?:[Aa][Aa][Aa][Ff][Ee][Aa][Gg][Rr][Ii]|[Ff][Ee][Aa][Gg][Rr][Ii])/?",
+          "destination": "/compartilhar/atleticas/AAAFEAGRI.html"
+        },
+        {
+          "src": "/atleticas/(?:[Aa][Aa][Aa][Ff][Ee][Qq]|[Ff][Ee][Qq])/?",
+          "destination": "/compartilhar/atleticas/AAAFEQ.html"
+        },
+        {
+          "src": "/atleticas/(?:[Aa][Aa][Aa][Mm][Ee][Cc]|[Mm][Ee][Cc])/?",
+          "destination": "/compartilhar/atleticas/AAAMEC.html"
+        },
+        {
+          "src": "/atleticas/(?:[Aa][Aa][Aa][Ee][Cc][Aa]|[Ee][Cc][Aa])/?",
+          "destination": "/compartilhar/atleticas/AAAECA.html"
+        },
+        {
+          "src": "/atleticas/(?:[Aa][Aa][Aa][Ee][Tt][Aa]|[Ee][Tt][Aa])/?",
+          "destination": "/compartilhar/atleticas/AAAETA.html"
+        },
+        {
+          "src": "/atleticas/(?:[Aa][Aa][Aa][Kk][Ii]|[Aa][Kk][Ii])/?",
+          "destination": "/compartilhar/atleticas/AAAKI.html"
+        },
+        {
+          "src": "/atleticas/(?:[Aa][Aa][Aa][Xx][Dd]|[Xx][Dd])/?",
+          "destination": "/compartilhar/atleticas/AAAXD.html"
         },
         {
           "src": "/campeonatos/(jubileu|copa-bixe|copa-eng|tusca|ndu|cuc|tuc|cuv|lhi|juc|integramix|copa-barao|tuf|olimpiadas-unicamp|calouriadas|engenhariadas|fupe|laai)/?",

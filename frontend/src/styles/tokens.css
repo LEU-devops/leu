@@ -119,6 +119,8 @@
 	--gutter: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
 	--section-y: 56px;
 	--header-h: 64px;
+	/* Where what is fixed under the menu starts: at the top of the screen while the menu is hidden (Header.tsx). */
+	--menu-topo: var(--header-h);
 
 	/* Focus ring */
 	--focus-ring: 0 0 0 3px var(--white), 0 0 0 5px var(--red);
@@ -150,4 +152,8 @@
 		--text-display: 76px;
 		--text-title: 38px;
 	}
+}
+
+:root[data-menu-oculto] {
+	--menu-topo: 0px;
 }

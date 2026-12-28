@@ -1,4 +1,5 @@
 import { IconSend } from '@tabler/icons-react'
+import { Link } from 'react-router-dom'
 import TextoLongo from '../../../components/site/TextoLongo'
 import Secao from '../../../components/site/Secao'
 import Paragrafos from '../../../components/site/Paragrafos'
@@ -58,10 +59,12 @@ export default function PaginaTime({ time, todos }: Props) {
         </Secao>
     )
 
-    const contato = (instagram || linkTreinar) && (
+    /** The form opens with the name of the team (ContatoPage). */
+    const paraContato = `/contato?${new URLSearchParams({ assunto: 'time', time: nome })}`
+    const contato = (
         <section aria-labelledby="contato-time" className={lateral ? undefined : 'leu-md:col-start-2'}>
             <h2 id="contato-time" className={tituloSecao}>Fale com o time</h2>
-            {instagram && <TextoLongo className="mt-4 text-leu-gray-700">Quer treinar ou tirar dúvidas? Chame no Instagram.</TextoLongo>}
+            <TextoLongo className="mt-4 text-leu-gray-700">{instagram ? 'Quer treinar ou tirar dúvidas? Chame no Instagram.' : 'Quer treinar ou tirar dúvidas? Escreva para a LEU.'}</TextoLongo>
             <div className="mt-5 flex flex-col gap-3 sm:max-leu-md:flex-row">
                 {instagram && (
                     <Button href={urlDmInstagram(instagram)} target="_blank" rel="noopener noreferrer">
@@ -70,7 +73,9 @@ export default function PaginaTime({ time, todos }: Props) {
                     </Button>
                 )}
                 {linkTreinar && <Button href={linkTreinar} variante="contorno">Quero treinar</Button>}
+                {!instagram && <Button to={paraContato}>Ir para o Contato</Button>}
             </div>
+            {instagram && <p className="m-0 mt-3 text-base text-leu-gray-700">Não usa Instagram? <Link to={paraContato} className="toque font-semibold text-leu-black underline underline-offset-4 hover:text-leu-red">Escreva pelo site</Link>.</p>}
         </section>
     )
 
