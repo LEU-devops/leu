@@ -28,7 +28,7 @@ export default function HeroParceiros({ parceiros }: { parceiros: EstadoParceiro
             tom="preto"
             idTitulo="hero-parceiros"
             altura={celular ? 'aspect-[727/1365] max-h-svh' : 'aspect-[1638/1365] max-h-svh'}
-            classeFoto={celular ? 'object-top' : 'object-[center_22%]'}
+            classeFoto={celular ? 'object-top' : 'object-[center_8%]'}
             classeTexto={celular ? 'justify-end [--forca:0.3] [&_p]:[--forca:0.5]' : 'md:[&_p]:max-w-[38ch] leu-md:pt-[calc(var(--header-h)+max(24px,5svh))]'}
             titulo={<span className="md:block md:max-w-[5.4em]">{t.titulo}</span>}
             texto={t.texto}

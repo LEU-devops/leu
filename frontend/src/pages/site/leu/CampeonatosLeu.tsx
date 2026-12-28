@@ -19,7 +19,7 @@ const blocos = [
     { fundo: 'on-dark bg-leu-black text-leu-paper', escuro: true, amplo: false, larga: false, folga: false, forca: 0.55, foto: 'object-[66%_22%]', emPe: 'inset-y-0 h-full object-[100%_30%] sm:object-[50%_30%]' },
     { fundo: 'on-dark bg-leu-red text-leu-paper', escuro: true, amplo: true, larga: false, folga: true, forca: 0.55, foto: 'object-[50%_0%]', emPe: 'top-0 h-[108%] object-[50%_0%]' },
     // On phones the faces go up to the top of the photo: it starts below the name.
-    { fundo: 'bg-leu-gray-100 text-leu-black', escuro: false, amplo: true, larga: true, folga: false, forca: 0.5, foto: 'object-[50%_50%]', emPe: 'bottom-0 h-[78%] object-[50%_0%] [mask-image:linear-gradient(transparent,#000_16%)] sm:h-full sm:object-[50%_30%] sm:[mask-image:none]' },
+    { fundo: 'bg-leu-gray-100 text-leu-black', escuro: false, amplo: true, larga: true, folga: false, forca: 0.6, foto: 'object-[50%_50%]', emPe: 'bottom-0 h-[78%] object-[50%_0%] [mask-image:linear-gradient(transparent,#000_16%)] sm:h-full sm:object-[50%_30%] sm:[mask-image:none]' },
 ]
 
 const movimento = 'duration-500 ease-leu'

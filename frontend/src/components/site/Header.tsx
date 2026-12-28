@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { menuEventos, menuInstitucional, type ItemMenu } from '../../config/navegacao'
 import { cx } from '../../lib/cx'
+import { voltarAoInicio } from '../../lib/rolar'
 import { IconeMenu } from '../ui'
 import Logo from './Logo'
 import MenuCelular from './MenuCelular'
@@ -18,6 +19,7 @@ function Itens({ itens, evento }: { itens: ItemMenu[]; evento?: boolean }) {
                         to={i.para}
                         end={i.para === '/'}
                         data-aba
+                        onClick={voltarAoInicio}
                         className={({ isActive }) => cx(
                             'relative z-10 inline-flex min-h-(--tap-min) items-center px-4 text-base font-semibold whitespace-nowrap transition-[opacity,transform] duration-300 ease-elastico active:scale-95',
                             evento && 'opacity-90',

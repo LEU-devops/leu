@@ -32,6 +32,7 @@ export default function HeroLeu() {
     if (celular) {
         return <Hero tom="preto" idTitulo="hero-leu-celular" titulo={t.titulo} texto={t.texto} acoes={acoes} foto={capaCelular} altura="aspect-[1080/2024] max-h-svh" classeFoto="object-top" classeTexto="justify-end [--forca:0.3]" pata={pataCelular} />
     }
+    // Up to 1200px the text is narrow, so that it ends before the arm and the letters of the shirt.
     return (
         <Hero
             tom="grafite"
@@ -43,7 +44,7 @@ export default function HeroLeu() {
             foto={capa}
             altura="min-h-svh"
             classeFoto="object-[63%_center] leu-md:object-[57%_center] leu-lg:object-[25%_center] min-[1700px]:object-[0%_center]"
-            classeTexto="justify-end leu-md:justify-center"
+            classeTexto="justify-end leu-md:justify-center max-leu-md:[&_p]:max-w-[42vw] max-leu-md:[&_p]:[--forca:0.35] leu-md:max-leu-lg:[&_p]:max-w-[40vw]"
             pata={pata}
         />
     )

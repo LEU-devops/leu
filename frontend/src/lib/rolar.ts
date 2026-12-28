@@ -10,3 +10,10 @@ export function rolarAte(e: MouseEvent<HTMLAnchorElement>) {
     alvo.scrollIntoView({ behavior: menosMovimento() ? 'instant' : 'smooth', block: 'start' })
     alvo.focus({ preventScroll: true })
 }
+
+/** Click on a menu link to the page that is already open: goes back to its beginning. A click that opens a new tab is left alone. */
+export function voltarAoInicio(e: MouseEvent<HTMLAnchorElement>) {
+    if (e.currentTarget.pathname !== window.location.pathname || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+    // One frame later, so that the phone menu, which locks the scroll, is already closed.
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: menosMovimento() ? 'instant' : 'smooth' }))
+}

@@ -150,7 +150,7 @@
  */
 @utility sobre-foto {
 	position: relative;
-	text-shadow: 0 0 2px rgb(10 10 10 / 0.55), 0 1px 14px rgb(10 10 10 / 0.6);
+	text-shadow: 0 0 2px rgb(10 10 10 / 0.55), 0 1px max(14px, 0.24em) rgb(10 10 10 / 0.75);
 	&::before {
 		content: '';
 		position: absolute;

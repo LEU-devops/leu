@@ -24,7 +24,7 @@ interface Props {
     fixo?: boolean
     /** Extra classes for the photo, e.g. an object-position per screen size (centred by default). */
     classeFoto?: string
-    /** With a photo: where the text goes (the photo decides: over its dark or empty part, never over a face) and how strong its shade is (--forca). */
+    /** With a photo: where the text goes (the photo decides: over its dark or empty part, never over a face) and how strong its shade is (--forca). With `textoEmbaixo`, how the title and the text share the band. */
     classeTexto?: string
     /** With a photo: the paw of the LEU symbol on the shirt of the athlete, which claws the screen. It takes clicks through the empty parts of the text. */
     pata?: PataNaFoto
@@ -64,7 +64,7 @@ export default function Hero({ tom, titulo, texto, acoes, foto, idTitulo, altura
                 <div className={cx('w-full', altura)}>
                     {foto && <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className={cx('size-full object-cover', classeFoto)} />}
                 </div>
-                <div className="container-site pt-8 pb-12">
+                <div className={cx('container-site pt-8 pb-12', classeTexto)}>
                     <h1 id={idTitulo} className="m-0">{titulo}</h1>
                     {texto && <TextoLongo className={cx(classeParagrafo, 'mt-4 text-leu-paper/85')}>{texto}</TextoLongo>}
                     {acoes && <div className="mt-8 flex flex-wrap gap-3">{acoes}</div>}

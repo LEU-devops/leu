@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { NavLink, useLocation } from 'react-router-dom'
 import { menuEventos, menuInstitucional } from '../../config/navegacao'
 import { cx } from '../../lib/cx'
+import { voltarAoInicio } from '../../lib/rolar'
 import { IconeFechar } from '../ui'
 import Logo from './Logo'
 import { iconeBotao } from './estilosHeader'
@@ -46,7 +47,7 @@ export default function MenuCelular({ id, aberto, onFechar }: Props) {
     const item = (para: string, rotulo: string) => (
         <li key={para} className="flex">
             {/* Going to another page closes the menu by itself, and the menu fades into that page. */}
-            <NavLink to={para} end={para === '/'} onClick={() => pathname === para && onFechar()} className={({ isActive }) => cx('condensada relative flex min-h-12 grow items-center text-[length:min(13vw,8.6svh)] leading-[0.9] text-leu-paper', isActive && 'pl-5 before:absolute before:inset-y-[18%] before:left-0 before:w-1.5 before:bg-leu-red-vivo')}>
+            <NavLink to={para} end={para === '/'} onClick={(e) => { if (pathname === para) onFechar(); voltarAoInicio(e) }} className={({ isActive }) => cx('condensada relative flex min-h-12 grow items-center text-[length:min(13vw,8.6svh)] leading-[0.9] text-leu-paper', isActive && 'pl-5 before:absolute before:inset-y-[18%] before:left-0 before:w-1.5 before:bg-leu-red-vivo')}>
                 {rotulo}
             </NavLink>
         </li>

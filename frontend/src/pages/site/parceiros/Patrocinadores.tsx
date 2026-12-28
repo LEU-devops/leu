@@ -11,7 +11,7 @@ const ROTULO_COTA = { master: 'Master', apoio: 'Apoio' } as const
 const ORDEM_COTA = { master: 0, apoio: 1 } as const
 
 /**
- * One sponsor: the logo on a tile of the colour that suits it, then segment, name, what it does, where, and
+ * One sponsor: the logo on a tile of the colour that suits it, then segment, name, what it does and
  * the link. Without a logo file the name itself fills the tile in big condensed type.
  */
 function ColunaPatrocinador({ p }: { p: Patrocinador }) {
@@ -32,7 +32,6 @@ function ColunaPatrocinador({ p }: { p: Patrocinador }) {
             </p>
             <h3 className="m-0 mt-1">{p.nome}</h3>
             {p.frase && <TextoLongo className="mt-3 text-base leading-[1.6] text-leu-gray-700">{p.frase}</TextoLongo>}
-            {p.detalhe && <TextoLongo className="mt-3 text-sm text-leu-gray-700">{p.detalhe}</TextoLongo>}
             {temDado(p.site) && (
                 <a href={p.site} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex min-h-(--tap-min) w-fit items-center gap-1.5 pt-4 font-bold text-leu-red underline-offset-4 hover:text-leu-red-hover hover:underline">
                     {t.linkEmpresa}
