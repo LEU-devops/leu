@@ -28,9 +28,9 @@ export const contatosMock: ContatosLeu = {
 export const imagensSiteMock: ImagensSite = {
     heroLeu: {
         url: '/capa.webp',
-        alt: 'Atleta de basquete da Engenharia Unicamp girando a bola no dedo',
-        proporcao: 2560 / 1045,
-        variantes: [{ larguraMax: 767, url: '/capa-mobile.webp', proporcao: 1080 / 2024 }],
+        alt: 'Atleta de basquete da Engenharia Unicamp sorrindo e apontando para a bola que segura',
+        proporcao: 2560 / 1182,
+        variantes: [{ larguraMax: 959, url: '/capa-mobile.webp', proporcao: 1240 / 2324 }],
     },
     heroSocial: {
         url: '/fotos/social-grupo.webp',
