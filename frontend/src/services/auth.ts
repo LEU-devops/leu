@@ -144,7 +144,7 @@ export async function login(email: string, password: string, turnstileToken?: st
 
 export interface RegisterInput {
   email: string;
-  /** At least 12 characters. */
+  /** At least 7 characters, with a capital letter and a special character. */
   password: string;
   nickname: string;
   fullName?: string | null;

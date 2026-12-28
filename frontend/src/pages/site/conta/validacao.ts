@@ -8,7 +8,7 @@ export type Campo = (typeof CAMPOS)[number]
 export type Erros = Partial<Record<Campo, string>>
 
 /** For new passwords. The same rules are in the API (backend/src/utils/passwords.ts). */
-const SENHA_MINIMA = 12
+const SENHA_MINIMA = 7
 const MAIUSCULA = /\p{Lu}/u
 /** Neither letter, number nor space. */
 const ESPECIAL = /[^\p{L}\p{M}\p{N}\s]/u

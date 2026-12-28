@@ -3,7 +3,7 @@ import bcrypt from "bcrypt";
 const SALT_ROUNDS = 10;
 
 /** For new passwords; the ones already saved stay valid. The same rules are in the site (conta/validacao.ts). */
-const MIN_PASSWORD_LENGTH = 12;
+const MIN_PASSWORD_LENGTH = 7;
 /** bcrypt ignores everything after this. */
 const MAX_PASSWORD_BYTES = 72;
 

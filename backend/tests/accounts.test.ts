@@ -160,9 +160,9 @@ test("filling the form wrong does not spend the limit, nor does a leaked passwor
 
 // --- PASSWORDS ---
 
-test("a new password has at least 12 characters, at most 72 bytes, a capital letter and a special character", async () => {
+test("a new password has at least 7 characters, at most 72 bytes, a capital letter and a special character", async () => {
     const refused = {
-        "Curta, demo": /at least 12/, // 11 characters
+        "Curta!": /at least 7/, // 6 characters
         ["Ab!" + "é".repeat(35)]: /at most 72/, // 73 bytes in 38 characters
         "todas minusculas!": /capital letter/,
         "SemCaractereEspecial1": /special character/,
@@ -173,7 +173,7 @@ test("a new password has at least 12 characters, at most 72 bytes, a capital let
         assert.equal(status, 400, password);
         assert.match(json.message, reason, password);
     }
-    assert.equal((await register("c1@leu.test", { password: "Água de coco #1" })).status, 201);
+    assert.equal((await register("c1@leu.test", { password: "Água #1" })).status, 201); // 7 characters
 });
 
 test("a leaked password is refused; without the service it is accepted", async () => {
