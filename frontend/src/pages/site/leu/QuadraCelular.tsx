@@ -26,11 +26,10 @@ const opcoes = [
 /**
  * The court, lying down. At rest (`pagina` null) it is the multi-sport floor: all the lines, faint, and the nine shields round
  * the LEU, each one a link to its atlética. With a sport, only its own lines, which draw themselves, and the shields go to
- * stand as its players; in the court of the atléticas they are links too. `jogando`: the basketball court of the play it makes
- * on its own (useJogada.ts).
+ * stand as its players and make a play of it (jogadas.ts); in the court of the atléticas they are links too. `aberta`: the sport
+ * somebody chose; `pagina` is also the basketball of the play the court makes on its own (useJogada.ts).
  */
-function Piso({ aberta, jogando, atleticas, aoVoltar, quadra, bola }: { aberta: Pagina | null; jogando: boolean; atleticas: Atletica[]; aoVoltar: () => void; quadra: Ref<HTMLDivElement>; bola: Ref<HTMLSpanElement> }) {
-    const pagina = aberta ?? (jogando ? 'times' : null)
+function Piso({ aberta, pagina, atleticas, aoVoltar, quadra, escudos, bola }: { aberta: Pagina | null; pagina: Pagina | null; atleticas: Atletica[]; aoVoltar: () => void; quadra: Ref<HTMLDivElement>; escudos: Ref<HTMLUListElement>; bola: Ref<HTMLDivElement> }) {
     const comLinks = aberta === null || aberta === 'atleticas'
     return (
         <div ref={quadra} className="@container relative mt-4 aspect-[1200/592]">
@@ -51,7 +50,7 @@ function Piso({ aberta, jogando, atleticas, aoVoltar, quadra, bola }: { aberta: 
             </svg>
             {/* The black behind the LEU keeps the halfway line out of it. */}
             <BotaoRasgo aoVoltar={aberta ? aoVoltar : undefined} className="w-[max(15%,44px)] bg-leu-black! p-[1%]!" />
-            <ul aria-label={sobre.reune} inert={!comLinks} className="m-0 list-none p-0">
+            <ul ref={escudos} aria-label={sobre.reune} inert={!comLinks} className="m-0 list-none p-0">
                 {atleticas.map((a, i) => (
                     <li key={a.siglaCompleta} className="absolute top-1/2 left-1/2 transition-[translate] duration-600 ease-[cubic-bezier(0.3,1.2,0.5,1)]" style={lugarNoCelular(i, pagina)}>
                         <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={a.siglaCompleta} className="flex size-[max(var(--tap-min),11.5cqw)] items-center justify-center rounded-full transition-[scale,background-color] duration-150 focus-visible:rounded-full active:scale-115 active:bg-white/20">
@@ -60,7 +59,7 @@ function Piso({ aberta, jogando, atleticas, aoVoltar, quadra, bola }: { aberta: 
                     </li>
                 ))}
             </ul>
-            <BolaDaJogada ref={bola} />
+            <BolaDaJogada ref={bola} pagina={pagina} />
         </div>
     )
 }
@@ -75,7 +74,7 @@ export default function QuadraCelular() {
     const atleticas = useAsync(listarAtleticas, []).dados ?? []
     const bloco = useRef<HTMLDivElement>(null)
     const acao = useRef<HTMLDivElement>(null)
-    const { quadra, bola, jogando } = useJogada<HTMLDivElement>('celular', atleticas.length > 0, ativa !== null)
+    const { quadra, escudos, bola, pagina } = useJogada<HTMLDivElement>('celular', atleticas.length > 0, ativa)
 
     // What opened stays whole on screen, with the four areas above it.
     useEffect(() => {
@@ -93,7 +92,7 @@ export default function QuadraCelular() {
                                 type="button"
                                 aria-pressed={marcada}
                                 onClick={() => (marcada ? acao.current?.querySelector('a')?.click() : setAtiva(id))}
-                                className={cx('relative flex min-h-19 w-full cursor-pointer flex-col items-start justify-between gap-2 border-0 p-3 text-left text-leu-paper transition-colors duration-200', marcada || (jogando && id === 'times') ? 'bg-leu-red' : 'bg-leu-graphite')}
+                                className={cx('relative flex min-h-19 w-full cursor-pointer flex-col items-start justify-between gap-2 border-0 p-3 text-left text-leu-paper transition-colors duration-200', marcada || (!ativa && id === pagina) ? 'bg-leu-red' : 'bg-leu-graphite')}
                             >
                                 <Icone size={26} stroke={1.6} aria-hidden="true" className="shrink-0" />
                                 <span className="condensada text-[clamp(17px,5.4vw,24px)] leading-none">{sobre.frentes[id].nome}</span>
@@ -103,7 +102,7 @@ export default function QuadraCelular() {
                     )
                 })}
             </ul>
-            <Piso aberta={ativa} jogando={jogando} atleticas={atleticas} aoVoltar={() => setAtiva(null)} quadra={quadra} bola={bola} />
+            <Piso aberta={ativa} pagina={pagina} atleticas={atleticas} aoVoltar={() => setAtiva(null)} quadra={quadra} escudos={escudos} bola={bola} />
             {/* Always in the page: a screen reader only announces what changes inside a region that was already there. */}
             <div aria-live="polite">
                 <div key={ativa}>

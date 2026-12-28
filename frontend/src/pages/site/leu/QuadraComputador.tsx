@@ -28,12 +28,11 @@ const textosNaQuadra = [
     [878, 404, 292, 188],
 ] as const
 
-/** Tactical board on a multi-sport floor, from 960 px on: the nine atléticas round the LEU in the centre circle and each thing the league does, in the corners. Pointing at one lights up its court and its title, and the nine shields leave the circle to stand as the players of that sport. */
+/** Tactical board on a multi-sport floor, from 960 px on: the nine atléticas round the LEU in the centre circle and each thing the league does, in the corners. Pointing at one lights up its court and its title, and the nine shields leave the circle to stand as the players of that sport and make a play of it (jogadas.ts). */
 export default function QuadraComputador() {
     const [apontada, setApontada] = useState<Pagina | null>(null)
     const atleticas = useAsync(listarAtleticas, [])
-    const { quadra, bola, jogando } = useJogada<HTMLDivElement>('computador', !!atleticas.dados?.length, apontada !== null)
-    const ativa = apontada ?? (jogando ? 'times' : null)
+    const { quadra, escudos, bola, pagina: ativa } = useJogada<HTMLDivElement>('computador', !!atleticas.dados?.length, apontada)
 
     return (
         <div ref={quadra} className="@container relative mt-10 h-[640px]">
@@ -67,7 +66,7 @@ export default function QuadraComputador() {
             </div>
 
             {/* The pieces: on the line of the circle at rest, in the positions of the sport when its corner is lit. */}
-            <ul className="m-0 list-none p-0" aria-label={sobre.reune}>
+            <ul ref={escudos} className="m-0 list-none p-0" aria-label={sobre.reune}>
                 {atleticas.dados?.map((a, i) => (
                     <li key={a.siglaCompleta} className="absolute top-1/2 left-1/2 transition-[translate] duration-600 ease-[cubic-bezier(0.3,1.2,0.5,1)]" style={lugarNoComputador(i, ativa)}>
                         <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={a.siglaCompleta} className="flex rounded-full transition-transform duration-300 ease-elastico hover:scale-115 focus-visible:rounded-full">
@@ -76,7 +75,7 @@ export default function QuadraComputador() {
                     </li>
                 ))}
             </ul>
-            <BolaDaJogada ref={bola} />
+            <BolaDaJogada ref={bola} pagina={ativa} />
 
             <p aria-hidden="true" className={cx('condensada absolute right-[1.6%] bottom-0 m-0 max-w-none text-right text-[20px] leading-none uppercase transition-colors duration-200', ativa ? 'text-leu-red-vivo' : 'text-leu-gray-400')}>{ativa ? nomesQuadras[ativa] : nomePiso}</p>
 

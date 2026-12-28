@@ -27,6 +27,7 @@ export const linhas: readonly Linha[] = [
     { id: 'nove-metros', d: arco, quadras: ['atleticas'], tracejada: true },
     { id: 'tres-pontos', d: arco, quadras: ['times'], soAcesa: true },
     { id: 'garrafao', d: 'M20 266H194V374H20M194 280A40 40 0 0 1 194 360M1180 266H1006V374H1180M1006 280A40 40 0 0 0 1006 360', quadras: ['times'] },
+    { id: 'cestas', d: 'M42 284V356M65 320a21 21 0 1 0 42 0a21 21 0 1 0 -42 0M1158 284V356M1135 320a21 21 0 1 0 -42 0a21 21 0 1 0 42 0', quadras: ['times'], soAcesa: true },
     { id: 'ataque', d: 'M345 30V610M855 30V610', quadras: ['social'] },
 ]
 
