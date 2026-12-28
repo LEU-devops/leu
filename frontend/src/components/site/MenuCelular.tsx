@@ -1,9 +1,10 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { NavLink, useLocation } from 'react-router-dom'
-import { menuEventos, menuInstitucional } from '../../config/navegacao'
+import { itemAoVivo, menuEventos, menuInstitucional } from '../../config/navegacao'
 import { cx } from '../../lib/cx'
 import { voltarAoInicio } from '../../lib/rolar'
+import AoVivo from './AoVivo'
 import Logo from './Logo'
 
 const grupo = 'm-0 mb-2 text-label font-semibold text-leu-gray-400'
@@ -42,11 +43,11 @@ export default function MenuCelular({ id, aberto, onFechar }: Props) {
         else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus() }
     }
 
-    const item = (para: string, rotulo: string) => (
+    const item = (para: string, rotulo: string, aoVivo = false) => (
         <li key={para} className="flex border-t border-leu-paper/25">
             {/* Going to another page closes the menu by itself, and the menu fades into that page. */}
-            <NavLink to={para} end={para === '/'} onClick={(e) => { if (pathname === para) onFechar(); voltarAoInicio(e) }} className={({ isActive }) => cx('condensada relative flex min-h-12 grow items-center text-[length:min(12vw,6.6svh)] leading-[0.9] text-leu-paper', isActive && 'pl-5 before:absolute before:inset-y-[18%] before:left-0 before:w-1.5 before:bg-leu-red-vivo')}>
-                {rotulo}
+            <NavLink to={para} end={para === '/'} onClick={(e) => { if (pathname === para) onFechar(); voltarAoInicio(e) }} className={({ isActive }) => cx('condensada relative flex min-h-12 grow items-center text-[length:min(12vw,6.6svh)] leading-[0.9]', aoVivo ? 'text-leu-red-on-dark' : 'text-leu-paper', isActive && 'pl-5 before:absolute before:inset-y-[18%] before:left-0 before:w-1.5 before:bg-leu-red-vivo')}>
+                {aoVivo ? <AoVivo rotulo={rotulo} /> : rotulo}
             </NavLink>
         </li>
     )
@@ -61,7 +62,7 @@ export default function MenuCelular({ id, aberto, onFechar }: Props) {
             </div>
             <nav aria-label="Principal" className="flex grow flex-col px-(--gutter) pt-2 pb-[max(20px,env(safe-area-inset-bottom))] [&_ul]:m-0 [&_ul]:list-none [&_ul]:p-0">
                 {menuEventos.length > 0 && <p className={grupo}>Institucional</p>}
-                <ul className="grid max-h-[720px] grow auto-rows-fr">{menuInstitucional.map((i) => item(i.para, i.rotulo))}</ul>
+                <ul className="grid max-h-[720px] grow auto-rows-fr">{menuInstitucional.map((i) => item(i.para, i.rotulo))}{item(itemAoVivo.para, itemAoVivo.rotulo, true)}</ul>
                 {menuEventos.length > 0 && (
                     <>
                         <p className={cx(grupo, 'mt-6')}>Eventos</p>

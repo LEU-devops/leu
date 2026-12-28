@@ -64,6 +64,9 @@ export function abaGerenciar(aba: AbaGerenciar): string {
     return aba === 'atual' ? rotasCopa.gerenciar : `${rotasCopa.gerenciar}?aba=${aba}`
 }
 
+/** Comes right after Contato in the menu (desktop and phone): red, with a blinking dot, to the live competition. */
+export const itemAoVivo: ItemMenu = { rotulo: 'Ao Vivo', para: rotasCopa.live }
+
 export const menuCopa: ItemMenu[] = [
     { rotulo: 'Tabela', para: rotasCopa.tabela },
     { rotulo: 'Chaveamentos', para: rotasCopa.chaveamentos },

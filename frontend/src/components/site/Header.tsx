@@ -1,10 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { menuEventos, menuInstitucional, type ItemMenu } from '../../config/navegacao'
+import { itemAoVivo, menuEventos, menuInstitucional, type ItemMenu } from '../../config/navegacao'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { cx } from '../../lib/cx'
 import { menuSeguro, voltarAoInicio } from '../../lib/rolar'
 import { IconeMenu } from '../ui'
+import AoVivo from './AoVivo'
 import Logo from './Logo'
 import MenuCelular from './MenuCelular'
 import MenuConta from './MenuConta'
@@ -12,7 +13,16 @@ import { iconeBotao } from './estilosHeader'
 import { corDoMenu, type CorDoMenu } from './corDoMenu'
 import { temCapa } from './rotasComCapa'
 
-function Itens({ itens, evento }: { itens: ItemMenu[]; evento?: boolean }) {
+const aba = 'relative z-10 inline-flex min-h-(--tap-min) items-center px-4 text-base font-semibold whitespace-nowrap transition-[opacity,transform] duration-300 ease-elastico active:scale-95'
+
+/** Red that reads on the block under the menu: the brand red on white, the red for dark on black and on the photos, the text colour on red and on an atlética. */
+function vermelhoAoVivo(cor: CorDoMenu): string | undefined {
+    if (cor.tipo === 'branco') return 'text-leu-red'
+    if (cor.tipo === 'cor') return undefined
+    return 'text-leu-red-on-dark'
+}
+
+function Itens({ itens, evento, aoVivo }: { itens: ItemMenu[]; evento?: boolean; aoVivo?: CorDoMenu }) {
     return (
         <ul className="m-0 flex list-none gap-0.5 p-0">
             {itens.map((i) => (
@@ -22,16 +32,19 @@ function Itens({ itens, evento }: { itens: ItemMenu[]; evento?: boolean }) {
                         end={i.para === '/'}
                         data-aba
                         onClick={voltarAoInicio}
-                        className={({ isActive }) => cx(
-                            'relative z-10 inline-flex min-h-(--tap-min) items-center px-4 text-base font-semibold whitespace-nowrap transition-[opacity,transform] duration-300 ease-elastico active:scale-95',
-                            evento && 'opacity-90',
-                            isActive && 'opacity-100',
-                        )}
+                        className={({ isActive }) => cx(aba, evento && 'opacity-90', isActive && 'opacity-100')}
                     >
                         {i.rotulo}
                     </NavLink>
                 </li>
             ))}
+            {aoVivo && (
+                <li>
+                    <NavLink to={itemAoVivo.para} data-aba onClick={voltarAoInicio} className={cx(aba, vermelhoAoVivo(aoVivo))}>
+                        <AoVivo rotulo={itemAoVivo.rotulo} />
+                    </NavLink>
+                </li>
+            )}
         </ul>
     )
 }
@@ -126,7 +139,7 @@ function Abas({ cor }: { cor: CorDoMenu }) {
                 )}
                 style={{ transform: `translateX(${marca.x + marca.w / 2 - 10}px)`, width: 20 }}
             />
-            <Itens itens={menuInstitucional} />
+            <Itens itens={menuInstitucional} aoVivo={cor} />
             {menuEventos.length > 0 && (
                 <>
                     <span className="mx-2 h-6 w-px bg-current opacity-25" aria-hidden="true" />
