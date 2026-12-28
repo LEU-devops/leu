@@ -241,7 +241,7 @@
 	}
 }
 
-/* A card of /times that has the claw (data-tocado): only one at a time, whoever the mouse, the keyboard or the finger is on (times/umaGarraPorVez.ts). */
+/* A card of /times that has the claw (data-tocado): the sport that was chosen or, in the pop-up, the team the mouse, the keyboard or the finger is on (times/umaGarraPorVez.ts). */
 @custom-variant tocado (.group[data-tocado] &);
 
 /*

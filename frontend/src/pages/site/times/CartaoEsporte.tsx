@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import CenaDoUrsao from '../../../components/site/ursao/CenaDoUrsao'
 import { cenas } from '../../../components/site/ursao/cenas'
@@ -7,7 +7,6 @@ import { cliqueSimples } from '../../../lib/transicao'
 import MarcasDeGarra from './MarcasDeGarra'
 import type { Esporte } from './esportes'
 import { subtituloDoTime } from './naipes'
-import { useUmaGarraPorVez } from './umaGarraPorVez'
 
 interface Props {
     /** The sport, with only the teams the naipe filter lets through. */
@@ -28,24 +27,14 @@ const cartao = 'group relative block aspect-[4/5] w-full max-[359px]:aspect-[2/3
  * Card of a sport: a scene of the Ursão playing it (CenaDoUrsao), with the name and the naipes at the bottom. No photo and no athlete, and
  * every sport has the same size, the same colours and the same time of scene: none calls more than another. All of it is one click target: with
  * a single team it opens the team; with two, it asks which one (EscolhaNaipe).
- * With the mouse, the keyboard or a tap (`tocado`), the scene plays, one card at a time. Going to the team, a bear claws the card, and it
- * grows into the cover of the team, already torn.
+ * Going to the team, a bear claws the card, and it grows into the cover of the team, already torn.
  */
 export default function CartaoEsporte({ esporte, search, ordem, aberto, onEscolher }: Props) {
     const [indo, setIndo] = useState(false)
-    const { rasgado, assumir, sair, eventos } = useUmaGarraPorVez()
-    const botao = useRef<HTMLButtonElement>(null)
-
-    // The pop-up closed: the card closes too, unless the mouse or the keyboard is on it.
-    const estavaAberto = useRef(false)
-    useEffect(() => {
-        if (estavaAberto.current && !aberto && !botao.current?.matches(window.matchMedia('(hover: hover)').matches ? ':hover, :focus-visible' : ':focus-visible')) sair()
-        estavaAberto.current = aberto
-    })
 
     const conteudo = (
         <span data-transicao="time-foto" className="absolute inset-0 flex flex-col justify-end overflow-hidden rounded-xl bg-leu-red p-3 text-left sm:p-4 leu-md:p-5">
-            <CenaDoUrsao esporte={esporte.chave} tocando={rasgado || aberto} atraso={(ordem % 3) * 160} className="absolute inset-0 size-full" />
+            <CenaDoUrsao esporte={esporte.chave} atraso={(ordem % 3) * 160} className="absolute inset-0 size-full" />
             {/* The floor of the scenes is dark; in the ones up in the air, this shade keeps the name readable. Over grass it is lighter, for the grass to be seen. */}
             <span aria-hidden="true" className={cx('absolute inset-x-0 bottom-0 bg-linear-to-t from-leu-red-fundo to-transparent', cenas[esporte.chave]?.gramado ? 'h-[40%]' : 'h-[46%] from-68% leu-lg:h-[36%] leu-lg:from-55%')} />
             {(indo || aberto) && <MarcasDeGarra className="marca-de-garra fill-leu-red-fundo" />}
@@ -56,13 +45,13 @@ export default function CartaoEsporte({ esporte, search, ordem, aberto, onEscolh
 
     if (esporte.times.length > 1) {
         return (
-            <button ref={botao} type="button" aria-haspopup="dialog" data-tocado={aberto || rasgado ? 'sim' : undefined} className={cartao} {...eventos} onClick={() => { assumir(); onEscolher(esporte) }}>
+            <button type="button" aria-haspopup="dialog" data-tocado={aberto ? 'sim' : undefined} className={cartao} onClick={() => onEscolher(esporte)}>
                 {conteudo}
             </button>
         )
     }
     return (
-        <Link to={{ pathname: `/times/${esporte.times[0].id}`, search }} data-tocado={indo ? 'indo' : rasgado ? 'sim' : undefined} className={cartao} {...eventos} onClick={(e) => { if (cliqueSimples(e)) { assumir(); setIndo(true) } }}>
+        <Link to={{ pathname: `/times/${esporte.times[0].id}`, search }} data-tocado={indo ? 'indo' : undefined} className={cartao} onClick={(e) => { if (cliqueSimples(e)) setIndo(true) }}>
             {conteudo}
         </Link>
     )

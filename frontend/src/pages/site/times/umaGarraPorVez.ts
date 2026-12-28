@@ -66,7 +66,7 @@ function soltar(cartao: Cartao) {
 }
 
 /**
- * The claw of a card of /times: only one card is torn at a time. If the mouse goes to another one before the first is done, the
+ * The claw of the teams to choose from (EscolhaNaipe): only one card is torn at a time. If the mouse goes to another one before the first is done, the
  * second waits for it, and is only torn if the mouse is still there. This is about the picture: the click of the card is
  * never held back. The turn is given back when the card leaves the page and when the browser tab is hidden.
  */
@@ -103,7 +103,6 @@ export function useUmaGarraPorVez() {
             window.clearTimeout(parada.current)
             assumir(setRasgado)
         },
-        sair,
         eventos: {
             onPointerEnter: (e: PointerEvent) => { if (e.pointerType === 'mouse') pedir(PARADA) },
             onPointerDown: (e: PointerEvent) => { if (e.pointerType !== 'mouse') pedir(PARADA) },
