@@ -15,6 +15,9 @@ export function contarModalidades(times: Time[]): number {
     return new Set(times.map((t) => t.modalidade.trim().toLowerCase())).size
 }
 
+/** Made only once: a number that counts is written on every frame. */
+const formato = new Intl.NumberFormat('pt-BR')
+
 export function formatarNumero(valor: number): string {
-    return new Intl.NumberFormat('pt-BR').format(valor)
+    return formato.format(valor)
 }

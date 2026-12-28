@@ -8,7 +8,7 @@ import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { cx } from '../../../lib/cx'
 import Apelido from '../eventos/Apelido'
 import Escudo from '../eventos/Escudo'
-import { organizados } from '../eventos/listas'
+import { organizados } from '../eventos/campeonatosDaLeu'
 
 /**
  * The photo fills the open block with no gradient over it: its place decides where the text goes, never over a face.
@@ -77,7 +77,7 @@ export default function CampeonatosLeu() {
         <section aria-labelledby="campeonatos-titulo">
             <h2 id="campeonatos-titulo" className="container-site pt-12 pb-8 leu-md:pt-16 leu-md:pb-12">{textos.home.eventos.titulo}</h2>
             <ul ref={ref} className="m-0 grid list-none p-0 [--aberto:max(44vw,min(60vw,810px))] [--letra:clamp(56px,7vw,108px)] leu-md:flex">
-                {organizados().map((e, i) => {
+                {organizados.map((e, i) => {
                     const { fundo, escuro, amplo, larga, folga, forca, foto, emPe } = blocos[i]
                     const ativo = empilhado ? parado || (aberto ?? noCentro) === i : comMouse && aberto === i
                     const [primeira, segunda] = e.nome.split(' ')

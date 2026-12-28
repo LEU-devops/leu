@@ -7,19 +7,20 @@ import Paragrafos from '../../../components/site/Paragrafos'
 import TextoLongo from '../../../components/site/TextoLongo'
 import { textoCorrido } from '../../../components/site/estilosPagina'
 import { IconeCheers, IconeInstagram, LinkRede } from '../../../components/ui'
-import { apelidoDe, escudosMonocromaticos } from '../../../data/atleticas'
+import { apelidoDe } from '../../../data/atleticas'
 import { capasEventos } from '../../../data/capasEventos'
 import { capaCelular } from '../../../data/capasTimes'
-import { edicoesDoEvento, nomeEvento, rankingDeTitulos, type Evento } from '../../../data/historicoCampeoes'
+import { edicoesDoEvento, idDaAtletica, nomeEvento, rankingDeTitulos, type Evento } from '../../../data/historicoCampeoes'
 import type { TextoEvento } from '../../../data/paginasEventos'
 import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { ehTitulo } from '../../../lib/conquistas'
 import { semProtocolo, urlInstagram } from '../../../lib/formato'
 import { listarAtleticas } from '../../../services/leu'
-import { campeaAtualDe, escudoDe, nomeDaAtletica, type EventoComCampea } from './dados'
+import { campeaAtualDe, escudoDe, type EventoComCampea } from './campeonatosDaLeu'
 import Apelido from './Apelido'
 import ComNegrito from './ComNegrito'
+import Escudo from './Escudo'
 import GradeModalidades from './GradeModalidades'
 import ListaDeCampeonatos from './ListaDeCampeonatos'
 
@@ -38,12 +39,10 @@ const sombraDoEscudo = 'drop-shadow-[0_1px_6px_rgb(10_10_10/0.6)]'
 
 /** Current champion of an event, on the black top: shield (a one-colour one is drawn in white, which reads on black), nickname and "Campeã de 2026". Links to the atlética. */
 function CampeaAtual({ evento, sobreFoto }: { evento: EventoComCampea; sobreFoto?: boolean }) {
-    const atleticas = useAsync(listarAtleticas, [])
     const campea = campeaAtualDe(evento)
-    if (!campea) return null
     return (
         <Link to={`/atleticas/${campea.id}`} className={cx('group flex items-center gap-5 text-leu-paper', sobreFoto && 'sobre-foto portrait:hidden')}>
-            <EscudoAtletica atletica={escudoDe(campea.id, atleticas.dados)} semMoldura decorativo className={cx('[--tamanho:72px] leu-md:[--tamanho:104px]', sobreFoto && sombraDoEscudo, escudoReage, escudosMonocromaticos.has(campea.id) && 'brightness-0 invert')} />
+            <Escudo id={campea.id} sobreEscuro className={cx('[--tamanho:72px] leu-md:[--tamanho:104px]', sobreFoto && sombraDoEscudo, escudoReage)} />
             <span className="min-w-0">
                 <span className="num block text-[36px] leading-none font-extrabold leu-md:text-[44px]"><Apelido id={campea.id} /></span>
                 <span className={cx('mt-1 block text-sm', sobreFoto ? 'font-semibold' : 'text-leu-gray-200')}>Campeã de <span className="num">{campea.ano}</span></span>
@@ -54,13 +53,11 @@ function CampeaAtual({ evento, sobreFoto }: { evento: EventoComCampea; sobreFoto
 
 /** Portrait screens: shield of the current champion with "Campeã de 2026" under it, inside the photo, at its bottom right. The name of the atlética is not written: it stays for screen readers. */
 function EscudoNaFoto({ evento }: { evento: EventoComCampea }) {
-    const atleticas = useAsync(listarAtleticas, [])
     const campea = campeaAtualDe(evento)
-    if (!campea) return null
     return (
         <div className="container-site absolute inset-x-0 bottom-3 isolate flex justify-end md:bottom-8 landscape:hidden">
             <Link to={`/atleticas/${campea.id}`} className="sobre-foto flex flex-col items-center gap-1.5 text-leu-paper focus-visible:shadow-(--focus-ring-dark)">
-                <EscudoAtletica atletica={escudoDe(campea.id, atleticas.dados)} semMoldura decorativo className={cx('[--tamanho:68px] md:[--tamanho:120px]', sombraDoEscudo, escudosMonocromaticos.has(campea.id) && 'brightness-0 invert')} />
+                <Escudo id={campea.id} sobreEscuro className={cx('[--tamanho:68px] md:[--tamanho:120px]', sombraDoEscudo)} />
                 <span className="sr-only"><Apelido id={campea.id} />, </span>
                 <span className="block text-sm leading-tight font-semibold md:text-lg">Campeã de <span className="num">{campea.ano}</span></span>
             </Link>
@@ -202,7 +199,7 @@ interface LinhaDoRanking { codigo: string; id: string; titulos: number; anos: nu
 function linhasDoRanking(evento: Evento, online?: Evento): LinhaDoRanking[] {
     return [evento, ...(online ? [online] : [])]
         .flatMap((ev) => rankingDeTitulos(ev).map(({ codigo, titulos }) => {
-            const id = nomeDaAtletica(codigo)
+            const id = idDaAtletica(codigo)
             const anos = edicoesDoEvento(ev).filter((e) => e.podio[0] === codigo).map((e) => e.ano)
             return { codigo, id, titulos, anos, online: ev === online ? online : undefined }
         }))
@@ -272,10 +269,10 @@ function Mural({ itens }: { itens: { ano: number; codigo: string; online?: Event
         <ol className="m-0 grid list-none grid-cols-3 gap-x-3 gap-y-9 p-0 min-[390px]:grid-cols-4 sm:grid-cols-6 sm:gap-x-5 leu-md:mt-4 leu-md:gap-y-14 leu-lg:grid-cols-8 leu-lg:gap-x-6">
             {[...itens].sort((a, b) => b.ano - a.ano).map(({ ano, codigo, online }) => (
                 <li key={ano}>
-                    <Link to={`/atleticas/${nomeDaAtletica(codigo)}`} className="group flex flex-col items-center text-center text-leu-black">
+                    <Link to={`/atleticas/${idDaAtletica(codigo)}`} className="group flex flex-col items-center text-center text-leu-black">
                         <span className="num w-full bg-leu-black py-2 text-[22px] leading-none font-extrabold text-leu-paper leu-lg:py-2.5 leu-lg:text-[28px]">{ano}</span>
-                        <EscudoAtletica atletica={escudoDe(nomeDaAtletica(codigo), atleticas.dados)} semMoldura decorativo className={cx('mt-4 [--tamanho:64px] sm:[--tamanho:80px] leu-lg:mt-5 leu-lg:[--tamanho:104px]', escudoReage)} />
-                        <span className="mt-3 text-[15px] leading-tight font-bold leu-lg:mt-4 leu-lg:text-lg leu-lg:leading-tight"><Apelido id={nomeDaAtletica(codigo)} /></span>
+                        <EscudoAtletica atletica={escudoDe(idDaAtletica(codigo), atleticas.dados)} semMoldura decorativo className={cx('mt-4 [--tamanho:64px] sm:[--tamanho:80px] leu-lg:mt-5 leu-lg:[--tamanho:104px]', escudoReage)} />
+                        <span className="mt-3 text-[15px] leading-tight font-bold leu-lg:mt-4 leu-lg:text-lg leu-lg:leading-tight"><Apelido id={idDaAtletica(codigo)} /></span>
                         {online && <span className="mt-1 text-[13px] leading-tight text-leu-gray-700 leu-lg:text-sm leu-lg:leading-tight"><NomeSemQuebra evento={online} /></span>}
                     </Link>
                 </li>

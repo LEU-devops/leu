@@ -5,12 +5,12 @@ import { Button, IconeInstagram } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { urlInstagram } from '../../../lib/formato'
-import { organizados } from '../eventos/listas'
+import { organizados } from '../eventos/campeonatosDaLeu'
 
 const t = textos.social.participar
 type Campanha = (typeof t.campanhas)[number]
 
-const nomeDoCampeonato = Object.fromEntries(organizados().map((e) => [e.slug, e.nome]))
+const nomeDoCampeonato = Object.fromEntries(organizados.map((e) => [e.slug, e.nome]))
 const titulo = 'condensada text-[length:clamp(26px,3.2vw,40px)] leading-[0.95]'
 
 /** What to bring, what is not accepted and the championship of a campaign, and who to look for next. */

@@ -10,7 +10,7 @@ const A_VISTA = 0.7
  * The Ursão playing a sport, in a short scene that fills the card it is in: a run, the best moment in slow motion, the blow and
  * the roar. At rest it is stopped at that best moment (`capa`). It plays once when the card comes to the screen, `atraso` ms
  * after the ones before it, and over and over while somebody is on the card (`tocando`); then it goes on to the best moment and
- * stops there. With reduced motion, it is only the picture. Decorative: the card has the name of the sport.
+ * stops there. Out of the screen it waits, and goes on from the same point when it comes back. With reduced motion, it is only the picture. Decorative: the card has the name of the sport.
  */
 export default function CenaDoUrsao({ esporte, tocando, atraso = 0, className }: { esporte: string; tocando: boolean; atraso?: number; className?: string }) {
     const tela = useRef<HTMLCanvasElement>(null)
@@ -26,6 +26,8 @@ export default function CenaDoUrsao({ esporte, tocando, atraso = 0, className }:
         let [largura, altura, quadro, antes] = [0, 0, 0, 0]
         let t = cena.capa
         let rodando = false
+        /** Stopped only because it left the screen. */
+        let pausada = false
         let segue = false
 
         const desenhar = () => {
@@ -48,7 +50,7 @@ export default function CenaDoUrsao({ esporte, tocando, atraso = 0, className }:
         }
         tocar.current = (semParar) => {
             segue = semParar
-            if (!semParar || rodando || parado) return
+            if (!semParar || rodando || pausada || parado) return
             comecar()
         }
         const comecar = () => {
@@ -68,10 +70,18 @@ export default function CenaDoUrsao({ esporte, tocando, atraso = 0, className }:
         medidor.observe(canvas)
 
         let espera = 0
-        const vigia = new IntersectionObserver(([{ isIntersecting }]) => {
+        const vigia = new IntersectionObserver((entradas) => {
+            const { isIntersecting, intersectionRatio } = entradas[entradas.length - 1]
             window.clearTimeout(espera)
-            if (isIntersecting && !parado) espera = window.setTimeout(() => { if (!rodando) comecar() }, atraso)
-        }, { threshold: A_VISTA })
+            if (!isIntersecting && rodando) {
+                cancelAnimationFrame(quadro)
+                rodando = false
+                pausada = true
+            } else if (isIntersecting && pausada) {
+                pausada = false
+                comecar()
+            } else if (intersectionRatio >= A_VISTA && !parado) espera = window.setTimeout(() => { if (!rodando) comecar() }, atraso)
+        }, { threshold: [0, A_VISTA] })
         vigia.observe(canvas)
 
         return () => {

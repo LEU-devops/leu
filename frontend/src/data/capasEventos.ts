@@ -1,4 +1,4 @@
-import type { EventoComCampea } from '../pages/site/eventos/dados'
+import type { EventoComCampea } from '../pages/site/eventos/campeonatosDaLeu'
 
 type Tamanho = [largura: number, altura: number]
 export interface CapaDeEvento {

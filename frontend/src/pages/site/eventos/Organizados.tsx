@@ -8,7 +8,7 @@ import { paginasEventos } from '../../../data/paginasEventos'
 import { cx } from '../../../lib/cx'
 import { cliqueSimples } from '../../../lib/transicao'
 import ComNegrito from './ComNegrito'
-import { organizados, type EventoOrganizado } from './listas'
+import { organizados, type EventoOrganizado } from './campeonatosDaLeu'
 
 /** The colour that each championship already has in the home page (CampeonatosLeu). The grey is a step darker, to show on the white of this one. */
 const cores: Record<EventoOrganizado['slug'], string> = {
@@ -60,7 +60,7 @@ export default function Organizados() {
             <div className="container-site mb-5 leu-md:mb-10">
                 <h2 id="organizados">Campeonatos que a LEU organiza</h2>
             </div>
-            {organizados().map((e, i) => <Capitulo key={e.slug} evento={e} fotoAEsquerda={i % 2 === 0} />)}
+            {organizados.map((e, i) => <Capitulo key={e.slug} evento={e} fotoAEsquerda={i % 2 === 0} />)}
         </section>
     )
 }

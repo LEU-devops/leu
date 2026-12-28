@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { menuEventos, menuInstitucional, type ItemMenu } from '../../config/navegacao'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { cx } from '../../lib/cx'
 import { menuSeguro, voltarAoInicio } from '../../lib/rolar'
 import { IconeMenu } from '../ui'
@@ -98,7 +99,7 @@ function Abas({ cor }: { cor: CorDoMenu }) {
         <nav
             ref={navRef}
             aria-label="Principal"
-            className="relative hidden items-center gap-2 leu-lg:flex"
+            className="relative flex items-center gap-2"
             onPointerOver={aoEntrar}
             onFocus={aoEntrar}
             onPointerLeave={voltarDepois}
@@ -156,6 +157,8 @@ export default function Header() {
     const [menuAbertoEm, setMenuAbertoEm] = useState<string | null>(null)
     const menuAberto = menuAbertoEm === pathname
     const comCapa = temCapa(pathname)
+    // The same width as leu-lg. Below it the tabs are in the phone menu, and there is nothing here to draw or measure.
+    const comAbas = useMediaQuery('(min-width: 75rem)')
     const [cor, setCor] = useState<CorDoMenu>(() => corDoMenu(0, comCapa))
     const [oculto, setOculto] = useState(false)
     const headerRef = useRef<HTMLElement>(null)
@@ -220,7 +223,7 @@ export default function Header() {
             <div className={'container-site flex h-(--header-h) items-center justify-between gap-6'}>
                 <Logo claro={claro} />
 
-                <Abas cor={cor} />
+                {comAbas && <Abas cor={cor} />}
 
                 <div className="hidden items-center gap-2 leu-lg:flex">
                     {/* Red stands out on white, on black and on the photos. Over any other colour the button is the text colour, with the letters cut out in the colour of the block. */}

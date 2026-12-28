@@ -4,9 +4,8 @@ import TextoLongo from '../../../components/site/TextoLongo'
 import { paginasEventos } from '../../../data/paginasEventos'
 import { separarParagrafos } from '../../../lib/paragrafos'
 import { cliqueSimples } from '../../../lib/transicao'
-import type { ItemEvento } from './dados'
+import { disputadas, type ItemEvento } from './dados'
 import { LogoEvento } from './componentes'
-import { disputadas } from './listas'
 
 /** Background of each logo: the TUC one is the red of its original art; the NDU file has a white background. */
 const fundos: Record<string, string> = { tusca: 'bg-leu-gray-100', tuc: 'bg-[#5d0710]', ndu: 'bg-white' }

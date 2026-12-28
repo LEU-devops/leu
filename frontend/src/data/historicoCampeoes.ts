@@ -131,7 +131,7 @@ const IDS: Record<string, string> = {
 }
 
 /** Site id (AAAFEE) or code (FEE) -> code used in the files. */
-export function codigoDaAtletica(id: string): string {
+function codigoDaAtletica(id: string): string {
     const maiusculo = id.toUpperCase()
     return Object.keys(IDS).find((codigo) => IDS[codigo] === maiusculo || codigo === maiusculo) ?? maiusculo
 }

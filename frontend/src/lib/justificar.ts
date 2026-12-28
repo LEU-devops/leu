@@ -111,8 +111,14 @@ function maiorEspaco({ inicios, larguras, espaco }: Quebras, coluna: number, let
 
 interface Quebras { ajuste: number; custo: number; inicios: number[]; larguras: number[]; espaco: number }
 
-/** Chooses the breaks and the space between the letters that leave the smallest holes in a paragraph with two lines or more. */
-export function justificar(p: HTMLElement) {
+/** The canvas that measures a normal space. */
+let regua: CanvasRenderingContext2D | null | undefined
+
+/** What the screen says about a paragraph, before anything changes in it. */
+interface Medida { p: HTMLElement; palavras: Palavra[]; letra: number; largura: number; espacoNormal: number }
+
+/** Puts the paragraph back as the page wrote it. */
+function desfazer(p: HTMLElement): Text[] {
     p.style.letterSpacing = ''
     p.style.paddingInlineEnd = ''
     const nos = textosDe(p)
@@ -120,18 +126,23 @@ export function justificar(p: HTMLElement) {
         const mudado = mudados.get(no)
         if (mudado?.depois === no.data) no.data = mudado.antes
     }
+    return nos
+}
 
+/** Only reads. Nothing to do in a paragraph with one line. */
+function medir(p: HTMLElement, nos: Text[]): Medida | undefined {
     const palavras = lerPalavras(nos, p.getBoundingClientRect().width / p.offsetWidth || 1)
     const estilo = getComputedStyle(p)
     const letra = parseFloat(estilo.fontSize)
     const linhas = palavras.filter((palavra, i) => i === 0 || palavra.topo - palavras[i - 1].topo > letra / 2).length
-    if (linhas < 2) return
+    if (linhas < 2) return undefined
+    regua ??= document.createElement('canvas').getContext('2d')
+    if (regua) regua.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`
+    return { p, palavras, letra, largura: parseFloat(estilo.width), espacoNormal: regua?.measureText(' ').width ?? letra / 4 }
+}
 
-    const larguraToda = parseFloat(estilo.width)
-    const tela = document.createElement('canvas').getContext('2d')
-    if (tela) tela.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`
-    const espacoNormal = tela?.measureText(' ').width ?? letra / 4
-
+/** Only writes: the breaks and the space between the letters that leave the smallest holes. */
+function ajustar({ p, palavras, letra, largura: larguraToda, espacoNormal }: Medida) {
     const quebrarEm = (largura: number): Quebras => {
         let melhor: Quebras = { ajuste: 0, custo: Infinity, inicios: [], larguras: [], espaco: espacoNormal }
         for (const ajuste of AJUSTES) {
@@ -181,4 +192,14 @@ export function justificar(p: HTMLElement) {
         mudados.set(no, { antes, depois })
         no.data = depois
     }
+}
+
+/**
+ * Justifies the paragraphs, each with its own breaks. All of them together: first everything is undone, then everything is
+ * measured, and only then written. One at a time, each change would make the browser arrange the whole page again for the next measure.
+ */
+export function justificar(paragrafos: HTMLElement[]) {
+    const textos = paragrafos.map(desfazer)
+    const medidas = paragrafos.map((p, i) => medir(p, textos[i]))
+    for (const medida of medidas) if (medida) ajustar(medida)
 }

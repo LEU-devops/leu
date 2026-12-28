@@ -261,25 +261,6 @@ export interface BalancoSocial {
 
 /* ---------------------------------------------------------- Institucional */
 
-export type SlugEvento = 'jubileu' | 'copas' | 'tusca'
-
-export interface Evento {
-    slug: SlugEvento
-    nome: string
-    /** Next edition (start date). */
-    proximaEdicao?: DataISO | null
-    cidade?: string | null
-    /** Copas: sigla of the current champion. */
-    campeaAtual?: string | null
-}
-
-/** Reach numbers shown to partners. Atléticas count is computed from the data. */
-export interface NumerosAlcance {
-    alunos: number | null
-    seguidoresInstagram: number | null
-    pessoasTusca: number | null
-}
-
 export interface ContatosLeu {
     instagram: string
     email?: string
