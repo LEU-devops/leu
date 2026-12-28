@@ -8,7 +8,7 @@ process.env.JWT_SECRET = SECRET;
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- the module reads JWT_SECRET when it loads
 const { signToken, verifyToken } = require("./jwt") as typeof import("./jwt");
 
-const USER = { email: "a@b.test", nickname: "A", full_name: null, profile_photo_url: null };
+const USER = { email: "a@b.test", public_id: "x", nickname: "A", full_name: null, profile_photo_url: null };
 
 /** Loads the whole app as the server does, with this JWT_SECRET. */
 function load(secret: string) {

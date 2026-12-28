@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response, Router } from "express";
-import { authMiddleware } from "../../middlewares/auth.middleware";
+import { authMiddleware, optionalAuthMiddleware } from "../../middlewares/auth.middleware";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../organizations/controller";
+import { loadViewer } from "../organizations/viewer";
 import {
     createSportsTeam,
     createTeamStint,
@@ -24,15 +25,15 @@ function parseId(raw: unknown): number {
     return id;
 }
 
-/** Public list of teams with rosters; `?organization_id=` narrows to one organization. */
-router.get("/", async (req: Request, res: Response) => {
+/** Public list of teams with rosters (e-mails only for who manages the team); `?organization_id=` narrows to one organization. */
+router.get("/", optionalAuthMiddleware, async (req: Request, res: Response) => {
     const organizationId = req.query.organization_id === undefined ? undefined : parseId(req.query.organization_id);
-    res.json(await listSportsTeams({ organizationId }));
+    res.json(await listSportsTeams({ organizationId }, await loadViewer(req.user?.email)));
 });
 
 /** Public team page data: roster and awards. */
-router.get("/:id", async (req: Request, res: Response) => {
-    res.json(await getSportsTeam(parseId(req.params.id)));
+router.get("/:id", optionalAuthMiddleware, async (req: Request, res: Response) => {
+    res.json(await getSportsTeam(parseId(req.params.id), await loadViewer(req.user?.email)));
 });
 
 router.get("/:id/permissions", authMiddleware, async (req: Request, res: Response) => {
@@ -61,8 +62,8 @@ router.put("/:id/members", authMiddleware, async (req: Request, res: Response) =
 
 // --- ROSTER HISTORY --- (read: public; write: same people who edit the roster)
 
-router.get("/:id/stints", async (req: Request, res: Response) => {
-    res.json(await listTeamStints(parseId(req.params.id)));
+router.get("/:id/stints", optionalAuthMiddleware, async (req: Request, res: Response) => {
+    res.json(await listTeamStints(parseId(req.params.id), await loadViewer(req.user?.email)));
 });
 
 /** Body: `{ email, role: "atleta" | "dm", started_on, ended_on }` (dates "YYYY-MM-DD"; ended_on null = current). */

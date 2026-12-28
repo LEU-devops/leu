@@ -1,5 +1,4 @@
-import express from "express";
-import cors from "cors";
+import express, { type Router } from "express";
 import path from "node:path";
 import { config } from "dotenv";
 import { version } from "../package.json";
@@ -22,15 +21,23 @@ import siteRoutes from "./modules/site/routes";
 import contactsRoutes from "./modules/contacts/routes";
 
 import { errorMiddleware } from "./middlewares/error.middleware";
+import { logMiddleware } from "./middlewares/log.middleware";
 config({ quiet: true });
 
 const app = express();
 
-app.use(
-  cors({
-    credentials: true,
-  }),
-);
+app.disable("x-powered-by");
+
+// The API only answers data and images: the browser opens nothing of it as a page. Without CORS, because the site
+// and the API have the same address (in development, through the proxy of Vite).
+app.use((_req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+  });
+  next();
+});
 
 // Vercel routes /api/* to this service. The vercel.json transform should strip the prefix,
 // but strip it here too so the app answers either way. Locally the Vite proxy already strips it.
@@ -44,14 +51,15 @@ app.use((req, _res, next) => {
   next();
 });
 
-app.use((req, res, next) => {
-  console.log(`[${req.method}] ${req.url}`);
-  next();
-});
+app.use(logMiddleware);
 
 app.use(express.json());
 app.use(
   "/uploads",
+  (_req, res, next) => {
+    res.locals.route = "/uploads/*";
+    next();
+  },
   express.static(path.resolve(process.cwd(), "public", "uploads")),
 );
 
@@ -59,24 +67,36 @@ app.get("/", (_, res) => {
   res.send(`LEU v${version}`);
 });
 
-app.use("/auth", authRoutes);
-app.use("/modalities", modalitiesRoutes);
-app.use("/modalities", eventsRoutes); // atletismo, natação: registrations and internal events
-app.use("/matches", matchesRoutes);
-app.use("/organizations", organizationsRoutes);
-app.use("/venues", venuesRoutes);
-app.use("/time-slots", timeSlotsRoutes);
-app.use("/standings", standingsRoutes);
-app.use("/sports-teams", sportsTeamsRoutes);
-app.use("/awards", awardsRoutes);
-app.use("/users", usersRoutes);
-app.use("/cups", cupsRouter);
-app.use("/copa-editions", editionsRoutes);
-app.use("/champions", championsRoutes);
-app.use("/participations", participationsRoutes);
-app.use("/", contactsRoutes); // POST /contato, GET /contatos
-app.use("/", siteRoutes); // institutional site: /atleticas, /diretorias
+/** The routers and the address each one answers at. */
+export const routes: [mount: string, router: Router][] = [
+  ["/auth", authRoutes],
+  ["/modalities", modalitiesRoutes],
+  ["/modalities", eventsRoutes], // atletismo, natação: registrations and internal events
+  ["/matches", matchesRoutes],
+  ["/organizations", organizationsRoutes],
+  ["/venues", venuesRoutes],
+  ["/time-slots", timeSlotsRoutes],
+  ["/standings", standingsRoutes],
+  ["/sports-teams", sportsTeamsRoutes],
+  ["/awards", awardsRoutes],
+  ["/users", usersRoutes],
+  ["/cups", cupsRouter],
+  ["/copa-editions", editionsRoutes],
+  ["/champions", championsRoutes],
+  ["/participations", participationsRoutes],
+  ["", contactsRoutes], // POST /contato, GET /contatos
+  ["", siteRoutes], // institutional site: /atleticas, /diretorias
+];
 
+for (const [mount, router] of routes)
+  app.use(mount || "/", (_req, res, next) => {
+    res.locals.mount = mount;
+    next();
+  }, router);
+
+app.use((_req, res) => {
+  res.status(404).json({ message: "Not found" });
+});
 app.use(errorMiddleware);
 
 export default app;

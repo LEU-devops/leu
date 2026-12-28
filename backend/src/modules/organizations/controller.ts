@@ -19,7 +19,10 @@ import {
 export type { OrganizationRole };
 
 export interface OrganizationMember {
-  email: string;
+  /** `users.public_id`. */
+  public_id: string;
+  /** Only for who manages the members (see viewer.ts). */
+  email?: string;
   name: string;
   profile_photo_url: string | null;
   role: OrganizationRole;
@@ -59,12 +62,12 @@ export const ORGANIZATION_ROLES: OrganizationRole[] = [
 ];
 
 /** Presidents and sports directors manage teams, DMs and awards. */
-function isSportsManager(position: Position): boolean {
+export function isSportsManager(position: Position): boolean {
   return position.role === "presidente" || isDirectorOf(position, "esportes");
 }
 
 /** Every position `email` holds now. */
-async function currentPositions(email: string, trx: Database = db): Promise<HeldPosition[]> {
+export async function currentPositions(email: string, trx: Database = db): Promise<HeldPosition[]> {
   return trx
     .select({
       organization_id: organization_positions.organization_id,
@@ -353,6 +356,7 @@ export async function setOrganizationImage(
 }
 
 export interface UserSearchResult {
+  public_id: string;
   email: string;
   name: string;
   full_name: string | null;
@@ -362,7 +366,7 @@ export interface UserSearchResult {
 /** Users matching `query` by nickname, full name or email (case-insensitive). */
 export async function searchUsers(query: string): Promise<UserSearchResult[]> {
   const term = query.trim().toLowerCase();
-  if (term.length < 2) return [];
+  if (term.length < 3 || term.length > 255) return [];
   const like = `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
   const rows = await db.select().from(users)
@@ -375,6 +379,7 @@ export async function searchUsers(query: string): Promise<UserSearchResult[]> {
     .limit(10);
 
   return rows.map((row) => ({
+    public_id: row.public_id,
     email: row.email,
     name: row.nickname,
     full_name: row.full_name,
@@ -531,7 +536,7 @@ const ROLE_PRIORITY: Record<OrganizationRole, number> = {
   aluno: 5,
 };
 
-/** Public hierarchy of every organization with members ordered by role priority. */
+/** Every organization with its members ordered by role priority, e-mails included: answer it through `showOrganization`. */
 export async function listOrganizationsHierarchy(): Promise<
   OrganizationHierarchy[]
 > {
@@ -542,6 +547,7 @@ export async function listOrganizationsHierarchy(): Promise<
     .select({
       organization_id: organization_positions.organization_id,
       user_email: organization_positions.user_email,
+      public_id: users.public_id,
       user_name: users.nickname,
       profile_photo_url: users.profile_photo_url,
       role: organization_positions.role,
@@ -556,6 +562,7 @@ export async function listOrganizationsHierarchy(): Promise<
   for (const member of members) {
     const list = grouped.get(member.organization_id) ?? [];
     list.push({
+      public_id: member.public_id,
       email: member.user_email,
       name: member.user_name,
       profile_photo_url: member.profile_photo_url,
@@ -600,7 +607,7 @@ export async function listEditableOrganizations(email: string): Promise<Organiza
   return rows.filter((organization) => positions.some((position) => managesIdentityOf(position, organization.id)));
 }
 
-/** Public hierarchy of one organization by id. */
+/** The same, for one organization. */
 export async function getOrganizationHierarchy(
   id: number,
 ): Promise<OrganizationHierarchy> {
@@ -658,6 +665,7 @@ export function parsePeriod(input: { started_on?: unknown; ended_on?: unknown })
 
 export interface PositionView extends Period {
   id: number;
+  public_id: string;
   email: string;
   name: string;
   profile_photo_url: string | null;
@@ -671,6 +679,7 @@ export async function listOrganizationPositions(organizationId: number): Promise
   return db
     .select({
       id: organization_positions.id,
+      public_id: users.public_id,
       email: organization_positions.user_email,
       name: users.nickname,
       profile_photo_url: users.profile_photo_url,

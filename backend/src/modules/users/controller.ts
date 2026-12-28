@@ -3,6 +3,7 @@ import { organization_positions, sports_team_stints, sports_teams, users } from 
 import { db, first } from "../../services/db";
 import { AwardView, listAwards } from "../awards/controller";
 import { NotFoundError, organizationSummaries, OrganizationSummary, OrganizationRole } from "../organizations/controller";
+import { emailOf, VISITOR } from "../organizations/viewer";
 import { StintRole } from "../../types/sports";
 import { listParticipations, ParticipationView } from "../participations/controller";
 
@@ -13,7 +14,7 @@ interface Period {
 }
 
 export interface PublicProfile {
-    email: string;
+    public_id: string;
     nickname: string;
     full_name: string | null;
     profile_photo_url: string | null;
@@ -26,13 +27,14 @@ export interface PublicProfile {
     participations: ParticipationView[];
 }
 
-/** What anyone can see of a user: no RA/CPF. Badges and the timeline are derived from this on the frontend. */
-export async function getPublicProfile(email: string): Promise<PublicProfile> {
-    const user = await first(db
-        .select({ email: users.email, nickname: users.nickname, full_name: users.full_name, profile_photo_url: users.profile_photo_url })
+/** What anyone can see of a user: no e-mail or RA. Badges and the timeline are derived from this on the frontend. */
+export async function getPublicProfile(publicId: string): Promise<PublicProfile> {
+    const email = await emailOf(publicId);
+    const user = email === null ? undefined : await first(db
+        .select({ public_id: users.public_id, nickname: users.nickname, full_name: users.full_name, profile_photo_url: users.profile_photo_url })
         .from(users)
         .where(eq(users.email, email)));
-    if (!user) throw new NotFoundError(`User ${email} not found`);
+    if (email === null || !user) throw new NotFoundError("User not found");
 
     const positions = await db.select().from(organization_positions)
         .where(eq(organization_positions.user_email, email))
@@ -73,7 +75,7 @@ export async function getPublicProfile(email: string): Promise<PublicProfile> {
             started_on: stint.started_on,
             ended_on: stint.ended_on,
         })),
-        awards: await listAwards({ email }),
-        participations: await listParticipations({ email }),
+        awards: await listAwards({ email }, VISITOR),
+        participations: await listParticipations({ email }, VISITOR),
     };
 }

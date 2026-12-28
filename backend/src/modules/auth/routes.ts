@@ -1,7 +1,7 @@
 import express, { NextFunction, Request, Response, Router } from "express";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { authMiddleware } from "../../middlewares/auth.middleware";
+import { authMiddleware, noStore } from "../../middlewares/auth.middleware";
 import { clientIp } from "../../utils/clientIp";
 import { signToken } from "../../utils/jwt";
 import {
@@ -21,6 +21,7 @@ import {
 import { TooManyAttemptsError } from "./attempts";
 
 const router = Router();
+router.use(noStore);
 
 // --- LOGIN ---
 /** Body: `{ email, password, turnstileToken? }`. The token is only needed when the answer asks for it (400, code "turnstile"). */

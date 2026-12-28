@@ -20,10 +20,10 @@ import {
     updateOrganizationIdentity,
     listOrganizationsHierarchy,
     NotFoundError,
-    OrganizationHierarchy,
     updateOrganizationMembers,
     ValidationError,
 } from "./controller";
+import { loadViewer, showOrganization } from "./viewer";
 
 const router = Router();
 
@@ -34,14 +34,10 @@ function parseId(raw: unknown): number {
     return id;
 }
 
-/** Members carry e-mails, so visitors get none. The public site uses /atleticas and /diretorias. */
-function visibleTo(req: Request, organization: OrganizationHierarchy): OrganizationHierarchy {
-    return req.user ? organization : { ...organization, members: [] };
-}
-
-/** Public list of organizations; the members hierarchy is only for logged-in users. */
+/** Public list of organizations; the members are only for who manages them. The public site uses /atleticas and /diretorias. */
 router.get("/", optionalAuthMiddleware, async (req: Request, res: Response) => {
-    res.json((await listOrganizationsHierarchy()).map((organization) => visibleTo(req, organization)));
+    const viewer = await loadViewer(req.user?.email);
+    res.json((await listOrganizationsHierarchy()).map((organization) => showOrganization(organization, viewer)));
 });
 
 /** Organizations whose members the logged-in user manages, with their members. */
@@ -56,7 +52,7 @@ router.get("/editable", authMiddleware, async (req: Request, res: Response) => {
 
 router.get("/:id", optionalAuthMiddleware, async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
-    res.json(visibleTo(req, await getOrganizationHierarchy(id)));
+    res.json(showOrganization(await getOrganizationHierarchy(id), await loadViewer(req.user?.email)));
 });
 
 /** What the logged-in user can do in this organization. */
@@ -69,7 +65,7 @@ router.get("/:id/permissions", authMiddleware, async (req: Request, res: Respons
 router.put("/:id/identity", authMiddleware, async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
     await assertCanManageIdentity(req.user!.email, id);
-    res.json(await updateOrganizationIdentity(id, req.body ?? {}));
+    res.json(showOrganization(await updateOrganizationIdentity(id, req.body ?? {}), await loadViewer(req.user!.email)));
 });
 
 const UPLOAD_DIR = path.resolve(process.cwd(), "public", "uploads", "organizations");
@@ -115,7 +111,7 @@ router.put(
 
         const { previous, organization } = await setOrganizationImage(id, kind, `${UPLOAD_URL_PREFIX}${fileName}`);
         await deleteUpload(previous);
-        res.json(organization);
+        res.json(showOrganization(organization, await loadViewer(req.user!.email)));
     },
 );
 
@@ -126,14 +122,16 @@ router.delete("/:id/images/:kind", authMiddleware, async (req: Request, res: Res
 
     const { previous, organization } = await setOrganizationImage(id, kind, null);
     await deleteUpload(previous);
-    res.json(organization);
+    res.json(showOrganization(organization, await loadViewer(req.user!.email)));
 });
 
-// --- POSITION HISTORY --- (read: logged-in users, it has e-mails; write: same people who manage the members)
+// --- POSITION HISTORY --- (only for who manages the members)
 
 /** Every period (current and past) of every person in the organization. */
 router.get("/:id/positions", authMiddleware, async (req: Request, res: Response) => {
-    res.json(await listOrganizationPositions(parseId(req.params.id)));
+    const id = parseId(req.params.id);
+    await assertCanManageMembers(req.user!.email, id);
+    res.json(await listOrganizationPositions(id));
 });
 
 /** Body: `{ email, role, director_area, started_on, ended_on }` (dates "YYYY-MM-DD"; ended_on null = current). */

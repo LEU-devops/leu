@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response, Router } from "express";
-import { authMiddleware } from "../../middlewares/auth.middleware";
+import { authMiddleware, optionalAuthMiddleware } from "../../middlewares/auth.middleware";
 import { ForbiddenError, NotFoundError, ValidationError } from "../organizations/controller";
+import { emailOf, loadViewer } from "../organizations/viewer";
 import { createAward, deleteAward, listAwards } from "./controller";
 
 const router = Router();
@@ -12,13 +13,15 @@ function parseId(raw: unknown): number {
     return id;
 }
 
-/** Public list; filter with `?organization_id=`, `?team_id=` or `?email=`. */
-router.get("/", async (req: Request, res: Response) => {
+/** Public list; filter with `?organization_id=`, `?team_id=` or `?person=` (public id). */
+router.get("/", optionalAuthMiddleware, async (req: Request, res: Response) => {
+    const email = req.query.person === undefined ? undefined : await emailOf(req.query.person);
+    if (email === null) return res.json([]);
     res.json(await listAwards({
         organizationId: req.query.organization_id === undefined ? undefined : parseId(req.query.organization_id),
         teamId: req.query.team_id === undefined ? undefined : parseId(req.query.team_id),
-        email: req.query.email === undefined ? undefined : String(req.query.email),
-    }));
+        email,
+    }, await loadViewer(req.user?.email)));
 });
 
 /** Body: `{ organization_id, kind, title, placement, competition, year, sports_team_id, recipients: [email] }`. */

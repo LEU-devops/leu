@@ -163,6 +163,7 @@ export async function getUserPayload(email: string): Promise<UserPayload> {
 
   return {
     email: user.email,
+    public_id: user.public_id,
     nickname: user.nickname,
     full_name: user.full_name,
     profile_photo_url: user.profile_photo_url,
@@ -255,6 +256,7 @@ export async function getProfile(email: string): Promise<Profile> {
 
   return {
     email: user.email,
+    public_id: user.public_id,
     nickname: user.nickname,
     full_name: user.full_name,
     ra: user.ra,
