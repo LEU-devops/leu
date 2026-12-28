@@ -22,9 +22,9 @@ export const sobre = {
     /** Phones, under the court, before the first tap. */
     convite: 'Toque em uma atlética ou escolha uma área.',
     frentes: {
-        times: { nome: 'Times', para: '/times', acao: 'Ver os times', texto: 'Equipes de quadra, campo, piscina, tabuleiro e videogame, com alunos de todas as engenharias.' },
+        times: { nome: 'Times', para: '/times', acao: 'Ver os times', texto: 'Equipes de quadra, campo, piscina, mesa e videogame, com alunos de todas as engenharias.' },
         campeonatos: { nome: 'Campeonatos', para: '/campeonatos', acao: 'Ver os campeonatos', texto: 'A COPA ENG, a COPA BIXE e o JUBILEU, em que as atléticas disputam entre si.' },
-        social: { nome: 'Social', para: '/social', acao: 'Ver o social', texto: 'Doação de sangue, arrecadação de alimentos e roupas e apadrinhamento de crianças no Natal.' },
+        social: { nome: 'Social', para: '/social', acao: 'Ver o social', texto: 'Doação de sangue, alimentos e roupas e apadrinhamento de crianças no Natal.' },
         atleticas: { nome: 'Atléticas', para: '/atleticas', acao: 'Ver as atléticas', texto: 'Nove associações de alunos, cada uma com seus cursos. Todas têm cadeira na diretoria da liga.' },
     },
 }
