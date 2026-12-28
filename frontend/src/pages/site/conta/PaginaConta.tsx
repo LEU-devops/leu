@@ -1,7 +1,8 @@
 import { useId, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import TextoLongo from '../../../components/site/TextoLongo'
 import { useAuth } from '../../../auth/useAuth'
-import { Button, Card, SectionLabel } from '../../../components/ui'
+import { Button, Card } from '../../../components/ui'
 import { rotasConta } from '../../../config/navegacao'
 import { textos } from '../../../content/textos'
 import { usePageMeta } from '../../../hooks/usePageMeta'
@@ -84,9 +85,8 @@ export default function PaginaConta({ modo }: { modo: Modo }) {
         <section className="bg-leu-gray-100 py-(--section-y)">
             <div className="container-site">
                 <Card como="div" className="mx-auto max-w-[460px] sm:p-9">
-                    <SectionLabel>{t.rotulo}</SectionLabel>
-                    <h1 className="text-(length:--text-h2)">{pagina.titulo}</h1>
-                    <p className="mt-3 mb-7 text-leu-gray-700">{texto.subtitulo}</p>
+                    <h1 className="text-(length:--text-title)">{pagina.titulo}</h1>
+                    <TextoLongo className="mt-3 mb-7 text-leu-gray-700">{texto.subtitulo}</TextoLongo>
 
                     <form className="flex flex-col gap-5" onSubmit={enviar} noValidate>
                         {criando && <CampoTexto rotulo={t.campos.apelido} dica={t.campos.apelidoDica} autoComplete="nickname" {...propsDe('apelido')} />}
@@ -112,6 +112,12 @@ export default function PaginaConta({ modo }: { modo: Modo }) {
                         />
                         <p role="alert" className="m-0 rounded-xl bg-leu-red-soft px-4 py-3 text-sm font-semibold text-leu-red-hover empty:hidden">{erroGeral}</p>
                         <Button type="submit" larguraTotal disabled={enviando}>{enviando ? texto.enviando : texto.botao}</Button>
+                        {criando && (
+                            <TextoLongo className="text-sm text-leu-gray-700">
+                                {t.criar.ciencia.antes}{' '}
+                                <Link to="/privacidade" target="_blank" aria-label={`${t.criar.ciencia.politica} (abre em nova aba)`} className="font-semibold text-leu-black underline underline-offset-4">{t.criar.ciencia.politica}</Link>.
+                            </TextoLongo>
+                        )}
                     </form>
 
                     <p className="mt-6 mb-0 text-center text-[15px] text-leu-gray-700">
@@ -119,7 +125,7 @@ export default function PaginaConta({ modo }: { modo: Modo }) {
                         <Link
                             to={criando ? rotasConta.entrar : rotasConta.criarConta}
                             state={{ de: destino }}
-                            className="font-bold text-leu-red underline underline-offset-4 hover:text-leu-red-hover"
+                            className="toque justify-center font-bold text-leu-red underline underline-offset-4 hover:text-leu-red-hover"
                         >
                             {texto.outraAcao}
                         </Link>
@@ -150,7 +156,7 @@ function CampoTexto({ rotulo, dica, erro, acao, ...input }: CampoTextoProps) {
                     aria-invalid={!!erro}
                     aria-describedby={erro || dica ? `${id}-ajuda` : undefined}
                     className={cx(
-                        'box-border min-h-12 w-full rounded-xl border bg-white px-4 text-base text-leu-black',
+                        'box-border min-h-12 w-full rounded-xl border bg-leu-paper px-4 text-base text-leu-black',
                         erro ? 'border-leu-red' : 'border-leu-gray-700',
                         !!acao && 'pr-24',
                     )}

@@ -39,6 +39,6 @@ export function textColorOn(gradient: string): string {
     const { from, to } = parseGradient(gradient)
     const ends = [luminance(from), luminance(to)]
     const white = 1.05 / (Math.max(...ends) + 0.05)
-    const dark = (Math.min(...ends) + 0.05) / (luminance('#0e0e0e') + 0.05)
-    return white >= dark ? '#ffffff' : '#0e0e0e'
+    const dark = (Math.min(...ends) + 0.05) / (luminance('#0a0a0a') + 0.05)
+    return white >= dark ? '#ffffff' : '#0a0a0a'
 }

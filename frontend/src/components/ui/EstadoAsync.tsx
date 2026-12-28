@@ -17,7 +17,7 @@ export function Carregando({ rotulo = 'Carregando' }: { rotulo?: string }) {
 export function Erro({ mensagem = 'Não foi possível carregar estas informações.', onTentarDeNovo, sobreEscuro }: { mensagem?: string; onTentarDeNovo?: () => void; sobreEscuro?: boolean }) {
     return (
         <div className={cx(estado, sobreEscuro && 'text-leu-gray-400')} role="alert">
-            <p className={cx('font-bold', sobreEscuro ? 'text-white' : 'text-leu-black')}>{mensagem}</p>
+            <p className={cx('font-bold', sobreEscuro ? 'text-leu-paper' : 'text-leu-black')}>{mensagem}</p>
             {onTentarDeNovo && <Button variante={sobreEscuro ? 'contornoClaro' : 'contorno'} tamanho="sm" onClick={onTentarDeNovo}>Tentar de novo</Button>}
         </div>
     )

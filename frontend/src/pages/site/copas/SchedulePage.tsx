@@ -45,7 +45,7 @@ export default function SchedulePage() {
 
     return (
         <div className="space-y-5">
-            <CabecalhoPagina rotulo="Programação" titulo="Tabela de jogos" />
+            <CabecalhoPagina titulo="Tabela de jogos" />
 
             {error ? <p className={ERROR_BOX}>{error}</p> : null}
             {matches === null && !error ? <Carregando /> : null}

@@ -13,12 +13,13 @@ interface Props extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt'>
  */
 export default function FonteImagem({ imagem, alt = imagem.alt, ...img }: Props) {
     const variantes = [...(imagem.variantes ?? [])].sort((a, b) => a.larguraMax - b.larguraMax)
-    if (!variantes.length) return <img src={imagem.url} alt={alt} {...img} />
+    if (!variantes.length && !imagem.webp) return <img src={imagem.url} alt={alt} {...img} />
     return (
         <picture className="contents">
             {variantes.map((v) => (
                 <source key={v.url} media={`(max-width: ${v.larguraMax}px)`} srcSet={v.url} />
             ))}
+            {imagem.webp && <source type="image/webp" srcSet={imagem.webp} />}
             <img src={imagem.url} alt={alt} {...img} />
         </picture>
     )

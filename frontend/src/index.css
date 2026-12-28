@@ -1,3 +1,10 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 @import "./styles/base.css";
+
+/* Contact page: photo beside the form. Every screen from 960px, and phones and small tablets lying down. */
+@custom-variant lado-a-lado {
+	@media (min-width: 60rem), (min-width: 40rem) and (orientation: landscape) {
+		@slot;
+	}
+}

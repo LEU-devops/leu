@@ -104,7 +104,7 @@ export default function StandingsPage() {
 
     return (
         <div className="space-y-8">
-            <CabecalhoPagina rotulo="Pontuação" titulo="Máx e Mín">
+            <CabecalhoPagina titulo="Máx e Mín">
                 Pontos de cada time por modalidade. Enquanto a chave ou as provas não terminam, a célula mostra a faixa de pontos possível e a faixa de colocação.
                 {canEdit ? ' O bônus de torcida e a penalidade podem ser alterados direto na tabela.' : ''}
             </CabecalhoPagina>

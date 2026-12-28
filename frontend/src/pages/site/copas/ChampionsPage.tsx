@@ -60,7 +60,7 @@ export default function ChampionsPage() {
 
     return (
         <div className="space-y-8">
-            <CabecalhoPagina rotulo="Histórico" titulo="Campeões">
+            <CabecalhoPagina titulo="Campeões">
                 Pódio de cada edição encerrada ou registrada, geral ou por modalidade.
             </CabecalhoPagina>
 

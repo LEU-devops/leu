@@ -180,7 +180,7 @@ function EditionForm({ cups, catalogs, setup }: Loaded) {
 
     return (
         <div className="space-y-4">
-            <CabecalhoPagina rotulo="Administração" titulo={setup ? `Editar ${editionLabel(setup.edition)}` : 'Nova edição'}>
+            <CabecalhoPagina titulo={setup ? `Editar ${editionLabel(setup.edition)}` : 'Nova edição'}>
                 {editing ? 'As mudanças só valem depois de salvar, na última etapa.' : 'Nada é publicado até você criar a edição, na última etapa.'}
             </CabecalhoPagina>
 

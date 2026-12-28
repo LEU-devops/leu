@@ -1,8 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import BarraRolagem from '../components/site/BarraRolagem'
 import Footer from '../components/site/Footer'
 import Header from '../components/site/Header'
+import Patada from '../components/site/patada/Patada'
+import { temCapa } from '../components/site/rotasComCapa'
+import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useTransicaoDePagina } from '../hooks/useTransicaoDePagina'
+import { cx } from '../lib/cx'
 
 /**
  * On navigation: scroll to the #hash target (waiting a little for async sections to render)
@@ -13,8 +18,12 @@ import Header from '../components/site/Header'
 function useRolagemNaNavegacao(mainRef: React.RefObject<HTMLElement | null>) {
     const { pathname: caminho, hash } = useLocation()
     const partes = caminho.split('/')
-    // Under /copas each section (/copas/live/tabela) is a page of its own; elsewhere the first segment is.
-    const pathname = partes.slice(0, partes[1] === 'copas' ? 4 : 2).join('/')
+    const [, raiz = '', detalhe] = partes
+    // The list and the detail page of /times and /atleticas are different pages (scroll to the top between them).
+    // Under /copas each section (/copas/live/tabela) is a page of its own; its modality tabs are not.
+    const pathname = raiz === 'copas'
+        ? partes.slice(0, 4).join('/')
+        : `/${raiz}${detalhe && (raiz === 'times' || raiz === 'atleticas') ? '/detalhe' : ''}`
     const primeira = useRef(true)
 
     useEffect(() => {
@@ -40,16 +49,24 @@ function useRolagemNaNavegacao(mainRef: React.RefObject<HTMLElement | null>) {
 export default function SiteLayout() {
     const mainRef = useRef<HTMLElement>(null)
     useRolagemNaNavegacao(mainRef)
+    const aoClicar = useTransicaoDePagina()
+    const { pathname } = useLocation()
+    // Touch screens already have their own thin scrollbar over the content.
+    const comMouse = useMediaQuery('(hover: hover) and (pointer: fine)')
 
     return (
-        <div className="site flex min-h-screen flex-col">
-            <a href="#conteudo" className="absolute -top-[100px] left-4 z-100 rounded-full bg-leu-red px-5 py-3 font-bold text-white focus:top-3">Pular para o conteúdo</a>
+        <div className="site flex min-h-screen flex-col" onClickCapture={aoClicar}>
+            <a href="#conteudo" className="absolute -top-[100px] left-4 z-100 rounded-full bg-leu-red px-5 py-3 font-bold text-leu-paper focus:top-3">Pular para o conteúdo</a>
             <Header />
-            <main id="conteudo" ref={mainRef} tabIndex={-1} className="flex-1 focus:outline-none">
-                <Outlet />
+            {/* Never shorter than the screen: the footer waits below it while the page and its data arrive, instead of showing and jumping away. */}
+            <main id="conteudo" ref={mainRef} tabIndex={-1} className="min-h-svh flex-1 focus:outline-none">
+                <Suspense fallback={<div className={cx('min-h-svh', temCapa(pathname) && 'bg-leu-black')} />}>
+                    <Outlet />
+                </Suspense>
             </main>
             <Footer />
-            <BarraRolagem />
+            <Patada />
+            {comMouse && <BarraRolagem />}
         </div>
     )
 }

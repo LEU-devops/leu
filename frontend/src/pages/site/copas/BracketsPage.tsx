@@ -104,7 +104,7 @@ export default function BracketsPage() {
 
     return (
         <div className="space-y-4">
-            <CabecalhoPagina rotulo="Mata-mata" titulo="Chaveamentos" />
+            <CabecalhoPagina titulo="Chaveamentos" />
 
             {error ? <p className={ERROR_BOX}>{error}</p> : null}
             {modalities === null && !error ? <Carregando /> : null}

@@ -92,7 +92,7 @@ export default function OrganizationCopasPage() {
 
             {organization ? (
                 <div className="space-y-8">
-                    <CabecalhoPagina rotulo={organization.short_name} titulo={organization.name}>
+                    <CabecalhoPagina titulo={organization.name}>
                         Modalidades que a {organization.short_name} joga nesta edição, com o resultado direto do chaveamento ou das provas.
                         {canManage ? ' Aqui a diretoria de Esportes informa quem jogou e dá premiações individuais.' : ''}
                     </CabecalhoPagina>

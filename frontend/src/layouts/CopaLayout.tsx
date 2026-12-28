@@ -1,8 +1,9 @@
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { IconArrowLeft } from '@tabler/icons-react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useGerenciaCopas } from '../auth/useAuth'
 import EditionProvider from '../components/EditionProvider'
 import EditionSelect from '../components/EditionSelect'
-import { Badge, SectionLabel } from '../components/ui'
+import { Badge } from '../components/ui'
 import { menuCopa, rotasCopa } from '../config/navegacao'
 import { textos } from '../content/textos'
 import { editionLabel, useEdition } from '../contexts/edition'
@@ -27,11 +28,14 @@ function Cabecalho() {
     const porEdicao = ![rotasCopa.campeoes, rotasCopa.gerenciar].some((rota) => pathname.startsWith(rota))
 
     return (
-        <section className="on-dark bg-leu-black text-white" aria-label="Copa">
-            <div className="container-site pt-5 leu-md:pt-6">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        // The black top is the page's cover (data-capa): the site header floats over it, as on the championship pages.
+        <section data-capa className="on-dark bg-leu-black text-leu-paper" aria-label="Copa">
+            <div className="container-site pt-[calc(var(--header-h)+16px)] leu-md:pt-[calc(var(--header-h)+24px)]">
+                <Link to="/campeonatos" className="inline-flex min-h-(--tap-min) items-center gap-2 font-semibold text-leu-paper hover:underline hover:underline-offset-4">
+                    <IconArrowLeft size={20} stroke={1.5} aria-hidden="true" /> Voltar para os campeonatos
+                </Link>
+                <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div className="min-w-0">
-                        <SectionLabel sobreEscuro className="mb-1">Copas</SectionLabel>
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                             <h1 className="text-[26px] leu-md:text-[34px]">{porEdicao && edition ? editionLabel(edition) : t.titulo}</h1>
                             {porEdicao && edition && (edition.finished
@@ -49,8 +53,8 @@ function Cabecalho() {
                                 <NavLink
                                     to={aba.para}
                                     className={({ isActive }) => cx(
-                                        'inline-flex min-h-10 items-center border-b-3 border-transparent text-[15px] font-semibold whitespace-nowrap text-leu-gray-400 transition-colors duration-160 ease-leu hover:text-white',
-                                        isActive && 'border-leu-red text-white',
+                                        'inline-flex min-h-10 items-center border-b-3 border-transparent text-[15px] font-semibold whitespace-nowrap text-leu-gray-400 transition-colors duration-160 ease-leu hover:text-leu-paper',
+                                        isActive && 'border-leu-red text-leu-paper',
                                     )}
                                 >
                                     {aba.rotulo}

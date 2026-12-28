@@ -42,7 +42,7 @@ export default function ManagePage() {
 
     return (
         <div className="space-y-4">
-            <CabecalhoPagina rotulo="Administração" titulo="Gerenciar copas">
+            <CabecalhoPagina titulo="Gerenciar copas">
                 Só a presidência e a diretoria de Esportes da LEU podem salvar alterações.
             </CabecalhoPagina>
 

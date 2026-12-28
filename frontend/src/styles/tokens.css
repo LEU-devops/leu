@@ -1,5 +1,5 @@
 /*
- * LEU design tokens. Official colours: white, black and red #C10000.
+ * LEU design tokens. Official colours: white, black and red #C10000 (the one of the full logo). The greys are neutral, so red is the only colour of the interface.
  *
  * Static tokens live in @theme, so Tailwind generates utilities for them
  * (bg-leu-red, font-display, rounded-card, leu-md:…). They are prefixed with
@@ -12,26 +12,35 @@
 @theme {
 	/* Colours */
 	--color-leu-red: #c10000; /* marca, botões primários, rótulos. 6,4:1 sobre branco */
-	--color-leu-red-hover: #8a0000; /* hover e pressionado */
-	--color-leu-red-on-dark: #ff6b6b; /* texto e links sobre preto */
-	--color-leu-red-soft: #fbe6e6; /* fundo de selos e destaques claros */
-	--color-leu-black: #0e0e0e; /* cabeçalho, rodapé, seções escuras */
-	--color-leu-graphite: #1c1c1c; /* cards sobre preto */
-	--color-leu-gray-700: #4a4a4a; /* texto secundário */
-	--color-leu-gray-400: #bdbdbd; /* texto secundário sobre preto */
-	--color-leu-gray-200: #e3e3e3; /* bordas */
-	--color-leu-gray-100: #f5f5f5; /* fundos de seção, placeholders de foto */
+	--color-leu-red-hover: #930000; /* hover e pressionado */
+	--color-leu-red-fundo: #6a0000; /* o que aparece por baixo do vermelho rasgado pela garra (Times) */
+	--color-leu-red-on-dark: #ff6a63; /* texto e links sobre preto */
+	--color-leu-red-vivo: #ff2a22; /* só a marca da aba atual no menu, sobre a capa e sobre branco; nunca em texto */
+	--color-leu-red-soft: #fae8e6; /* fundo de selos e destaques claros */
+	--color-leu-paper: #ffffff; /* o "branco" da interface */
+	--color-leu-black: #0a0a0a; /* cabeçalho, rodapé, seções escuras */
+	--color-leu-graphite: #1a1a1a; /* cards sobre preto */
+	--color-leu-gray-700: #474747; /* texto secundário */
+	--color-leu-gray-400: #b4b4b4; /* cinza secundário, texto sobre preto */
+	--color-leu-gray-200: #dcdcdc; /* bordas */
+	--color-leu-gray-100: #f2f2f2; /* superfície alternativa */
 
 	/* Typography */
-	--font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
-	--font-body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-	--text-caption: 13px;
-	--text-label: 13px;
+	--font-display: Archivo, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; /* quem usa define o peso */
+	--font-body: Archivo, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; /* width axis 100 for text; 75 via the .num utility */
+	/* Condensed voice for scores, tables, numbers and labels: same Archivo, width axis at 75. */
+	--font-condensada: Archivo, ui-sans-serif, system-ui, sans-serif;
+	--largura-condensada: 75%;
+	--entre-palavras-condensada: 0.06em; /* the condensed space is narrow: without this, the words of a big title run together */
+	--text-caption: 14px;
+	--text-label: 14px;
 	--tracking-label: 2px;
 
 	/* Shape */
-	--radius-card: 16px;
-	--radius-card-sm: 14px;
+	--radius-card: 0px;
+	--radius-card-sm: 0px;
+	--radius-pill: 9999px; /* botões e filtros */
+	--radius-campo: 6px; /* campos de formulário */
 
 	/* Breakpoints of the site (sm = 640px is Tailwind's default) */
 	--breakpoint-leu-md: 60rem; /* 960px */
@@ -39,8 +48,18 @@
 
 	/* Motion */
 	--ease-leu: cubic-bezier(0.2, 0, 0, 1);
+	--ease-elastico: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoots the target a little, then settles */
 	--animate-brilho: brilho 1.4s ease-in-out infinite;
 	--animate-abrir: abrir 180ms cubic-bezier(0.2, 0, 0, 1);
+	/* Only the trophies of the team page (ConquistasTime): each one lands on the shelf, then light passes over the metal. */
+	--animate-assentar: assentar 520ms backwards;
+	--animate-reluzir: reluzir 520ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+	/* Only the court of the phones (QuadraCelular): the lines draw themselves (pathLength 1) and then the text comes in. */
+	--animate-tracar: tracar 700ms cubic-bezier(0.4, 0, 0.2, 1) both;
+	/* Only the pop-up of /times (EscolhaNaipe): the claws rip the red sheet and open, and what is left of it goes away. 300ms in all. */
+	--animate-romper: romper 240ms both;
+	--animate-descobrir: descobrir 300ms linear both;
+	--animate-entrar: entrar 320ms cubic-bezier(0.2, 0, 0, 1) both;
 
 	@keyframes brilho {
 		from { background-position: 100% 0; }
@@ -48,6 +67,32 @@
 	}
 	@keyframes abrir {
 		from { opacity: 0; transform: translateY(-6px); }
+	}
+	@keyframes tracar {
+		from { stroke-dashoffset: 1; }
+		to { stroke-dashoffset: 0; }
+	}
+	@keyframes romper {
+		0% { clip-path: inset(0 0 100% 0); stroke-width: 0; animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+		50% { clip-path: inset(0); stroke-width: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+		100% { clip-path: inset(0); stroke-width: 260; }
+	}
+	@keyframes descobrir {
+		0%, 66% { opacity: 1; }
+		100% { opacity: 0; }
+	}
+	@keyframes entrar {
+		from { opacity: 0; transform: translateY(8px); }
+	}
+	@keyframes assentar {
+		0% { opacity: 0; transform: translateY(-24px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+		55% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+		75% { transform: translateY(-3px); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.6); }
+		100% { transform: translateY(0); }
+	}
+	@keyframes reluzir {
+		from { transform: translateX(-50px); }
+		to { transform: translateX(240px); }
 	}
 }
 
@@ -60,13 +105,18 @@
 	--gray-200: var(--color-leu-gray-200);
 
 	/* Responsive sizes */
-	--text-h1: 40px;
-	--text-h2: 30px;
-	--text-h3: 20px;
-	--text-stat: 44px;
+	/* Type scale: three sizes. Display (cover, big numbers), Título (sections, cards), Texto (everything read). */
+	--text-display: 40px;
+	--text-title: 24px;
+	--text-body: 16px; /* 18px a partir de 960px */
+	--text-h1: clamp(44px, 7vw, 104px);
+	--text-h2: clamp(32px, 4.5vw, 60px);
+	--text-h3: 22px;
+	--text-stat: var(--text-display);
 	--tap-min: 44px;
 	--content-max: 1200px;
-	--gutter: 20px;
+	/* Never narrower than the notch of a phone on its side (viewport-fit=cover). */
+	--gutter: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
 	--section-y: 56px;
 	--header-h: 64px;
 
@@ -77,20 +127,19 @@
 
 @media (min-width: 640px) {
 	:root {
-		--gutter: 24px;
-		--text-h1: 48px;
-		--text-h2: 34px;
+		--gutter: max(24px, env(safe-area-inset-left), env(safe-area-inset-right));
+		--text-display: 52px;
+		--text-title: 28px;
 	}
 }
 
 @media (min-width: 960px) {
 	:root {
-		--gutter: 32px;
+		--gutter: max(32px, env(safe-area-inset-left), env(safe-area-inset-right));
 		--section-y: 72px;
-		--text-h1: 56px;
-		--text-h2: 38px;
-		--text-h3: 22px;
-		--text-stat: 52px;
+		--text-body: 18px;
+		--text-display: 64px;
+		--text-title: 32px;
 		--header-h: 72px;
 	}
 }
@@ -98,8 +147,7 @@
 @media (min-width: 1200px) {
 	:root {
 		--section-y: 88px;
-		--text-h1: 64px;
-		--text-h2: 40px;
-		--text-stat: 56px;
+		--text-display: 76px;
+		--text-title: 38px;
 	}
 }

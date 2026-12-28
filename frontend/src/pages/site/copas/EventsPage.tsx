@@ -130,7 +130,7 @@ export default function EventsPage() {
 
     return (
         <div className="space-y-4">
-            <CabecalhoPagina rotulo="Copas" titulo="Provas" />
+            <CabecalhoPagina titulo="Provas" />
 
             {error ? <p className={ERROR_BOX}>{error}</p> : null}
             {modalities === null && !error ? <Carregando /> : null}

@@ -1,39 +1,46 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { menosMovimento } from '../lib/rolar'
 
-const DURACAO_MS = 1600
+/** Time from 0 to the value, in ms. */
+const DURACAO = 1200
 
-const semMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+interface Opcoes {
+    /** Wait before it starts, in ms, to count one number after the other. */
+    atraso?: number
+    /** How much of the element has to be on screen for the count to start, from 0 to 1. Half a screen of it is always enough. */
+    visivel?: number
+}
 
 /**
- * Counts from 0 up to `alvo` once, when the element with `ref` enters the screen.
- * Returns `alvo` right away when `ativo` is false or the person prefers reduced motion.
+ * How much of a count is done, from 0 to 1, slowing down at the end: it runs once per visit, when the element of `ref`
+ * comes on screen. With reduced motion it is 1 from the start.
  */
-export function useContagem<T extends Element>(alvo: number, ativo: boolean): { ref: RefObject<T | null>; atual: number } {
+export function useContagem<T extends HTMLElement>({ atraso = 0, visivel = 0.6 }: Opcoes = {}) {
     const ref = useRef<T>(null)
-    const [animar] = useState(() => ativo && !semMovimento())
-    const [progresso, setProgresso] = useState(0)
+    const [parte, setParte] = useState(() => (menosMovimento() || !('IntersectionObserver' in window) ? 1 : 0))
+    const parado = useRef(parte === 1)
 
     useEffect(() => {
-        if (!animar || !ref.current) return
+        if (!ref.current || parado.current) return
         let quadro = 0
-        const observador = new IntersectionObserver((entradas) => {
-            if (!entradas.some((e) => e.isIntersecting)) return
+        const observador = new IntersectionObserver(([entrada]) => {
+            if (entrada.intersectionRatio < visivel && entrada.intersectionRect.height < window.innerHeight / 2) return
             observador.disconnect()
-            let inicio: number | null = null
+            const inicio = performance.now() + atraso
             const passo = (agora: number) => {
-                inicio ??= agora
-                const t = Math.min((agora - inicio) / DURACAO_MS, 1)
-                setProgresso(1 - (1 - t) ** 3) // slows down near the end
-                if (t < 1) quadro = requestAnimationFrame(passo)
+                const tempo = Math.min(Math.max((agora - inicio) / DURACAO, 0), 1)
+                setParte(1 - (1 - tempo) ** 2.4)
+                if (tempo < 1) quadro = requestAnimationFrame(passo)
+                else parado.current = true
             }
             quadro = requestAnimationFrame(passo)
-        }, { threshold: 0.5 })
+        }, { threshold: [...Array.from({ length: 20 }, (_, i) => i / 20), visivel] })
         observador.observe(ref.current)
         return () => {
             observador.disconnect()
             cancelAnimationFrame(quadro)
         }
-    }, [animar])
+    }, [atraso, visivel])
 
-    return { ref, atual: animar ? Math.round(alvo * progresso) : alvo }
+    return { ref, parte }
 }
