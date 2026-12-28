@@ -63,22 +63,22 @@ function Texto({ n, parte, grande }: { n: NumeroSocial; parte: number; grande?: 
     )
 }
 
-/** A quantity in the width of the block: the number and, below it, the symbols. */
-function Quantidade({ grande, ...campo }: PropsItem & { grande?: boolean }) {
+/** A quantity in the width of the block: the number and, below it, the symbols. `aoLado`: two of them side by side on wide screens. */
+function Quantidade({ grande, aoLado, ...campo }: PropsItem & { grande?: boolean; aoLado?: boolean }) {
     const { ref, parte } = useContagem<HTMLDivElement>({ visivel: 0.35 })
     return (
-        <div ref={ref} className="mt-9 first-of-type:mt-0 sm:mt-14">
+        <div ref={ref} className={cx('mt-9 first-of-type:mt-0 sm:mt-14', aoLado && 'leu-md:mt-0')}>
             <Texto n={campo.n} parte={parte} grande={grande} />
             <Campo {...campo} parte={parte} className={cx('mt-4', grande ? 'sm:mt-8' : 'sm:mt-6')} />
         </div>
     )
 }
 
-/** One symbol for each donation, item, child or event. */
+/** One symbol for each donation, item, child or event. On wide screens there are two in a row, the number over its symbols. */
 function Linha(campo: PropsItem) {
     const { ref, parte } = useContagem<HTMLLIElement>({ visivel: 0.35 })
     return (
-        <li ref={ref} className="grid gap-x-12 gap-y-3.5 border-t border-leu-gray-200 py-5 sm:gap-y-6 sm:py-9 leu-md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] leu-md:items-center leu-md:py-12">
+        <li ref={ref} className="grid gap-x-12 gap-y-3.5 border-t border-leu-gray-200 py-5 sm:gap-y-6 sm:py-9 leu-md:content-start leu-md:py-10">
             <Texto n={campo.n} parte={parte} />
             <Campo {...campo} parte={parte} />
         </li>
@@ -97,10 +97,10 @@ function EmEscala({ balanco }: { balanco: Balanco }) {
     const largo = useMediaQuery('(min-width: 60rem)')
     const n = numerosSociais(balanco)
     const [quilos, litros] = celular ? [50, 10] : [10, 1]
-    const colunas = celular ? { peso: 14, volume: 14, pequeno: 22, medio: 11 } : largo ? { peso: 32, volume: 44, pequeno: 21, medio: 10 } : { peso: 24, volume: 32, pequeno: 24, medio: 14 }
+    const colunas = celular ? { peso: 14, volume: 14, pequeno: 22, medio: 11 } : largo ? { peso: 40, volume: 36, pequeno: 18, medio: 10 } : { peso: 24, volume: 32, pequeno: 24, medio: 14 }
     return (
         <>
-            <section className={cx('bg-leu-red text-leu-paper', bloco)} aria-labelledby="balanco-social">
+            <section data-cor-menu className={cx('bg-leu-red text-leu-paper', bloco)} aria-labelledby="balanco-social">
                 <div className="container-site">
                     <h2 id="balanco-social" className="text-(length:--text-title)">{t.balanco}</h2>
                     <p className={cx(legenda, 'mt-2 mb-7 sm:mb-10')}>{t.escala(`${quilos} kg`)}</p>
@@ -108,17 +108,20 @@ function EmEscala({ balanco }: { balanco: Balanco }) {
                     <Quantidade n={n.roupasKg} vale={quilos} colunas={colunas.peso} />
                 </div>
             </section>
-            <section className={cx('bg-leu-black text-leu-paper', bloco)} aria-label="Reciclagem">
+            <section data-cor-menu className={cx('bg-leu-black text-leu-paper', bloco)} aria-label="Reciclagem">
                 <div className="container-site">
                     <p className={cx(legenda, 'mb-6 sm:mb-10')}>{t.escala(litros === 1 ? '1 litro' : `${litros} litros`)}</p>
-                    <Quantidade n={n.tampinhasL} vale={litros} colunas={colunas.volume} />
-                    <Quantidade n={n.lacresL} vale={litros} colunas={colunas.volume} />
+                    {/* The widths and the columns are both 2 to 1, so that a symbol has the same size in the two. */}
+                    <div className="grid gap-x-16 leu-md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                        <Quantidade n={n.tampinhasL} vale={litros} colunas={colunas.volume} aoLado />
+                        <Quantidade n={n.lacresL} vale={litros} colunas={largo ? colunas.volume / 2 : colunas.volume} aoLado />
+                    </div>
                 </div>
             </section>
             <section className={bloco} aria-label="Pessoas, doações e eventos">
                 <div className="container-site">
                     <p className={cx(legenda, 'mb-5 sm:mb-8')}>{t.escala('um')}</p>
-                    <ul className="m-0 list-none p-0">
+                    <ul className="m-0 grid list-none gap-x-16 p-0 leu-md:grid-cols-2">
                         <Linha n={n.doacoesSangue} vale={1} colunas={colunas.pequeno} cheio className="text-leu-red" />
                         <Linha n={n.kitsHigiene} vale={1} colunas={colunas.pequeno} />
                         <Linha n={n.criancasApadrinhadas} vale={1} colunas={colunas.medio} />
@@ -126,7 +129,7 @@ function EmEscala({ balanco }: { balanco: Balanco }) {
                     </ul>
                 </div>
             </section>
-            <section className="on-dark bg-leu-black text-leu-paper" aria-labelledby="conquista-social">
+            <section data-cor-menu className="on-dark bg-leu-black text-leu-paper" aria-labelledby="conquista-social">
                 <div className="container-site py-(--section-y)">
                     <h2 id="conquista-social" className="max-w-[20ch] text-[clamp(40px,6.4vw,88px)]">{balanco.conquista}</h2>
                     <div className="mt-6 leu-md:mt-8"><Paragrafos texto={[t.competusca, t.convite]} className="text-[17px] sm:text-lg leu-md:text-xl" /></div>

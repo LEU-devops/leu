@@ -53,7 +53,7 @@ export default function Footer() {
     const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${endereco}, ${cidade}, ${cep}`)}`
 
     return (
-        <footer className="on-dark border-t border-leu-graphite bg-leu-black text-leu-paper">
+        <footer data-cor-menu className="on-dark border-t border-leu-graphite bg-leu-black text-leu-paper">
             <div className={`container-site pt-10 md:pt-14 ${grade}`}>
                 {/* As tall as the four rows of pages beside it, so that both have the same middle. */}
                 <div className="flex items-center gap-4 self-start md:h-[calc(4*var(--tap-min))] md:gap-5 md:pointer-fine:h-36">

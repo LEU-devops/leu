@@ -203,8 +203,6 @@ export interface Patrocinador extends ParceiroBase {
     /** Background of the logo tile, chosen to suit the logo (a white logo needs a dark one). Defaults to white. */
     fundo?: string
     frase?: string
-    /** Where it operates (address, city or "online"). */
-    detalhe?: string
     site?: string
 }
 

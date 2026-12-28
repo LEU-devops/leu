@@ -1,5 +1,5 @@
 import { apelidosDoEsporte, chaveEsporte } from '../../../data/iconesEsportes'
-import { contemTodas } from '../../../lib/busca'
+import { contemTodas, quaseContem } from '../../../lib/busca'
 import type { Naipe, Time } from '../../../types/site'
 import { subtituloDoTime } from './naipes'
 
@@ -34,6 +34,11 @@ export function filtrarNaipe(esporte: Esporte, filtro: FiltroNaipes): Esporte {
     if (filtro.masculino === filtro.feminino) return esporte
     const procurado: Naipe = filtro.masculino ? 'masculino' : 'feminino'
     return { ...esporte, times: esporte.times.filter((t) => t.naipe === procurado || t.naipe === 'misto') }
+}
+
+/** For a search with no result: the sports whose name is close to what was typed. */
+export function parecidos(esportes: Esporte[], consulta: string): Esporte[] {
+    return esportes.filter((e) => quaseContem([e.nome, ...apelidosDoEsporte(e.nome)].join(' '), consulta))
 }
 
 export function passaNaBusca(esporte: Esporte, consulta: string): boolean {

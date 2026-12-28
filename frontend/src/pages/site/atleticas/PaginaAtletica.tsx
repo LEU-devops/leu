@@ -34,8 +34,8 @@ export default function PaginaAtletica({ atletica, total }: { atletica: Atletica
 
     return (
         <article>
-            <header className="relative isolate pt-6 pb-10 leu-md:pb-14" style={{ color: texto }}>
-                <span aria-hidden="true" className="absolute inset-0 -z-1" style={{ backgroundColor: fundo, viewTransitionName: 'atl-cor' }} />
+            <header className="relative isolate pt-[calc(var(--header-h)+24px)] pb-10 leu-md:pb-14" style={{ color: texto }}>
+                <span data-cor-menu aria-hidden="true" className="absolute inset-0 -z-1" style={{ backgroundColor: fundo, viewTransitionName: 'atl-cor' }} />
                 <div style={{ viewTransitionName: 'atl-capa' }}>
                     <div className="container-site mb-6 leu-md:mb-8">
                         <Link to="/atleticas" className="inline-flex min-h-(--tap-min) items-center gap-2 font-semibold text-inherit underline-offset-4 hover:underline">

@@ -3,7 +3,7 @@ import { retratosTimes } from '../../../data/retratosTimes'
 import { cx } from '../../../lib/cx'
 import type { Time } from '../../../types/site'
 import FotoTime from './FotoTime'
-import { nomeDoTime, subtituloDoTime } from './naipes'
+import { subtituloDoTime } from './naipes'
 
 interface Props {
     time: Time
@@ -28,7 +28,6 @@ export default function CartaoTime({ time, foto = retratosTimes[time.id], linha,
     return (
         <Link
             to={`/times/${time.id}`}
-            aria-label={nomeDoTime(time)}
             className={cx('on-dark group @container relative block overflow-hidden bg-leu-black text-leu-paper after:pointer-events-none after:absolute after:inset-0 focus-visible:rounded-none focus-visible:shadow-none focus-visible:after:shadow-[inset_0_0_0_3px_var(--color-leu-red),inset_0_0_0_6px_#fff]', className)}
         >
             {foto ? (
@@ -49,9 +48,9 @@ export default function CartaoTime({ time, foto = retratosTimes[time.id], linha,
                     <FotoTime time={time} className="size-[54cqi] max-h-[90%] max-w-[220px] border-0 transition-transform duration-700 ease-leu group-hover:scale-[1.04]" />
                 </span>
             )}
-            <span className="absolute inset-x-0 bottom-0 flex flex-col p-[clamp(12px,5cqi,28px)]">
-                <span className={cx('condensada', largo ? 'text-[length:clamp(22px,11cqi,64px)]' : 'text-[length:clamp(22px,12.5cqi,72px)]', 'leading-[0.9] [word-spacing:var(--entre-palavras-condensada)] text-balance')}>{time.modalidade}</span>
-                {time.naipe !== 'misto' && <span className="mt-1.5 text-[length:clamp(14px,5cqi,20px)] leading-tight">{subtituloDoTime(time)}</span>}
+            <span className="absolute inset-x-0 bottom-0 flex flex-col p-[clamp(12px,5cqi,28px)] [text-shadow:0_0_2px_rgb(10_10_10/0.55),0_1px_14px_rgb(10_10_10/0.75)]">
+                <span className={cx('condensada', largo ? 'text-[length:clamp(22px,11cqi,64px)]' : 'text-[length:clamp(22px,12.5cqi,72px)]', 'leading-[0.9] [word-spacing:var(--entre-palavras-condensada)] text-balance')}>{time.modalidade}</span>{' '}
+                {time.naipe !== 'misto' && <span className="mt-1.5 text-[length:clamp(14px,5cqi,20px)] leading-tight">{subtituloDoTime(time)}</span>}{' '}
                 {linha && <span className="mt-1.5 text-[length:clamp(14px,3.4cqi,20px)] leading-tight font-semibold">{linha}</span>}
             </span>
         </Link>

@@ -17,7 +17,7 @@ export default function EventoPage() {
     const campeonato = eventosJson.campeonatos.find((c) => c.slug === slug)
     const nome = nomesCampeonatos[slug] ?? campeonato?.nome
     const meta: MetaPagina = nome ? metaDoCampeonato(nome) : naoEncontrada
-    usePageMeta(meta.titulo, meta.descricao, meta.tituloCompleto)
+    usePageMeta(meta.titulo, meta.descricao, meta.tituloCompleto, !nome)
 
     if (!nome) return <NaoEncontradaPage />
     return (

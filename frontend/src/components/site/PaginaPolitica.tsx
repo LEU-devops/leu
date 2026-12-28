@@ -50,7 +50,7 @@ export default function PaginaPolitica({ id, titulo, atualizada, abertura, secoe
                         </summary>
                         <Sumario secoes={secoes} className="pb-4" />
                     </details>
-                    <div className="sticky top-[calc(var(--header-h)+32px)] hidden leu-md:block">
+                    <div className="sticky top-[calc(var(--menu-topo)+32px)] hidden transition-[top] duration-300 ease-leu leu-md:block">
                         <p className="m-0 mb-3 font-bold">Sumário</p>
                         <Sumario secoes={secoes} />
                     </div>

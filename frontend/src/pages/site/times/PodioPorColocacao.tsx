@@ -3,8 +3,9 @@ import { useEntradaNaTela } from '../../../hooks/useEntradaNaTela'
 import { medalhaDaColocacao, type Medalha } from '../../../lib/conquistas'
 import { cx } from '../../../lib/cx'
 import type { ConquistaTime } from '../../../types/site'
+import FileiraDeTrofeus from './FileiraDeTrofeus'
 import NomeCompeticao from './NomeCompeticao'
-import Trofeu, { DesenhosTrofeus } from './Trofeu'
+import { DesenhosTrofeus } from './Trofeu'
 
 type Tipo = Medalha | 'outra'
 const tipos: Tipo[] = ['ouro', 'prata', 'bronze', 'outra']
@@ -19,7 +20,6 @@ const larguras: Record<Tipo, number> = { ouro: 1, prata: 0.5, bronze: 0.64, outr
 /** Same limits as the shelf with one plate for each trophy: the whole entrance fits in 2 s. */
 const ENTRE_TROFEUS = 90
 const ENTRE_TODOS = 550
-const ATRASO_LUZ = 380
 
 /** The placing as the team writes it ("Campeã", "Vice-campeã") when it is the same for the whole group; otherwise a common name. */
 function tituloDoGrupo(tipo: Tipo, itens: ConquistaTime[]) {
@@ -70,22 +70,12 @@ export default function PodioPorColocacao({ conquistas }: { conquistas: Conquist
                                 className={cx('flex items-end justify-center', tipo === 'ouro' ? 'h-(--alto)' : 'h-[calc(var(--alto)*0.8+var(--degrau))] @xl:h-[calc(var(--alto)+var(--abaixo)*var(--degrau))]')}
                                 style={{ '--abaixo': abaixo[tipo], paddingInline: `calc(var(--alto) * ${0.35 * larguras[tipo]})` } as CSSProperties}
                             >
-                                {/* Each trophy has a slot as wide as itself. When they do not fit, the slots shrink and the trophies overlap, with a white outline between them. */}
-                                {itens.map((c) => {
-                                    const atraso = espera === null ? undefined : espera + emSequencia.indexOf(c) * passo
-                                    const anima = atraso !== undefined
-                                    return (
-                                        <span key={`${c.ano}-${c.competicao}-${c.colocacao}`} className="flex min-w-0 justify-center" style={{ flex: `0 1 calc(var(--alto) * ${0.76 * larguras[tipo]})` }}>
-                                            <span className={cx('group/trofeu block shrink-0', anima && 'animate-assentar')} style={{ width: `calc(var(--alto) * ${0.696 * larguras[tipo]})`, animationDelay: anima ? `${atraso}ms` : undefined }}>
-                                                <Trofeu
-                                                    medalha={tipo === 'outra' ? null : tipo}
-                                                    className="block h-auto w-full [filter:drop-shadow(-1.5px_0_0_var(--color-leu-paper))]"
-                                                    luz={{ className: cx('luz-trofeu', anima && 'animate-reluzir'), atraso: anima ? `${atraso + ATRASO_LUZ}ms` : undefined }}
-                                                />
-                                            </span>
-                                        </span>
-                                    )
-                                })}
+                                <FileiraDeTrofeus
+                                    chaves={itens.map((c) => `${c.ano}-${c.competicao}-${c.colocacao}`)}
+                                    medalha={tipo === 'outra' ? null : tipo}
+                                    largura={larguras[tipo]}
+                                    atraso={espera === null ? undefined : (i) => espera + emSequencia.indexOf(itens[i]) * passo}
+                                />
                             </div>
                             <div className="podio-esmaecido grow px-2 pt-4 pb-[60px] text-center text-leu-paper [--pe:52px] @xl:px-3 @xl:pt-5 @xl:pb-[96px] @xl:[--pe:88px]">
                                 <h3 className="m-0 text-[20px] @xl:text-[24px]">{titulo}</h3>

@@ -2,7 +2,7 @@ import { cursosEscritos } from '../../../data/atleticas'
 import { nomeEvento, type Evento } from '../../../data/historicoCampeoes'
 import { paginasEventos } from '../../../data/paginasEventos'
 import type { Atletica } from '../../../types/site'
-import { campeaAtualDe, type EventoComCampea } from '../eventos/dados'
+import { campeaAtualDe, type EventoComCampea } from '../eventos/campeonatosDaLeu'
 
 const ADJETIVOS = new Set(['elétrica', 'mecânica', 'civil', 'química', 'agrícola', 'ambiental'])
 

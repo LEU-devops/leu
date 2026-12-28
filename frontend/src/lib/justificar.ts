@@ -1,7 +1,7 @@
 /*
  * Justified text without big holes between the words. The browser fills one line at a time and leaves the hole for the next one;
  * here the breaks are chosen for the whole paragraph, together with a change in the space between the letters that is too small
- * to be seen. The words are never cut and the text does not change: a break is made by turning a space into a non-breaking one.
+ * to be seen. When that is not enough, the column of that paragraph gets a little narrower, to end where its words do. The words are never cut and the text does not change: a break is made by turning a space into a non-breaking one.
  * The justification itself is the class `texto-justificado` (styles/base.css).
  */
 
@@ -9,6 +9,9 @@
 const AJUSTES = Array.from({ length: 33 }, (_, i) => (i - 16) / 800)
 /** From this width on, in em, a hole is seen: one of them costs more than a paragraph of smaller ones. */
 const BURACO = 0.95
+/** Space between two words, in em, that the column gets narrower to avoid; and how much narrower it may get. */
+const ESPACO_LARGO = 0.66
+const RECUO_MAXIMO = 0.1
 /** Room for the rounding of the widths, in px. */
 const FOLGA = 0.4
 const NBSP = '\u00a0'
@@ -94,35 +97,75 @@ function quebrar(larguras: number[], espaco: number, coluna: number, letra: numb
     return { inicios, custo: custos[0] }
 }
 
-/** Chooses the breaks and the space between the letters that leave the smallest holes in a paragraph with two lines or more. */
-export function justificar(p: HTMLElement) {
+/** The widest space between two words of the same line, in em. */
+function maiorEspaco({ inicios, larguras, espaco }: Quebras, coluna: number, letra: number): number {
+    let maior = 0
+    for (let l = 0; l + 1 < inicios.length; l++) {
+        const linha = larguras.slice(inicios[l], inicios[l + 1])
+        if (linha.length > 1) maior = Math.max(maior, (coluna - linha.reduce((a, b) => a + b, 0)) / (linha.length - 1) / letra)
+        // A word alone in its line does not have a space, but the hole is there.
+        else maior = Math.max(maior, (coluna - linha[0] + espaco) / letra)
+    }
+    return maior
+}
+
+interface Quebras { ajuste: number; custo: number; inicios: number[]; larguras: number[]; espaco: number }
+
+/** The canvas that measures a normal space. */
+let regua: CanvasRenderingContext2D | null | undefined
+
+/** What the screen says about a paragraph, before anything changes in it. */
+interface Medida { p: HTMLElement; palavras: Palavra[]; letra: number; largura: number; espacoNormal: number }
+
+/** Puts the paragraph back as the page wrote it. */
+function desfazer(p: HTMLElement): Text[] {
     p.style.letterSpacing = ''
+    p.style.paddingInlineEnd = ''
     const nos = textosDe(p)
     for (const no of nos) {
         const mudado = mudados.get(no)
         if (mudado?.depois === no.data) no.data = mudado.antes
     }
+    return nos
+}
 
+/** Only reads. Nothing to do in a paragraph with one line. */
+function medir(p: HTMLElement, nos: Text[]): Medida | undefined {
     const palavras = lerPalavras(nos, p.getBoundingClientRect().width / p.offsetWidth || 1)
     const estilo = getComputedStyle(p)
     const letra = parseFloat(estilo.fontSize)
     const linhas = palavras.filter((palavra, i) => i === 0 || palavra.topo - palavras[i - 1].topo > letra / 2).length
-    if (linhas < 2) return
+    if (linhas < 2) return undefined
+    regua ??= document.createElement('canvas').getContext('2d')
+    if (regua) regua.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`
+    return { p, palavras, letra, largura: parseFloat(estilo.width), espacoNormal: regua?.measureText(' ').width ?? letra / 4 }
+}
 
-    const coluna = parseFloat(estilo.width)
-    const tela = document.createElement('canvas').getContext('2d')
-    if (tela) tela.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`
-    const espacoNormal = tela?.measureText(' ').width ?? letra / 4
-
-    let melhor = { ajuste: 0, custo: Infinity, inicios: [] as number[], larguras: [] as number[], espaco: espacoNormal }
-    for (const ajuste of AJUSTES) {
-        const larguras = palavras.map(({ largura, letras }) => largura + letras * ajuste * letra)
-        const espaco = espacoNormal + ajuste * letra
-        const { inicios, custo } = quebrar(larguras, espaco, coluna, letra)
-        if (inicios.length < 2) continue
-        const total = custo + Math.abs(ajuste) * 5
-        if (total < melhor.custo) melhor = { ajuste, custo: total, inicios, larguras, espaco }
+/** Only writes: the breaks and the space between the letters that leave the smallest holes. */
+function ajustar({ p, palavras, letra, largura: larguraToda, espacoNormal }: Medida) {
+    const quebrarEm = (largura: number): Quebras => {
+        let melhor: Quebras = { ajuste: 0, custo: Infinity, inicios: [], larguras: [], espaco: espacoNormal }
+        for (const ajuste of AJUSTES) {
+            const larguras = palavras.map(({ largura: l, letras }) => l + letras * ajuste * letra)
+            const espaco = espacoNormal + ajuste * letra
+            const { inicios, custo } = quebrar(larguras, espaco, largura, letra)
+            if (inicios.length < 2) continue
+            const total = custo + Math.abs(ajuste) * 5
+            if (total < melhor.custo) melhor = { ajuste, custo: total, inicios, larguras, espaco }
+        }
+        return melhor
     }
+
+    let coluna = larguraToda
+    let melhor = quebrarEm(coluna)
+    let pior = maiorEspaco(melhor, coluna, letra)
+    for (let recuo = 0.01; pior > ESPACO_LARGO && recuo <= RECUO_MAXIMO + 0.001; recuo += 0.01) {
+        const largura = larguraToda * (1 - recuo)
+        const outra = quebrarEm(largura)
+        const espaco = maiorEspaco(outra, largura, letra)
+        if (outra.inicios.length > 1 && espaco < pior - 0.04) [coluna, melhor, pior] = [largura, outra, espaco]
+    }
+    if (coluna < larguraToda) p.style.paddingInlineEnd = `${larguraToda - coluna}px`
 
     if (melhor.ajuste) p.style.letterSpacing = `${melhor.ajuste}em`
 
@@ -149,4 +192,14 @@ export function justificar(p: HTMLElement) {
         mudados.set(no, { antes, depois })
         no.data = depois
     }
+}
+
+/**
+ * Justifies the paragraphs, each with its own breaks. All of them together: first everything is undone, then everything is
+ * measured, and only then written. One at a time, each change would make the browser arrange the whole page again for the next measure.
+ */
+export function justificar(paragrafos: HTMLElement[]) {
+    const textos = paragrafos.map(desfazer)
+    const medidas = paragrafos.map((p, i) => medir(p, textos[i]))
+    for (const medida of medidas) if (medida) ajustar(medida)
 }

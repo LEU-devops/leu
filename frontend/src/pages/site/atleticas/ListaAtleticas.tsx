@@ -16,8 +16,8 @@ export default function ListaAtleticas({ estado }: { estado: Estado<Atletica[]> 
                 >
                     {(lista) => (
                         <>
-                            <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-3">
-                                {[...lista].sort((a, b) => a.siglaCompleta.localeCompare(b.siglaCompleta, 'pt-BR')).map((a, i) => <li key={a.sigla}><BlocoAtletica atletica={a} noMeio={i % 3 === 1} /></li>)}
+                            <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-3">
+                                {[...lista].sort((a, b) => a.siglaCompleta.localeCompare(b.siglaCompleta, 'pt-BR')).map((a) => <li key={a.sigla}><BlocoAtletica atletica={a} /></li>)}
                             </ul>
                             <CursosDeFora />
                         </>

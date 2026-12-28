@@ -4,9 +4,8 @@ import TextoLongo from '../../../components/site/TextoLongo'
 import { paginasEventos } from '../../../data/paginasEventos'
 import { separarParagrafos } from '../../../lib/paragrafos'
 import { cliqueSimples } from '../../../lib/transicao'
-import type { ItemEvento } from './dados'
+import { disputadas, type ItemEvento } from './dados'
 import { LogoEvento } from './componentes'
-import { disputadas } from './listas'
 
 /** Background of each logo: the TUC one is the red of its original art; the NDU file has a white background. */
 const fundos: Record<string, string> = { tusca: 'bg-leu-gray-100', tuc: 'bg-[#5d0710]', ndu: 'bg-white' }
@@ -34,7 +33,7 @@ function Competicao({ item: c }: { item: ItemEvento }) {
 /** Competitions the LEU plays: the image of each one, what it is and how many titles the LEU has there. */
 export default function Disputadas() {
     return (
-        <section className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-labelledby="disputa">
+        <section data-cor-menu className="on-dark bg-leu-black py-(--section-y) text-leu-paper" aria-labelledby="disputa">
             <div className="container-site">
                 <h2 id="disputa">Competições que a LEU disputa</h2>
                 <TextoLongo className="mt-4 text-[17px] sm:text-lg leu-md:text-xl">Contra outras universidades, as nove atléticas jogam como um time só: a Engenharia Unicamp.</TextoLongo>

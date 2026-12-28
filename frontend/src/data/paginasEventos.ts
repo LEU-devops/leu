@@ -59,10 +59,10 @@ export const paginasEventos: Record<string, TextoEvento> = {
         comoFunciona: 'São seis tipos de prova, e todas contam para o resultado. Quem não gosta de esporte encontra seu lugar aqui: dá para ajudar a atlética gravando um vídeo, doando sangue ou correndo atrás de um objeto da lista. Se houver empate, vence quem foi melhor nas provas sociais.',
         provas: [
             { nome: 'Presenciais', texto: 'Disputas no campus, como cabo de guerra, batalha naval e torre de copos.' },
-            { nome: 'De mídia', texto: 'Vídeos, fotos e desafios criativos feitos pelas atléticas.' },
+            { nome: 'De mídia', texto: 'Vídeos, fotos e desafios criativos das atléticas.' },
             { nome: 'Lista de objetos', texto: 'Itens difíceis de achar, entregues em um dia marcado.' },
             { nome: 'Contínuas', texto: 'Duram as semanas do evento, como a caça ao tesouro.' },
-            { nome: 'Sociais', texto: 'Doação de sangue e arrecadação de alimentos e lacres.' },
+            { nome: 'Sociais', texto: 'Doação de sangue, de alimentos e de lacres.' },
             { nome: 'Da festa', texto: 'As últimas provas, na AAAFesta.' },
         ],
         naoParticipam: ['AAAKI', 'AAAETA'],

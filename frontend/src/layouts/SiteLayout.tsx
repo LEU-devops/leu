@@ -1,13 +1,14 @@
 import { Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import BarraRolagem from '../components/site/BarraRolagem'
+import CapaInicial from '../components/site/CapaInicial'
 import Footer from '../components/site/Footer'
 import Header from '../components/site/Header'
 import Patada from '../components/site/patada/Patada'
 import { temCapa } from '../components/site/rotasComCapa'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useTransicaoDePagina } from '../hooks/useTransicaoDePagina'
-import { cx } from '../lib/cx'
+import { menosMovimento, segurarMenu } from '../lib/rolar'
 
 /**
  * On navigation: scroll to the #hash target (waiting a little for async sections to render)
@@ -30,7 +31,8 @@ function useRolagemNaNavegacao(mainRef: React.RefObject<HTMLElement | null>) {
                 const alvo = document.getElementById(id)
                 if (alvo || ++tentativas > 20) {
                     window.clearInterval(timer)
-                    alvo?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    segurarMenu()
+                    alvo?.scrollIntoView({ behavior: menosMovimento() ? 'instant' : 'smooth', block: 'start' })
                 }
             }, 100)
             return () => window.clearInterval(timer)
@@ -56,7 +58,7 @@ export default function SiteLayout() {
             <Header />
             {/* Never shorter than the screen: the footer waits below it while the page and its data arrive, instead of showing and jumping away. */}
             <main id="conteudo" ref={mainRef} tabIndex={-1} className="min-h-svh flex-1 focus:outline-none">
-                <Suspense fallback={<div className={cx('min-h-svh', temCapa(pathname) && 'bg-leu-black')} />}>
+                <Suspense fallback={<div className="min-h-svh"><CapaInicial senao={temCapa(pathname) && <div className="min-h-svh bg-leu-black" />} /></div>}>
                     <Outlet />
                 </Suspense>
             </main>

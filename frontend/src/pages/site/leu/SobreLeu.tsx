@@ -35,7 +35,7 @@ export default function SobreLeu() {
                 </div>
                 <NumerosLeu />
             </div>
-            <div className="on-dark bg-leu-black text-leu-paper">
+            <div data-cor-menu className="on-dark bg-leu-black text-leu-paper">
                 <div className="container-site py-10 leu-md:py-16">
                     <h2>{sobre.comoAtua}</h2>
                     {larga ? <QuadraComputador /> : <QuadraCelular />}

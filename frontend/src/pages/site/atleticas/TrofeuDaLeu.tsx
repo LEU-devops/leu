@@ -54,10 +54,10 @@ const desenhos: Record<Premio, DesenhoTaca> = {
         ],
     },
     'copa-e-ng': tacaDeCampeao,
-    /** The award of the fans, not a title: a wide wine-red cup with a band around the middle and thin straight handles, a golden fluted stem and a red base with a silver plate. */
+    /** The award of the fans, not a title: a wide wine-red cup with a band around the middle and thin handles, curved like the ones of the other trophies, a golden fluted stem and a red base with a silver plate. */
     torcida: {
         largura: 124, altura: 164, traco: 5,
-        linhas: 'M9 3L16 58C16.5 62 19 63 23 63H34M12.5 24H26M115 3L108 58C107.5 62 105 63 101 63H90M111.5 24H98',
+        linhas: 'M26 20C12 13 3 18 3.5 31C4 50 18 68 40 74M98 20C112 13 121 18 120.5 31C120 50 106 68 84 74',
         pecas: [
             { d: 'M52 92H72C79 95 79 104 71 107H53C45 104 45 95 52 92Z' },
             { d: 'M51 106H73C73 120 77 132 84 141H40C47 132 51 120 51 106Z' },

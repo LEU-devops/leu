@@ -18,7 +18,7 @@ export default function AtleticasPage() {
     const selecionada = sigla ? atleticas.dados?.find((a) => [a.sigla, a.siglaCompleta].some((nome) => nome.toLowerCase() === sigla.toLowerCase())) : undefined
 
     const { titulo, descricao } = selecionada ? metaDaAtletica(selecionada) : textos.paginas.atleticas
-    usePageMeta(titulo, descricao)
+    usePageMeta(titulo, descricao, undefined, Boolean(sigla) && atleticas.status === 'ok' && !selecionada)
 
     // Old links by short sigla (/atleticas/FEEC) go to the full name (/atleticas/AAAFEE).
     if (sigla && selecionada && sigla !== selecionada.siglaCompleta) return <Navigate to={`/atleticas/${selecionada.siglaCompleta}`} replace />
@@ -26,8 +26,8 @@ export default function AtleticasPage() {
     if (sigla) {
         return (
             <>
-                {/* The header floats over this page: black strip behind it, then the colour of the atlética. */}
-                {(selecionada || atleticas.status !== 'ok') && <div className="h-(--header-h) bg-leu-black" />}
+                {/* The header floats over this page: a black strip behind it until the colour of the atlética arrives. */}
+                {!selecionada && atleticas.status !== 'ok' && <div className="h-(--header-h) bg-leu-black" />}
                 <EstadoAsync estado={atleticas} mensagemVazio="Nenhuma atlética cadastrada ainda.">
                     {(lista) =>
                         selecionada ? (

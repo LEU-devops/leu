@@ -72,3 +72,16 @@ export const escudosMonocromaticos = new Set(['FEA', 'FEQ', 'MEC', 'AAAFEA', 'AA
 
 /** Atléticas whose shield has big parts in the colour of the block itself (the red letters of the AAAKI, the blue boar of the AAAFEE, the purple letters of the AAAETA): there it gets a white outline. By full name. */
 export const escudosComContorno = new Set(['AAAKI', 'AAAFEE', 'AAAETA'])
+
+/**
+ * Where the main drawing of each shield of public/logos is in its image, measured from the file: its centre and its diameter, from 0 to 1.
+ * The image has the shield in the middle, but not the drawing: a line of text under it, or a banner, takes it up or to a side. What grows, grows from here.
+ */
+export const desenhoDoEscudo: Record<string, { x: number; y: number; diametro: number }> = {
+    AAAFEAGRI: { x: 0.5, y: 0.45, diametro: 0.92 },
+    AAAFEE: { x: 0.49, y: 0.52, diametro: 1 },
+    AAAFEQ: { x: 0.497, y: 0.387, diametro: 0.95 },
+    AAAKI: { x: 0.49, y: 0.48, diametro: 0.95 },
+    AAAMEC: { x: 0.51, y: 0.485, diametro: 1 },
+    AAAXD: { x: 0.5, y: 0.5, diametro: 0.92 },
+}
