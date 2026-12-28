@@ -123,6 +123,12 @@
 	text-justify: inter-word;
 	hyphens: none;
 	text-wrap: wrap;
+	/* With less motion every change gets a duration (above), and letters whose space is still changing are measured wrong (lib/justificar). */
+	transition-property: none;
+
+	:where(& *) {
+		transition-property: none;
+	}
 }
 
 @utility container-site {

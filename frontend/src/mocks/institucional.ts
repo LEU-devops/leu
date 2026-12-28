@@ -1,4 +1,16 @@
-import type { ContatosLeu, ImagensSite } from '../types/site'
+import type { ContatosLeu, Evento, ImagensSite, NumerosAlcance } from '../types/site'
+
+export const eventosMock: Evento[] = [
+    { slug: 'jubileu', nome: 'JUBILEU', proximaEdicao: '2027-03-08' },
+    { slug: 'copas', nome: 'Copas', campeaAtual: 'AAAMEC' },
+    { slug: 'tusca', nome: 'TUSCA', proximaEdicao: '2027-10-01', cidade: 'São Carlos' },
+]
+
+export const numerosAlcanceMock: NumerosAlcance = {
+    alunos: null,
+    seguidoresInstagram: null,
+    pessoasTusca: null,
+}
 
 export const contatosMock: ContatosLeu = {
     instagram: 'leu.unicamp',
