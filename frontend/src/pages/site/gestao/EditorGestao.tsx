@@ -113,6 +113,7 @@ export default function EditorGestao({ entidade, meuId, presidencia, salvo, onPe
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="m-0 text-sm text-leu-gray-700">
                     {passando ? 'Todos foram marcados para sair. Mantenha quem continua e adicione quem entra.' : 'Nada muda até você revisar e salvar.'}
+                    {!presidencia && ' Presidente, vice e diretor da Secretaria só mudam pela presidência.'}
                 </p>
                 <div className="flex flex-wrap gap-2">
                     <Button tamanho="sm" aria-expanded={adicionando} onClick={() => setAdicionando(!adicionando)}>{adicionando ? 'Fechar busca' : 'Adicionar pessoa'}</Button>
@@ -120,7 +121,6 @@ export default function EditorGestao({ entidade, meuId, presidencia, salvo, onPe
                 </div>
             </div>
 
-            {!presidencia && <Aviso>Os cargos de presidente, vice e diretor da Secretaria só mudam pela presidência.</Aviso>}
             {adicionando && <FormAdicionar opcoes={opcoesPara({ presidencia, proprio: false }, null, areas)} onAdicionar={adicionar} indisponivel={motivoIndisponivel} />}
 
             {entrando.length > 0 && (

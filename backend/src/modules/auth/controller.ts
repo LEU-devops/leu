@@ -5,7 +5,7 @@ import { isLeakedPassword } from "../../services/leakedPasswords";
 import { hasTurnstile, verifyTurnstile } from "../../services/turnstile";
 import { User, UserPayload } from "../../types/users";
 import { MAX_COURSE_LENGTH, normalizeCourse } from "../../utils/courses";
-import { hashPassword, MAX_PASSWORD_BYTES, MIN_PASSWORD_LENGTH, verifyPassword } from "../../utils/passwords";
+import { hashPassword, passwordProblem, verifyPassword } from "../../utils/passwords";
 import { managesIdentityOf, managesMembersOf } from "../organizations/permissions";
 import { siteCode } from "../site/view";
 import { deleteExpired, forget, giveBack, LIMITS, take, TooManyAttemptsError } from "./attempts";
@@ -98,10 +98,9 @@ function normalizeEmail(value: unknown): string {
 }
 
 function validatePassword(value: unknown): string {
-  if (typeof value !== "string" || value.length < MIN_PASSWORD_LENGTH)
-    throw new ValidationError(`password must have at least ${MIN_PASSWORD_LENGTH} characters`);
-  if (Buffer.byteLength(value) > MAX_PASSWORD_BYTES)
-    throw new ValidationError(`password must have at most ${MAX_PASSWORD_BYTES} bytes`);
+  if (typeof value !== "string") throw new ValidationError("password must be a string");
+  const problem = passwordProblem(value);
+  if (problem) throw new ValidationError(problem);
   return value;
 }
 
@@ -131,8 +130,12 @@ function parseRegistration(input: RegisterUserInput) {
 
 /** Creates the account and returns its e-mail as stored. */
 export async function registerUser(input: RegisterUserInput): Promise<string> {
-  const { email, password, profile } = parseRegistration(input);
-  await refuseLeaked(password);
+  const registration = parseRegistration(input);
+  await refuseLeaked(registration.password);
+  return insertAccount(registration);
+}
+
+async function insertAccount({ email, password, profile }: ReturnType<typeof parseRegistration>): Promise<string> {
   if (await findUser(email)) throw new ConflictError("E-mail already registered");
 
   const passwordHash = await hashPassword(password);
@@ -148,12 +151,15 @@ export async function registerUser(input: RegisterUserInput): Promise<string> {
 
 /** Sign-up through the site: the same, for people, a few per hour from each address. */
 export async function signUp(input: RegisterUserInput & { turnstileToken?: unknown }, ip: string): Promise<string> {
-  parseRegistration(input);
+  const registration = parseRegistration(input);
   if (!(await verifyTurnstile(input.turnstileToken, ip))) throw new TurnstileError("Turnstile check failed");
+  // Before counting: many people share the address of the university. An e-mail already used counts, or the limit
+  // would not stop who tries to find out which ones have an account.
+  await refuseLeaked(registration.password);
   await deleteExpired();
   const attempt = await take(LIMITS.registerOfAddress, ip);
   if (!attempt.allowed) throw new TooManyAttemptsError(attempt.wait);
-  return registerUser(input);
+  return insertAccount(registration);
 }
 
 export async function getUserPayload(email: string): Promise<UserPayload> {
@@ -196,7 +202,9 @@ export async function logIn(input: { email?: unknown; password?: unknown; turnst
   }
   const ofAccount = await take(LIMITS.loginOfAccount, account);
   // Without the key of Turnstile nobody could pass the check, and the account would be locked.
-  if (!ofAccount.allowed && hasTurnstile() && !(await verifyTurnstile(turnstileToken, ip))) {
+  if (!ofAccount.allowed && !hasTurnstile())
+    console.warn("[login] an account passed the limit of attempts and TURNSTILE_SECRET_KEY is missing: robot check skipped");
+  else if (!ofAccount.allowed && !(await verifyTurnstile(turnstileToken, ip))) {
     await giveBack(fromAddress, ofAddress, ofAccount);
     throw new TurnstileError("Turnstile check failed");
   }

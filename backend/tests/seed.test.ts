@@ -46,7 +46,7 @@ test("the production data goes to a new database", async () => {
     await eraseEverything();
     const { status, output } = run("seed-production", [], {
         PRESIDENT_EMAIL: "presidencia@leu.test",
-        PRESIDENT_PASSWORD: "uma frase longa so para o teste",
+        PRESIDENT_PASSWORD: "Uma frase longa, so para o teste",
         PRESIDENT_NICKNAME: "Presidência",
     });
     assert.equal(status, 0, output);

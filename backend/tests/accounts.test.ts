@@ -7,7 +7,7 @@ import test, { after, before, beforeEach } from "node:test";
 import { DEV_EMAIL, SEED_PASSWORD } from "../data/seed-utils";
 import { call, db, eraseEverything, loginAs, outside, schema, seed, start, stop } from "./support";
 
-const PASSWORD = "quatro palavras bem longas";
+const PASSWORD = "Quatro palavras, bem longas";
 let ip = 0;
 /** An IP that no test used yet. */
 const newIp = () => `10.1.${Math.floor(++ip / 250)}.${ip % 250}`;
@@ -60,6 +60,14 @@ test("the right password clears the wrong ones, and entering many times is not a
     for (let i = 0; i < 4; i++) await login(DEV_EMAIL, "errada", here);
     for (let i = 0; i < 25; i++) assert.equal((await login(DEV_EMAIL, SEED_PASSWORD, here)).status, 200);
     for (let i = 0; i < 5; i++) assert.equal((await login(DEV_EMAIL, "errada", here)).status, 401);
+});
+
+test("right passwords at the same time do not take wrong ones off the count of the account", async () => {
+    const attempts = Array.from({ length: 12 }, (_, i) => login(DEV_EMAIL, i % 2 ? SEED_PASSWORD : "errada", newIp()));
+    const statuses = (await Promise.all(attempts)).map(({ status }) => status);
+    assert.equal(statuses.filter((status) => status === 200).length, 6);
+    const totals = (await db.select().from(schema.attempts)).map(({ total }) => total);
+    assert.equal(Math.max(...totals), 6);
 });
 
 test("the wait ends", async () => {
@@ -143,17 +151,29 @@ test("one address creates 20 accounts per hour", async () => {
     assert.equal((await register("b2@leu.test")).status, 201);
 });
 
-test("filling the form wrong does not spend the limit", async () => {
+test("filling the form wrong does not spend the limit, nor does a leaked password", async () => {
     assert.equal((await register("sem-arroba")).status, 400);
+    outside.leaked = `${createHash("sha1").update(PASSWORD).digest("hex").toUpperCase().slice(5)}:9`;
+    assert.equal((await register("b3@leu.test")).json.code, "password_leaked");
     assert.equal(await db.$count(schema.attempts), 0);
 });
 
 // --- PASSWORDS ---
 
-test("a new password has at least 12 characters and at most 72 bytes, with no other rule", async () => {
-    assert.equal((await register("c1@leu.test", { password: "a".repeat(11) })).status, 400);
-    assert.equal((await register("c1@leu.test", { password: "é".repeat(37) })).status, 400);
-    assert.equal((await register("c1@leu.test", { password: "todas minusculas" })).status, 201);
+test("a new password has at least 12 characters, at most 72 bytes, a capital letter and a special character", async () => {
+    const refused = {
+        "Curta, demo": /at least 12/, // 11 characters
+        ["Ab!" + "é".repeat(35)]: /at most 72/, // 73 bytes in 38 characters
+        "todas minusculas!": /capital letter/,
+        "SemCaractereEspecial1": /special character/,
+        "So Espaco E Numero 1": /special character/,
+    };
+    for (const [password, reason] of Object.entries(refused)) {
+        const { status, json } = await register("c1@leu.test", { password });
+        assert.equal(status, 400, password);
+        assert.match(json.message, reason, password);
+    }
+    assert.equal((await register("c1@leu.test", { password: "Água de coco #1" })).status, 201);
 });
 
 test("a leaked password is refused; without the service it is accepted", async () => {
@@ -173,6 +193,7 @@ test("changing the password: 5 wrong ones wait, and the old short passwords stil
     const change = (currentPassword: string, newPassword = PASSWORD) =>
         call("PUT", "/auth/me/password", { token, body: { currentPassword, newPassword }, ip: newIp() });
     assert.equal((await change(SEED_PASSWORD, "curta")).status, 400);
+    assert.equal((await change(SEED_PASSWORD, "sem maiuscula, longa")).status, 400);
     for (let i = 0; i < 5; i++) assert.equal((await change("errada")).status, 400);
     const blocked = await change(SEED_PASSWORD);
     assert.equal(blocked.status, 429);

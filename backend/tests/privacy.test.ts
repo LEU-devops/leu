@@ -21,7 +21,7 @@ const emailsIn = (text: string) => secrets.filter((secret) => text.includes(secr
 before(async () => {
     await start();
     await db.execute(sql`update users set ra = lpad((row_number)::text, 6, '7') from (select email, row_number() over (order by email) from users) as numbered where numbered.email = users.email`);
-    common = (await call("POST", "/auth/register", { body: { email: COMMON, password: "quatro palavras bem longas", nickname: "Comum" } })).json.token;
+    common = (await call("POST", "/auth/register", { body: { email: COMMON, password: "Quatro palavras, bem longas", nickname: "Comum" } })).json.token;
     const people = await db.select().from(schema.users);
     secrets = people.filter(({ email }) => email !== COMMON).flatMap(({ email, ra }) => [email, `"${ra}"`]);
     assert.ok(secrets.length > 80);
@@ -59,6 +59,8 @@ test("no GET address shows e-mail, RA or CPF of people to visitors and common ac
             assert.deepEqual(emailsIn(text), [], address);
             assert.ok(!/"cpf"/.test(text), address);
         }
+        // The ones with a filter are written by hand: with a wrong one the test would check only an error message.
+        if (address.includes("?") && !address.startsWith("/users/search")) assert.equal(visitor.status, 200, address);
         if (visitor.status === 200) {
             answered++;
             assert.equal(account.text, visitor.text, `${address} shows more to a common account`);
@@ -122,7 +124,7 @@ test("the president of the LEU sees the e-mails of every organization", async ()
 
 test("editing the identity of an organization does not show the e-mails of its members", async () => {
     const marketing = "comum2@leu.test";
-    const { token } = (await call("POST", "/auth/register", { body: { email: marketing, password: "quatro palavras bem longas", nickname: "Marketing" }, ip: "10.9.9.9" })).json;
+    const { token } = (await call("POST", "/auth/register", { body: { email: marketing, password: "Quatro palavras, bem longas", nickname: "Marketing" }, ip: "10.9.9.9" })).json;
     await db.insert(schema.organization_positions).values({ organization_id: ORG.FEE, user_email: marketing, role: "diretor", director_area: "Marketing", started_on: "2026-01-01" });
     const { status, text } = await call("PUT", `/organizations/${ORG.FEE}/identity`, { token, body: { about: "Texto de teste" } });
     assert.equal(status, 200);

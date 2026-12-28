@@ -35,10 +35,13 @@ function OpcoesDeCargo({ cargo, opcoes }: { cargo: Cargo; opcoes: Opcoes }) {
 }
 
 function SelectArea({ cargo, areas, rotulo, className, onMudar }: { cargo: Cargo; areas: string[]; rotulo: string; className: string; onMudar: (cargo: Cargo) => void }) {
+    const atual = cargo.director_area
+    /** The one already there stays in the list even when it cannot be given to others. */
+    const opcoes = atual && !areas.includes(atual) ? [atual, ...areas] : areas
     return (
         <select className={className} aria-label={rotulo} value={cargo.director_area ?? ''} onChange={(e) => onMudar({ ...cargo, director_area: e.target.value })}>
             <option value="" disabled>Qual diretoria?</option>
-            {areas.map((area) => <option key={area} value={area}>{area}</option>)}
+            {opcoes.map((area) => <option key={area} value={area}>{area}</option>)}
         </select>
     )
 }
