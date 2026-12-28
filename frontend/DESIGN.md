@@ -141,6 +141,12 @@ O WhatsApp e as redes não abrem o site: só leem o HTML. Por isso, o build (`pa
 - **Trocou a capa, troca a foto.** Time, atlética ou campeonato novo entra também na lista de `routes` do `vercel.json`; fora dela, o link abre normalmente, mas com o título e a foto da página inicial. Quem sai do site sai também da lista.
 - Os títulos e as descrições vêm de `lib/metaPaginas.ts` e de `textos.paginas`, os mesmos da aba do navegador.
 
+## Google e abertura das páginas
+
+- **Mapa do site:** o build grava `sitemap.xml` com todas as páginas públicas (`paginasCompartilhadas.ts`), e `public/robots.txt` diz ao Google onde ele está. Página nova entra sozinha; campeonato fora do menu não entra (`CAMPEONATOS_NO_MAPA`).
+- **Endereço oficial:** cada página diz qual é o seu único endereço (`canonical`), no HTML e ao navegar (`usePageMeta`), para `/atleticas/mec` e `/atleticas/AAAMEC` contarem como uma só. Página que não existe pede para ficar fora da busca (`noindex`).
+- **Foto de capa antes do site** (`capasIniciais.ts`): a foto vai escrita no HTML da página, e o navegador a busca na hora. Em pé, no celular e no tablet, ela já aparece no lugar certo enquanto o resto carrega, e o site espera até 0,9 s por ela (`lib/capaInicial.ts`). Nas outras telas, só chega mais cedo. **Trocou o arquivo ou a regra de tela de uma capa, troque também em `capasIniciais.ts`**: o build para se o arquivo não existir, mas não percebe se a capa for outra.
+
 ## Página de erro
 
 Vale para endereço que não existe e para campeonato desconhecido (`NaoEncontradaPage.tsx`). Tela preta inteira com um "404" enorme, em que o zero é a pata da logo, desenhada em partes (`patada/desenhoDaPata.ts`) para cada dedo se mexer. As cinco marcas de garra (`patada/garras.ts`) rasgam o preto e os dois "4" e mostram o vermelho, mais escuro na borda (`--color-leu-red-fundo`). São o único vermelho da página: por isso o botão é branco. O título, o texto e os links ficam sempre por cima das marcas. Sem foto e sem mascote.

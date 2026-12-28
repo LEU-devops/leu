@@ -1,13 +1,13 @@
 import { Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import BarraRolagem from '../components/site/BarraRolagem'
+import CapaInicial from '../components/site/CapaInicial'
 import Footer from '../components/site/Footer'
 import Header from '../components/site/Header'
 import Patada from '../components/site/patada/Patada'
 import { temCapa } from '../components/site/rotasComCapa'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useTransicaoDePagina } from '../hooks/useTransicaoDePagina'
-import { cx } from '../lib/cx'
 import { menosMovimento, segurarMenu } from '../lib/rolar'
 
 /**
@@ -58,7 +58,7 @@ export default function SiteLayout() {
             <Header />
             {/* Never shorter than the screen: the footer waits below it while the page and its data arrive, instead of showing and jumping away. */}
             <main id="conteudo" ref={mainRef} tabIndex={-1} className="min-h-svh flex-1 focus:outline-none">
-                <Suspense fallback={<div className={cx('min-h-svh', temCapa(pathname) && 'bg-leu-black')} />}>
+                <Suspense fallback={<div className="min-h-svh"><CapaInicial senao={temCapa(pathname) && <div className="min-h-svh bg-leu-black" />} /></div>}>
                     <Outlet />
                 </Suspense>
             </main>

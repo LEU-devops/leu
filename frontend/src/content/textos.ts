@@ -244,7 +244,7 @@ export const textos = {
                 {
                     titulo: 'Itens de higiene',
                     rotulo: 'levar',
-                    texto: 'Creme dental, escova de dentes, fio dental, sabonete, shampoo, condicionador, desodorante, absorvente e papel higiênico.',
+                    texto: 'Sabonete, shampoo, condicionador, creme dental, escova de dentes, fio dental, desodorante, absorvente e papel higiênico.',
                     campeonatos: ['copa-bixe'],
                     passo: 'atletica',
                 },

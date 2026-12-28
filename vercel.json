@@ -23,6 +23,10 @@
           "continue": true
         },
         {
+          "src": "/",
+          "destination": "/compartilhar/inicio.html"
+        },
+        {
           "src": "/(atleticas|times|campeonatos|social|parcerias|contato|privacidade|cookies)/?",
           "destination": "/compartilhar/$1.html"
         },

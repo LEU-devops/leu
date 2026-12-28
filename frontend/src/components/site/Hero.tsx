@@ -65,7 +65,7 @@ export default function Hero({ tom, titulo, texto, acoes, foto, idTitulo, altura
         return (
             <section data-capa className={cx('on-dark text-leu-paper', fundos[tom])} aria-labelledby={idTitulo}>
                 <div className={cx('w-full', altura)}>
-                    {foto && <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className={cx('size-full object-cover', classeFoto)} />}
+                    {foto && <FonteImagem imagem={foto} decoding="sync" fetchPriority="high" className={cx('size-full object-cover', classeFoto)} />}
                 </div>
                 <div className={cx('container-site pt-8 pb-12', classeTexto)}>
                     <h1 id={idTitulo} className="m-0">{titulo}</h1>
@@ -93,7 +93,7 @@ export default function Hero({ tom, titulo, texto, acoes, foto, idTitulo, altura
         >
             <span aria-hidden="true" className={cx('block w-full', altura)} />
             <div data-fixo={fixo || undefined} className={cx('absolute inset-0', fixo && 'fixed inset-x-0 top-0 bottom-auto h-svh')}>
-                {foto && <FonteImagem imagem={foto} decoding="async" fetchPriority="high" className={cx('size-full object-cover', classeFoto)} />}
+                {foto && <FonteImagem imagem={foto} decoding="sync" fetchPriority="high" className={cx('size-full object-cover', classeFoto)} />}
                 {foto && comPata && <SimboloNoUniforme {...pata} />}
             </div>
             <div className={cx('container-site relative isolate flex min-w-0 flex-col pt-[calc(var(--header-h)+12px)] pb-6 md:pb-10 leu-md:pb-14', comPata && 'pointer-events-none [&_:is(h1,p,a)]:pointer-events-auto', classeTexto)}>

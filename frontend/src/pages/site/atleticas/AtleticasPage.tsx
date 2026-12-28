@@ -18,7 +18,7 @@ export default function AtleticasPage() {
     const selecionada = sigla ? atleticas.dados?.find((a) => [a.sigla, a.siglaCompleta].some((nome) => nome.toLowerCase() === sigla.toLowerCase())) : undefined
 
     const { titulo, descricao } = selecionada ? metaDaAtletica(selecionada) : textos.paginas.atleticas
-    usePageMeta(titulo, descricao)
+    usePageMeta(titulo, descricao, undefined, Boolean(sigla) && atleticas.status === 'ok' && !selecionada)
 
     // Old links by short sigla (/atleticas/FEEC) go to the full name (/atleticas/AAAFEE).
     if (sigla && selecionada && sigla !== selecionada.siglaCompleta) return <Navigate to={`/atleticas/${selecionada.siglaCompleta}`} replace />
