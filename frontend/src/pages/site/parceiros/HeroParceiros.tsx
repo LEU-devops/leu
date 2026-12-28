@@ -5,7 +5,7 @@ import { textos } from '../../../content/textos'
 import { cx } from '../../../lib/cx'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { rolarAte } from '../../../lib/rolar'
-import { celularEmPe } from '../../../lib/telas'
+import { celularEmPe, emPe } from '../../../lib/telas'
 import type { Imagem } from '../../../types/site'
 import type { EstadoParceiros } from './tipos'
 
@@ -19,9 +19,10 @@ const fotoCelular: Imagem = { url: '/fotos/parcerias-celular.webp', alt: foto.al
 const pata: PataNaFoto = { foto: [1638, 1365], centro: [1210.6, 759.6], largura: 49.3, giro: 2.4, inclina: 2.3, estica: 0.945, tecido: ['#ff1735', '#8c0b1c'] }
 const pataCelular: PataNaFoto = { ...pata, foto: [727, 1365], centro: [544.6, 759.6] }
 
-/** Cover: a sponsor where it really shows, on the shirt of a team. The text goes over the dark gym beside the athlete, above the banner; on phones, over the shirt, below the shield of the LEU. */
+/** Cover: a sponsor where it really shows, on the shirt of a team. The text goes over the dark gym beside the athlete, above the banner; on phones, over the shirt, below the shield of the LEU; on upright tablets, the title beside the athlete and the rest at the bottom. */
 export default function HeroParceiros({ parceiros }: { parceiros: EstadoParceiros }) {
     const celular = useMediaQuery(celularEmPe)
+    const vertical = useMediaQuery(emPe)
     const temPatrocinio = (parceiros.dados ?? []).some((p) => p.tipo === 'patrocinador')
     return (
         <Hero
@@ -29,15 +30,17 @@ export default function HeroParceiros({ parceiros }: { parceiros: EstadoParceiro
             idTitulo="hero-parceiros"
             altura={celular ? 'aspect-[727/1365] max-h-svh' : 'aspect-[1638/1365] max-h-svh'}
             classeFoto={celular ? 'object-top' : 'object-[center_8%]'}
-            classeTexto={celular ? 'justify-end [--forca:0.3] [&_p]:[--forca:0.5]' : 'md:[&_p]:max-w-[38ch] leu-md:pt-[calc(var(--header-h)+max(24px,5svh))]'}
+            classeTexto={celular ? 'justify-end [--sombra:0.92]' : vertical ? '[--sombra-antes:4rem] [--sombra:0.9]' : 'md:[&_p]:max-w-[38ch] leu-md:pt-[calc(var(--header-h)+max(24px,5svh))]'}
             titulo={<span className="md:block md:max-w-[5.4em]">{t.titulo}</span>}
             texto={t.texto}
+            separado={vertical && !celular}
+            sombreado={vertical}
             foto={celular ? fotoCelular : foto}
             pata={celular ? pataCelular : pata}
             acoes={
                 <>
-                    <Button to="/contato?assunto=patrocinio" className="max-sm:grow max-sm:px-3">{t.botaoSejaParceiro}</Button>
-                    {temPatrocinio && <Button href="#patrocinadores" onClick={rolarAte} variante="contornoClaro" className={cx('max-sm:grow max-sm:px-3', celular && 'bg-leu-black/45')}>{t.botaoVer}</Button>}
+                    <Button to="/contato?assunto=patrocinio" className="max-sm:grow max-sm:px-2.5 max-[379px]:text-[15px]">{t.botaoSejaParceiro}</Button>
+                    {temPatrocinio && <Button href="#patrocinadores" onClick={rolarAte} variante="contornoClaro" className={cx('max-sm:grow max-sm:px-2.5 max-[379px]:text-[15px]', celular && 'bg-leu-black/45')}>{t.botaoVer}</Button>}
                 </>
             }
         />

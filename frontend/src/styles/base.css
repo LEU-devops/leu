@@ -166,6 +166,35 @@
 	}
 }
 
+/*
+ * Upright screens: the photo fills the cover and the text goes over its lower part. The shade starts above the text, as wide as
+ * the cover, gets darker and is black at the end of the text (--fim), also when the text is short. It follows the text, not the
+ * photo, so it is right in any height of screen. --sombra: stronger where the photo has letters of its own under the text.
+ * --sombra-antes: how far above the text it starts.
+ */
+@utility sombreado {
+	position: relative;
+	&::before {
+		content: '';
+		position: absolute;
+		--antes: var(--sombra-antes, 5.5rem);
+		inset: calc(-1 * var(--antes)) -100vw -100vh;
+		z-index: -1;
+		pointer-events: none;
+		--fim: calc(100% - 100vh);
+		background: linear-gradient(
+			to bottom,
+			rgb(10 10 10 / 0),
+			rgb(10 10 10 / 0.08) calc(0.36 * var(--antes)),
+			rgb(10 10 10 / 0.24) calc(0.82 * var(--antes)),
+			rgb(10 10 10 / 0.42) min(var(--antes) + 2.5rem, 0.6 * var(--fim)),
+			rgb(10 10 10 / 0.58) min(var(--antes) + 6.5rem, 0.72 * var(--fim)),
+			rgb(10 10 10 / var(--sombra, 0.7)) min(var(--antes) + 11.5rem, 0.86 * var(--fim)),
+			rgb(10 10 10) var(--fim)
+		);
+	}
+}
+
 /* Scoreboard voice: Archivo at width 75 with tabular figures, for numbers, tables and labels. */
 @utility num {
 	font-family: var(--font-condensada);

@@ -1,29 +1,51 @@
 import { cx } from '../../../lib/cx'
 import { Button, FonteImagem } from '../../../components/ui'
+import Hero from '../../../components/site/Hero'
 import TextoLongo from '../../../components/site/TextoLongo'
 import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
+import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { rolarAte } from '../../../lib/rolar'
+import { emPe } from '../../../lib/telas'
 import { obterImagensSite } from '../../../services/leu'
 
 const t = textos.social.hero
+const capaEmPe = '/fotos/social-grupo-em-pe.webp'
 
 /**
  * The photo is a close group that takes its whole width, with free space only above the heads.
  * From 960px, the title, the text and the button go up there, over the dark gym, and the photo moves up or down so that the
  * heads start right below them (`--topo`, the height of the texts); the cover has the height of the screen, never cutting a
- * face. Smaller screens: the whole group first and the texts below it, on white, like the pages of the championships; the photo goes
- * up (`--sobe`) until the tallest head, at 18.5% of its width, is right below the menu, so that no empty gym is left above them.
+ * face. Upright screens: every text is inside the photo, the title over the wall and the rest below the faces. `capaEmPe` is closer, so
+ * that the group fills the screen, and still has every face; on tablets the title takes one line, so the photo goes up 20vw. On a phone on its side: the whole group first and the
+ * texts below it, on white; the photo goes up (`--sobe`) until the tallest head, at 18.5% of its width, is right below the menu.
  */
 export default function HeroSocial() {
     const imagens = useAsync(obterImagensSite, [])
     const foto = imagens.dados?.heroSocial
+    const vertical = useMediaQuery(emPe)
+    if (vertical) {
+        return (
+            <Hero
+                tom="preto"
+                idTitulo="hero-social"
+                titulo={t.titulo}
+                texto={t.texto}
+                acoes={<Button href="#participar" onClick={rolarAte} variante="contornoClaro">{t.botao}</Button>}
+                separado
+                sombreado
+                foto={foto ? { url: capaEmPe, alt: foto.alt } : null}
+                classeFoto="object-top md:object-[50%_-20vw]"
+                classeTexto="[--sombra-antes:2.25rem] md:[--sombra-antes:4rem] max-[339px]:[&_h1]:text-[37px] [&_h1]:min-h-[calc(108vw-var(--header-h)-52px)] md:[&_h1]:min-h-[calc(84vw-var(--header-h)-52px)]"
+            />
+        )
+    }
     return (
         <section aria-labelledby="hero-social" className="relative leu-md:text-leu-paper [--sobe:min(0px,var(--header-h)+10px-18.5vw)] leu-md:[--topo:calc(146px+min(6.65vw,99px))]">
             <div
                 data-capa
                 className={cx(
-                    'h-[calc(82.4vw+var(--sobe))] overflow-hidden bg-leu-black max-leu-md:landscape:h-[62vw]',
+                    'h-[62vw] overflow-hidden bg-leu-black',
                     'leu-md:h-[clamp(calc(var(--topo)+41vw),100svh,calc(var(--topo)+58vw))]',
                 )}
             >
