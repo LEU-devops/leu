@@ -1,18 +1,19 @@
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { UserPayload } from "../types/users";
+import { JWT_SECRET } from "./secrets";
 
-
-const JWT_SECRET = process.env.JWT_SECRET || "secret-key";
-const JWT_EXPIRES_IN: jwt.SignOptions['expiresIn'] = process.env.JWT_EXPIRES_IN as any || "1h";
+const ALGORITHM = "HS256";
+const JWT_EXPIRES_IN = (process.env.JWT_EXPIRES_IN || "1h") as jwt.SignOptions["expiresIn"];
 
 export function signToken(payload: UserPayload): string {
     return jwt.sign(payload, JWT_SECRET, {
+        algorithm: ALGORITHM,
         expiresIn: JWT_EXPIRES_IN,
     });
 }
 
 export function verifyToken(token: string): UserPayload {
-    const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload;
+    const decoded = jwt.verify(token, JWT_SECRET, { algorithms: [ALGORITHM] }) as JwtPayload;
 
     return decoded as UserPayload;
 }

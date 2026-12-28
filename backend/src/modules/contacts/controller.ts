@@ -4,13 +4,14 @@ import { contatoConfig } from "../../config/contato";
 import { contatos, organization_positions, organizations } from "../../db/schema";
 import { db } from "../../services/db";
 import { CONTACT_SUBJECTS, type ContactStatus, type ContactSubject } from "../../types/contacts";
+import { JWT_SECRET } from "../../utils/secrets";
 import { NotFoundError, ValidationError } from "../organizations/controller";
 import { sendContactEmails } from "./mail";
 import type { ContactInput } from "./validation";
 
 /** The IP is only used to limit messages per hour; what is stored is a hash. */
 export function hashIp(ip: string): string {
-    return createHash("sha256").update(`${process.env.JWT_SECRET ?? ""}:${ip}`).digest("hex");
+    return createHash("sha256").update(`${JWT_SECRET}:${ip}`).digest("hex");
 }
 
 /** Cloudflare Turnstile: true when the widget token is valid. Without a secret key only development passes. */
