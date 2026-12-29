@@ -42,3 +42,6 @@ export const nomesQuadras: Record<Pagina, string> = {
     social: 'Quadra de vôlei',
     atleticas: 'Quadra de handebol',
 }
+
+/** What the centre of the court shouts at the point of each sport. */
+export const gritos: Record<Pagina, string> = { times: 'Cesta!', campeonatos: 'Gol!', social: 'Ponto!', atleticas: 'Gol!' }

@@ -21,16 +21,16 @@ const noComputador: Record<Pagina, readonly Ponto[]> = {
     campeonatos: [[72, 320], [400, 320], [600, 100], [600, 540], [880, 320], [1128, 320], [1000, 320], [755, 165], [755, 475]],
     // Volleyball, five waiting for the serve in a W, three in front and two behind | four in a diamond, the base of the teams of four: one at the net, two wings, one at the back.
     // Each shield goes to the side of the court where it already is in the circle: 0 and 5 to 8 to the left, 1 to 4 to the right.
-    social: [[395, 118], [815, 118], [770, 320], [985, 320], [815, 522], [395, 522], [190, 376, 414], [375, 320], [190, 264, 226]],
-    // Handball, 3-3 attacking to the right: goalkeeper, centre back, two backs, two wings, pivot on the 6 m line | goalkeeper, who marks the pivot.
-    atleticas: [[72, 320], [775, 320], [720, 178], [720, 462], [804, 76], [804, 564], [970, 266], [1128, 320], [970, 374]],
+    social: [[190, 264, 226], [815, 118], [770, 320], [985, 320], [815, 522], [395, 522], [190, 376, 414], [375, 320], [395, 118]],
+    // Handball, 3-3 attacking to the right: goalkeeper, centre back, a back and a wing on each side (2 and 4, 5 and 3), pivot on the 6 m line | goalkeeper, who marks the pivot.
+    atleticas: [[72, 320], [775, 320], [720, 178], [804, 564], [804, 76], [720, 462], [970, 266], [1128, 320], [970, 374]],
 }
 
 const noCelular: typeof noComputador = {
     times: [[415, 320], [300, 95], [300, 545], [150, 225], [150, 415], [785, 320], [900, 95], [900, 545], [1050, 320]],
     campeonatos: [[72, 320], [390, 320], [600, 95], [600, 545], [862, 320], [1128, 320], [995, 320], [770, 175], [770, 465]],
     social: [[400, 320], [890, 110], [775, 320], [1055, 320], [890, 530], [400, 530], [185, 425], [185, 215], [400, 110]],
-    atleticas: [[72, 320], [785, 320], [800, 115], [800, 525], [1080, 92], [1080, 548], [960, 230], [1128, 320], [960, 410]],
+    atleticas: [[72, 320], [785, 320], [800, 115], [1080, 548], [1080, 92], [800, 525], [960, 230], [1128, 320], [960, 410]],
 }
 
 /** Shield `i` of nine in the centre circle, whose radius is `raio` (CSS length): distance from the centre of the court. */

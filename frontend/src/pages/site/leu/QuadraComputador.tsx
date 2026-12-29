@@ -7,6 +7,7 @@ import { cx } from '../../../lib/cx'
 import { listarAtleticas } from '../../../services/leu'
 import BolaDaJogada from './BolaDaJogada'
 import BotaoRasgo from './BotaoRasgo'
+import CenaDoPonto from './CenaDoPonto'
 import { lugarNoComputador, noPreto } from './escudosNaQuadra'
 import { comCirculo, linhas, nomePiso, nomesQuadras, type Pagina } from './quadras'
 import { sobre } from './sobre'
@@ -36,7 +37,7 @@ export default function QuadraComputador() {
 
     return (
         <div ref={quadra} className="@container relative mt-10 h-[640px]">
-            <svg viewBox="0 0 1200 640" preserveAspectRatio="none" fill="none" aria-hidden="true" className="absolute inset-0 size-full">
+            <svg data-treme viewBox="0 0 1200 640" preserveAspectRatio="none" fill="none" aria-hidden="true" className="absolute inset-0 size-full">
                 <defs>
                     <filter id="quadra-borda-suave" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="640">
                         <feGaussianBlur stdDeviation="8" />
@@ -60,7 +61,7 @@ export default function QuadraComputador() {
             </svg>
 
             {/* Centre circle, with the LEU alone in it. At rest its black background keeps the court lines out; the halfway line of a lit court goes through it. */}
-            <div className={cx('absolute top-1/2 left-1/2 aspect-square w-[34%] max-w-[300px] -translate-1/2 rounded-full border-2 border-white/30 transition-colors duration-200', ativa === null ? 'bg-leu-black' : 'bg-transparent')}>
+            <div data-treme className={cx('absolute top-1/2 left-1/2 aspect-square w-[34%] max-w-[300px] -translate-1/2 rounded-full border-2 border-white/30 transition-colors duration-200', ativa === null ? 'bg-leu-black' : 'bg-transparent')}>
                 <span aria-hidden="true" className={cx('absolute -inset-[3px] rounded-full border-4 border-leu-red-vivo transition-opacity duration-200', ativa !== null && comCirculo.includes(ativa) ? 'opacity-100' : 'opacity-0')} />
                 <BotaoRasgo className="w-[54%]" />
             </div>
@@ -75,7 +76,8 @@ export default function QuadraComputador() {
                     </li>
                 ))}
             </ul>
-            <BolaDaJogada ref={bola} pagina={ativa} />
+            <CenaDoPonto pagina={ativa} className="text-leu-red-vivo" />
+            <BolaDaJogada ref={bola} pagina={ativa} className="text-leu-red-vivo" />
 
             <p aria-hidden="true" className={cx('condensada absolute right-[1.6%] bottom-0 m-0 max-w-none text-right text-[20px] leading-none uppercase transition-colors duration-200', ativa ? 'text-leu-red-vivo' : 'text-leu-gray-400')}>{ativa ? nomesQuadras[ativa] : nomePiso}</p>
 

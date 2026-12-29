@@ -139,6 +139,18 @@ export const perfisTimes: Record<string, PerfilTime> = {
         ],
         treinos: [{ dias: 'Segundas, quartas e sextas', horario: 'das 12h às 14h', local: 'no campo da FEF ou no gramado do IB' }],
     },
+    rugby: {
+        instagram: 'unicamprugby',
+        sobre: 'Somos o time de rugby da Unicamp, com equipes masculina e feminina. A bola é oval, só pode ser passada com as mãos para o lado ou para trás, e a jogada que mais vale é o try, quando alguém a apoia no chão depois da linha do adversário.\n\nJogamos principalmente o rugby sevens, com sete atletas de cada lado. Disputamos a TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país, representando a LEU, liga das engenharias. Também já subimos ao pódio da FUPE, a federação paulista do esporte universitário. Em 2026, o time feminino voltou a jogar, em parceria com a PUC-Campinas.\n\nOs treinos são abertos, com homens e mulheres juntos, e não é preciso ter experiência. Chame no Instagram e venha conhecer o time.',
+        conquistas: [
+            c(2024, 'TUSCA (masculino)', '3º lugar'), c(2023, 'TUSCA (masculino)', '3º lugar'), c(2019, 'LAAI', 'Campeã'), c(2019, 'FUPE (masculino)', 'Vice-campeã'),
+            c(2019, 'TUSCA (masculino)', '3º lugar'), c(2018, 'Desafio CAASO', 'Campeã'), c(2018, 'FUPE', '3º lugar'), c(2018, 'Wallys Sevens (feminino)', '3º lugar'),
+            c(2017, 'TUSCA (masculino)', 'Campeã'), c(2016, 'TUSCA (masculino)', 'Campeã'), c(2016, 'CUPA (masculino)', 'Campeã'), c(2016, 'Jogos Universitários G6', 'Campeã'),
+            c(2016, 'Pira Sevens (Taça Bronze)', 'Campeã'), c(2016, 'CUPA (feminino)', 'Vice-campeã'), c(2015, 'TUSCA (masculino)', '3º lugar'), c(2013, 'TUSCA (masculino)', 'Vice-campeã'),
+            c(2010, 'TUSCA (masculino)', 'Campeã'),
+        ],
+        treinos: [{ dias: 'Terças', horario: 'às 23h', local: 'no gramado atrás do IFCH' }],
+    },
     tenis: {
         instagram: 'tenisleu',
         sobre: 'Somos o time de tênis das engenharias da Unicamp. O tênis costuma ser um esporte individual, mas aqui homens e mulheres formam uma só equipe.\n\nDisputamos a TUSCA, em São Carlos, uma das maiores competições universitárias do país, e já subimos ao pódio no masculino e no feminino. Também jogamos o Torneio Universitário de Campinas (TUC).\n\nA entrada no time é por seletivas, divulgadas no Instagram. Acompanhe o perfil e venha conhecer o tênis da LEU.',

@@ -16,6 +16,7 @@ export const capasTimes: Record<string, string> = {
     cybears: '/times/capas/cybears.webp',
     tenis: '/times/capas/tenis.webp',
     'beisebol-e-softbol': '/times/capas/beisebol-e-softbol.webp',
+    rugby: '/times/capas/rugby.webp',
 }
 
 /**
@@ -37,6 +38,7 @@ const tamanhosCapas: Record<string, Capa> = {
     cybears: { larga: [2400, 1597], enquadramento: 10, forca: 0.2 },
     tenis: { larga: [2400, 1597], enquadramento: 14, forca: 0.4 },
     'beisebol-e-softbol': { larga: [2400, 1597], emPe: [1080, 719], enquadramento: 50, forca: 0.45 },
+    rugby: { larga: [2400, 1450], emPe: [1080, 652], enquadramento: 40, forca: 0.45 },
     'futebol-de-campo-masculino': { larga: [2400, 1597], enquadramento: 12, forca: 0.45 },
     'futsal-masculino': { larga: [2048, 1365], enquadramento: 40, forca: 0.3 },
     'futsal-feminino': { larga: [2048, 1322], enquadramento: 30, forca: 0.5 },
@@ -52,4 +54,4 @@ const capaPadrao: Capa = { larga: [2400, 1600] }
 export const tamanhoCapa = (id: string) => ({ enquadramento: 20, forca: 0, ...(tamanhosCapas[id] ?? capaPadrao) })
 
 /** Teams whose shield has a white background: over white, it needs a thin line around it. */
-export const escudosBrancos = new Set(['futebol-de-campo-masculino', 'futsal-feminino', 'judo', 'beisebol-e-softbol'])
+export const escudosBrancos = new Set(['futebol-de-campo-masculino', 'futsal-feminino', 'judo', 'beisebol-e-softbol', 'rugby'])

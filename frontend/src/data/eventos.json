@@ -171,6 +171,12 @@
     "fonte": "Instagram do time"
    },
    {
+    "ano": 2024,
+    "modalidade": "Rugby Masculino",
+    "colocacao": "3º lugar",
+    "fonte": "Drive da LEU, fotos da TUSCA 2024 (medalha de bronze)"
+   },
+   {
     "ano": 2023,
     "modalidade": "Beisebol & Softbol (beisebol)",
     "colocacao": "Campeã",
@@ -211,6 +217,12 @@
     "modalidade": "Xadrez",
     "colocacao": "Vice-campeã",
     "fonte": "Instagram do time"
+   },
+   {
+    "ano": 2023,
+    "modalidade": "Rugby Masculino",
+    "colocacao": "3º lugar",
+    "fonte": "Drive da LEU, fotos da TUSCA 2023 (medalha de bronze)"
    },
    {
     "ano": 2022,
@@ -288,6 +300,12 @@
     "colocacao": "3º lugar",
     "fonte": "acidadeon.com, e-sports na 40ª Tusca",
     "obs": "Unicamp Tritons, pela LEU"
+   },
+   {
+    "ano": 2019,
+    "modalidade": "Rugby Masculino",
+    "colocacao": "3º lugar",
+    "fonte": "Instagram @unicamprugby, 01/12/2019"
    },
    {
     "ano": 2018,
@@ -398,6 +416,12 @@
     "fonte": "instagram.com/p/BMM0Q0RjEIM"
    },
    {
+    "ano": 2016,
+    "modalidade": "Rugby Masculino",
+    "colocacao": "Campeão",
+    "fonte": "instagram.com/p/BuB78Z4A87u (lista de títulos do time)"
+   },
+   {
     "ano": 2015,
     "modalidade": "Tênis Masculino",
     "colocacao": "Campeão",
@@ -432,6 +456,12 @@
     "modalidade": "Judô",
     "colocacao": "3º lugar",
     "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2013,
+    "modalidade": "Rugby Masculino",
+    "colocacao": "Vice-campeão",
+    "fonte": "rugbysaocarlos.com.br, 14/10/2013"
    },
    {
     "ano": 2012,
@@ -1042,6 +1072,18 @@
      "time": "Beisebol & Softbol (softbol)",
      "ano": 2023,
      "colocacao": "Campeã"
+    },
+    {
+     "time": "Rugby Masculino",
+     "ano": 2019,
+     "colocacao": "Vice-campeão",
+     "fonte": "Instagram @unicamprugby, 03/10/2019"
+    },
+    {
+     "time": "Rugby",
+     "ano": 2018,
+     "colocacao": "3º lugar",
+     "fonte": "instagram.com/p/BuB78Z4A87u (lista de títulos do time)"
     }
    ],
    "comoFunciona": "Os Jogos Universitários do Estado de São Paulo, organizados pela FUPE, são disputados em etapas regionais que classificam para a etapa estadual. A LEU já representou a Unicamp na etapa regional de Campinas."
