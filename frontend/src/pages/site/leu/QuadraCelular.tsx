@@ -11,6 +11,7 @@ import { listarAtleticas } from '../../../services/leu'
 import type { Atletica } from '../../../types/site'
 import BolaDaJogada from './BolaDaJogada'
 import BotaoRasgo from './BotaoRasgo'
+import CenaDoPonto from './CenaDoPonto'
 import { lugarNoCelular, noPreto } from './escudosNaQuadra'
 import { comCirculo, linhas, nomePiso, nomesQuadras, type Pagina } from './quadras'
 import { sobre } from './sobre'
@@ -33,7 +34,7 @@ function Piso({ aberta, pagina, atleticas, aoVoltar, quadra, escudos, bola }: { 
     const comLinks = aberta === null || aberta === 'atleticas'
     return (
         <div ref={quadra} className="@container relative mt-4 aspect-[1200/592]">
-            <svg viewBox="0 24 1200 592" fill="none" stroke="#fff" strokeWidth="8" aria-hidden="true" className="absolute inset-0 size-full sm:[stroke-width:5]">
+            <svg data-treme viewBox="0 24 1200 592" fill="none" stroke="#fff" strokeWidth="8" aria-hidden="true" className="absolute inset-0 size-full sm:[stroke-width:5]">
                 <g className={cx('transition-opacity duration-300', pagina ? 'opacity-0' : 'opacity-30')}>
                     {linhas.filter((l) => !l.soAcesa).map((l) => <path key={l.id} d={l.d} strokeDasharray={l.tracejada ? '26 20' : undefined} />)}
                     <circle cx="600" cy="320" r="108" />
@@ -59,7 +60,8 @@ function Piso({ aberta, pagina, atleticas, aoVoltar, quadra, escudos, bola }: { 
                     </li>
                 ))}
             </ul>
-            <BolaDaJogada ref={bola} pagina={pagina} />
+            <CenaDoPonto pagina={pagina} className="text-leu-paper" />
+            <BolaDaJogada ref={bola} pagina={pagina} className="text-leu-paper" />
         </div>
     )
 }
