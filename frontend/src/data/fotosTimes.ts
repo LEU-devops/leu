@@ -140,7 +140,6 @@ export const fotosTimes: Record<string, FotoGaleria[][]> = {
         ],
     ],
     [ru]: [
-        [foto(ru, '01-time-tusca-2026', 'Equipes masculina e feminina abraçadas em duas fileiras no campo', '50% 60%')],
         [foto(ru, '02-medalhas-tusca-2024', 'Dez atletas em duas fileiras, com as medalhas da TUSCA no pescoço')],
         [foto(ru, '03-corrida', 'Atleta corre com a bola enquanto um adversário mergulha para derrubá-lo')],
         [
