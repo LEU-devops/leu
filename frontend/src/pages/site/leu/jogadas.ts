@@ -43,7 +43,7 @@ function junto(tela: Tela, de: Ponto, para: Ponto, noAr = false): Ponto {
     return andar(de, [(para[0] - de[0]) * longe, (para[1] - de[1]) * longe])
 }
 
-/** The play of each court, with the players of its formation (escudosNaQuadra.ts). On computers it keeps to the middle, away from the texts of the corners. */
+/** The play of each court, with the players of its formation (escudosNaQuadra.ts). In each one another atlética scores. On computers it keeps to the middle, away from the texts of the corners. */
 export const jogadas: Record<Pagina, (tela: Tela) => Jogada> = {
     // Basketball: the one-two of the point guard with the wing, who gives it back in the air, over the basket, for the dunk.
     times(tela) {
@@ -102,7 +102,7 @@ export const jogadas: Record<Pagina, (tela: Tela) => Jogada> = {
     social(tela) {
         const largo = tela === 'computador'
         const time = formacao(tela).social
-        const [SACA, PASSA, LEVANTA, ATACA, BLOQUEIA] = largo ? [3, 6, 7, 0, 1] : [3, 6, 0, 8, 1]
+        const [SACA, PASSA, LEVANTA, ATACA, BLOQUEIA] = largo ? [3, 6, 7, 8, 1] : [3, 6, 0, 8, 1]
         const rede: Ponto = [600, 320]
         const saque = [largo ? 145 : 72, 0] as const
         const salto = largo ? [140, 50] as const : [112, 58] as const
@@ -137,7 +137,7 @@ export const jogadas: Record<Pagina, (tela: Tela) => Jogada> = {
     // Handball: the ball goes from hand to hand to the other back, who hangs in the air and throws over the marker. It bounces before the goal.
     atleticas(tela) {
         const largo = tela === 'computador'
-        const [, central, meia, outroMeia] = formacao(tela).atleticas
+        const [, central, meia, , , outroMeia] = formacao(tela).atleticas
         const corre = largo ? [118, -62] as const : [45, -45] as const
         const marca = [largo ? -38 : -8, 10] as const
         const noAlto = andar(outroMeia, corre)
@@ -157,12 +157,12 @@ export const jogadas: Record<Pagina, (tela: Tela) => Jogada> = {
             ],
             altura: [[720, 1], [1480, 1], [1720, 1.5], [1990, 1.8], [2260, 1.6], [2440, 0.8], [2560, 1.15]],
             corridas: {
-                3: [[1280, 0, 0], [1720, ...corre]],
+                5: [[1280, 0, 0], [1720, ...corre]],
                 6: [[1420, 0, 0], [1780, 25, -30]],
                 7: [[2280, 0, 0], [2540, 0, 60]],
                 8: [[1400, 0, 0], [1740, ...marca], [2100, ...marca, 1.2], [2400, ...marca]],
             },
-            cena: { autor: 3, voo: [1480, 2480], rastro: 2260, ponto: 2560 },
+            cena: { autor: 5, voo: [1480, 2480], rastro: 2260, ponto: 2560 },
             fim: 4000,
         }
     },
