@@ -59,10 +59,14 @@ async function assertNameFree(name: string, parentId: number | null, exceptId?: 
         throw new ConflictError(`Venue "${name}" already exists under the same parent`);
 }
 
+const MAX_NAME_LENGTH = 80;
+
 export async function createVenue(input: { name?: unknown; parentId?: unknown }): Promise<VenueWithPath> {
     const name = typeof input.name === "string" ? input.name.trim() : "";
     if (!name)
         throw new ValidationError("name is required");
+    if (name.length > MAX_NAME_LENGTH)
+        throw new ValidationError(`name must have at most ${MAX_NAME_LENGTH} characters`);
 
     let parentId: number | null = null;
     if (input.parentId !== undefined && input.parentId !== null) {
@@ -103,6 +107,8 @@ export async function updateVenue(id: number, input: VenueUpdateInput): Promise<
         name = typeof input.name === "string" ? input.name.trim() : "";
         if (!name)
             throw new ValidationError("name must be a non-empty string");
+        if (name.length > MAX_NAME_LENGTH)
+            throw new ValidationError(`name must have at most ${MAX_NAME_LENGTH} characters`);
     }
 
     let parentId = venue.parent_id;

@@ -8,6 +8,7 @@ import {
     OrganizationSummary,
     ValidationError,
 } from "../organizations/controller";
+import { loadViewer, showPerson, type PersonView, type Viewer } from "../organizations/viewer";
 import { AWARD_PLACEMENTS, AwardKind, AwardPlacement } from "../../types/sports";
 
 export interface AwardView {
@@ -21,11 +22,11 @@ export interface AwardView {
     team: { id: number, name: string } | null;
     /** The championship participation it was given in, if any. */
     participation_id: number | null;
-    recipients: { email: string, name: string, profile_photo_url: string | null }[];
+    recipients: PersonView[];
 }
 
 /** Awards granted by an organization, of a team, of some participations, or received by a user; newest first. */
-export async function listAwards(filter: { organizationId?: number, teamId?: number, email?: string, participationIds?: number[] }): Promise<AwardView[]> {
+export async function listAwards(filter: { organizationId?: number, teamId?: number, email?: string, participationIds?: number[] }, viewer: Viewer): Promise<AwardView[]> {
     const conditions: SQL[] = [];
     if (filter.organizationId !== undefined) conditions.push(eq(schema.awards.organization_id, filter.organizationId));
     if (filter.teamId !== undefined) conditions.push(eq(schema.awards.sports_team_id, filter.teamId));
@@ -41,6 +42,7 @@ export async function listAwards(filter: { organizationId?: number, teamId?: num
     const recipients = await db
         .select({
             award_id: schema.award_recipients.award_id,
+            public_id: schema.users.public_id,
             email: schema.award_recipients.user_email,
             name: schema.users.nickname,
             profile_photo_url: schema.users.profile_photo_url,
@@ -68,7 +70,8 @@ export async function listAwards(filter: { organizationId?: number, teamId?: num
         participation_id: award.participation_id,
         recipients: recipients
             .filter((recipient) => recipient.award_id === award.id)
-            .map(({ email, name, profile_photo_url }) => ({ email, name, profile_photo_url })),
+            .map(({ public_id, email, name, profile_photo_url }) =>
+                showPerson({ public_id, email, name, profile_photo_url }, viewer.managesSportsOf(award.organization_id, award.sports_team_id))),
     }));
 }
 
@@ -148,7 +151,7 @@ export async function createAward(email: string, input: CreateAwardInput): Promi
         return awardId;
     });
 
-    const [award] = (await listAwards({ organizationId })).filter((row) => row.id === id);
+    const [award] = (await listAwards({ organizationId }, await loadViewer(email))).filter((row) => row.id === id);
     return award;
 }
 

@@ -24,7 +24,6 @@ export async function seedPeople(): Promise<void> {
         full_name: person.full_name,
         password,
         ra: person.email === DEV_EMAIL ? "000000" : String(200000 + index * 137),
-        cpf: null,
         profile_photo_url: null,
         course: COURSES[person.key] ?? null,
     })));

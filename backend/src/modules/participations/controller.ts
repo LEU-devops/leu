@@ -13,6 +13,7 @@ import {
     OrganizationSummary,
     ValidationError,
 } from "../organizations/controller";
+import { loadViewer, showPerson, type PersonView, type Viewer } from "../organizations/viewer";
 import { getSportsTeamPermissions } from "../sports-teams/controller";
 import { getStandings } from "../standings/controller";
 import { listEditions } from "../editions/controller";
@@ -22,11 +23,7 @@ export type { ParticipationKind };
 
 type ParticipationRow = Omit<typeof participations.$inferSelect, "created_at">;
 
-export interface Athlete {
-    email: string;
-    name: string;
-    profile_photo_url: string | null;
-}
+export type Athlete = PersonView;
 
 export interface ParticipationView {
     /** null for a Copa entry nobody has filled in yet (no athletes, no awards). */
@@ -87,7 +84,7 @@ async function copaResults(editionIds: number[]): Promise<Map<string, { position
 }
 
 /** Turns participation rows (and pending Copa entries) into views with names, athletes, awards and Copa results. */
-async function toViews(rows: (Omit<ParticipationRow, "id"> & { id: number | null })[]): Promise<ParticipationView[]> {
+async function toViews(rows: (Omit<ParticipationRow, "id"> & { id: number | null })[], viewer: Viewer): Promise<ParticipationView[]> {
     if (rows.length === 0) return [];
     const ids = rows.map((row) => row.id).filter((id): id is number => id !== null);
     const codes = rows.map((row) => row.modality_code).filter((code): code is string => code !== null);
@@ -98,6 +95,7 @@ async function toViews(rows: (Omit<ParticipationRow, "id"> & { id: number | null
         ids.length > 0
             ? db.select({
                 participation_id: participation_athletes.participation_id,
+                public_id: users.public_id,
                 email: participation_athletes.user_email,
                 name: users.nickname,
                 profile_photo_url: users.profile_photo_url,
@@ -113,7 +111,7 @@ async function toViews(rows: (Omit<ParticipationRow, "id"> & { id: number | null
         editionIds.length > 0 ? db.select().from(edition_organizations).where(inArray(edition_organizations.edition_id, editionIds)) : [],
         organizationSummaries(rows.map((row) => row.organization_id)),
     ]);
-    const given = ids.length > 0 ? await listAwards({ participationIds: ids }) : [];
+    const given = ids.length > 0 ? await listAwards({ participationIds: ids }, viewer) : [];
     const modalityByCode = new Map(modalities.map((m) => [m.code, m]));
     const editionById = new Map(editions.map((e) => [e.id, e]));
     const copaNameOf = new Map(copaNames.map((row) => [`${row.edition_id}|${row.organization_id}`, row.display_name]));
@@ -141,7 +139,8 @@ async function toViews(rows: (Omit<ParticipationRow, "id"> & { id: number | null
             in_progress: isCopa && !edition?.finished ? !(result?.finished ?? false) : false,
             athletes: athletes
                 .filter((athlete) => athlete.participation_id === row.id)
-                .map(({ email, name, profile_photo_url }) => ({ email, name, profile_photo_url })),
+                .map(({ public_id, email, name, profile_photo_url }) =>
+                    showPerson({ public_id, email, name, profile_photo_url }, viewer.managesSportsOf(row.organization_id, row.sports_team_id))),
             awards: given.filter((award) => award.participation_id === row.id),
         };
     });
@@ -153,13 +152,13 @@ function sortViews(views: ParticipationView[]): ParticipationView[] {
 }
 
 /** Participations of a sports team, or the ones a user played in. */
-export async function listParticipations(filter: { teamId?: number; email?: string }): Promise<ParticipationView[]> {
+export async function listParticipations(filter: { teamId?: number; email?: string }, viewer: Viewer): Promise<ParticipationView[]> {
     const conditions: SQL[] = [];
     if (filter.teamId !== undefined) conditions.push(eq(participations.sports_team_id, filter.teamId));
     if (filter.email !== undefined)
         conditions.push(inArray(participations.id, db.select({ id: participation_athletes.participation_id }).from(participation_athletes)
             .where(eq(participation_athletes.user_email, filter.email))));
-    return sortViews(await toViews(await db.select().from(participations).where(and(...conditions))));
+    return sortViews(await toViews(await db.select().from(participations).where(and(...conditions)), viewer));
 }
 
 async function participationRow(id: number): Promise<ParticipationRow> {
@@ -168,8 +167,8 @@ async function participationRow(id: number): Promise<ParticipationRow> {
     return row;
 }
 
-export async function getParticipation(id: number): Promise<ParticipationView> {
-    const [view] = await toViews([await participationRow(id)]);
+export async function getParticipation(id: number, viewer: Viewer): Promise<ParticipationView> {
+    const [view] = await toViews([await participationRow(id)], viewer);
     return view;
 }
 
@@ -187,7 +186,7 @@ function copaParticipationOf(editionId: number, organizationId: number) {
  * Every modality of an edition in which the organization plays (in a bracket, registered or with a
  * saved result), with the result and the athletes/awards filled in so far.
  */
-export async function listCopaEntries(organizationId: number, editionId: number): Promise<ParticipationView[]> {
+export async function listCopaEntries(organizationId: number, editionId: number, viewer: Viewer): Promise<ParticipationView[]> {
     const [inMatches, registered, ranked, existing] = await Promise.all([
         db.selectDistinct({ code: matches.modality_code }).from(matches)
             .where(and(eq(matches.edition_id, editionId), playedBy(organizationId))),
@@ -207,7 +206,7 @@ export async function listCopaEntries(organizationId: number, editionId: number)
     }
     for (const row of existing) entries.set(row.modality_code!, row);
 
-    return sortViews(await toViews([...entries.values()]));
+    return sortViews(await toViews([...entries.values()], viewer));
 }
 
 /** Whether the organization plays the modality in the edition (bracket, registration or saved result). */
@@ -308,7 +307,7 @@ export async function createExternalParticipation(email: string, input: External
         await replaceAthletes(trx, participationId, athletes);
         return participationId;
     });
-    return getParticipation(id);
+    return getParticipation(id, await loadViewer(email));
 }
 
 /** Externo: any of competition, year, placement, athletes. Copa: athletes only (the result comes from the Copa). */
@@ -336,7 +335,7 @@ export async function updateParticipation(email: string, id: number, input: Exte
         }
         if (athletes !== null) await replaceAthletes(trx, id, athletes);
     });
-    return getParticipation(id);
+    return getParticipation(id, await loadViewer(email));
 }
 
 /**
@@ -365,7 +364,7 @@ export async function setCopaAthletes(email: string, editionId: number, input: {
         await replaceAthletes(trx, participationId, athletes);
         return participationId;
     });
-    return getParticipation(id);
+    return getParticipation(id, await loadViewer(email));
 }
 
 /** Deletes the participation with its athletes and awards. */
@@ -379,7 +378,7 @@ export async function deleteParticipation(email: string, id: number): Promise<vo
 export async function addParticipationAward(email: string, id: number, input: { title?: unknown; recipients?: unknown }): Promise<ParticipationView> {
     const row = await participationRow(id);
     await assertCanManage(email, row);
-    const view = await getParticipation(id);
+    const view = await getParticipation(id, await loadViewer(email));
 
     if (typeof input.title !== "string" || input.title.trim().length === 0) throw new ValidationError("title is required");
     if (input.title.trim().length > 80) throw new ValidationError("title must have at most 80 characters");
@@ -404,7 +403,7 @@ export async function addParticipationAward(email: string, id: number, input: { 
             .returning({ awardId: awards.id });
         await trx.insert(award_recipients).values(recipients.map((user_email) => ({ award_id: awardId, user_email })));
     });
-    return getParticipation(id);
+    return getParticipation(id, await loadViewer(email));
 }
 
 export async function deleteParticipationAward(email: string, id: number, awardId: number): Promise<ParticipationView> {
@@ -412,5 +411,5 @@ export async function deleteParticipationAward(email: string, id: number, awardI
     await assertCanManage(email, row);
     const deleted = await db.delete(awards).where(and(eq(awards.id, awardId), eq(awards.participation_id, id))).returning({ id: awards.id });
     if (deleted.length === 0) throw new NotFoundError(`Award ${awardId} not found in this participation`);
-    return getParticipation(id);
+    return getParticipation(id, await loadViewer(email));
 }

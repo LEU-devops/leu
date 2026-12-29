@@ -15,13 +15,11 @@ import {
     parsePeriod,
     Period,
 } from "../organizations/controller";
+import { loadViewer, showPerson, type PersonView, type Viewer } from "../organizations/viewer";
 import { StintRole, STINT_ROLES } from "../../types/sports";
 import { today } from "../../utils/dates";
 
-export interface SportsTeamMemberView {
-    email: string;
-    name: string;
-    profile_photo_url: string | null;
+export interface SportsTeamMemberView extends PersonView {
     /** Current roles; a DM may also play. */
     is_athlete: boolean;
     is_dm: boolean;
@@ -45,7 +43,7 @@ function currentDmOf(teamId: number) {
 }
 
 /** Teams (optionally of one organization, or with a given current member) with their current rosters. */
-export async function listSportsTeams(filter: { organizationId?: number, memberEmail?: string } = {}): Promise<SportsTeamView[]> {
+export async function listSportsTeams(filter: { organizationId?: number, memberEmail?: string }, viewer: Viewer): Promise<SportsTeamView[]> {
     const conditions: SQL[] = [];
     if (filter.organizationId !== undefined) conditions.push(eq(sports_teams.organization_id, filter.organizationId));
     if (filter.memberEmail !== undefined)
@@ -57,6 +55,7 @@ export async function listSportsTeams(filter: { organizationId?: number, memberE
     const stints = await db
         .select({
             team_id: sports_team_stints.team_id,
+            public_id: users.public_id,
             email: sports_team_stints.user_email,
             name: users.nickname,
             profile_photo_url: users.profile_photo_url,
@@ -66,11 +65,12 @@ export async function listSportsTeams(filter: { organizationId?: number, memberE
         .innerJoin(users, eq(users.email, sports_team_stints.user_email))
         .where(and(inArray(sports_team_stints.team_id, teams.map((team) => team.id)), isNull(sports_team_stints.ended_on)));
 
+    const showsEmails = new Map(teams.map((team) => [team.id, viewer.managesSportsOf(team.organization_id, team.id)]));
     const byTeam = new Map<number, Map<string, SportsTeamMemberView>>();
     for (const stint of stints) {
         const members = byTeam.get(stint.team_id) ?? new Map<string, SportsTeamMemberView>();
         const member = members.get(stint.email)
-            ?? { email: stint.email, name: stint.name, profile_photo_url: stint.profile_photo_url, is_athlete: false, is_dm: false };
+            ?? { ...showPerson({ public_id: stint.public_id, email: stint.email, name: stint.name, profile_photo_url: stint.profile_photo_url }, showsEmails.get(stint.team_id)!), is_athlete: false, is_dm: false };
         if (stint.role === "dm") member.is_dm = true;
         else member.is_athlete = true;
         members.set(stint.email, member);
@@ -94,10 +94,10 @@ async function teamRow(id: number) {
     return team;
 }
 
-export async function getSportsTeam(id: number): Promise<SportsTeamDetail> {
+export async function getSportsTeam(id: number, viewer: Viewer): Promise<SportsTeamDetail> {
     const team = await teamRow(id);
-    const [view] = (await listSportsTeams({ organizationId: team.organization_id })).filter((row) => row.id === id);
-    return { ...view, awards: await listAwards({ teamId: id }) };
+    const [view] = (await listSportsTeams({ organizationId: team.organization_id }, viewer)).filter((row) => row.id === id);
+    return { ...view, awards: await listAwards({ teamId: id }, viewer) };
 }
 
 export interface SportsTeamPermissions {
@@ -139,7 +139,7 @@ export async function createSportsTeam(email: string, input: { organization_id?:
     const name = teamName(input.name);
     await assertNameFree(organizationId, name);
     const [{ id }] = await db.insert(sports_teams).values({ organization_id: organizationId, name }).returning({ id: sports_teams.id });
-    return getSportsTeam(id);
+    return getSportsTeam(id, await loadViewer(email));
 }
 
 async function assertCanManageTeam(email: string, id: number) {
@@ -153,7 +153,7 @@ export async function renameSportsTeam(email: string, id: number, input: { name?
     const name = teamName(input.name);
     await assertNameFree(team.organization_id, name, id);
     await db.update(sports_teams).set({ name }).where(eq(sports_teams.id, id));
-    return getSportsTeam(id);
+    return getSportsTeam(id, await loadViewer(email));
 }
 
 /**
@@ -240,25 +240,23 @@ export async function setSportsTeamRoster(email: string, id: number, input: { me
         await assertKeepsADm(trx, id, permissions);
     });
 
-    return getSportsTeam(id);
+    return getSportsTeam(id, await loadViewer(email));
 }
 
 // --- ROSTER HISTORY ---
 
-export interface StintView extends Period {
+export interface StintView extends Period, PersonView {
     id: number;
-    email: string;
-    name: string;
-    profile_photo_url: string | null;
     role: StintRole;
 }
 
 /** Every period (current and past) of athletes and DMs: current first, then the most recent. */
-export async function listTeamStints(id: number): Promise<StintView[]> {
-    await teamRow(id);
-    return db
+export async function listTeamStints(id: number, viewer: Viewer): Promise<StintView[]> {
+    const team = await teamRow(id);
+    const stints = await db
         .select({
             id: sports_team_stints.id,
+            public_id: users.public_id,
             email: sports_team_stints.user_email,
             name: users.nickname,
             profile_photo_url: users.profile_photo_url,
@@ -270,6 +268,8 @@ export async function listTeamStints(id: number): Promise<StintView[]> {
         .innerJoin(users, eq(users.email, sports_team_stints.user_email))
         .where(eq(sports_team_stints.team_id, id))
         .orderBy(sql`${sports_team_stints.ended_on} desc nulls first`, desc(sports_team_stints.started_on));
+    const withEmail = viewer.managesSportsOf(team.organization_id, id);
+    return stints.map((stint) => showPerson(stint, withEmail));
 }
 
 function parseStintRole(raw: unknown): StintRole {
@@ -305,7 +305,7 @@ export async function createTeamStint(email: string, id: number, input: StintInp
     const role = parseStintRole(input.role);
     const period = parsePeriod(input);
     await writeStint((trx) => trx.insert(sports_team_stints).values({ team_id: id, user_email: input.email as string, role, ...period }), id, permissions);
-    return listTeamStints(id);
+    return listTeamStints(id, await loadViewer(email));
 }
 
 async function stintRow(teamId: number, stintId: number) {
@@ -325,7 +325,7 @@ export async function updateTeamStint(email: string, id: number, stintId: number
         ended_on: input.ended_on === undefined ? row.ended_on : input.ended_on,
     });
     await writeStint((trx) => trx.update(sports_team_stints).set({ role, ...period }).where(eq(sports_team_stints.id, stintId)), id, permissions);
-    return listTeamStints(id);
+    return listTeamStints(id, await loadViewer(email));
 }
 
 /** Deletes a period entered by mistake (to end a current one, set its `ended_on`). */
@@ -333,5 +333,5 @@ export async function deleteTeamStint(email: string, id: number, stintId: number
     const permissions = await assertCanManageRoster(email, id);
     await stintRow(id, stintId);
     await writeStint((trx) => trx.delete(sports_team_stints).where(eq(sports_team_stints.id, stintId)), id, permissions);
-    return listTeamStints(id);
+    return listTeamStints(id, await loadViewer(email));
 }

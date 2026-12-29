@@ -1,6 +1,8 @@
 const TOKEN_KEY = "leu_token";
 
 export interface AuthUser {
+  /** Identifies the person in the answers of the API. */
+  public_id: string;
   email: string;
   nickname: string;
   full_name: string | null;
@@ -9,7 +11,6 @@ export interface AuthUser {
 
 export interface UserProfile extends AuthUser {
   ra: string | null;
-  cpf: string | null;
   /** Without "Engenharia", e.g. "Elétrica". */
   course: string | null;
   /** In the LEU's board now (president, vice or director). */
@@ -71,6 +72,7 @@ export function getLoggedUser(): AuthUser | null {
       return null;
 
     return {
+      public_id: payload.public_id ?? "",
       email: payload.email,
       nickname: payload.nickname,
       full_name:
@@ -94,13 +96,20 @@ export function getDisplayName(
   return user.full_name?.trim() || user.nickname;
 }
 
-/** Error of an account call, with the HTTP status (401 wrong login, 409 already registered...). */
+/** Error of an account call. */
 export class AuthError extends Error {
+  /** HTTP status (401 wrong login, 409 already registered, 429 too many attempts...). */
   readonly status: number;
-  constructor(message: string, status: number) {
+  /** Which refusal it was, when the status is not enough. */
+  readonly code?: "turnstile" | "password_leaked";
+  /** Seconds to wait before the next attempt (429). */
+  readonly wait?: number;
+  constructor(message: string, status: number, code?: AuthError["code"], wait?: number) {
     super(message);
     this.name = "AuthError";
     this.status = status;
+    this.code = code;
+    this.wait = wait;
   }
 }
 
@@ -116,32 +125,32 @@ async function send(method: string, path: string, body: unknown): Promise<Respon
   });
   if (!response.ok) {
     const text = await response.text();
-    let message = text;
+    let error: { message?: string; code?: AuthError["code"] } = {};
     try {
-      message = (JSON.parse(text) as { message?: string }).message ?? text;
+      error = JSON.parse(text);
     } catch {
       // Not JSON: keep the text.
     }
-    throw new AuthError(message, response.status);
+    throw new AuthError(error.message ?? text, response.status, error.code, Number(response.headers.get("Retry-After")) || undefined);
   }
   return response;
 }
 
-/** Logs in and stores the token. */
-export async function login(email: string, password: string): Promise<void> {
-  const response = await send("POST", "/auth/login", { email, password });
+/** Logs in and stores the token. `turnstileToken` is only needed after an answer with the code "turnstile". */
+export async function login(email: string, password: string, turnstileToken?: string): Promise<void> {
+  const response = await send("POST", "/auth/login", { email, password, turnstileToken });
   storeToken(((await response.json()) as { token: string }).token);
 }
 
 export interface RegisterInput {
   email: string;
-  /** At least 8 characters. */
+  /** At least 7 characters, with a capital letter and a special character. */
   password: string;
   nickname: string;
   fullName?: string | null;
   ra?: string | null;
-  cpf?: string | null;
   course?: string | null;
+  turnstileToken?: string;
 }
 
 /** Creates the account and leaves the person logged in. */
@@ -166,7 +175,6 @@ export async function updateMyProfile(input: {
   nickname?: string;
   fullName?: string | null;
   ra?: string | null;
-  cpf?: string | null;
   course?: string | null;
 }): Promise<UserProfile> {
   const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/me`, {

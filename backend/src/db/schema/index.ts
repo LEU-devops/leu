@@ -7,4 +7,5 @@ export * from "./base";
 export * from "./copa";
 export * from "./history";
 export * from "./contacts";
+export * from "./attempts";
 export * from "./dmClicks";

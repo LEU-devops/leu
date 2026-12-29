@@ -84,11 +84,11 @@ export function deleteParticipationAward(id: number, awardId: number): Promise<P
     return request(`/participations/${id}/awards/${awardId}`, { method: 'DELETE' })
 }
 
-export function getAwards(filter: { organizationId?: number, teamId?: number, email?: string }): Promise<Award[]> {
+export function getAwards(filter: { organizationId?: number, teamId?: number, person?: string }): Promise<Award[]> {
     const params = new URLSearchParams()
     if (filter.organizationId !== undefined) params.set('organization_id', String(filter.organizationId))
     if (filter.teamId !== undefined) params.set('team_id', String(filter.teamId))
-    if (filter.email !== undefined) params.set('email', filter.email)
+    if (filter.person !== undefined) params.set('person', filter.person)
     return request(`/awards?${params}`)
 }
 
@@ -100,8 +100,8 @@ export function deleteAward(id: number): Promise<null> {
     return request(`/awards/${id}`, { method: 'DELETE' })
 }
 
-export function getPublicProfile(email: string): Promise<PublicProfile> {
-    return request(`/users/${encodeURIComponent(email)}/profile`)
+export function getPublicProfile(publicId: string): Promise<PublicProfile> {
+    return request(`/users/${encodeURIComponent(publicId)}/profile`)
 }
 
 /** Translates the API error messages of this area into Portuguese. */
@@ -117,6 +117,7 @@ const ERROR_TRANSLATIONS: [RegExp, string][] = [
     [/already has a current/, 'Essa pessoa já tem um período atual nesse cargo. Encerre-o antes.'],
     [/Directors need a director_area/, 'Informe a diretoria.'],
     [/User does not exist/, 'Escolha a pessoa.'],
+    [/The LEU must keep a president/, 'A LEU não pode ficar sem presidente. Coloque a nova pessoa no cargo antes ou na mesma mudança.'],
     [/competition is required/, 'Informe o campeonato.'],
     [/Awards go to athletes/, 'A premiação vai para atletas desta participação.'],
     [/with an award here cannot be removed/, 'Quem tem premiação neste campeonato não pode sair da lista. Exclua a premiação antes.'],

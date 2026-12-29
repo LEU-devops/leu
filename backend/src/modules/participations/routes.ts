@@ -1,7 +1,8 @@
 import { NextFunction, Request, Response, Router } from "express";
-import { authMiddleware } from "../../middlewares/auth.middleware";
+import { authMiddleware, optionalAuthMiddleware } from "../../middlewares/auth.middleware";
 import { resolveEditionId } from "../editions/controller";
 import { ForbiddenError, NotFoundError, ValidationError } from "../organizations/controller";
+import { emailOf, loadViewer } from "../organizations/viewer";
 import {
     addParticipationAward,
     createExternalParticipation,
@@ -23,17 +24,19 @@ function parseId(raw: unknown): number {
     return id;
 }
 
-/** Public: participations of `?team_id=` (a sports team) or of `?email=` (an athlete). */
-router.get("/", async (req: Request, res: Response) => {
+/** Public: participations of `?team_id=` (a sports team) or of `?person=` (public id of an athlete). */
+router.get("/", optionalAuthMiddleware, async (req: Request, res: Response) => {
+    const email = req.query.person === undefined ? undefined : await emailOf(req.query.person);
+    if (email === null) return res.json([]);
     res.json(await listParticipations({
         teamId: req.query.team_id === undefined ? undefined : parseId(req.query.team_id),
-        email: req.query.email === undefined ? undefined : String(req.query.email),
-    }));
+        email,
+    }, await loadViewer(req.user?.email)));
 });
 
 /** Public: the Copa modalities of `?organization_id=` in `?edition=` (default: current), with live results. */
-router.get("/copa", async (req: Request, res: Response) => {
-    res.json(await listCopaEntries(parseId(req.query.organization_id), await resolveEditionId(req.query.edition)));
+router.get("/copa", optionalAuthMiddleware, async (req: Request, res: Response) => {
+    res.json(await listCopaEntries(parseId(req.query.organization_id), await resolveEditionId(req.query.edition), await loadViewer(req.user?.email)));
 });
 
 /** Body: `{ edition_id?, modality_code, organization_id, athletes: [email] }` (default: the current edition). Creates the Copa participation on first save. */
@@ -41,8 +44,8 @@ router.put("/copa", authMiddleware, async (req: Request, res: Response) => {
     res.json(await setCopaAthletes(req.user!.email, await resolveEditionId(req.body?.edition_id), req.body ?? {}));
 });
 
-router.get("/:id", async (req: Request, res: Response) => {
-    res.json(await getParticipation(parseId(req.params.id)));
+router.get("/:id", optionalAuthMiddleware, async (req: Request, res: Response) => {
+    res.json(await getParticipation(parseId(req.params.id), await loadViewer(req.user?.email)));
 });
 
 /** Body: `{ sports_team_id, competition, year, placement: 1 | 2 | 3 | 4... | null, athletes: [email] }`. */

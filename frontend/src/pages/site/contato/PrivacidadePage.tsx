@@ -47,8 +47,8 @@ const secoes: SecaoPolitica[] = [
                     colunas={['Situação', 'Dados', 'Finalidade', 'Base legal (LGPD)']}
                     linhas={[
                         { id: 'contato', celulas: ['Mensagem pelo formulário de contato', 'Nome, e-mail, assunto e mensagem; empresa ou entidade e telefone, quando informados; registro e data do aceite.', 'Receber, analisar e responder à solicitação.', 'Consentimento (art.\u00a07º,\u00a0I).'] },
-                        { id: 'robos', celulas: ['Proteção do formulário', 'Endereço IP e dados técnicos do navegador. A LEU armazena apenas um código gerado a partir do IP (hash), e não o próprio endereço.', 'Impedir envios automatizados e limitar a quantidade de mensagens por hora.', 'Legítimo interesse (art.\u00a07º,\u00a0IX).'] },
-                        { id: 'conta', celulas: ['Conta de acesso', 'Apelido, e-mail e senha, esta armazenada somente em formato hash; nome completo, curso, foto, RA e CPF, quando informados.', 'Criar a conta, autenticar o acesso e evitar cadastros em duplicidade.', 'Execução do serviço solicitado pelo titular (art.\u00a07º,\u00a0V).'] },
+                        { id: 'robos', celulas: ['Proteção do formulário e das contas', 'Endereço IP, dados técnicos do navegador e, nas tentativas de acesso, o e-mail digitado. A LEU armazena apenas códigos gerados a partir do IP e do e-mail (hash), e não os próprios dados.', 'Impedir envios e cadastros automatizados e limitar a quantidade de mensagens, de cadastros e de tentativas de acesso.', 'Legítimo interesse (art.\u00a07º,\u00a0IX).'] },
+                        { id: 'conta', celulas: ['Conta de acesso', 'Apelido, e-mail e senha, esta armazenada somente em formato hash; nome completo, curso, foto e RA, quando informados.', 'Criar a conta, autenticar o acesso e evitar cadastros em duplicidade.', 'Execução do serviço solicitado pelo titular (art.\u00a07º,\u00a0V).'] },
                         { id: 'historico', celulas: ['Participação em diretorias, times e campeonatos', 'Apelido, nome, curso, foto, cargo ou função, períodos, resultados e premiações.', 'Divulgar a composição das diretorias, administrar as equipes e manter o histórico esportivo.', 'Legítimo interesse (art.\u00a07º,\u00a0IX).'] },
                         { id: 'fotos', celulas: ['Fotografias de atividades', 'Imagem de atletas, integrantes e participantes.', 'Divulgar as atividades esportivas, sociais e institucionais da LEU e das atléticas.', 'Legítimo interesse (art.\u00a07º,\u00a0IX).'] },
                         { id: 'acesso', celulas: ['Registros técnicos de acesso', 'Endereço IP, data e hora, página solicitada e tipo de navegador.', 'Garantir o funcionamento e a segurança do Site.', 'Legítimo interesse (art.\u00a07º,\u00a0IX).'] },
@@ -61,7 +61,7 @@ const secoes: SecaoPolitica[] = [
     {
         id: 'publicos',
         titulo: 'Informações de acesso público',
-        conteudo: <TextoPolitica>As páginas do Site podem exibir o apelido, o curso, o cargo e, quando houver, a foto de integrantes das diretorias, além de fotografias de atividades. E-mail, telefone, RA e CPF não são exibidos nessas páginas.</TextoPolitica>,
+        conteudo: <TextoPolitica>As páginas do Site podem exibir o apelido, o curso, o cargo e, quando houver, a foto de integrantes das diretorias, além de fotografias de atividades. E-mail, telefone e RA não são exibidos nessas páginas.</TextoPolitica>,
     },
     {
         id: 'compartilhamento',
@@ -76,7 +76,7 @@ const secoes: SecaoPolitica[] = [
                         { id: 'vercel', celulas: [<LinkExterno solto href="https://vercel.com/legal/privacy-policy">Vercel</LinkExterno>, 'Hospedagem do Site e do servidor.', 'Registros técnicos de acesso e dados em trânsito.'] },
                         { id: 'supabase', celulas: [<LinkExterno solto href="https://supabase.com/privacy">Supabase</LinkExterno>, 'Banco de dados.', 'Contas, participações e mensagens de contato.'] },
                         { id: 'resend', celulas: [<LinkExterno solto href="https://resend.com/legal/privacy-policy">Resend</LinkExterno>, 'Envio de e-mails.', 'Conteúdo do formulário de contato e endereço eletrônico do remetente.'] },
-                        { id: 'cloudflare', celulas: [<LinkExterno solto href={politicas.turnstile}>Cloudflare Turnstile</LinkExterno>, 'Verificação contra robôs no formulário de contato.', 'Endereço IP e dados técnicos do navegador.'] },
+                        { id: 'cloudflare', celulas: [<LinkExterno solto href={politicas.turnstile}>Cloudflare Turnstile</LinkExterno>, 'Verificação contra robôs no formulário de contato, na criação da conta e, após várias tentativas sem sucesso, no login.', 'Endereço IP e dados técnicos do navegador.'] },
                         { id: 'email', celulas: ['Provedor de e-mail da LEU', 'Recebimento dos avisos de novas mensagens.', 'Conteúdo do formulário de contato.'] },
                     ]}
                 />
@@ -95,6 +95,7 @@ const secoes: SecaoPolitica[] = [
             <>
                 <ListaPolitica itens={[
                     <><strong>Mensagens de contato</strong>, com o registro do aceite e o código gerado a partir do IP: até 12 meses, contados do envio.</>,
+                    <><strong>Controle de tentativas de acesso e de cadastro:</strong> os códigos gerados a partir do IP e do e-mail valem por até uma hora e são eliminados no uso seguinte da área de contas.</>,
                     <><strong>Conta de acesso:</strong> enquanto a conta existir ou até o pedido de exclusão.</>,
                     <><strong>Participação em diretorias, times e campeonatos:</strong> enquanto necessária ao histórico esportivo e institucional, ressalvado o direito de oposição do titular.</>,
                     <><strong>Fotografias:</strong> enquanto publicadas no Site ou até o pedido de remoção.</>,
@@ -115,7 +116,8 @@ const secoes: SecaoPolitica[] = [
                     'armazenamento das senhas somente em formato hash, que não permite a sua leitura;',
                     'acesso às mensagens de contato restrito à diretoria da LEU, mediante login;',
                     'login com prazo de validade;',
-                    'verificação contra robôs e limite de envios no formulário de contato;',
+                    'recusa de senhas novas que constam em vazamentos conhecidos, verificada sem enviar a senha a terceiros;',
+                    'limite de tentativas de acesso, e verificação contra robôs e limite de envios no formulário de contato e na criação da conta;',
                     'restrição, no navegador, à execução de códigos de origem não autorizada.',
                 ]} />
                 <TextoPolitica>Nenhum sistema é totalmente imune a riscos. Na ocorrência de incidente de segurança que possa acarretar risco ou dano relevante aos titulares, a LEU comunicará a ANPD e os titulares afetados, nos termos do art.&nbsp;48 da LGPD.</TextoPolitica>

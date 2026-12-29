@@ -10,7 +10,9 @@ export type OrganizationRole =
   | "vice";
 
 export interface OrganizationMember {
-  email: string;
+  /** Identifies the person: the e-mail only comes to who manages the organization. */
+  public_id: string;
+  email?: string;
   name: string;
   profile_photo_url: string | null;
   role: OrganizationRole;
@@ -45,8 +47,15 @@ export interface OrganizationHierarchy extends OrganizationIdentity {
   members: OrganizationMember[];
 }
 
+/** An organization whose members the logged-in user manages. */
+export interface ManagedOrganization extends OrganizationIdentity {
+  members: (OrganizationMember & { email: string })[];
+}
+
 export interface OrganizationPermissions {
   canManageMembers: boolean;
+  /** Also the presidency and the Secretaria: the ones that manage the members. */
+  canManagePresidency: boolean;
   canManageIdentity: boolean;
   /** Teams, rosters, DMs and awards. */
   canManageSports: boolean;
@@ -58,6 +67,7 @@ export type IdentityChange = Partial<Omit<OrganizationIdentity, "id" | "kind" | 
 export type IdentityImage = "logo" | "banner";
 
 export interface UserSearchResult {
+  public_id: string;
   email: string;
   name: string;
   full_name: string | null;

@@ -68,8 +68,13 @@ export async function sendContactEmails(input: ContactInput): Promise<void> {
         resend.emails.send({ from, to: contatoConfig.destinatario, replyTo: input.email, subject: noticeSubject(input), html, text: textBody }),
         resend.emails.send({ from, to: input.email, subject: "Recebemos sua mensagem – LEU", text: confirmationText(input) }),
     ];
-    for (const result of await Promise.allSettled(jobs)) {
-        if (result.status === "rejected") console.error("[contato] e-mail failed:", result.reason);
-        else if (result.value.error) console.error("[contato] e-mail failed:", result.value.error);
+    logFailures(await Promise.allSettled(jobs));
+}
+
+/** Only the kind of each failure: its message may have the address of the person. */
+export function logFailures(results: PromiseSettledResult<{ error: { name: string; message: string } | null }>[]): void {
+    for (const result of results) {
+        if (result.status === "rejected") console.error("[contato] e-mail failed:", result.reason instanceof Error ? result.reason.name : "unknown error");
+        else if (result.value.error) console.error("[contato] e-mail failed:", result.value.error.name);
     }
 }

@@ -1,18 +1,14 @@
 import { Request, Response, Router } from "express";
 import { authMiddleware } from "../../middlewares/auth.middleware";
 import { requireLeuBoard } from "../../middlewares/permission.middleware";
+import { verifyTurnstile } from "../../services/turnstile";
+import { clientIp } from "../../utils/clientIp";
 import { ValidationError } from "../organizations/controller";
-import { createContact, hashIp, listContacts, markAnswered, overLimit, verifyTurnstile } from "./controller";
+import { createContact, hashIp, listContacts, markAnswered, overLimit } from "./controller";
 import { parseContact } from "./validation";
 
 /** Contact messages: a public form endpoint and the LEU board's list. Errors are answered by the error middleware. */
 const router = Router();
-
-function clientIp(req: Request): string {
-    const forwarded = req.headers["x-forwarded-for"];
-    const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0]?.trim();
-    return first || req.socket.remoteAddress || "unknown";
-}
 
 /** Body: the form fields, `turnstileToken` and the `website` trap field (must stay empty). */
 router.post("/contato", async (req: Request, res: Response) => {

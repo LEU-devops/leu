@@ -4,7 +4,7 @@
  */
 export const politicas = {
     site: 'leu.app.br',
-    atualizada: '27 de dezembro de 2026',
+    atualizada: '28 de dezembro de 2026',
     /** /contato opens with the subject "Privacidade e dados pessoais" already written. */
     canal: '/contato?assunto=privacidade',
     lgpd: 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm',

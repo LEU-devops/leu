@@ -6,22 +6,26 @@ import { rotasConta } from '../../../config/navegacao'
 import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
 import { usePageMeta } from '../../../hooks/usePageMeta'
-import { getManagedOrganizations, getOrganizationPositions } from '../../../services/organizations'
-import type { OrganizationHierarchy } from '../../../types/organizations'
+import { getManagedOrganizations, getOrganizationPermissions, getOrganizationPositions } from '../../../services/organizations'
+import type { ManagedOrganization } from '../../../types/organizations'
 import type { PositionPeriod } from '../../../types/sports'
 import CabecalhoGestao from './CabecalhoGestao'
 import EditorGestao from './EditorGestao'
 import HistoricoGestao from './HistoricoGestao'
 
 interface Dados {
-    entidade: OrganizationHierarchy
+    entidade: ManagedOrganization
     historico: PositionPeriod[]
+    /** The person is in the presidency of the entity or of the LEU (see regras.ts). */
+    presidencia: boolean
 }
 
 /** The entity and its history, or null when the person does not manage it. */
 async function carregar(id: number): Promise<Dados | null> {
     const entidade = (await getManagedOrganizations()).find((row) => row.id === id)
-    return entidade ? { entidade, historico: await getOrganizationPositions(id) } : null
+    if (!entidade) return null
+    const [historico, { canManagePresidency }] = await Promise.all([getOrganizationPositions(id), getOrganizationPermissions(id)])
+    return { entidade, historico, presidencia: canManagePresidency }
 }
 
 /** Positions and history of one entity's gestão. */
@@ -46,7 +50,7 @@ export default function GestaoEntidadePage() {
 function Conteudo({ inicial }: { inicial: Dados }) {
     const navigate = useNavigate()
     const { usuario, recarregar } = useAuth()
-    const [{ entidade, historico }, setDados] = useState(inicial)
+    const [{ entidade, historico, presidencia }, setDados] = useState(inicial)
     /** Changes with each save, so the editor starts a new draft from the saved positions. */
     const [versao, setVersao] = useState(0)
     const [aba, setAba] = useState<'atual' | 'historico'>('atual')
@@ -80,7 +84,8 @@ function Conteudo({ inicial }: { inicial: Dados }) {
                         <EditorGestao
                             key={versao}
                             entidade={entidade}
-                            meuEmail={usuario?.id ?? null}
+                            meuId={usuario?.id ?? null}
+                            presidencia={presidencia}
                             salvo={salvo}
                             onPendente={(tem) => {
                                 setPendente(tem)
@@ -92,7 +97,7 @@ function Conteudo({ inicial }: { inicial: Dados }) {
                             }}
                         />
                     </div>
-                    {aba === 'historico' && <HistoricoGestao entidade={entidade} periodos={historico} bloqueado={pendente} onMudou={atualizar} />}
+                    {aba === 'historico' && <HistoricoGestao entidade={entidade} periodos={historico} meuId={usuario?.id ?? null} presidencia={presidencia} bloqueado={pendente} onMudou={atualizar} />}
                 </div>
             </div>
         </>

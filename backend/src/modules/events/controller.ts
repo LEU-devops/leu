@@ -179,6 +179,8 @@ function parseName(value: unknown): string {
     const name = typeof value === "string" ? value.trim() : "";
     if (!name)
         throw new ValidationError("name is required");
+    if (name.length > 80)
+        throw new ValidationError("name must have at most 80 characters");
     return name;
 }
 

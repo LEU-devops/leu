@@ -1,6 +1,6 @@
 /**
  * ERASES every table and fills the database with the sample data of data/seeds: `npm run seed`.
- * The database must be migrated. In production it only runs with `npm run seed -- --force`.
+ * The database must be migrated and in this computer: it never runs on another one.
  */
 import { getTableName, sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
@@ -10,6 +10,7 @@ import { seedOrganizations } from "../data/seeds/02_organizations";
 import { seedSportsTeams } from "../data/seeds/03_sports";
 import { seedChampionships } from "../data/seeds/04_championships";
 import { seedCopas } from "../data/seeds/05_copas";
+import { assertLocalDatabase } from "../src/db/config";
 import * as schema from "../src/db/schema";
 import { db } from "../src/services/db";
 
@@ -20,8 +21,7 @@ async function eraseEverything() {
 }
 
 async function main() {
-    if (process.env.NODE_ENV === "production" && !process.argv.includes("--force"))
-        throw new Error("This erases the production database. Run again with --force if that is what you want.");
+    assertLocalDatabase();
 
     await eraseEverything();
     await seedPeople();

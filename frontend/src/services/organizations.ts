@@ -1,9 +1,9 @@
 import type { Period, PositionPeriod } from '../types/sports'
-import type { IdentityChange, IdentityImage, MembersChange, OrganizationHierarchy, OrganizationIdentity, OrganizationRole, OrganizationPermissions, UserSearchResult } from '../types/organizations'
+import type { IdentityChange, IdentityImage, ManagedOrganization, MembersChange, OrganizationHierarchy, OrganizationIdentity, OrganizationRole, OrganizationPermissions, UserSearchResult } from '../types/organizations'
 import { request } from './api'
 import { getToken } from './auth'
 
-const NO_PERMISSIONS: OrganizationPermissions = { canManageMembers: false, canManageIdentity: false, canManageSports: false }
+const NO_PERMISSIONS: OrganizationPermissions = { canManageMembers: false, canManagePresidency: false, canManageIdentity: false, canManageSports: false }
 
 /** What the logged-in user can manage in this organization (nothing when logged out). */
 export async function getOrganizationPermissions(id: number): Promise<OrganizationPermissions> {
@@ -13,7 +13,7 @@ export async function getOrganizationPermissions(id: number): Promise<Organizati
 }
 
 /** Organizations whose members the logged-in user manages, with their members. */
-export function getManagedOrganizations(): Promise<OrganizationHierarchy[]> {
+export function getManagedOrganizations(): Promise<ManagedOrganization[]> {
     return request('/organizations/managed')
 }
 
@@ -22,7 +22,7 @@ export function getEditableOrganizations(): Promise<OrganizationIdentity[]> {
     return request('/organizations/editable')
 }
 
-/** Any user by name, nickname or e-mail (logged-in only). */
+/** Any user by name, nickname or e-mail, with at least 3 letters (only for who manages people). */
 export function searchUsers(query: string): Promise<UserSearchResult[]> {
     return request(`/users/search?q=${encodeURIComponent(query)}`)
 }

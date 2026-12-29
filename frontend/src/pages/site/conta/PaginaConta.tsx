@@ -1,5 +1,6 @@
 import { useId, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import Turnstile from '../../../components/contato/Turnstile'
 import TextoLongo from '../../../components/site/TextoLongo'
 import { useAuth } from '../../../auth/useAuth'
 import { Button, Card } from '../../../components/ui'
@@ -7,6 +8,7 @@ import { rotasConta } from '../../../config/navegacao'
 import { textos } from '../../../content/textos'
 import { usePageMeta } from '../../../hooks/usePageMeta'
 import { cx } from '../../../lib/cx'
+import { chaveTurnstile } from '../../../lib/turnstile'
 import { AuthError, login, register } from '../../../services/auth'
 import { destinoAposEntrar } from './destino'
 import { CAMPOS, validarConta, type Campo, type Erros, type Modo } from './validacao'
@@ -18,6 +20,9 @@ function erroDoEnvio(erro: unknown, modo: Modo): { campos?: Erros; geral?: strin
     if (erro instanceof AuthError) {
         if (modo === 'entrar' && erro.status === 401) return { geral: t.erros.credenciais }
         if (modo === 'criar' && erro.status === 409) return { campos: { email: t.erros.emailEmUso } }
+        if (erro.status === 429) return { geral: t.erros.tentativas(Math.ceil((erro.wait ?? 60) / 60)) }
+        if (erro.code === 'password_leaked') return { campos: { senha: t.erros.senhaVazada } }
+        if (erro.code === 'turnstile' && chaveTurnstile) return { geral: t.erros.robo }
     }
     return { geral: t.erros.indisponivel }
 }
@@ -38,6 +43,11 @@ export default function PaginaConta({ modo }: { modo: Modo }) {
     const [erroGeral, setErroGeral] = useState<string | null>(null)
     const [enviando, setEnviando] = useState(false)
     const [senhaVisivel, setSenhaVisivel] = useState(false)
+    /** Sign-up always checks for robots; the login, only when the API asks (after many wrong passwords). */
+    const [verificar, setVerificar] = useState(criando)
+    const [turnstileToken, setTurnstileToken] = useState('')
+    /** The token is single use: each failed attempt needs a new widget. */
+    const [rodada, setRodada] = useState(0)
 
     if (usuario) return <Navigate to={destino} replace />
 
@@ -56,17 +66,24 @@ export default function PaginaConta({ modo }: { modo: Modo }) {
         const invalidos = validarConta(modo, valores)
         mostrarErros(form, invalidos)
         if (Object.keys(invalidos).length > 0) return
+        if (verificar && chaveTurnstile && !turnstileToken) {
+            setErroGeral(t.erros.robo)
+            return
+        }
 
         setEnviando(true)
         try {
             const email = valores.email.trim()
-            if (criando) await register({ email, password: valores.senha, nickname: valores.apelido.trim() })
-            else await login(email, valores.senha)
+            if (criando) await register({ email, password: valores.senha, nickname: valores.apelido.trim(), turnstileToken })
+            else await login(email, valores.senha, turnstileToken || undefined)
             navigate(destino, { replace: true })
         } catch (erro) {
             const { campos = {}, geral = null } = erroDoEnvio(erro, modo)
             mostrarErros(form, campos)
             setErroGeral(geral)
+            if (erro instanceof AuthError && erro.code === 'turnstile') setVerificar(true)
+            setTurnstileToken('')
+            setRodada((n) => n + 1)
             setEnviando(false)
         }
     }
@@ -110,6 +127,7 @@ export default function PaginaConta({ modo }: { modo: Modo }) {
                                 </button>
                             )}
                         />
+                        {verificar && <Turnstile key={rodada} tema="light" onToken={setTurnstileToken} />}
                         <p role="alert" className="m-0 rounded-xl bg-leu-red-soft px-4 py-3 text-sm font-semibold text-leu-red-hover empty:hidden">{erroGeral}</p>
                         <Button type="submit" larguraTotal disabled={enviando}>{enviando ? texto.enviando : texto.botao}</Button>
                         {criando && (

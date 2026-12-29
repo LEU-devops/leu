@@ -106,6 +106,8 @@ export async function createModality(input: { code?: unknown; name?: unknown; ty
         throw new ValidationError("code must have 2 or 3 letters");
     if (!name)
         throw new ValidationError("name is required");
+    if (name.length > 80)
+        throw new ValidationError("name must have at most 80 characters");
     if (!MODALITY_TYPES.includes(type as ModalityType))
         throw new ValidationError(`type must be one of: ${MODALITY_TYPES.join(", ")}`);
     const editionIds = input.editionIds === undefined ? [] : input.editionIds;
@@ -326,6 +328,8 @@ function parseScore(value: unknown, field: string): string | null {
     if (typeof value !== "string")
         throw new ValidationError(`${field} must be a string`);
     const trimmed = value.trim();
+    if (trimmed.length > 60)
+        throw new ValidationError(`${field} must have at most 60 characters`);
     return trimmed === "" ? null : trimmed;
 }
 

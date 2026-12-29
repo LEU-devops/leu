@@ -2,10 +2,16 @@ import type { OrganizationIdentity, OrganizationRole } from './organizations'
 
 export type OrganizationSummary = Pick<OrganizationIdentity, 'id' | 'kind' | 'short_name' | 'name' | 'logo_url' | 'gradient' | 'accent_color'>
 
-export interface SportsTeamMember {
-    email: string
+/** Someone in a public list. */
+export interface Person {
+    public_id: string
     name: string
     profile_photo_url: string | null
+    /** Only for who manages the organization or the team. */
+    email?: string
+}
+
+export interface SportsTeamMember extends Person {
     /** Current roles; a DM may also play. */
     is_athlete: boolean
     is_dm: boolean
@@ -33,14 +39,10 @@ export interface Award {
     team: { id: number, name: string } | null
     /** The championship participation it was given in (MVP, destaque...), if any. */
     participation_id: number | null
-    recipients: { email: string, name: string, profile_photo_url: string | null }[]
+    recipients: Person[]
 }
 
-export interface Athlete {
-    email: string
-    name: string
-    profile_photo_url: string | null
-}
+export type Athlete = Person
 
 /**
  * A team in a championship. `externo`: any championship, result typed by the DMs. `copa`: an AAA in a
@@ -94,9 +96,10 @@ export interface Period {
 
 export type StintRole = 'atleta' | 'dm'
 
-/** A period of someone in an organization (management history). */
+/** A period of someone in an organization (management history). Only for who manages the members. */
 export interface PositionPeriod extends Period {
     id: number
+    public_id: string
     email: string
     name: string
     profile_photo_url: string | null
@@ -105,16 +108,13 @@ export interface PositionPeriod extends Period {
 }
 
 /** A period of someone as athlete or DM of a team. */
-export interface StintPeriod extends Period {
+export interface StintPeriod extends Period, Person {
     id: number
-    email: string
-    name: string
-    profile_photo_url: string | null
     role: StintRole
 }
 
 export interface PublicProfile {
-    email: string
+    public_id: string
     nickname: string
     full_name: string | null
     profile_photo_url: string | null

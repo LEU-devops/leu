@@ -1,9 +1,15 @@
 import { Response, NextFunction, Request } from "express";
 import { verifyToken } from "../utils/jwt";
 
+/** The answer depends on who asks: no browser or server in between keeps it for someone else. */
+export function noStore(_req: Request, res: Response, next: NextFunction) {
+    res.set("Cache-Control", "no-store");
+    next();
+}
 
 /** Fills `req.user` when there is a valid token; anyone else goes on as a visitor. */
-export function optionalAuthMiddleware(req: Request, _res: Response, next: NextFunction) {
+export function optionalAuthMiddleware(req: Request, res: Response, next: NextFunction) {
+    res.set("Cache-Control", "no-store");
     const authHeader = req.headers.authorization;
     if (authHeader?.startsWith("Bearer ")) {
         try {
@@ -20,6 +26,7 @@ export function authMiddleware(
     res: Response,
     next: NextFunction
 ) {
+    res.set("Cache-Control", "no-store");
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {

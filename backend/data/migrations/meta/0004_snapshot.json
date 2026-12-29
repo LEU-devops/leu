@@ -1,5 +1,5 @@
 {
-  "id": "63992081-8391-4aa3-b71f-9e5f4971f5be",
+  "id": "8af77f43-56fc-4063-ad68-b18929372f83",
   "prevId": "3ece64b9-6583-4faa-9fee-1105afeabab1",
   "version": "7",
   "dialect": "postgresql",
@@ -458,6 +458,13 @@
           "primaryKey": true,
           "notNull": true
         },
+        "public_id": {
+          "name": "public_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
         "password": {
           "name": "password",
           "type": "varchar(255)",
@@ -482,12 +489,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "cpf": {
-          "name": "cpf",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "profile_photo_url": {
           "name": "profile_photo_url",
           "type": "text",
@@ -505,18 +506,18 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
+        "users_public_id_unique": {
+          "name": "users_public_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "public_id"
+          ]
+        },
         "users_ra_unique": {
           "name": "users_ra_unique",
           "nullsNotDistinct": false,
           "columns": [
             "ra"
-          ]
-        },
-        "users_cpf_unique": {
-          "name": "users_cpf_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "cpf"
           ]
         }
       },
@@ -2099,20 +2100,14 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.cliques_dm": {
-      "name": "cliques_dm",
+    "public.attempts": {
+      "name": "attempts",
       "schema": "",
       "columns": {
-        "time": {
-          "name": "time",
+        "key": {
+          "name": "key",
           "type": "varchar(64)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "dia": {
-          "name": "dia",
-          "type": "date",
-          "primaryKey": false,
+          "primaryKey": true,
           "notNull": true
         },
         "total": {
@@ -2120,19 +2115,33 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
         }
       },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "cliques_dm_time_dia_pk": {
-          "name": "cliques_dm_time_dia_pk",
+      "indexes": {
+        "attempts_expires_at_index": {
+          "name": "attempts_expires_at_index",
           "columns": [
-            "time",
-            "dia"
-          ]
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
