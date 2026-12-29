@@ -2,7 +2,7 @@
 
 <!-- Gerado por `npm run schema:diagram` (backend/scripts/schema-diagram.ts) a partir do schema do Drizzle (backend/src/db/schema). Não edite à mão. -->
 
-22 tabelas. Legenda: PK chave primária, FK chave estrangeira, UK única.
+24 tabelas. Legenda: PK chave primária, FK chave estrangeira, UK única.
 
 ```mermaid
 erDiagram
@@ -21,6 +21,31 @@ erDiagram
         varchar competition "nullable"
         integer year
         timestamp created_at
+    }
+    cliques_dm {
+        varchar time PK
+        date dia PK
+        integer total
+    }
+    contatos {
+        serial id PK
+        varchar assunto
+        varchar origem
+        varchar nome
+        varchar email
+        varchar telefone "nullable"
+        varchar empresa "nullable"
+        varchar cargo "nullable"
+        varchar instituicao "nullable"
+        varchar curso "nullable"
+        varchar atletica "nullable"
+        text interesses
+        text mensagem
+        boolean consentimento
+        timestamp consentimento_em
+        varchar status
+        timestamp criado_em
+        varchar ip_hash "nullable"
     }
     copa_editions {
         serial id PK

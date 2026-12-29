@@ -20,6 +20,7 @@ import championsRoutes from "./modules/results/routes";
 import participationsRoutes from "./modules/participations/routes";
 import siteRoutes from "./modules/site/routes";
 import contactsRoutes from "./modules/contacts/routes";
+import dmClicksRoutes from "./modules/dm-clicks/routes";
 
 import { errorMiddleware } from "./middlewares/error.middleware";
 config({ quiet: true });
@@ -75,6 +76,7 @@ app.use("/copa-editions", editionsRoutes);
 app.use("/champions", championsRoutes);
 app.use("/participations", participationsRoutes);
 app.use("/", contactsRoutes); // POST /contato, GET /contatos
+app.use("/", dmClicksRoutes); // POST and GET /cliques-dm
 app.use("/", siteRoutes); // institutional site: /atleticas, /diretorias
 
 app.use(errorMiddleware);

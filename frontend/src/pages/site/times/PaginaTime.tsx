@@ -9,6 +9,7 @@ import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { cx } from '../../../lib/cx'
 import { urlDmInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
+import { contarCliqueDm } from '../../../services/leu/cliquesDm'
 import type { Time } from '../../../types/site'
 import AberturaTime from './AberturaTime'
 import ConquistasTime, { ContagemConquistas } from './ConquistasTime'
@@ -67,7 +68,7 @@ export default function PaginaTime({ time, todos }: Props) {
             <TextoLongo className="mt-4 text-leu-gray-700">{instagram ? 'Quer treinar ou tirar dúvidas? Chame no Instagram.' : 'Quer treinar ou tirar dúvidas? Escreva para a LEU.'}</TextoLongo>
             <div className="mt-5 flex flex-col gap-3 sm:max-leu-md:flex-row">
                 {instagram && (
-                    <Button href={urlDmInstagram(instagram)} target="_blank" rel="noopener noreferrer">
+                    <Button href={urlDmInstagram(instagram)} target="_blank" rel="noopener noreferrer" onClick={() => contarCliqueDm(time.id)}>
                         <IconSend size={20} stroke={1.5} aria-hidden="true" /> Chamar na DM
                         <span className="sr-only"> @{instagram} (abre em nova aba)</span>
                     </Button>
