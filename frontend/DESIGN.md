@@ -199,7 +199,8 @@ Vale para `/times` (`GradeTimes.tsx`, `CartaoEsporte.tsx`, `EscolhaNaipe.tsx`).
 ## Ordem da página de time
 
 - No computador, Sobre e Sala de troféus à esquerda e, embaixo das duas colunas, Fotos na largura inteira da página. À direita, "Fale com o time" e, logo abaixo, "Outros times", sem espaço vazio entre os dois. No celular, "Outros times" fecha a página.
-- **Fale com o time:** o botão é a DM do Instagram. Embaixo, "Não usa Instagram? Escreva pelo site" leva ao Contato já com o nome do time no assunto.
+- **Fale com o time:** o botão "Mandar mensagem" abre uma janela preta (`MensagemParaTime.tsx`, com os campos do Contato). Embaixo, "Não usa Instagram? Escreva pelo site" leva ao Contato já com o nome do time e, se houver, o motivo no assunto.
+- **Mensagem pronta:** duas listas ("Sobre o que é?" e "Qual opção combina mais?") montam o texto, que a pessoa pode mudar. O Instagram não aceita texto pronto no link, então o botão copia e abre a conversa, e a janela continua aberta com "Mensagem copiada". Textos e opções em `content/mensagemParaTime.ts`; começa com "Olá! Tudo bem?", sem saudação por horário e sem assinatura do site no fim. O botão principal fica sempre visível, mesmo com o teclado do celular aberto.
 - "Outros times" (`OutrosTimes.tsx`): bloco preto com o logo e o nome de cada time, sem foto de atleta.
 - **As duas colunas terminam juntas:** as linhas da lista "Outros times" dividem a altura que sobra ao lado de Sobre e Sala de troféus (no mínimo 36px com mouse e 44px com toque).
 - **Apoio:** com um ou dois apoiadores, na coluna da direita, abaixo de "Outros times". Com três ou mais, numa faixa na largura da página, antes de Fotos: título à esquerda e os logos espalhados até a borda. No celular, depois das fotos.

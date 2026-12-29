@@ -3,6 +3,7 @@ import TextoLongo from '../../../components/site/TextoLongo'
 import FormularioContato from '../../../components/contato/FormularioContato'
 import { IconeInstagram, IconeLinkedin, LinkRede } from '../../../components/ui'
 import { assuntosProntos, textosContato } from '../../../content/contato'
+import { assuntoDaEscolha } from '../../../content/mensagemParaTime'
 import { textos } from '../../../content/textos'
 import { usePageMeta } from '../../../hooks/usePageMeta'
 
@@ -11,7 +12,7 @@ const { redes, instagram } = textos.liga
 
 /**
  * /contato: photo and form, on black. ?assunto=patrocinio|modalidade|… opens with the subject picked. The page of a team also
- * sends its name (?assunto=time&time=…).
+ * sends its name and the reason picked there (?assunto=time&time=…&motivo=…&opcao=…).
  *
  * The photo is a plain block, like the fields of the form, with its caption under it and no text over it. Upright phones
  * and tablets show it first and the form under it; wider screens (lado-a-lado) put them side by side.
@@ -22,7 +23,8 @@ export default function ContatoPage() {
     const [params] = useSearchParams()
     const pronto = params.get('assunto') ?? ''
     const time = pronto === 'time' && params.get('time')?.slice(0, 60)
-    const inicial = Object.hasOwn(assuntosProntos, pronto) ? { ...assuntosProntos[pronto], ...(time && { assuntoLivre: `Time: ${time}` }) } : undefined
+    const motivo = time && assuntoDaEscolha({ motivo: params.get('motivo') ?? '', opcao: params.get('opcao') ?? '' })
+    const inicial = Object.hasOwn(assuntosProntos, pronto) ? { ...assuntosProntos[pronto], ...(time && { assuntoLivre: `Time: ${time}${motivo ? ` (${motivo})` : ''}`.slice(0, 120) }) } : undefined
 
     return (
         <section data-capa className="on-dark scheme-dark bg-leu-black text-leu-paper" aria-labelledby="titulo-contato">
