@@ -1,25 +1,22 @@
 import { IconSend } from '@tabler/icons-react'
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import TextoLongo from '../../../components/site/TextoLongo'
 import Secao from '../../../components/site/Secao'
 import Paragrafos from '../../../components/site/Paragrafos'
 import { corpoPagina, textoCorrido, tituloSecao } from '../../../components/site/estilosPagina'
 import { Button } from '../../../components/ui'
-import { textosMensagem } from '../../../content/mensagemParaTime'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { cx } from '../../../lib/cx'
+import { urlDmInstagram } from '../../../lib/formato'
 import { temDado } from '../../../lib/temDado'
 import type { Time } from '../../../types/site'
 import AberturaTime from './AberturaTime'
 import ConquistasTime, { ContagemConquistas } from './ConquistasTime'
 import FotosTime from './FotosTime'
-import MensagemParaTime from './MensagemParaTime'
 import OutrosTimes from './OutrosTimes'
 import PatrocinadoresTime from './PatrocinadoresTime'
 import { agruparPorEsporte } from './esportes'
 import { nomeDoTime } from './naipes'
-import { useMensagemParaTime } from './useMensagemParaTime'
 
 /** Up to this many sponsors fit below the other teams, in the right column. */
 const MAXIMO_AO_LADO = 2
@@ -62,19 +59,17 @@ export default function PaginaTime({ time, todos }: Props) {
         </Secao>
     )
 
-    // Here and not in the contact, which changes place when the screen turns: the window and what was written stay.
-    const mensagem = useMensagemParaTime({ id: time.id, nome })
-    const [escrevendo, setEscrevendo] = useState(false)
-    /** The form opens with the name of the team and, if it was picked, the reason (ContatoPage). */
-    const paraContato = `/contato?${new URLSearchParams({ assunto: 'time', time: nome, ...(mensagem.assunto.motivo && { ...mensagem.assunto }) })}`
+    /** The form opens with the name of the team (ContatoPage). */
+    const paraContato = `/contato?${new URLSearchParams({ assunto: 'time', time: nome })}`
     const contato = (
         <section aria-labelledby="contato-time" className={lateral ? undefined : 'leu-md:col-start-2'}>
             <h2 id="contato-time" className={tituloSecao}>Fale com o time</h2>
             <TextoLongo className="mt-4 text-leu-gray-700">{instagram ? 'Quer treinar ou tirar dúvidas? Chame no Instagram.' : 'Quer treinar ou tirar dúvidas? Escreva para a LEU.'}</TextoLongo>
             <div className="mt-5 flex flex-col gap-3 sm:max-leu-md:flex-row">
                 {instagram && (
-                    <Button aria-haspopup="dialog" onClick={() => { mensagem.aoAbrir(); setEscrevendo(true) }}>
-                        <IconSend size={20} stroke={1.5} aria-hidden="true" /> {textosMensagem.botao}
+                    <Button href={urlDmInstagram(instagram)} target="_blank" rel="noopener noreferrer">
+                        <IconSend size={20} stroke={1.5} aria-hidden="true" /> Chamar na DM
+                        <span className="sr-only"> @{instagram} (abre em nova aba)</span>
                     </Button>
                 )}
                 {linkTreinar && <Button href={linkTreinar} variante="contorno">Quero treinar</Button>}
@@ -128,8 +123,6 @@ export default function PaginaTime({ time, todos }: Props) {
                     {lateral && secaoFotos && <div className="col-span-full min-w-0 border-t border-leu-gray-200 pt-16">{secaoFotos}</div>}
                 </div>
             </div>
-
-            {escrevendo && instagram && <MensagemParaTime time={{ id: time.id, nome }} instagram={instagram} mensagem={mensagem} paraContato={paraContato} onFechar={() => setEscrevendo(false)} />}
         </article>
     )
 }
