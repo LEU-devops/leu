@@ -16,6 +16,7 @@ const tm = 'tenis-de-mesa'
 const na = 'natacao'
 const bs = 'beisebol-e-softbol'
 const cy = 'cybears'
+const ru = 'rugby'
 
 /**
  * Screens of the carousel in the team page (photos in public/times/fotos/<team id>/), in display order. A screen has one
@@ -137,6 +138,17 @@ export const fotosTimes: Record<string, FotoGaleria[][]> = {
             foto(bs, '02-rebatida', 'Atleta em posição de rebatida', '50% 40%'),
             foto(bs, '03-dupla-medalhas', 'Dois atletas com luva e taco atrás dos troféus', '50% 40%'),
         ],
+    ],
+    [ru]: [
+        [foto(ru, '01-time-tusca-2026', 'Equipes masculina e feminina abraçadas em duas fileiras no campo', '50% 60%')],
+        [foto(ru, '02-medalhas-tusca-2024', 'Dez atletas em duas fileiras, com as medalhas da TUSCA no pescoço')],
+        [foto(ru, '03-corrida', 'Atleta corre com a bola enquanto um adversário mergulha para derrubá-lo')],
+        [
+            foto(ru, '04-time-feminino-2026', 'Sete atletas do time feminino, quatro em pé e três ajoelhadas', '50% 60%'),
+            foto(ru, '05-bola-debaixo-do-braco', 'Atleta corre com a bola debaixo do braço', '50% 20%'),
+        ],
+        [foto(ru, '06-disputa', 'Atleta com a bola é segurado pela cintura, com dois companheiros ao lado')],
+        [foto(ru, '07-passe', 'Atleta solta a bola cercado por três adversários de amarelo')],
     ],
     [cy]: [
         [foto(cy, '01-bandeira', 'Dois atletas seguram a bandeira do Cybears')],

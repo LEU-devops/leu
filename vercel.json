@@ -38,7 +38,7 @@
           "destination": "/compartilhar/$1.html"
         },
         {
-          "src": "/times/(basquete-masculino|basquete-feminino|futsal-masculino|futsal-feminino|futebol-de-campo-masculino|handebol-masculino|handebol-feminino|volei-masculino|volei-feminino|beisebol-e-softbol|tenis|tenis-de-mesa|xadrez|atletismo|natacao|judo|cybears)/?",
+          "src": "/times/(basquete-masculino|basquete-feminino|futsal-masculino|futsal-feminino|futebol-de-campo-masculino|handebol-masculino|handebol-feminino|volei-masculino|volei-feminino|beisebol-e-softbol|rugby|tenis|tenis-de-mesa|xadrez|atletismo|natacao|judo|cybears)/?",
           "destination": "/compartilhar/times/$1.html"
         },
         {

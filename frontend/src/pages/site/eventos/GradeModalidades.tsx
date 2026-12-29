@@ -6,8 +6,8 @@ import { cx } from '../../../lib/cx'
 import { listarTimes } from '../../../services/leu'
 import type { Time } from '../../../types/site'
 
-/** "Beisebol & Softbol" is one team that plays the two sports. */
-const joga = (time: Time, esporte: string) => time.modalidade.split(' & ').some((m) => chaveEsporte(m) === chaveEsporte(esporte)) || chaveEsporte(time.modalidade) === chaveEsporte(esporte)
+/** "Beisebol & Softbol" is one team that plays the two sports, and the one of rugby plays the sevens. */
+const joga = (time: Time, esporte: string) => time.modalidade.split(' & ').some((m) => chaveEsporte(m) === chaveEsporte(esporte)) || chaveEsporte(time.modalidade) === chaveEsporte(esporte).replace(/^rugby-sevens$/, 'rugby')
 
 /** One team: its page. Two (masculino and feminino): /times with the sport already searched, where the card asks which one. */
 const destino = (times: Time[]) => (times.length === 1 ? `/times/${times[0].id}` : `/times?q=${encodeURIComponent(times[0].modalidade)}`)
