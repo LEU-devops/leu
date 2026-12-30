@@ -13,9 +13,9 @@ const CAMPEONATOS_NO_MAPA = new Set([...Object.keys(nomesCampeonatos), 'tuc', 'n
 
 /** Every public page, by its address; the home page is "". */
 function paginas(): Record<string, MetaPagina> {
-    const { leu, atleticas, times, campeonatos, social, parceiros, contato, privacidade, cookies } = textos.paginas
+    const { leu, atleticas, times, campeonatos, social, parceiros, futebolDeBotoes, contato, privacidade, cookies } = textos.paginas
     return {
-        '': leu, atleticas, times, campeonatos, social, parcerias: parceiros, contato, privacidade, cookies,
+        '': leu, atleticas, times, campeonatos, social, parcerias: parceiros, 'futebol-de-botoes': futebolDeBotoes, contato, privacidade, cookies,
         ...Object.fromEntries(timesMock.map((t) => [`times/${t.id}`, metaDoTime(t)])),
         ...Object.fromEntries(atleticasMock.map((a) => [`atleticas/${a.siglaCompleta}`, metaDaAtletica(a)])),
         ...Object.fromEntries(eventos.campeonatos.map((c) => [`campeonatos/${c.slug}`, metaDoCampeonato(c.nome)])),
@@ -42,7 +42,7 @@ const partes = (bundle: Rollup.OutputBundle) => Object.values(bundle).filter((p)
 /** The files with the code of a page, which the browser would only ask for after starting the site; none when it comes with the first file. */
 function codigoDaPagina(endereco: string, bundle: Rollup.OutputBundle, inicio: Rollup.OutputChunk): string[] {
     const [secao, item] = endereco.split('/')
-    const arquivo = { atleticas: 'AtleticasPage', times: 'TimesPage', campeonatos: item ? 'EventoPage' : 'EventosPage', social: 'SocialPage', parcerias: 'ParceirosPage', contato: 'ContatoPage' }[secao]
+    const arquivo = { atleticas: 'AtleticasPage', times: 'TimesPage', campeonatos: item ? 'EventoPage' : 'EventosPage', social: 'SocialPage', parcerias: 'ParceirosPage', 'futebol-de-botoes': 'FutebolDeBotoesPage', contato: 'ContatoPage' }[secao]
     if (!arquivo) return []
     const pagina = partes(bundle).find((p) => p.facadeModuleId?.endsWith(`/${arquivo}.tsx`))
     if (!pagina) throw new Error(`Não achei o código de ${arquivo}`)

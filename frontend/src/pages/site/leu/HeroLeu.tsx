@@ -1,3 +1,4 @@
+import { IconBallFootball } from '@tabler/icons-react'
 import Hero from '../../../components/site/Hero'
 import type { PataNaFoto } from '../../../components/site/patada/SimboloNoUniforme'
 import { Button } from '../../../components/ui'
@@ -5,6 +6,8 @@ import { textos } from '../../../content/textos'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { rolarAte } from '../../../lib/rolar'
 import { emPe } from '../../../lib/telas'
+import { enderecoDoJogo } from './botao/desafio'
+import { textosJogo } from './botao/textos'
 
 const t = textos.home.hero
 
@@ -18,11 +21,12 @@ const camisa = { giro: -1.5, inclina: -1, estica: 1.085, tecido: ['#0f1720', '#1
 const pata: PataNaFoto = { ...camisa, foto: [2560, 1182], centro: [2005.3, 543.6], largura: 42.1 }
 const pataCelular: PataNaFoto = { ...camisa, foto: [1240, 2324], centro: [796.1, 699.5], largura: 56.2 }
 
-/** Both go down this same page: the teams and the atléticas are already in the menu. */
+/** The first two go down this same page: the teams and the atléticas are already in the menu. The third is the game, which is not. */
 const acoes = (
     <>
         <Button href="#sobre" onClick={rolarAte} className="min-h-12 max-sm:grow max-sm:px-3">{t.botaoSobre}</Button>
         <Button href="#fazer-parte" onClick={rolarAte} variante="contornoClaro" className="min-h-12 max-sm:grow max-sm:px-3">{t.botaoFazerParte}</Button>
+        <Button to={enderecoDoJogo} variante="contornoClaro" className="min-h-12 max-sm:w-full max-sm:px-3"><IconBallFootball size={22} stroke={1.8} aria-hidden="true" />{textosJogo.jogar}</Button>
     </>
 )
 
@@ -30,7 +34,7 @@ const acoes = (
 export default function HeroLeu() {
     const celular = useMediaQuery(emPe)
     if (celular) {
-        return <Hero tom="preto" idTitulo="hero-leu-celular" titulo={t.titulo} texto={t.texto} acoes={acoes} foto={capaCelular} altura="aspect-[1240/2324] max-h-svh" classeFoto="object-top" classeTexto="justify-end" sombreado pata={pataCelular} />
+        return <Hero tom="preto" idTitulo="hero-leu-celular" titulo={t.titulo} texto={t.texto} acoes={acoes} foto={capaCelular} altura="aspect-[1240/2500] max-h-svh" classeFoto="object-top" classeTexto="justify-end" sombreado pata={pataCelular} />
     }
     // The text is narrow, so that it ends before the arm and the ball.
     return (

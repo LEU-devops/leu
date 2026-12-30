@@ -71,6 +71,12 @@ export function dar(p: Partida, { peca, vx, vy }: Peteleco) {
 
 const prender = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 
+/** With the ball in the area of `lado`, its goalkeeper can be flicked too, as any button. */
+export function goleiroJoga(p: Partida, lado: Lado): boolean {
+    const { x, y } = bolaDe(p)
+    return Math.hypot(x - (lado === 0 ? QUADRA.x0 : QUADRA.x1), y - prender(y, AREA.y0, AREA.y1)) <= AREA.raio
+}
+
 /** The goalkeeper, whole, in the area of its side: at the edge it loses the speed that would take it out. */
 function prenderNaArea(c: Peca) {
     const [linha, frente] = c.lado === 0 ? [QUADRA.x0, 1] : [QUADRA.x1, -1]
@@ -124,8 +130,8 @@ function passo(p: Partida, dt: number, aoBater?: (c: Choque) => void): Lado | nu
             if (d2 >= perto * perto) continue
             const d = Math.sqrt(d2) || 0.01
             const [nx, ny] = [dx / d, dy / d]
-            // The buttons push the goalkeeper, the ball does not: a save is a save.
-            const [ia, ib] = [a.goleiro && b === bola ? 0 : 1 / a.m, 1 / b.m]
+            // The buttons push the goalkeeper, the ball does not: a save is a save. The one that was flicked kicks as any button.
+            const [ia, ib] = [a.goleiro && b === bola && i !== p.chutou ? 0 : 1 / a.m, 1 / b.m]
             const sobra = (perto - d) / (ia + ib)
             a.x -= nx * sobra * ia
             a.y -= ny * sobra * ia
@@ -216,7 +222,7 @@ function desviar({ peca, vx, vy }: Peteleco, graus: number, forca: number): Pete
 
 /**
  * The flick of the computer: every button, to several corners, with several strengths. The best one goes out with the error of the level.
- * With the ball by its own goal line, where the buttons do not get behind it, the goalkeeper can play too.
+ * With the ball in its area, the goalkeeper can play too, as the one of whoever plays against it.
  */
 export function pensar(p: Partida, nivel: Nivel, sorte: () => number = Math.random): Peteleco {
     const lado = p.vez
@@ -243,7 +249,7 @@ export function pensar(p: Partida, nivel: Nivel, sorte: () => number = Math.rand
     }
 
     p.pecas.forEach((c, i) => {
-        if (c.lado !== lado || (c.goleiro && fundo !== lado)) return
+        if (c.lado !== lado || (c.goleiro && !goleiroJoga(p, lado))) return
         const alvos: [number, number][] = [234, 258, 290, 320, 350, 382, 406].map((y) => [golX, y])
         alvos.push([golX, -260], [golX, 900], [bola.x + frente * 300, bola.y])
         // Out of the goal line: along it, to both sides, and across the court.

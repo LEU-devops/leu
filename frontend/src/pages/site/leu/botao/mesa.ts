@@ -3,7 +3,7 @@ import { vagas } from '../escudosNaQuadra'
 import { criarRastro } from '../rastro'
 import { soltarFogos } from './fogos'
 import { rede } from './gol'
-import { arrumar, avancar, bolaDe, copiar, dar, FORCA_MAXIMA, GOL, GOLS_PARA_VENCER, novaPartida, parada, passarVez, pensar, type Lado, type Nivel, type Partida, type Peteleco } from './regras'
+import { arrumar, avancar, bolaDe, copiar, dar, FORCA_MAXIMA, GOL, goleiroJoga, GOLS_PARA_VENCER, novaPartida, parada, passarVez, pensar, type Lado, type Nivel, type Partida, type Peteleco } from './regras'
 import { afastar, anunciar, aproximar, CAMERA_LENTA, empurrao, esticar, impacto, ritmo, saltoFinal, suave, T, type Botao } from './ultimoGol'
 
 /** The table on screen: takes the match (regras.ts) to the elements of Partida.tsx, and turns the finger, the mouse or the keys into flicks. */
@@ -34,6 +34,8 @@ export interface Aviso {
     placar: readonly [number, number]
     /** Somebody can flick now. */
     livre: boolean
+    /** The ball is in the area of whoever flicks: the goalkeeper can be flicked too. */
+    goleiro: boolean
     /** The ball is about to go in, and it is the last goal: who scores it. */
     decisivo: number | null
     gol: { lado: Lado; autor: number } | null
@@ -60,6 +62,8 @@ const MIRA = { de: 44, cresce: 105 } as const
 /** How far, in the board, the finger pulls for the strongest flick, and the least that counts: closer than that, the person gave up. */
 const PUXAO = 230
 const DESISTE = 24
+/** Half the room of a fingertip, in px, up to its corners: a button smaller than that is still easy to catch (Partida.tsx). */
+const DEDO = 34
 /** The celebration and the way back to the places, in seconds. */
 const FESTA = 1.7
 const VOLTA = 0.6
@@ -111,8 +115,8 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
 
     const doComputador = () => op.nivel !== null && p.vez === 1
     const livre = () => !movendo && !pensando && !festa && !volta && fim === null && !doComputador()
-    const minha = (i: number) => p.pecas[i].lado === p.vez && !p.pecas[i].goleiro
-    const falar = () => avisar({ vez: p.vez, placar: [...p.placar], livre: livre(), decisivo: decisivo?.lento ? decisivo.autor : null, gol: festa && { lado: festa.lado, autor: festa.autor }, fim, resultado, lances })
+    const minha = (i: number) => p.pecas[i].lado === p.vez && (!p.pecas[i].goleiro || goleiroJoga(p, p.vez))
+    const falar = () => avisar({ vez: p.vez, placar: [...p.placar], livre: livre(), goleiro: goleiroJoga(p, p.vez), decisivo: decisivo?.lento ? decisivo.autor : null, gol: festa && { lado: festa.lado, autor: festa.autor }, fim, resultado, lances })
 
     /* ---------------------------------------------------------------- Drawing */
 
@@ -337,6 +341,8 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         if (t < T.cai) return
         if (!onda) {
             campeao.m = 1e6
+            // A goalkeeper who scores it leaves its area for once.
+            campeao.goleiro = false
             onda = { ...p, pecas: [...p.pecas.slice(0, -1), { ...bolaDe(p), x: 600, y: 320, vx: 0, vy: 0, r: 0, m: 1e-6 }] }
             onda.pecas.forEach((c) => {
                 if (c === campeao || c.lado === null) return
@@ -428,6 +434,8 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         const [x, y] = noQuadro(e)
         const longe = (i: number) => Math.hypot(p.pecas[i].x - x, p.pecas[i].y - y)
         const peca = pecas.map((_, i) => i).filter(minha).sort((a, b) => longe(a) - longe(b))[0]
+        // The finger is on a button that cannot be flicked now, and not on this one.
+        if (longe(peca) * escala > Math.max(p.pecas[peca].r * escala, DEDO)) return
         quadra.setPointerCapture(e.pointerId)
         mira = { peca, x: 0, y: 0, ponteiro: e.pointerId }
         pedir()

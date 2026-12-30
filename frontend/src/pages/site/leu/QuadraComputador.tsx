@@ -30,8 +30,8 @@ const textosNaQuadra = [
     [878, 404, 292, 188],
 ] as const
 
-/** The court of the choice is the board in its own shape, as tall as the window lets it be. The presentation stretches it, because of the texts. */
-const quadraDaEscolha = 'mt-4 h-(--alto) max-w-[calc(var(--alto)*1.875)] [--alto:min(clamp(340px,calc(100svh-240px),640px),calc((100vw-80px)*0.5333))] [--tamanho:min(10.8cqw,96px)]'
+/** The court of the choice is the board in its own shape, as tall as the window lets it be (`--acima`: less the menu, in the page of the game). The presentation stretches it, because of the texts. */
+const quadraDaEscolha = 'mt-4 h-(--alto) max-w-[calc(var(--alto)*1.875)] [--alto:min(clamp(340px,calc(100svh-240px-var(--acima,0px)),640px),calc((100vw-80px)*0.5333))] [--tamanho:min(10.8cqw,96px)]'
 
 /** Tactical board on a multi-sport floor, from 960 px on: the nine atléticas round the LEU in the centre circle and each thing the league does, in the corners. Pointing at one lights up its court and its title, and the nine shields leave the circle to stand as the players of that sport and make a play of it (jogadas.ts). With `escolha`, it is the futsal court of the button football, without the areas and the plays: `nomes` are the two places. */
 export default function QuadraComputador({ atleticas, escolha, nomes }: { atleticas: Atletica[]; escolha?: Escolha; nomes: readonly string[] }) {

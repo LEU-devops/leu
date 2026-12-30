@@ -412,6 +412,7 @@ export const textos = {
         },
         /** The description is also the text of the cover. */
         campeonatos: { titulo: 'Campeonatos', descricao: 'Três campeonatos são da LEU, entre as atléticas. Nos outros, as nove jogam juntas contra outras universidades.' },
+        futebolDeBotoes: { titulo: 'Futebol de botões', descricao: 'Escolha a sua atlética da Engenharia Unicamp e jogue futebol de botões contra outra, no celular ou no computador.' },
         contato: { titulo: 'Contato', descricao: 'Fale com a Liga das Engenharias da Unicamp. Envie sua mensagem pelo formulário.' },
         privacidade: { titulo: 'Política de Privacidade', descricao: 'Como a LEU trata os dados pessoais de quem utiliza o site: finalidades, bases legais, prazos, segurança e direitos do titular.' },
         cookies: { titulo: 'Política de Cookies', descricao: 'O que o site da LEU guarda no navegador, para qual finalidade, por quanto tempo e como excluir.' },
