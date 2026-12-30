@@ -9,9 +9,8 @@ import { menosMovimento } from '../../../lib/rolar'
 import { listarAtleticas } from '../../../services/leu'
 import type { Atletica } from '../../../types/site'
 import { chegarDescendo } from './botao/chegar'
-import { acharPeloLink, enderecoDaPartida, enderecoDoJogo, lerContra, lerDesafio, lerPartida, noLink } from './botao/desafio'
+import { acharPeloLink, enderecoDaPartida, lerContra, lerDesafio, lerPartida, noLink } from './botao/desafio'
 import LinkDaPartida from './botao/LinkDaPartida'
-import Mandar from './botao/Mandar'
 import { criar, entrar, escolher, Recusa, sair, temOnline, ver, type Lugar, type Situacao } from './botao/online'
 import type { Sala } from './botao/Partida'
 import { Preparo, type Contra } from './botao/Preparo'
@@ -32,7 +31,7 @@ type Modo = 'quadra' | 'escolha' | 'partida' | 'saindo'
  * the shields get a disc right there in the court, two of them are chosen by clicking and the match opens. `larga`: from 960px on. `pagina`: the game
  * at its own address (ChampionsLeuguePage.tsx), without the presentation; there, the link of a challenge (botao/desafio.ts) opens the match at once.
  * The online matches (botao/online.ts) are always there, so that opening the page again does not lose them. The link comes first: who makes one sends it,
- * chooses their atlética and waits, and who opens it chooses theirs. The match begins with the two.
+ * chooses their atlética and waits, and who opens it chooses theirs after that, among the others.
  */
 export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pagina?: boolean }) {
     const [modo, setModo] = useState<Modo>(pagina ? 'escolha' : 'quadra')
@@ -64,7 +63,7 @@ export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pa
     const [casa, fora] = times
 
     /** Another click on one of the two takes it out. With both chosen, a third one takes the place of the second. Online, only the first one is chosen here. */
-    const aoEscolher = (i: number) => setTimes(([a, b]) => (online ? [i === a ? null : i === b ? a : i, b] : i === a ? [null, b] : i === b ? [a, null] : a === null ? [i, b] : [a, i]))
+    const aoEscolher = (i: number) => setTimes(([a, b]) => (online ? [i === a ? null : i, b] : i === a ? [null, b] : i === b ? [a, null] : a === null ? [i, b] : [a, i]))
 
     const irPara = (novo: Modo) => {
         mexeu.current = true
@@ -137,24 +136,23 @@ export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pa
             const recusa = erro instanceof Recusa ? erro.status : 0
             setCriando(false)
             if (recusa === 404) recusar(t.acabou)
-            // The other person was faster to this atlética, or somebody else to the place: `verConvite` tells which.
-            else setAviso(recusa === 409 ? t.repetida : t.naoEntrou)
+            // Somebody else was faster to the place.
+            else if (recusa === 409 && !lugar) recusar(t.cheia)
+            else setAviso(t.naoEntrou)
         }
     }
 
-    /** The two are in, with the atlética that each one chose. */
+    /** Somebody accepted the invitation, with their atlética. */
     const aoChegar = useCallback((s: Situacao) => setTimes([acharPeloLink(dados ?? [], s.casa), acharPeloLink(dados ?? [], s.fora)]), [dados])
 
-    /** What the other person did while the atlética of here is chosen. */
+    /** Whoever opened the link follows the choice of who sent it, which comes first. */
     const verConvite = useEffectEvent((s: Situacao) => {
-        if (!convite!.lugar && s.fora) return recusar(textosJogo.online.cheia)
-        const outra = acharPeloLink(atleticas, convite!.lugar ? s.fora : s.casa)
-        if (outra !== null && outra === casa) setAviso(textosJogo.online.repetida)
-        setTimes([outra === casa ? null : casa, outra])
+        if (s.fora) recusar(textosJogo.online.cheia)
+        else setTimes(([a]) => [a, acharPeloLink(atleticas, s.casa)])
     })
     const conviteAcabou = useEffectEvent(() => recusar(textosJogo.online.acabou))
     useEffect(() => {
-        if (!convite || criando) return
+        if (!convite || convite.lugar || criando) return
         let vivo = true
         let versao = 0
         let relogio = 0
@@ -226,9 +224,8 @@ export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pa
                 setSala({ ...lugar, situacao })
                 return setModo('partida')
             }
-            const outra = lugar ? deFora : daCasa
-            const marcada = lugar ? null : lerContra(busca, dados)
-            setTimes(([a]) => [a !== null && a !== outra ? a : marcada === outra ? null : marcada, outra])
+            const marcada = lerContra(busca, dados)
+            setTimes(([a]) => (lugar ? [a, null] : [daCasa === null || marcada === daCasa ? null : marcada, daCasa]))
             setSala(null)
             setConvite({ id: partida, lugar })
             setModo('escolha')
@@ -256,11 +253,14 @@ export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pa
         secao.current?.scrollIntoView({ block: 'nearest', behavior: menosMovimento() ? 'instant' : 'smooth' })
     }, [modo, larga])
 
-    const escolha = modo === 'escolha' || modo === 'saindo' ? { times: modo === 'saindo' ? [null, null] as const : times, aoEscolher, outro: !online ? null : convite && !convite.lugar ? textosJogo.online.vaiEscolher : textosJogo.online.peloLink } : undefined
+    /** Whoever is here opened the link, and chooses after who sent it. */
+    const convidado = !!convite && !convite.lugar
+    const esperando = convidado && fora === null
+    const escolha = modo === 'escolha' || modo === 'saindo' ? { times: modo === 'saindo' ? [null, null] as const : times, aoEscolher, outro: !online ? null : convidado ? textosJogo.online.escolhendo : textosJogo.online.semConvite, esperando } : undefined
     const nomes = textosJogo.lados[contra === 'dois' ? 'dois' : online ? 'online' : 'computador']
     /** Who made the online match has the link above the court, and sends it before choosing. */
     const comLink = modo === 'escolha' && !!convite?.lugar
-    const regras = `${convite ? `${textosJogo.online.convite} ` : ''}${textosJogo.regras}`
+    const regras = `${convidado ? `${esperando ? textosJogo.online.primeiroEle : textosJogo.online.convite} ` : ''}${textosJogo.regras}`
     const chamou = fora !== null ? textosJogo.desafio.chamou(apelidoDe(atleticas[fora].siglaCompleta)) : textosJogo.online.chegou
     const Quadra = larga ? QuadraComputador : QuadraCelular
     const Titulo = pagina ? 'h1' : 'h2'
@@ -272,9 +272,7 @@ export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pa
                     <Titulo ref={titulo} tabIndex={-1} className={cx('text-(length:--text-h2) focus:shadow-none focus:outline-none', jogo && 'max-sm:text-[26px]')}>{comLink ? textosJogo.online.chame : convite ? chamou : jogo ? textosJogo.titulo : sobre.comoAtua}{desafiado && casa !== null && fora !== null && <span className="sr-only">. {chamou} {textosJogo.desafio.joga(apelidoDe(atleticas[casa].siglaCompleta))}.</span>}</Titulo>
                     {larga && modo !== 'partida' && !comLink && <p className="m-0 mt-3 max-w-none text-leu-gray-400">{modo === 'escolha' ? `${regras} ${textosJogo.goleiro}` : sobre.convite.computador}</p>}
                 </div>
-                {pagina && modo === 'escolha' && !convite ? (
-                    <Mandar rotulo={textosJogo.convite.botao} texto={textosJogo.convite.texto} url={window.location.origin + enderecoDoJogo} variante="contornoClaro" tamanho={larga ? 'md' : 'sm'} className="shrink-0" />
-                ) : jogo ? (
+                {pagina && modo === 'escolha' && !convite ? null : jogo ? (
                     <Button variante="contornoClaro" tamanho={larga ? 'md' : 'sm'} onClick={voltar} className="shrink-0">
                         <IconArrowLeft size={20} stroke={1.8} aria-hidden="true" />{textosJogo.voltar}
                     </Button>
@@ -288,16 +286,17 @@ export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pa
 
             {comLink && <div className="@container mt-4 animate-entrar"><LinkDaPartida antes /></div>}
 
-            {abrindo ? <div className="min-h-[70svh]" /> : modo === 'partida' && (sala || (casa !== null && fora !== null)) ? (
+            {abrindo ? <div className="min-h-[70svh]" /> : modo === 'partida' && casa !== null && (sala || fora !== null) ? (
                 <div className="mt-4 min-h-[60svh] leu-md:mt-6">
                     <Suspense fallback={null}>
                         <Partida
                             key={sala ? sala.id : 'aqui'}
-                            casa={casa === null ? null : atleticas[casa]}
+                            casa={atleticas[casa]}
                             fora={fora === null ? null : atleticas[fora]}
                             nivel={sala || contra === 'dois' || contra === 'online' ? null : contra}
                             sala={sala}
                             desafio={desafiado}
+                            aoMudarNivel={setContra}
                             aoTrocar={() => irPara('escolha')}
                             aoChegar={aoChegar}
                             aoDesafiar={aberto ? desafiar : null}
@@ -307,7 +306,7 @@ export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pa
             ) : (
                 <>
                     <Quadra atleticas={atleticas} escolha={escolha} nomes={nomes} aoJogar={jogar} />
-                    {modo === 'escolha' && <Preparo atleticas={atleticas} times={times} contra={contra} convite={convite && (convite.lugar ? 'meu' : 'dele')} temOnline={aberto} aviso={aviso} criando={criando} aoMudar={aoMudar} aoComecar={comecar} />}
+                    {modo === 'escolha' && <Preparo atleticas={atleticas} times={times} contra={contra} convite={convite && (convidado ? 'dele' : 'meu')} temOnline={aberto} aviso={aviso} criando={criando} aoMudar={aoMudar} aoComecar={comecar} />}
                 </>
             )}
         </div>

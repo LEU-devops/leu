@@ -16,7 +16,7 @@ export const partidas_champions_leugue = pgTable("partidas_champions_leugue", {
     /** What each device shows to prove which side it is. Random, and good only for this match. */
     chave_casa: varchar({ length: 32 }).notNull(),
     chave_fora: varchar({ length: 32 }),
-    /** The nickname of the atlética of each side ("feagri"). The link is sent before anybody chooses, so both can still be missing. */
+    /** The nickname of the atlética of each side ("feagri"). The link is sent before anybody chooses; then who created the match chooses first. */
     atletica_casa: varchar({ length: 12 }),
     atletica_fora: varchar({ length: 12 }),
     /** Goes up with every change, so that the devices know there is something new. */

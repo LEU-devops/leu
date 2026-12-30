@@ -4,7 +4,7 @@ import EscudoAtletica from '../../../components/site/EscudoAtletica'
 import { cx } from '../../../lib/cx'
 import type { Atletica } from '../../../types/site'
 import Disco from './botao/Disco'
-import { ladoDe, noPreto, type Escolha } from './escudosNaQuadra'
+import { ladoDe, noPreto, travada, type Escolha } from './escudosNaQuadra'
 
 /**
  * One of the nine shields of the court. In the presentation it is only the shield, a link to its atlética. With `escolha`, the
@@ -23,7 +23,7 @@ export default function EscudoDaQuadra({ atletica: a, i, escolha, className, tam
     const camada = 'absolute inset-0 rounded-full focus-visible:rounded-full'
     const atraso = { transitionDelay: `${i * 30}ms` }
     return (
-        <div className={cx('relative flex items-center justify-center rounded-full', className, escolhida && 'max-leu-md:opacity-35')}>
+        <div className={cx('relative flex items-center justify-center rounded-full', className, escolhida ? 'max-leu-md:opacity-35' : escolha?.esperando && 'opacity-35')}>
             <span data-escudo style={atraso} className={cx('flex transition-[scale,opacity] duration-300', escolha && 'scale-50 opacity-0')}>
                 {/* public/logos/quadra: the shields in the size they have here, because shrunk by the browser the small letters blur. */}
                 {!apresentou ? <span className="size-(--tamanho)" /> : a.escudo?.url.startsWith('/logos/') && !falhou
@@ -34,7 +34,7 @@ export default function EscudoDaQuadra({ atletica: a, i, escolha, className, tam
                 {abriu && <Disco atletica={a} />}
             </span>
             {escolha
-                ? <button type="button" aria-label={a.siglaCompleta} aria-pressed={escolhida} onClick={() => escolha.aoEscolher(i)} className={cx(camada, 'cursor-pointer border-0 bg-transparent p-0')} />
+                ? <button type="button" aria-label={a.siglaCompleta} aria-pressed={escolhida} disabled={travada(escolha, i)} onClick={() => escolha.aoEscolher(i)} className={cx(camada, 'cursor-pointer border-0 bg-transparent p-0 disabled:cursor-default')} />
                 : <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={a.siglaCompleta} className={camada} />}
         </div>
     )

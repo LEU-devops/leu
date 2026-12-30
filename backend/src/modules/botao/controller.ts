@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, count, eq, isNull, lt, sql } from "drizzle-orm";
+import { and, count, eq, isNull, lt, ne, sql } from "drizzle-orm";
 import { partidas_champions_leugue as partidas } from "../../db/schema";
 import { db, first } from "../../services/db";
 import type { Lado, Lance, Mesa } from "../../types/botao";
@@ -18,7 +18,7 @@ const agora = { versao: sql`${partidas.versao} + 1`, atualizada_em: sql`now()` }
 /** What both devices see. The keys never leave the server by here. */
 export interface Situacao extends Mesa {
     versao: number;
-    /** The atlética of each side, or null while they have not chosen. The match begins with the two. */
+    /** The atlética of each side, or null while they have not chosen. The match begins with the second one. */
     casa: string | null;
     fora: string | null;
 }
@@ -70,17 +70,17 @@ export async function esperar(id: string, versao: number, desistiu: () => boolea
     }
 }
 
-/** The place of team 1, for the first one who asks, with the atlética they play with. */
+/** The place of team 1, for the first one who asks, with the atlética they play with. Who created the match chooses before, and theirs is taken. */
 export async function entrar(id: string, atletica: string): Promise<{ chave: string }> {
     const chave = sorteio(18);
     const [entrou] = await db
         .update(partidas)
         .set({ ...agora, chave_fora: chave, atletica_fora: atletica })
-        .where(and(eq(partidas.id, id), isNull(partidas.chave_fora), sql`${partidas.atletica_casa} is distinct from ${atletica}`))
+        .where(and(eq(partidas.id, id), isNull(partidas.chave_fora), ne(partidas.atletica_casa, atletica)))
         .returning({ id: partidas.id });
     if (entrou) return { chave };
     await achar(id);
-    throw new ConflictError("This match already has two people, or this atlética");
+    throw new ConflictError("This match already has two people, or this atlética, or nobody chose the first one yet");
 }
 
 /** The atlética of who created the match, which is chosen after the link is sent. Sending the same one again is fine. */
@@ -91,9 +91,9 @@ export async function escolher(id: string, chave: unknown, atletica: string): Pr
     const [escolheu] = await db
         .update(partidas)
         .set({ ...agora, atletica_casa: atletica })
-        .where(and(eq(partidas.id, id), isNull(partidas.atletica_casa), sql`${partidas.atletica_fora} is distinct from ${atletica}`))
+        .where(and(eq(partidas.id, id), isNull(partidas.atletica_casa)))
         .returning({ id: partidas.id });
-    if (!escolheu) throw new ConflictError("The other side already has this atlética, or this one is chosen");
+    if (!escolheu) throw new ConflictError("This side has already chosen");
 }
 
 /** Changes the table only if nobody did it since it was read. */
@@ -109,11 +109,11 @@ async function trocar(id: string, versao: number, mesa: Mesa): Promise<void> {
 /** One flick, over the one before it. Sending the same one again is fine: the first answer may have been lost on the way. */
 export async function jogar(id: string, chave: unknown, rodada: unknown, lance: Lance): Promise<void> {
     const partida = await achar(id);
-    const { mesa, versao, atletica_casa, atletica_fora } = partida;
+    const { mesa, versao, atletica_fora } = partida;
     const lado = ladoDe(partida, chave);
     const feito = mesa.lance;
     if (rodada === mesa.rodada && feito && feito.n === lance.n && feito.peca === lance.peca && feito.vx === lance.vx && feito.vy === lance.vy) return;
-    if (!atletica_casa || !atletica_fora || rodada !== mesa.rodada || !podeJogar(mesa, lado, lance)) throw new ConflictError("This flick is not of now");
+    if (!atletica_fora || rodada !== mesa.rodada || !podeJogar(mesa, lado, lance)) throw new ConflictError("This flick is not of now");
     await trocar(id, versao, { ...mesa, lance });
 }
 

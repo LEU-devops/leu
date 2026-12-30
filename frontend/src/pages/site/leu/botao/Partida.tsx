@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { IconBallFootball } from '@tabler/icons-react'
 import SimboloLeu from '../../../../components/site/patada/SimboloLeu'
@@ -18,6 +18,7 @@ import Disco from './Disco'
 import LinkDaPartida from './LinkDaPartida'
 import Mandar from './Mandar'
 import { ligar, type Ligacao } from './ligacao'
+import Modo from './Modo'
 import type { Lugar, Situacao } from './online'
 import QuadraDeFutsal from './QuadraDeFutsal'
 import { giroDaQuadra, montarMesa, MUNDO, unidade, type Aviso, type Mesa } from './mesa'
@@ -49,7 +50,8 @@ const SUBSTITUTO: Nivel = 'medio'
 /** A match with somebody on another device (online.ts). */
 export interface Sala extends Lugar { situacao: Situacao }
 
-const completa = (s: Situacao) => s.casa !== null && s.fora !== null
+/** Who opened the link is in: who made the match had already chosen. */
+const completa = (s: Situacao) => s.fora !== null
 
 const acao = 'toque cursor-pointer border-0 bg-transparent p-0 font-body text-[15px] font-semibold text-leu-paper underline underline-offset-4 hover:decoration-2'
 
@@ -66,23 +68,24 @@ function chegarNaPartida(partida: HTMLElement, quadra: HTMLElement, direto?: boo
 }
 
 interface Props {
-    /** Team 0 and team 1. Who is here plays with the first one, except when they opened the link of an online match. Null: the other person has not chosen yet. */
-    casa: Atletica | null
+    /** Team 0 and team 1. Who is here plays with the first one, except when they opened the link of an online match. `fora` null: nobody accepted the invitation yet. */
+    casa: Atletica
     fora: Atletica | null
     /** How hard the computer plays, or null: two people, on this device or, with `sala`, on two. */
     nivel: Nivel | null
     sala: Sala | null
     /** Opened by the link of a challenge against the computer (desafio.ts), which `fora` made. */
     desafio: boolean
+    aoMudarNivel: (nivel: Nivel) => void
     aoTrocar: () => void
-    /** The two are in the online match, with their atléticas. It does not change while the page is open. */
+    /** Somebody accepted the invitation, with their atlética. It does not change while the page is open. */
     aoChegar: (situacao: Situacao) => void
     /** Makes an online match for the challenge of who won, or null when the server has none: the challenge is a link to play with the computer. False: it did not work. */
     aoDesafiar: ((quem: Atletica, contra: Atletica) => Promise<boolean>) | null
 }
 
 /** A match of futsal with buttons (futebol de botão), in the place of the court of the presentation. Loaded only when somebody is choosing who plays. */
-export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, aoChegar, aoDesafiar }: Props) {
+export default function Partida({ casa, fora, nivel, sala, desafio, aoMudarNivel, aoTrocar, aoChegar, aoDesafiar }: Props) {
     // Lying down on wide or landscape screens, standing up on portrait ones.
     const emPe = useMediaQuery('(orientation: portrait) and (max-width: 59.99rem)')
     const bloco = useRef<HTMLDivElement>(null)
@@ -100,8 +103,9 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
     const [outro, setOutro] = useState<'espera' | 'aqui' | 'saiu' | 'encerrada'>(sala && !completa(sala.situacao) ? 'espera' : 'aqui')
     const [semRede, setSemRede] = useState(false)
     const [demora, setDemora] = useState(false)
-    /** The computer took the place of the person who left. */
-    const [substituto, setSubstituto] = useState(false)
+    /** The computer took the place of the person who left, and how hard it plays. */
+    const [substituto, setSubstituto] = useState<Nivel | null>(null)
+    const doComputador = substituto ?? nivel
     const [criando, setCriando] = useState(false)
     const respondeuCookies = useEscolhaCookies() !== null
     const [estado, setEstado] = useState<Aviso>({ vez: 0, placar: [0, 0], livre: false, goleiro: false, decisivo: null, gol: null, fim: null, resultado: false, lances: 0 })
@@ -110,12 +114,14 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
     const destaque = gol?.autor ?? decisivo
     const times = [casa, fora] as const
     const nomes = times.map((a) => (a ? apelidoDe(a.siglaCompleta) : t.online.adversario))
-    const online = sala !== null && !substituto
+    const online = sala !== null && substituto === null
     /** Two people sharing this device. */
     const dois = nivel === null && sala === null
     /** The words in the middle, which fade the table. */
     const chamada = anuncio || (online && fim === null && outro !== 'aqui')
 
+    // Another level goes on with the same match.
+    const nivelInicial = useEffectEvent(() => nivel)
     useEffect(() => {
         let agora: Aviso | null = null
         /** Since when the other person is the one to flick. */
@@ -123,7 +129,7 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
         const nova = montarMesa(
             { quadra: quadra.current!, cena: cena.current!, pecas: [...quadra.current!.querySelectorAll<HTMLElement>('[data-peca]')], bola: bola.current!, mira: mira.current!, rastro: rastro.current! },
             {
-                nivel, eu, longe: sala !== null, presa: sala !== null && !completa(sala.situacao), saida: sala?.situacao.saida ?? 0, inicio: sala?.situacao.lance?.depois ?? null,
+                nivel: nivelInicial(), eu, longe: sala !== null, presa: sala !== null && !completa(sala.situacao), saida: sala?.situacao.saida ?? 0, inicio: sala?.situacao.lance?.depois ?? null,
                 emPe: quadra.current!.dataset.emPe === 'true', calma: menosMovimento(),
                 aoLancar: (jogada, fica) => ligacao.current?.mandar(jogada, fica),
             },
@@ -171,7 +177,7 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
             nova.tirar()
             mesa.current = ligacao.current = null
         }
-    }, [nivel, sala, eu, aoChegar])
+    }, [sala, eu, aoChegar])
 
     useEffect(() => mesa.current?.virar(emPe), [emPe])
     const peloLink = desafio || sala !== null
@@ -211,8 +217,13 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
     /** The person of the other device gives the place to the computer, and the match goes on from where it is. */
     const continuar = () => {
         ligacao.current?.sair()
-        setSubstituto(true)
+        setSubstituto(SUBSTITUTO)
         mesa.current?.porComputador(SUBSTITUTO)
+    }
+    const mudarNivel = (novo: Nivel) => {
+        if (substituto) setSubstituto(novo)
+        else aoMudarNivel(novo)
+        mesa.current?.porComputador(novo)
     }
     const deixar = () => {
         if (online) ligacao.current?.sair()
@@ -231,7 +242,6 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
     const [ganhou, perdeu] = fim === null ? [null, null] : [times[fim], times[1 - fim]]
     const podeRevanche = online && outro === 'aqui'
     const aviso = !online || fim !== null ? null : semRede ? t.online.semRede : demora ? t.online.demora(nomes[1 - eu]) : null
-    const modo = online ? t.online.botao : dois ? t.dois : t.modo(t.niveis.find(([id]) => id === (nivel ?? SUBSTITUTO))![1])
     const u = unidade(emPe)
 
     /** The button of an atlética, or the empty place of who has not come. */
@@ -247,27 +257,34 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
                 {([0, 1] as const).map((lado) => (
                     <div key={lado} aria-hidden="true" className={cx('row-start-1 flex min-w-0 items-center gap-2 transition-opacity duration-200 leu-md:gap-3 deitado:flex-col deitado:gap-1.5', lado === eu ? 'deitado:col-start-1' : 'col-start-3 flex-row-reverse', fim === null && !gol && vez !== lado && 'opacity-50')}>
                         <span className="relative size-10 shrink-0 leu-md:size-13 deitado:size-10">{disco(lado)}</span>
-                        <span className={cx('condensada text-[clamp(17px,4.6vw,28px)] leading-none deitado:text-[15px]', !times[lado] && 'deitado:hidden')}>{nomes[lado]}</span>
-                        <span className="condensada text-[clamp(32px,8.6vw,48px)] leading-none font-extrabold tabular-nums">{placar[lado]}</span>
+                        {/* On phones the goals go under the name: the middle needs the room. */}
+                        <span className={cx('flex gap-0.5 max-sm:flex-col sm:items-center sm:gap-2 leu-md:gap-3 deitado:flex-col deitado:items-center deitado:gap-1.5', lado === eu ? 'max-sm:items-start' : 'max-sm:items-end sm:flex-row-reverse')}>
+                            <span className={cx('condensada text-[clamp(17px,4.6vw,28px)] leading-none deitado:text-[15px]', !times[lado] && 'deitado:hidden')}>{nomes[lado]}</span>
+                            <span className="condensada text-[clamp(28px,7.6vw,48px)] leading-none font-extrabold tabular-nums max-sm:leading-[0.85]">{placar[lado]}</span>
+                        </span>
                     </div>
                 ))}
-                <p className={cx('col-start-2 row-start-1 m-0 text-center max-w-15 min-[380px]:max-w-20 leu-md:max-w-none text-sm leading-tight font-semibold leu-md:text-lg deitado:max-w-16 deitado:self-end deitado:justify-self-center deitado:pb-3 deitado:text-[13px]', vez === eu ? 'deitado:col-start-1' : 'deitado:col-start-3')}>
-                    <span role="status" className={cx(online && outro === 'espera' && 'sr-only')}>{recado}</span>
-                    <span className="sr-only">{`. Placar: ${nomes[0]} ${placar[0]}, ${nomes[1]} ${placar[1]}.`}</span>
-                </p>
+                {/* On a phone lying down it stays on the side of who is here, where the hand already is. */}
+                <div className="z-4 col-start-2 row-start-1 flex min-h-12 flex-col items-center justify-center gap-1 text-center deitado:col-start-1 deitado:min-h-0 deitado:items-start deitado:self-end deitado:pb-2 deitado:text-left">
+                    <Modo nivel={doComputador} online={online} aoMudar={mudarNivel} />
+                    <p className="m-0 max-w-28 text-[13px] leading-[1.1] font-semibold sm:text-sm leu-md:max-w-none leu-md:text-lg leu-md:leading-tight deitado:min-h-[2.2em] deitado:max-w-16 deitado:text-[13px]">
+                        <span role="status" className={cx(online && outro === 'espera' && 'sr-only')}>{recado}</span>
+                        <span className="sr-only">{`. Placar: ${nomes[0]} ${placar[0]}, ${nomes[1]} ${placar[1]}.`}</span>
+                    </p>
+                </div>
             </div>
 
             {/* Always whole on the screen, with what is above and below it, and with the title too when the screen is tall: on a laptop the buttons need that room. The page still scrolls from any part of it that is not a button. */}
             <div
                 ref={quadra}
                 role="group"
-                aria-label={`${t.quadra}. ${modo}`}
+                aria-label={t.quadra}
                 data-em-pe={emPe}
                 onPointerDown={() => setAnuncio(false)}
                 onKeyDown={() => setAnuncio(false)}
                 className={cx('@container relative mx-auto select-none deitado:col-start-2 deitado:row-start-1 deitado:w-[min(calc(100vw-7rem-max(4px,env(safe-area-inset-left))-max(4px,env(safe-area-inset-right))),calc((100svh-16px)*1.981))]!', emPe
-                    ? 'aspect-[632/1252] w-[min(100%,calc((100svh-120px)*0.5048))] sm:w-[min(100%,calc((100svh-230px)*0.5048))]'
-                    : 'aspect-[1252/632] w-[min(100%,calc((100svh-112px)*1.981))] leu-md:w-[min(100%,calc((100svh-150px)*1.981))] leu-md:[@media(min-height:56rem)]:w-[min(100%,calc((100svh-250px)*1.981))]')}
+                    ? 'aspect-[632/1252] w-[min(100%,calc((100svh-128px)*0.5048))] sm:w-[min(100%,calc((100svh-230px)*0.5048))]'
+                    : 'aspect-[1252/632] w-[min(100%,calc((100svh-120px)*1.981))] leu-md:w-[min(100%,calc((100svh-158px)*1.981))] leu-md:[@media(min-height:56rem)]:w-[min(100%,calc((100svh-250px)*1.981))]')}
             >
                 {/* All that the camera of the last goal moves (ultimoGol.ts). The result stays out of it. */}
                 <div ref={cena} className="absolute inset-0 origin-top-left">
@@ -279,10 +296,6 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
                     {/* The LEU, painted on the floor: faint, because the ball and the buttons go over it. It leaves the centre to the shout and to the result. */}
                     <span aria-hidden="true" style={{ width: `${(LEU * u).toFixed(3)}cqw` }} className={cx('pointer-events-none absolute top-1/2 left-1/2 -translate-1/2 transition-opacity duration-200', (destaque !== null || fim !== null || chamada) && 'opacity-0')}>
                         <SimboloLeu cor="branco" className="opacity-50" />
-                    </span>
-                    {/* How it is being played, painted by the halfway line, where nobody stands at the start. */}
-                    <span aria-hidden="true" className={cx('condensada pointer-events-none absolute flex items-center gap-[0.35em] whitespace-nowrap text-leu-paper/65 uppercase transition-opacity duration-200', emPe ? 'bottom-[calc(50%+0.5em)] left-[7%] text-[clamp(14px,5.4cqw,24px)]' : 'bottom-[7%] left-[calc(50%+0.6em)] text-[clamp(14px,2cqw,24px)]', 'leading-none', (destaque !== null || fim !== null || chamada) && 'opacity-0')}>
-                        {online && <span className="size-[0.5em] rounded-full bg-leu-red-vivo" />}{modo}
                     </span>
                     <svg viewBox={emPe ? `0 0 ${MUNDO.alto} ${MUNDO.largo}` : `0 0 ${MUNDO.largo} ${MUNDO.alto}`} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible text-leu-red-vivo">
                         <RastroDaBola ref={rastro} transform={giroDaQuadra(emPe, eu)} />
@@ -327,8 +340,8 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
 
                 {desafio && <Chamada titulo={t.desafio.chamou(nomes[1])} dica={t.desafio.joga(nomes[0])} some={!anuncio} />}
                 {sala && !completa(sala.situacao) && (
-                    <Chamada titulo={t.online.espera} dica={eu ? t.online.escolhendo : undefined} longo some={outro !== 'espera'}>
-                        {eu === 0 && <LinkDaPartida />}
+                    <Chamada titulo={t.online.espera} longo some={outro !== 'espera'}>
+                        <LinkDaPartida />
                     </Chamada>
                 )}
                 {online && outro === 'saiu' && (
@@ -362,7 +375,7 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
             </div>
 
             {/* On phones there is room for one line: how to play until the first flick, and then how to begin again. */}
-            <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-1 text-[15px] max-[379px]:text-sm leading-tight text-leu-gray-400 leu-md:pt-3 deitado:col-span-3 deitado:px-4">
+            <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 pt-1 text-[15px] max-[379px]:text-sm leading-tight text-leu-gray-400 leu-md:pt-3 deitado:col-span-3 deitado:px-4">
                 {aviso ? <p role="status" className="m-0 max-w-none text-leu-paper deitado:pointer-events-none deitado:absolute deitado:top-[calc(100svh-3.25rem)] deitado:left-1/2 deitado:-translate-x-1/2 deitado:rounded-full deitado:bg-leu-black deitado:px-4 deitado:py-1.5 deitado:whitespace-nowrap">{aviso}</p> : <p className={cx('m-0 max-w-none', (lances > 0 || chamada) && 'max-leu-md:hidden')}>{t.dica}<span className="max-leu-md:hidden"> {t.teclado}</span></p>}
                 <div className="flex shrink-0 gap-5 max-leu-md:grow max-leu-md:justify-end">
                     {!online && <button type="button" onClick={() => mesa.current?.recomecar()} className={cx(acao, lances === 0 ? 'max-leu-md:hidden' : 'max-leu-md:mr-auto')}>{t.recomecar}</button>}

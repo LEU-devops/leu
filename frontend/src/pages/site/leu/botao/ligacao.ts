@@ -9,7 +9,7 @@ export interface Ouvinte {
     ritmo: () => number
     /** What comes next is of the other person: the question waits in the server for it, and it is seen here at once. */
     atento: () => boolean
-    /** The two are in, with their atléticas. */
+    /** Who opened the link is in, with their atlética. */
     aoEntrar: (s: Situacao) => void
     aoReceber: (jogada: Peteleco, fica: Retrato) => void
     aoAcertar: (fica: Retrato) => void
@@ -30,8 +30,8 @@ export interface Ligacao {
 }
 
 /** Keeps two devices in the same match: sends the flicks of here and asks the server, from time to time, for the ones of the other. */
-export function ligar({ id, chave }: Lugar, { versao, casa, fora, rodada, lance }: Situacao, ouvinte: Ouvinte): Ligacao {
-    let cheia = casa !== null && fora !== null
+export function ligar({ id, chave }: Lugar, { versao, fora, rodada, lance }: Situacao, ouvinte: Ouvinte): Ligacao {
+    let cheia = fora !== null
     /** The last flick that is on the table of here. -1: lost, the next answer puts everything in place. */
     let n = lance?.n ?? 0
     let envio: Lance | null = null
@@ -44,7 +44,7 @@ export function ligar({ id, chave }: Lugar, { versao, casa, fora, rodada, lance 
     let interrompida = false
 
     function aplicar(s: Situacao) {
-        if (s.casa && s.fora && !cheia) {
+        if (s.fora && !cheia) {
             cheia = true
             ouvinte.aoEntrar(s)
         }

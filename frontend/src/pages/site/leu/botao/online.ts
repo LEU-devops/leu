@@ -11,7 +11,7 @@ export interface Lugar { id: string; chave: string; eu: Lado }
 export interface Lance extends Peteleco { n: number; depois: Retrato }
 export interface Situacao {
     versao: number
-    /** The atlética of each side (noLink, in desafio.ts), or null while they have not chosen. The match begins with the two. */
+    /** The atlética of each side (noLink, in desafio.ts), or null while they have not chosen. Who made the match chooses first, and it begins with the second one. */
     casa: string | null
     fora: string | null
     /** Goes up with every rematch. */
@@ -20,7 +20,7 @@ export interface Situacao {
     lance: Lance | null
 }
 
-/** The server answered, and it was no. 404: the match is over. 409: somebody was faster, to the place or to the atlética. */
+/** The server answered, and it was no. 404: the match is over. 409: somebody was faster to the place. */
 export class Recusa extends Error {
     readonly status: number
     constructor(status: number) {

@@ -69,7 +69,12 @@ export interface Escolha {
     aoEscolher: (i: number) => void
     /** The other person chooses the second one, on another device: what goes in its place until then. Null: the two are chosen here. */
     outro: string | null
+    /** The other person, who made the match, chooses first: here, nothing yet. */
+    esperando: boolean
 }
+
+/** A shield that cannot be chosen now, because it is of the person of the other device or because they have not chosen. */
+export const travada = ({ times, outro, esperando }: Escolha, i: number) => esperando || (outro !== null && times[1] === i)
 
 /** The side of shield `i`: 0 or 1, or -1 when nobody chose it. */
 export const ladoDe = (escolha: Escolha | undefined, i: number) => escolha?.times.indexOf(i) ?? -1

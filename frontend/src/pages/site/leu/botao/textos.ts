@@ -23,8 +23,7 @@ export const textosJogo = {
     dica: 'Puxe um botão para trás e solte.',
     teclado: 'No teclado: Tab escolhe o botão, as setas miram e dão força, e Enter solta.',
     quadra: 'Mesa da Champions Leugue',
-    /** How the match is being played, on the floor of the court: this one against the computer, or the names of the two others. */
-    modo: (nivel: string) => `Modo ${nivel.toLowerCase()}`,
+    trocarNivel: (nivel: string) => `Dificuldade: ${nivel}. Trocar`,
     /** The link of the rematch (desafio.ts): what who opens it reads, and what who won sends. */
     desafio: {
         chamou: (quem: string) => `${quem} te desafiou!`,
@@ -52,18 +51,20 @@ export const textosJogo = {
         aguardar: 'Aguardar o adversário',
         /** The place of the other person while they have not chosen, for who made the match and for who opened the link. */
         adversario: 'Adversário',
-        peloLink: 'Entra pelo link',
-        vaiEscolher: 'Ainda vai escolher',
+        semConvite: 'Aguardando convite',
+        escolhendo: 'Escolhendo a atlética',
+        /** After the atlética of who made the match. */
+        quemAceitar: 'quem aceitar o convite',
         /** Who opens the link. */
         chegou: 'Chegou um desafio!',
+        /** Who made the match chooses first, and that atlética is taken. */
+        primeiroEle: 'Quem te chamou escolhe a atlética primeiro.',
         convite: 'Escolha a sua atlética e entre para jogar ao vivo.',
         entrar: 'Entrar na partida',
         entrando: 'Entrando na partida',
-        repetida: 'O adversário já escolheu essa atlética. Escolha outra.',
         naoEntrou: 'Não deu para entrar. Tente de novo.',
         /** Chosen, and waiting for the other one. */
         espera: 'Aguardando o adversário',
-        escolhendo: 'O adversário ainda está escolhendo a atlética. A partida começa logo em seguida.',
         saiu: (quem: string) => `A ${quem} saiu`,
         saiuDica: 'Você pode terminar a partida contra o computador.',
         demora: (quem: string) => `A ${quem} está demorando.`,
@@ -75,10 +76,8 @@ export const textosJogo = {
         cheia: 'Essa partida já tem duas pessoas. Comece outra.',
         naoAbriu: 'A partida online não abriu. Recarregue a página ou comece outra.',
     },
-    /** Sending the link of the game (Mandar.tsx), from its page and from the challenge. */
+    /** Sending the link of the challenge (Mandar.tsx). */
     convite: {
-        botao: 'Convidar',
-        texto: 'Champions Leugue, o futebol de botões da LEU: escolha a sua atlética e jogue.',
         copiado: 'Copiado',
         colar: 'Convite copiado, com o link. Agora é só colar na conversa.',
         falhou: 'Copie o link:',
