@@ -9,3 +9,4 @@ export * from "./history";
 export * from "./contacts";
 export * from "./attempts";
 export * from "./dmClicks";
+export * from "./botao";

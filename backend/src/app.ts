@@ -20,6 +20,8 @@ import participationsRoutes from "./modules/participations/routes";
 import siteRoutes from "./modules/site/routes";
 import contactsRoutes from "./modules/contacts/routes";
 import dmClicksRoutes from "./modules/dm-clicks/routes";
+import passwordResetRoutes from "./modules/password-reset/routes";
+import botaoRoutes from "./modules/botao/routes";
 
 import { errorMiddleware } from "./middlewares/error.middleware";
 import { logMiddleware } from "./middlewares/log.middleware";
@@ -71,6 +73,7 @@ app.get("/", (_, res) => {
 /** The routers and the address each one answers at. */
 export const routes: [mount: string, router: Router][] = [
   ["/auth", authRoutes],
+  ["/password-reset", passwordResetRoutes],
   ["/modalities", modalitiesRoutes],
   ["/modalities", eventsRoutes], // atletismo, natação: registrations and internal events
   ["/matches", matchesRoutes],
@@ -85,6 +88,7 @@ export const routes: [mount: string, router: Router][] = [
   ["/copa-editions", editionsRoutes],
   ["/champions", championsRoutes],
   ["/participations", participationsRoutes],
+  ["/botao", botaoRoutes], // the online button football
   ["", contactsRoutes], // POST /contato, GET /contatos
   ["", dmClicksRoutes], // POST and GET /cliques-dm
   ["", siteRoutes], // institutional site: /atleticas, /diretorias

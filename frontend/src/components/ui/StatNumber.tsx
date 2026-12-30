@@ -26,7 +26,7 @@ export default function StatNumber({ valor, rotulo, prefixo, sufixo, fundo = 'cl
     return (
         <div className={cx('m-0 flex flex-col gap-1.5', className)}>
             <p className={cx('m-0 num text-(length:--text-stat) leading-[0.9] font-extrabold', corValor)}>{prefixo}{formatarNumero(valor!)}{sufixo}</p>
-            <p className={cx('m-0 num text-lg font-semibold', corRotulo)}>{rotulo}</p>
+            <p className={cx('m-0 num text-lg leading-tight font-semibold', corRotulo)}>{rotulo}</p>
         </div>
     )
 }

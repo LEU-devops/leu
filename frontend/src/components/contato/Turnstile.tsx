@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { chaveTurnstile } from '../../lib/turnstile'
 
 interface TurnstileApi {
-    render: (el: HTMLElement, opcoes: { sitekey: string; theme: 'dark' | 'light'; callback: (token: string) => void; 'expired-callback': () => void; 'error-callback': () => void }) => string
+    render: (el: HTMLElement, opcoes: { sitekey: string; theme: 'dark'; callback: (token: string) => void; 'expired-callback': () => void; 'error-callback': () => void }) => string
     remove: (id: string) => void
 }
 declare global {
@@ -29,7 +29,7 @@ function carregarScript(): Promise<void> {
 }
 
 /** Cloudflare Turnstile widget. Renders nothing without VITE_TURNSTILE_SITE_KEY (development). */
-export default function Turnstile({ onToken, tema = 'dark' }: { onToken: (token: string) => void; tema?: 'dark' | 'light' }) {
+export default function Turnstile({ onToken }: { onToken: (token: string) => void }) {
     const caixa = useRef<HTMLDivElement>(null)
     const retorno = useRef(onToken)
     useEffect(() => { retorno.current = onToken })
@@ -43,7 +43,7 @@ export default function Turnstile({ onToken, tema = 'dark' }: { onToken: (token:
             if (cancelado || !caixa.current || !window.turnstile) return
             id = window.turnstile.render(caixa.current, {
                 sitekey: chave,
-                theme: tema,
+                theme: 'dark',
                 callback: (token) => retorno.current(token),
                 'expired-callback': () => retorno.current(''),
                 'error-callback': () => retorno.current(''),
@@ -53,7 +53,7 @@ export default function Turnstile({ onToken, tema = 'dark' }: { onToken: (token:
             cancelado = true
             if (id) window.turnstile?.remove(id)
         }
-    }, [tema])
+    }, [])
 
     if (!chaveTurnstile) return null
     return <div ref={caixa} />

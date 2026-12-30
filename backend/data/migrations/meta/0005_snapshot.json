@@ -1,6 +1,6 @@
 {
-  "id": "0712ffbc-5661-4143-8951-8ea24c246b85",
-  "prevId": "8af77f43-56fc-4063-ad68-b18929372f83",
+  "id": "d712b6d3-1af0-46ae-93d5-28415201d410",
+  "prevId": "77a613a6-cb9b-4761-9d65-1a0f95938fe9",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -2181,6 +2181,85 @@
           ]
         }
       },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.partidas_champions_leugue": {
+      "name": "partidas_champions_leugue",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(12)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "chave_casa": {
+          "name": "chave_casa",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chave_fora": {
+          "name": "chave_fora",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "atletica_casa": {
+          "name": "atletica_casa",
+          "type": "varchar(12)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "atletica_fora": {
+          "name": "atletica_fora",
+          "type": "varchar(12)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "versao": {
+          "name": "versao",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "mesa": {
+          "name": "mesa",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "atualizada_em": {
+          "name": "atualizada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "partidas_champions_leugue_paradas": {
+          "name": "partidas_champions_leugue_paradas",
+          "columns": [
+            {
+              "expression": "atualizada_em",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},

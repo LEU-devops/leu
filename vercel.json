@@ -23,7 +23,7 @@
           "continue": true
         },
         {
-          "src": "/(?:entrar|criar-conta|login|register|minha-area|contatos-recebidos|gestao|entidade|home|chaveamentos|tabela|pontuacao|atletismo|natacao|admin)(?:/.*)?",
+          "src": "/(?:entrar|criar-conta|esqueci-a-senha|nova-senha|login|register|minha-area|contatos-recebidos|gestao|entidade|home|chaveamentos|tabela|pontuacao|atletismo|natacao|admin)(?:/.*)?",
           "headers": {
             "X-Robots-Tag": "noindex"
           },
@@ -34,7 +34,7 @@
           "destination": "/compartilhar/inicio.html"
         },
         {
-          "src": "/(atleticas|times|campeonatos|social|parcerias|contato|privacidade|cookies)/?",
+          "src": "/(atleticas|times|campeonatos|social|parcerias|champions-leugue|contato|privacidade|cookies)/?",
           "destination": "/compartilhar/$1.html"
         },
         {

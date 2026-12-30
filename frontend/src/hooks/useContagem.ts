@@ -7,7 +7,7 @@ const DURACAO = 1200
 interface Opcoes {
     /** Wait before it starts, in ms, to count one number after the other. */
     atraso?: number
-    /** How much of the element has to be on screen for the count to start, from 0 to 1. Half a screen of it is always enough. */
+    /** How much of the element has to be on screen for the count to start, from 0 to 1; with 0, it starts as it comes in. Half a screen of it is always enough. */
     visivel?: number
 }
 
@@ -15,7 +15,7 @@ interface Opcoes {
  * How much of a count is done, from 0 to 1, slowing down at the end: it runs once per visit, when the element of `ref`
  * comes on screen. With reduced motion it is 1 from the start.
  */
-export function useContagem<T extends HTMLElement>({ atraso = 0, visivel = 0.6 }: Opcoes = {}) {
+export function useContagem<T extends Element>({ atraso = 0, visivel = 0.6 }: Opcoes = {}) {
     const ref = useRef<T>(null)
     const [parte, setParte] = useState(() => (menosMovimento() || !('IntersectionObserver' in window) ? 1 : 0))
     const parado = useRef(parte === 1)
@@ -24,6 +24,7 @@ export function useContagem<T extends HTMLElement>({ atraso = 0, visivel = 0.6 }
         if (!ref.current || parado.current) return
         let quadro = 0
         const observador = new IntersectionObserver(([entrada]) => {
+            if (!entrada.isIntersecting) return
             if (entrada.intersectionRatio < visivel && entrada.intersectionRect.height < window.innerHeight / 2) return
             observador.disconnect()
             const inicio = performance.now() + atraso

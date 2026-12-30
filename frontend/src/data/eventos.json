@@ -1,5 +1,5 @@
 {
- "_sobre": "Dados levantados no Drive LEU COMPARTILHADA e no Instagram @leu.unicamp em 21/12/2026. Pódios dos times completados com o Instagram dos times e da LEU em 23 e 24/12/2026. Copa Bixe, Copa Eng, Copa E-ngenharia, Cyber Cup, JubiLEU (pódios) e Troféu Torcida ficam em src/data/historicoCampeoes.ts (fonte única, também usada pelas Atléticas).",
+ "_sobre": "Dados levantados no Drive LEU COMPARTILHADA e no Instagram @leu.unicamp em 21/12/2026. Pódios dos times completados com o Instagram dos times e da LEU em 23 e 24/12/2026. TUSCA e TUC completados com o levantamento de prêmios da LEU (troféus, medalhas e documentos do Drive) em 30/12/2026; só entrou o que tem a colocação escrita. Copa Bixe, Copa Eng, Copa E-ngenharia, Cyber Cup, JubiLEU (pódios) e Troféu Torcida ficam em src/data/historicoCampeoes.ts (fonte única, também usada pelas Atléticas). \"prova\": true marca o resultado de uma prova (salto triplo, revezamento): aparece nos resultados, mas não conta como troféu. Conta a colocação da modalidade, em cada naipe, e a de cada jogo de e-sports (FIFA, LoL), porque não há campeão geral de e-sports (regra da LEU, 30/12/2026).",
  "jubileu": {
   "descricao_fonte": "Jogos Universitários Boêmios de Integração da LEU (bio @jubileu.unicamp); gincana entre as atléticas no início do ano, com provas de mídia, presenciais, de objetos e sociais, e entrega do troféu na AAAFesta. 10ª edição em 2025.",
   "instagram": "jubileu.unicamp"
@@ -26,14 +26,106 @@
   "siteOficial": "https://sigatusca.com.br/",
   "geral": [
    {
+    "ano": 2026,
+    "colocacao": "5º lugar geral",
+    "obs": "No Grupo Central",
+    "fonte": "Instagram oficial da TUSCA, instagram.com/p/DefR0DUASzg"
+   },
+   {
+    "ano": 2025,
+    "colocacao": "4º lugar geral",
+    "fonte": "Perfil oficial da TUSCA no X, 24/11/2025"
+   },
+   {
+    "ano": 2024,
+    "colocacao": "4º lugar geral",
+    "fonte": "Drive da LEU, ata de 21/11/2024"
+   },
+   {
+    "ano": 2023,
+    "colocacao": "6º lugar geral",
+    "fonte": "Perfil oficial da TUSCA no X, 08/11/2023"
+   },
+   {
+    "ano": 2022,
+    "colocacao": "6º lugar geral",
+    "fonte": "Drive da LEU, ata de 17/11/2022"
+   },
+   {
+    "ano": 2020,
+    "obs": "Sem edição presencial",
+    "fonte": "Levantamento de prêmios da LEU, 30/12/2026"
+   },
+   {
+    "ano": 2019,
+    "colocacao": "5º lugar geral",
+    "fonte": "saocarlosemrede.com.br, 19/11/2019"
+   },
+   {
     "ano": 2018,
     "colocacao": "4º lugar geral",
-    "fonte": "Instagram @leu.unicamp"
+    "fonte": "instagram.com/p/BrqaRw4AJtm"
+   },
+   {
+    "ano": 2017,
+    "colocacao": "3º lugar geral",
+    "fonte": "Drive da LEU, pasta de troféus"
+   },
+   {
+    "ano": 2016,
+    "colocacao": "3º lugar geral",
+    "fonte": "Drive da LEU, apresentação dos Engenhas"
+   },
+   {
+    "ano": 2015,
+    "colocacao": "3º lugar geral",
+    "fonte": "Drive da LEU, apresentação dos Engenhas"
+   },
+   {
+    "ano": 2014,
+    "colocacao": "3º lugar geral",
+    "fonte": "Drive da LEU, apresentação dos Engenhas"
    },
    {
     "ano": 2013,
+    "colocacao": "3º lugar geral",
+    "fonte": "Drive da LEU, apresentação da TUSCA de 2014"
+   },
+   {
+    "ano": 2012,
+    "colocacao": "3º lugar geral",
+    "fonte": "Drive da LEU, apresentação da TUSCA de 2014"
+   },
+   {
+    "ano": 2011,
+    "colocacao": "3º lugar geral",
+    "fonte": "Drive da LEU, apresentação da TUSCA de 2014"
+   },
+   {
+    "ano": 2010,
+    "colocacao": "3º lugar geral",
+    "fonte": "Drive da LEU, carta proposta de 2012"
+   },
+   {
+    "ano": 2009,
+    "colocacao": "3º lugar geral",
+    "fonte": "Drive da LEU, planejamento de 2010"
+   },
+   {
+    "ano": 2008,
+    "colocacao": "3º lugar geral",
+    "fonte": "Drive da LEU, carta proposta de 2012"
+   },
+   {
+    "ano": 2007,
     "colocacao": "2º lugar geral",
-    "fonte": "Instagram @leu.unicamp (troféu da diretoria 2013)"
+    "fonte": "Drive da LEU, pasta de troféus e ficha histórica da LEU"
+   },
+   {
+    "ano": 2006,
+    "colocacao": "3º lugar geral",
+    "obs": "Campeã em 8 modalidades",
+    "fonte": "Drive da LEU, balanço de 2006"
    }
   ],
   "resultados": [
@@ -53,7 +145,8 @@
     "ano": 2026,
     "modalidade": "Atletismo Feminino (salto triplo)",
     "colocacao": "Campeã",
-    "fonte": "Instagram do time"
+    "fonte": "Instagram do time",
+    "prova": true
    },
    {
     "ano": 2026,
@@ -65,37 +158,43 @@
     "ano": 2026,
     "modalidade": "Atletismo Feminino (revezamento 4x100 m)",
     "colocacao": "Vice-campeã",
-    "fonte": "Instagram do time"
+    "fonte": "Instagram do time",
+    "prova": true
    },
    {
     "ano": 2026,
     "modalidade": "Atletismo Feminino (revezamento 4x400 m)",
     "colocacao": "Vice-campeã",
-    "fonte": "Instagram do time"
+    "fonte": "Instagram do time",
+    "prova": true
    },
    {
     "ano": 2026,
     "modalidade": "Atletismo Feminino (salto em distância)",
     "colocacao": "Vice-campeã",
-    "fonte": "Instagram do time"
+    "fonte": "Instagram do time",
+    "prova": true
    },
    {
     "ano": 2026,
     "modalidade": "Atletismo Feminino (100 m)",
     "colocacao": "Vice-campeã",
-    "fonte": "Instagram do time"
+    "fonte": "Instagram do time",
+    "prova": true
    },
    {
     "ano": 2026,
     "modalidade": "Atletismo Feminino (1500 m)",
     "colocacao": "Vice-campeã",
-    "fonte": "Instagram do time"
+    "fonte": "Instagram do time",
+    "prova": true
    },
    {
     "ano": 2026,
     "modalidade": "Atletismo Feminino (5000 m)",
     "colocacao": "Vice-campeã",
-    "fonte": "Instagram do time"
+    "fonte": "Instagram do time",
+    "prova": true
    },
    {
     "ano": 2026,
@@ -105,7 +204,13 @@
    },
    {
     "ano": 2026,
-    "modalidade": "Tênis (masculino e feminino)",
+    "modalidade": "Tênis Masculino",
+    "colocacao": "3º lugar",
+    "fonte": "Instagram do time"
+   },
+   {
+    "ano": 2026,
+    "modalidade": "Tênis Feminino",
     "colocacao": "3º lugar",
     "fonte": "Instagram do time"
    },
@@ -117,7 +222,7 @@
    },
    {
     "ano": 2025,
-    "modalidade": "LoL Inclusivo",
+    "modalidade": "E-sports (LoL inclusivo)",
     "colocacao": "Campeã",
     "fonte": "instagram.com/p/DRGCI8TEhRT"
    },
@@ -129,7 +234,7 @@
    },
    {
     "ano": 2025,
-    "modalidade": "LoL Misto",
+    "modalidade": "E-sports (LoL misto)",
     "colocacao": "Vice-campeã",
     "fonte": "instagram.com/p/DRGCI8TEhRT"
    },
@@ -190,19 +295,19 @@
    },
    {
     "ano": 2023,
-    "modalidade": "CS2",
+    "modalidade": "E-sports (CS2)",
     "colocacao": "Campeã",
     "fonte": "Instagram do time"
    },
    {
     "ano": 2023,
-    "modalidade": "Valorant",
+    "modalidade": "E-sports (Valorant)",
     "colocacao": "Campeã",
     "fonte": "Instagram do time"
    },
    {
     "ano": 2023,
-    "modalidade": "FIFA",
+    "modalidade": "E-sports (FIFA)",
     "colocacao": "Campeã",
     "fonte": "Instagram do time"
    },
@@ -222,7 +327,31 @@
     "ano": 2023,
     "modalidade": "Rugby Masculino",
     "colocacao": "3º lugar",
-    "fonte": "Drive da LEU, fotos da TUSCA 2023 (medalha de bronze)"
+    "fonte": "x.com/sigatusca/status/1720143667996852372"
+   },
+   {
+    "ano": 2023,
+    "modalidade": "Natação Feminino",
+    "colocacao": "4º lugar",
+    "fonte": "x.com/sigatusca/status/1720143005640720543"
+   },
+   {
+    "ano": 2023,
+    "modalidade": "Natação Masculino",
+    "colocacao": "4º lugar",
+    "fonte": "x.com/sigatusca/status/1720143005640720543"
+   },
+   {
+    "ano": 2023,
+    "modalidade": "Judô Feminino",
+    "colocacao": "6º lugar",
+    "fonte": "x.com/sigatusca/status/1720143438870368535"
+   },
+   {
+    "ano": 2023,
+    "modalidade": "Judô Masculino",
+    "colocacao": "6º lugar",
+    "fonte": "x.com/sigatusca/status/1720143438870368535"
    },
    {
     "ano": 2022,
@@ -244,19 +373,19 @@
    },
    {
     "ano": 2022,
-    "modalidade": "CS:GO",
+    "modalidade": "E-sports (CS:GO)",
     "colocacao": "2º lugar",
     "fonte": "Instagram @leu.unicamp"
    },
    {
     "ano": 2022,
-    "modalidade": "LoL Feminino",
+    "modalidade": "E-sports (LoL feminino)",
     "colocacao": "2º lugar",
     "fonte": "Instagram @leu.unicamp"
    },
    {
     "ano": 2022,
-    "modalidade": "FIFA",
+    "modalidade": "E-sports (FIFA)",
     "colocacao": "2º lugar",
     "fonte": "Instagram @leu.unicamp"
    },
@@ -265,6 +394,13 @@
     "modalidade": "Xadrez",
     "colocacao": "4º lugar",
     "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2020,
+    "modalidade": "E-sports (Teamfight Tactics)",
+    "colocacao": "Campeã",
+    "fonte": "Drive da LEU, pasta de troféus",
+    "obs": "na e-TUSCA"
    },
    {
     "ano": 2019,
@@ -282,21 +418,21 @@
    },
    {
     "ano": 2019,
-    "modalidade": "LoL",
+    "modalidade": "E-sports (LoL)",
     "colocacao": "Vice-campeã",
     "fonte": "acidadeon.com, e-sports na 40ª Tusca",
     "obs": "Unicamp Tritons, pela LEU"
    },
    {
     "ano": 2019,
-    "modalidade": "CS:GO",
+    "modalidade": "E-sports (CS:GO)",
     "colocacao": "Vice-campeã",
     "fonte": "acidadeon.com, e-sports na 40ª Tusca",
     "obs": "Unicamp Tritons, pela LEU"
    },
    {
     "ano": 2019,
-    "modalidade": "FIFA",
+    "modalidade": "E-sports (FIFA)",
     "colocacao": "3º lugar",
     "fonte": "acidadeon.com, e-sports na 40ª Tusca",
     "obs": "Unicamp Tritons, pela LEU"
@@ -410,6 +546,12 @@
     "fonte": "rugbysaocarlos.com.br, 18/10/2017 (final contra a LAURP)"
    },
    {
+    "ano": 2017,
+    "modalidade": "Xadrez",
+    "colocacao": "3º lugar",
+    "fonte": "Drive da LEU, pasta de medalhas (colocação escrita)"
+   },
+   {
     "ano": 2016,
     "modalidade": "Futsal Masculino",
     "colocacao": "3º lugar",
@@ -435,9 +577,22 @@
    },
    {
     "ano": 2015,
+    "modalidade": "Handebol Feminino",
+    "colocacao": "Vice-campeã",
+    "fonte": "Drive da LEU, pasta de troféus"
+   },
+   {
+    "ano": 2015,
     "modalidade": "Rugby Masculino",
     "colocacao": "3º lugar",
     "fonte": "rugbysaocarlos.com.br, 13/10/2015"
+   },
+   {
+    "ano": 2015,
+    "modalidade": "Atletismo",
+    "colocacao": "3º lugar",
+    "fonte": "levantamento de prêmios da LEU, 12/2026 (medalha, sem a prova nem o naipe)",
+    "prova": true
    },
    {
     "ano": 2014,
@@ -448,7 +603,13 @@
    {
     "ano": 2014,
     "modalidade": "Vôlei de Areia",
-    "colocacao": "1º e 2º lugar",
+    "colocacao": "1º lugar",
+    "fonte": "Instagram @leu.unicamp"
+   },
+   {
+    "ano": 2014,
+    "modalidade": "Vôlei de Areia",
+    "colocacao": "2º lugar",
     "fonte": "Instagram @leu.unicamp"
    },
    {
@@ -470,6 +631,30 @@
     "fonte": "jornalpp.com.br, 04/11/2012 (final contra o CAASO)"
    },
    {
+    "ano": 2012,
+    "modalidade": "Taekwondo Feminino",
+    "colocacao": "Campeã",
+    "fonte": "Drive da LEU, pasta de troféus"
+   },
+   {
+    "ano": 2012,
+    "modalidade": "Jiu-Jitsu Feminino",
+    "colocacao": "Vice-campeã",
+    "fonte": "Drive da LEU, pasta de troféus"
+   },
+   {
+    "ano": 2012,
+    "modalidade": "Natação Masculino",
+    "colocacao": "Vice-campeão",
+    "fonte": "Drive da LEU, pasta de troféus"
+   },
+   {
+    "ano": 2011,
+    "modalidade": "Atletismo Feminino",
+    "colocacao": "Campeã",
+    "fonte": "Drive da LEU, pasta de troféus"
+   },
+   {
     "ano": 2010,
     "modalidade": "Rugby Masculino",
     "colocacao": "Campeão",
@@ -480,6 +665,18 @@
     "modalidade": "Futsal Feminino",
     "colocacao": "Vice-campeã",
     "fonte": "instagram.com/p/CCuQ_2enfiU"
+   },
+   {
+    "ano": 2010,
+    "modalidade": "Atletismo Feminino",
+    "colocacao": "Vice-campeã",
+    "fonte": "Drive da LEU, pasta de troféus"
+   },
+   {
+    "ano": 2009,
+    "modalidade": "Atletismo Feminino",
+    "colocacao": "Campeã",
+    "fonte": "Drive da LEU, pasta de troféus"
    }
   ]
  },
@@ -685,6 +882,13 @@
      "ano": 2019,
      "serie": "2019.2",
      "colocacao": "Vice-campeã"
+    },
+    {
+     "time": "Futsal Masculino",
+     "ano": 2019,
+     "serie": "2019.1",
+     "colocacao": "3º lugar",
+     "obs": "LEU B, time de base"
     }
    ]
   },
@@ -900,7 +1104,7 @@
      "colocacao": "1º lugar"
     },
     {
-     "time": "LoL",
+     "time": "E-sports (LoL)",
      "ano": 2018,
      "colocacao": "3º lugar"
     }
@@ -1015,22 +1219,22 @@
      "colocacao": "Vice-campeã"
     },
     {
-     "time": "CS:GO",
+     "time": "E-sports (CS:GO)",
      "ano": 2021,
      "colocacao": "Campeão"
     },
     {
-     "time": "FIFA",
+     "time": "E-sports (FIFA)",
      "ano": 2021,
      "colocacao": "Campeão"
     },
     {
-     "time": "LoL",
+     "time": "E-sports (LoL)",
      "ano": 2021,
      "colocacao": "Campeão"
     },
     {
-     "time": "Valorant",
+     "time": "E-sports (Valorant)",
      "ano": 2021,
      "colocacao": "Campeã"
     },

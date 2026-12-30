@@ -10,44 +10,58 @@ export interface TextoEvento {
     /** LEU events: their text on /campeonatos. The other competitions show there the first paragraph of `sobre`. */
     previa?: string
     /**
-     * Who organises it, with the symbol when the site has the file. More than one organiser: `atleticas`, shown only by their
-     * symbols, with the names for screen readers. No dates here: the page does not say when it happens.
+     * Who organises it, with the symbol when the site has the file. More than one organiser: `atleticas`, each symbol with its name.
+     * The LEU events show its own symbol (PaginaDaLeu), with no file here.
      */
-    /** The LEU events show its own symbol (PaginaDaLeu), with no file here. */
     organizacao: { nome?: string; simbolo?: string; atleticas?: { nome: string; simbolo: string }[] }
     onde?: string
+    /** TUSCA: the month, and what is known of each edition. Only dates already published: update it when a new one comes out. */
+    quando?: { mes: string; edicoes: string[] }
     /** Left out in the LEU events, where the shields of the atléticas say it all. */
     quemParticipa?: string
     /** LEU events: ids of the atléticas that do not take part. Their shields stay out of "Quem participa", and their pages do not mention the event. */
     naoParticipam?: string[]
-    comoFunciona: string
+    comoFunciona?: string
+    /** Copas: how it works in three steps, in the place of `comoFunciona`. */
+    passos?: { titulo: string; texto: string }[]
     /** Copas: what the Troféu Torcida awards, beside its champions. */
     trofeuTorcida?: string
     /** JubiLEU: kinds of challenge, in the place of the modalities. */
     provas?: { nome: string; texto: string }[]
     /** Names as in data/iconesEsportes.ts, which has the symbol of each one. */
     modalidades?: string[]
+    /** COPA BIXE: two of the modalities take turns, one in the even years and the other in the odd ones. The page works out whose turn it is. */
+    rodizio?: { par: ModalidadeDoAno; impar: ModalidadeDoAno }
     notaModalidades?: string
 }
 
+export interface ModalidadeDoAno { nome: string; artigo: 'A' | 'O' }
+
 const LEU = { nome: 'LEU - Liga das Engenharias da UNICAMP' }
+
+/** The rule is the same in the two Copas. */
+const PASSOS_DA_COPA = [
+    { titulo: 'Cada esporte tem a sua chave', texto: 'No masculino e no feminino.' },
+    { titulo: 'Toda colocação conta', texto: 'Vale para a classificação geral, também nos esportes individuais.' },
+    { titulo: 'O melhor conjunto leva a taça', texto: 'Um time forte sozinho não basta.' },
+]
 
 export const paginasEventos: Record<string, TextoEvento> = {
     'copa-bixe': {
         previa: 'A COPA BIXE abre o calendário esportivo da LEU e é só dos calouros. É nela que quem acabou de entrar em uma engenharia da Unicamp joga pela sua atlética.',
         sobre: 'Bixe é como a Unicamp chama quem acabou de entrar, e a COPA BIXE é o campeonato só dos calouros. Pouco depois do início das aulas, eles já jogam pela atlética do próprio curso.\n\nPara muitos, é a primeira vez com o uniforme da faculdade e uma chance de conhecer gente de fora da sala de aula. Os veteranos ficam na torcida. E os times da LEU ficam de olho, porque dali podem sair os próximos jogadores da Engenharia Unicamp.',
         organizacao: LEU,
-        comoFunciona: 'As nove atléticas se enfrentam em chaves, uma para cada esporte, no masculino e no feminino. Cada colocação conta para a classificação geral, e a atlética com o melhor conjunto de resultados leva a taça.',
+        passos: PASSOS_DA_COPA,
         trofeuTorcida: 'O Troféu Torcida é a disputa de quem está fora da quadra. Ganha a atlética que mais se destaca na torcida e nas ações sociais, como a arrecadação de alimentos, roupas e itens de higiene.',
         modalidades: ['Basquete', 'Futsal', 'Handebol', 'Vôlei', 'Tênis', 'Tênis de mesa', 'Natação', 'Atletismo', 'Xadrez'],
-        notaModalidades: 'A natação entra nos anos pares e o atletismo, nos anos ímpares.',
+        rodizio: { par: { nome: 'Natação', artigo: 'A' }, impar: { nome: 'Atletismo', artigo: 'O' } },
         // Sources: Regulamento da COPA BIXE 2026 e Histórico de Campeãs da LEU.
     },
     'copa-eng': {
         previa: 'A COPA ENG, de nome oficial **COPA ENGENHARIA**, é o principal campeonato entre as atléticas das engenharias da Unicamp. Reúne calouros e veteranos uma vez por ano e já foi sediada em Campinas e em Limeira.',
         sobre: 'Durante a COPA ENG, de nome oficial **COPA ENGENHARIA**, as nove atléticas das engenharias da Unicamp deixam de ser parceiras e viram adversárias. Cada uma joga só com os próprios alunos, calouros e veteranos, para decidir qual engenharia fica com o título.\n\nPara quem acompanha a LEU no resto do ano, a cena é curiosa: colegas de time passam a Copa marcando uns aos outros. São dias seguidos de partidas, do futsal ao xadrez, com as arquibancadas divididas pelas cores de cada atlética.\n\nA Copa já foi disputada em Campinas e em Limeira, as duas cidades onde a Unicamp tem cursos de engenharia.',
         organizacao: LEU,
-        comoFunciona: 'Cada esporte tem sua própria chave, no masculino e no feminino, e termina com uma campeã. As colocações de todos eles contam para a classificação geral. Por isso, um time forte sozinho não garante a taça: a atlética precisa ir bem em muitos esportes, inclusive nos individuais.',
+        passos: PASSOS_DA_COPA,
         trofeuTorcida: 'Quem está fora da quadra também tem o que disputar. O Troféu Torcida vai para a atlética que mais se destaca na arquibancada e nas ações sociais, como arrecadar alimentos, juntar tampinhas para reciclagem e apadrinhar crianças na Operação Natal.',
         modalidades: ['Basquete', 'Futsal', 'Handebol', 'Vôlei', 'Tênis', 'Tênis de mesa', 'Atletismo', 'Natação', 'Xadrez'],
         // Sources: Regulamentos da COPA ENG 2026 e do Troféu Torcida 2026 e Histórico de Campeãs da LEU.
@@ -69,14 +83,15 @@ export const paginasEventos: Record<string, TextoEvento> = {
         // Sources: Regulamento do JUBILEU 2026 e arquivo da LEU. Who does not take part: told by the LEU, 27/12/2026.
     },
     tusca: {
-        sobre: 'A TUSCA, Taça Universitária de São Carlos, é uma das maiores competições universitárias do país. Todo ano, delegações de várias universidades viajam para a cidade e passam dias entre jogos, torcida e festa.\n\nA LEU vai com seus times para representar a Engenharia Unicamp, e leva junto quem quer só torcer. Para atletas e torcida, a liga organiza um pacote com transporte e alojamento.',
+        sobre: 'A TUSCA, Taça Universitária de São Carlos, junta jogos e festa em quatro dias de outubro. Em 2024, foram 1.200 atletas em 43 modalidades.\n\nA LEU vai com seus times para representar a Engenharia Unicamp e leva junto quem quer só torcer. Para todos, a liga organiza um pacote com transporte e alojamento.',
         organizacao: {
             atleticas: [
-                { nome: 'CAASO, atlética da USP São Carlos', simbolo: '/eventos/organizadores/caaso.webp' },
+                { nome: 'CAASO, USP São Carlos', simbolo: '/eventos/organizadores/caaso.webp' },
                 { nome: 'Atlética UFSCar', simbolo: '/eventos/organizadores/ufscar.webp' },
             ],
         },
         onde: 'São Carlos, SP',
+        quando: { mes: 'Outubro', edicoes: ['2026: de 9 a 12.', '2027: data a confirmar.'] },
         quemParticipa: 'A LEU joga no Grupo Central, ao lado do CAASO, que representa a USP São Carlos, da UFSCar e de outras entidades convidadas. Podem competir alunos de graduação e de pós-graduação das instituições participantes.',
         comoFunciona: 'São muitos esportes ao mesmo tempo, do basquete ao rugby, e o resultado de todos define a campeã geral. No Grupo Central há uma pressão a mais: as duas últimas colocadas caem para o grupo de acesso no ano seguinte. Além da disputa geral, há desafios de bateria, cheerleading, e-sports, futebol americano, futebol feminino e rugby feminino.',
         modalidades: [
@@ -85,7 +100,8 @@ export const paginasEventos: Record<string, TextoEvento> = {
             'Softbol', 'Taekwondo', 'Tênis', 'Tênis de mesa', 'Vôlei', 'Vôlei de areia',
             'Xadrez',
         ],
-        // Sources: Regulamento da XLV TUSCA, Grupo Central (2026), arquivo da LEU e Instagram dos times.
+        // Sources: Regulamento da XLV TUSCA, Grupo Central (2026), arquivo da LEU e Instagram dos times. Athletes and modalities of 2024:
+        // saocarlosemrede.com.br. Dates of 2026: saocarlosdiaenoite.com.br. The number of the edition and the public change from one source to the other: not here.
     },
     tuc: {
         sobre: 'O TUC, Torneio Universitário de Campinas, é o campeonato que a LEU joga em casa. Atléticas da Unicamp e de outras faculdades da região se enfrentam na própria cidade, e a torcida não precisa pegar estrada para assistir.\n\nPara os times da Engenharia Unicamp, é a chance de jogar perto dos amigos e contra vizinhos de campus, de outros cursos da universidade.',

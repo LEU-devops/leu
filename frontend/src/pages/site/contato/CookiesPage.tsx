@@ -65,7 +65,7 @@ const secoes: SecaoPolitica[] = [
                         { id: 'login', celulas: [<>leu_token <span className="block font-normal text-leu-gray-700">LEU, armazenamento local. Necessária.</span></>, 'Manter o titular conectado à sua conta. É gravado somente após o login.', 'Código de acesso com e-mail, apelido, nome e endereço da foto, quando informados.', 'Até o titular clicar em “Sair” ou até o vencimento do acesso. O código vencido é excluído na visita seguinte.'] },
                         { id: 'escolha', celulas: [<>leu_cookies <span className="block font-normal text-leu-gray-700">LEU, armazenamento local. Necessária.</span></>, 'Lembrar se o titular aceitou ou rejeitou os cookies opcionais. É gravado somente após a resposta ao aviso.', 'Resposta, versão do aviso e data de vencimento. Não identifica o titular.', '12 meses após a resposta. Depois, o aviso é exibido novamente.'] },
                         { id: 'edicao', celulas: [<>leu_copa_edition <span className="block font-normal text-leu-gray-700">LEU, armazenamento local. Opcional.</span></>, 'Lembrar a edição da Copa escolhida nas páginas de jogos. É gravado somente se o titular aceitar os cookies opcionais e escolher uma edição.', 'Número da edição e data de vencimento. Não identifica o titular.', '12 meses após a última escolha ou até o titular rejeitar os cookies opcionais.'] },
-                        { id: 'turnstile', celulas: [<>Cloudflare Turnstile <span className="block font-normal text-leu-gray-700">Terceiro, nas páginas Contato, Criar conta e, após várias tentativas sem sucesso, Entrar. Necessária.</span></>, 'Verificar se o envio do formulário é feito por uma pessoa, e não por um robô.', 'Endereço IP e dados técnicos do navegador. A Cloudflare pode gravar cookies próprios.', <>Definido pela Cloudflare, conforme a <LinkExterno href={politicas.turnstile}>política do Turnstile</LinkExterno>, em inglês.</>] },
+                        { id: 'turnstile', celulas: [<>Cloudflare Turnstile <span className="block font-normal text-leu-gray-700">Terceiro, nas páginas Contato, Criar conta, Esqueci a senha e, após várias tentativas sem sucesso, Entrar. Necessária.</span></>, 'Verificar se o envio do formulário é feito por uma pessoa, e não por um robô.', 'Endereço IP e dados técnicos do navegador. A Cloudflare pode gravar cookies próprios.', <>Definido pela Cloudflare, conforme a <LinkExterno href={politicas.turnstile}>política do Turnstile</LinkExterno>, em inglês.</>] },
                     ]}
                 />
             </>
@@ -124,7 +124,7 @@ const secoes: SecaoPolitica[] = [
  * - `leu_token` in localStorage (services/auth.ts), written on login, erased by "Sair" or when the API refuses it (services/leu/usuario.ts);
  * - `leu_cookies` in localStorage (lib/escolhaCookies.ts), written when the visitor answers the notice (components/site/AvisoCookies.tsx);
  * - `leu_copa_edition` in localStorage (lib/edicaoGuardada.ts), written when an edition is picked by who accepted the optional cookies;
- * - Cloudflare Turnstile on /contato, /criar-conta and, when the API asks, /entrar (components/contato/Turnstile.tsx).
+ * - Cloudflare Turnstile on /contato, /criar-conta, /esqueci-a-senha and, when the API asks, /entrar (components/contato/Turnstile.tsx).
  */
 export default function CookiesPage() {
     usePageMeta(textos.paginas.cookies.titulo, textos.paginas.cookies.descricao)

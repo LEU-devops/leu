@@ -13,9 +13,9 @@ const CAMPEONATOS_NO_MAPA = new Set([...Object.keys(nomesCampeonatos), 'tuc', 'n
 
 /** Every public page, by its address; the home page is "". */
 function paginas(): Record<string, MetaPagina> {
-    const { leu, atleticas, times, campeonatos, social, parceiros, contato, privacidade, cookies } = textos.paginas
+    const { leu, atleticas, times, campeonatos, social, parceiros, championsLeugue, contato, privacidade, cookies } = textos.paginas
     return {
-        '': leu, atleticas, times, campeonatos, social, parcerias: parceiros, contato, privacidade, cookies,
+        '': leu, atleticas, times, campeonatos, social, parcerias: parceiros, 'champions-leugue': championsLeugue, contato, privacidade, cookies,
         ...Object.fromEntries(timesMock.map((t) => [`times/${t.id}`, metaDoTime(t)])),
         ...Object.fromEntries(atleticasMock.map((a) => [`atleticas/${a.siglaCompleta}`, metaDaAtletica(a)])),
         ...Object.fromEntries(eventos.campeonatos.map((c) => [`campeonatos/${c.slug}`, metaDoCampeonato(c.nome)])),
@@ -39,14 +39,21 @@ function trocar(html: string, padrao: RegExp, novo: string): string {
 
 const partes = (bundle: Rollup.OutputBundle) => Object.values(bundle).filter((p) => p.type === 'chunk')
 
+/** The page of the game: everybody who opens it sees the nine buttons and plays, so both the pictures and the code of the match come with it. */
+const JOGO = 'champions-leugue'
+const botoes = atleticasMock.map((a) => `/logos/botoes/${a.siglaCompleta}.webp`).filter((b) => existsSync(new URL(`./public${b}`, import.meta.url)))
+
 /** The files with the code of a page, which the browser would only ask for after starting the site; none when it comes with the first file. */
 function codigoDaPagina(endereco: string, bundle: Rollup.OutputBundle, inicio: Rollup.OutputChunk): string[] {
     const [secao, item] = endereco.split('/')
-    const arquivo = { atleticas: 'AtleticasPage', times: 'TimesPage', campeonatos: item ? 'EventoPage' : 'EventosPage', social: 'SocialPage', parcerias: 'ParceirosPage', contato: 'ContatoPage' }[secao]
+    const arquivo = { atleticas: 'AtleticasPage', times: 'TimesPage', campeonatos: item ? 'EventoPage' : 'EventosPage', social: 'SocialPage', parcerias: 'ParceirosPage', 'champions-leugue': 'ChampionsLeuguePage', contato: 'ContatoPage' }[secao]
     if (!arquivo) return []
-    const pagina = partes(bundle).find((p) => p.facadeModuleId?.endsWith(`/${arquivo}.tsx`))
-    if (!pagina) throw new Error(`Não achei o código de ${arquivo}`)
-    return [pagina.fileName, ...pagina.imports].filter((f) => f !== inicio.fileName && !inicio.imports.includes(f)).map((f) => `/${f}`)
+    const arquivos = [arquivo, ...(endereco === JOGO ? ['botao/Partida'] : [])].flatMap((nome) => {
+        const pagina = partes(bundle).find((p) => p.facadeModuleId?.endsWith(`/${nome}.tsx`))
+        if (!pagina) throw new Error(`Não achei o código de ${nome}`)
+        return [pagina.fileName, ...pagina.imports]
+    })
+    return [...new Set(arquivos)].filter((f) => f !== inicio.fileName && !inicio.imports.includes(f)).map((f) => `/${f}`)
 }
 
 /** The hooks that need a browser, and the ones that take their place while the build writes the opening of the pages. */
@@ -164,6 +171,7 @@ export function paginasCompartilhadas(): Plugin {
                 } else {
                     html = trocar(html, /\s*<\/head>/, `${codigo.map((f) => `\n    <link rel="modulepreload" crossorigin href="${f}">`).join('')}\n  </head>`)
                 }
+                if (endereco === JOGO) html = trocar(html, /\s*<\/head>/, `${botoes.map((b) => `\n    <link rel="preload" as="image" fetchpriority="low" href="${b}">`).join('')}\n  </head>`)
                 if (!endereco) html = trocar(html, /\s*<\/head>/, `\n    ${dadosDaLiga()}\n  </head>`)
                 this.emitFile({ type: 'asset', fileName: `compartilhar/${endereco || 'inicio'}.html`, source: html })
             }

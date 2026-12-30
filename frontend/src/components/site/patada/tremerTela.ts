@@ -7,18 +7,20 @@ const tremor = [
     'translate(0.4vw, -0.4vh) scale(1.014)',
     'scale(1)',
 ].map((transform) => ({ transform }))
+/** Too little to be seen, but enough for the browser to prepare the page to move (ensaiarPatada). */
+const ensaio = [{ transform: 'scale(1)' }, { transform: 'scale(1.0004)' }, { transform: 'scale(1)' }]
 
 /** In ms: the screen jumps when the claws are already halfway down. */
 const ATRASO = 40
 
 /** Shakes the header, the page and the footer together, as one picture that has its centre in the middle of the screen. `duracao`: in ms, from the click to the last movement. Returns what stops it. */
-export function tremerTela(site: Element | null, duracao: number): () => void {
+export function tremerTela(site: Element | null, duracao: number, ensaiar?: boolean): () => void {
     const raiz = document.documentElement
     const partes = [...(site?.querySelectorAll(':scope > header, :scope > main, :scope > footer') ?? [])]
     const animacoes = partes.map((parte) => {
         const { left, top } = parte.getBoundingClientRect()
         const transformOrigin = `${innerWidth / 2 - left}px ${innerHeight / 2 - top}px`
-        return parte.animate(tremor.map((quadro) => ({ ...quadro, transformOrigin })), { duration: duracao - ATRASO, delay: ATRASO, easing: 'ease-out' })
+        return parte.animate((ensaiar ? ensaio : tremor).map((quadro) => ({ ...quadro, transformOrigin })), { duration: duracao - ATRASO, delay: ATRASO, easing: 'ease-out' })
     })
     // The zoom must not make the page wider for a moment.
     raiz.style.overflowX = 'clip'

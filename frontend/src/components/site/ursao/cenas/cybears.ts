@@ -2,20 +2,20 @@ import { acaso, atuar, chao, chapa, cores, estilhacos, foco, impacto, levar, lim
 
 const TECLA = 1.42
 
-/** Hands too fast to see, the last key, and the screen that cannot hold it. */
+/** Hands too fast to see, the last key, and the screen that cannot hold it. The hand of the last key is the far one: it goes up behind the head. */
 const base = atuar([
     { em: 0, q: [-34, -44], t: 12, h: 4, m: [4, -60], n: [14, -60], p: [-6, -5], l: [6, -5] },
     { em: 0.6, q: [-32, -44], t: 20, h: 2, b: 0.4 },
     { em: 0.9, q: [-32, -44], t: 24, h: 0, b: 0.8 },
-    { em: 1.02, q: [-34, -46], t: 4, c: -6, h: -8, b: 1, m: [-4, -128], n: [14, -58], cm: -0.4 },
-    { em: 1.32, q: [-34, -46], t: 0, c: -10, h: -10, b: 1, m: [-8, -132], cm: -0.4 },
-    { em: TECLA, q: [-30, -44], t: 26, c: 8, h: 10, b: 1, m: [10, -58], n: [2, -60], cm: 1 },
+    { em: 1.02, q: [-34, -46], t: 4, c: -6, h: -8, b: 1, m: [4, -58], n: [-2, -128], cn: -0.4 },
+    { em: 1.32, q: [-34, -46], t: 0, c: -10, h: -10, b: 1, n: [-6, -132] },
+    { em: TECLA, q: [-30, -44], t: 26, c: 8, h: 10, b: 1, m: [2, -60], n: [10, -58], cn: 1 },
     { em: 1.58, q: [-34, -46], t: 2, c: -4, h: -6, b: 1, m: [16, -72], n: [14, -76] },
-    { em: 1.76, q: [-20, -70], t: -6, c: -8, h: -20, b: 1, m: [-2, -126], n: [20, -130], p: [-32, -28], l: [-10, -32], cm: 0.4, cn: 0.5 },
-    { em: 1.96, q: [-18, -76], t: -8, c: -12, h: -28, b: 1, m: [-44, -148], n: [32, -150], p: [-34, -34], l: [0, -40] },
-    { em: 2.24, q: [-18, -42], t: 2, c: -4, h: -20, b: 0.9, m: [-50, -106], n: [32, -108], p: [-36, -5], l: [-4, -5] },
-    { em: 2.6, q: [-18, -45], t: -8, c: -10, h: -30, b: 1, m: [-52, -122], n: [30, -126] },
-    { em: 3.1, f: 1, q: [-18, -44], t: -10, c: -10, h: -34, b: 1, m: [-54, -126], n: [30, -130] },
+    { em: 1.76, q: [-20, -70], t: -6, c: -8, h: -20, b: 1, m: [-56, -92], n: [20, -130], p: [-32, -28], l: [-10, -32], cm: -0.6, cn: 0.5 },
+    { em: 1.96, q: [-18, -76], t: -8, c: -12, h: -28, b: 1, m: [-60, -128], n: [32, -150], p: [-34, -34], l: [0, -40] },
+    { em: 2.24, q: [-18, -42], t: 2, c: -4, h: -20, b: 0.9, m: [-54, -92], n: [32, -108], p: [-36, -5], l: [-4, -5] },
+    { em: 2.6, q: [-18, -45], t: -8, c: -10, h: -30, b: 1, m: [-60, -98], n: [30, -126] },
+    { em: 3.1, f: 1, q: [-18, -44], t: -10, c: -10, h: -34, b: 1, m: [-62, -100], n: [30, -130] },
 ])
 const heroi = (t: number) => {
     const u = base(t)
@@ -89,7 +89,7 @@ export const cybears: Cena = {
         chapa(ctx, 'M66 -118Q74 -92 66 -64Z', cores.preto, 3)
         ctx.restore()
         impacto(ctx, tela, tau, 66, 6)
-        urso(ctx, u, { bracoAtras: (t > 0.96 && t < TECLA - 0.04) || t > 1.64, naCabeca: () => fone(ctx) })
+        urso(ctx, u, { naCabeca: () => fone(ctx) })
         mesa()
         if (t < 0.96) for (let i = 0; i < 5; i++) {
             // Keys that jump.

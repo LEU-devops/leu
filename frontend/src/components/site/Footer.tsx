@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { menuEventos, menuInstitucional } from '../../config/navegacao'
 import { textos } from '../../content/textos'
+import { enderecoDoJogo } from '../../pages/site/leu/botao/desafio'
+import { textosJogo } from '../../pages/site/leu/botao/textos'
 import { IconeCheers, IconeInstagram, IconeLinkedin, IconeMapa } from '../ui'
 import { BotaoSimbolo } from './patada/SimboloLeu'
 
@@ -64,6 +66,7 @@ export default function Footer() {
                 <nav aria-label="Páginas do site">
                     <ul className="m-0 grid list-none grid-flow-col grid-rows-4 p-0 max-md:grid-cols-2 md:gap-x-(--vao)">
                         {[...menuInstitucional, ...menuEventos].map((i) => <li key={i.para}><Link to={i.para} className={link}>{i.rotulo}</Link></li>)}
+                        <li><Link to={enderecoDoJogo} className={link}>{textosJogo.titulo}</Link></li>
                     </ul>
                 </nav>
 

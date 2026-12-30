@@ -8,7 +8,7 @@ const LARGO = 114
 const piso: Ponto = [98, -9]
 
 /** Three steps, both arms up, the back like a bow, and the hand comes down on the ball. */
-const heroi = atuar([
+export const heroi = atuar([
     { em: 0, q: [-92, -42], t: 18, h: -14, m: [-110, -62], n: [-66, -70], p: [-72, -12], l: [-110, -16], cm: -1 },
     { em: 0.09, q: [-82, -42], t: 22, h: -18, m: [-104, -58], n: [-74, -52], p: [-66, -5], l: [-94, -20], cm: -1, cn: -1 },
     { em: 0.26, q: [-60, -36], t: 32, h: -28, m: [-88, -52], n: [-82, -54], p: [-66, -5], l: [-46, -10], cn: -1 },
@@ -75,7 +75,7 @@ export const volei: Cena = {
         if (t < CORTA) rastro(ctx, ondeBola, t, 0.1, 6, cores.branco, 0.35)
         if (t > CORTA - 0.09 && t < CORTA + 0.2) rastro(ctx, (s) => heroi(s).maoP, t, 0.13, 10)
         impacto(ctx, encontro, t - CORTA, 36, 4)
-        urso(ctx, u, { bracoAtras: t > 0.47 && t < CORTA - 0.05 })
+        urso(ctx, u)
         if (t <= CORTA + 0.03) bola(ctx, ondeBola(t), 8, t * 10, linhasDaBola.volei)
     },
 }

@@ -1,10 +1,11 @@
 import dados from '../../../data/eventos.json'
-import { ehTitulo } from '../../../lib/conquistas'
+import { ehTitulo, valeTrofeu } from '../../../lib/conquistas'
 
 /* Types of data/eventos.json */
-export interface ResultadoTusca { ano: number; modalidade: string; colocacao: string; fonte: string; obs?: string }
-export interface ResultadoCampeonato { time: string; ano: number | null; serie?: string; colocacao: string; obs?: string }
-export interface ColocacaoGeral { ano: number; colocacao: string; fonte?: string }
+export interface ResultadoTusca { ano: number; modalidade: string; colocacao: string; fonte: string; obs?: string; prova?: true }
+export interface ResultadoCampeonato { time: string; ano: number | null; serie?: string; colocacao: string; obs?: string; prova?: true }
+/** Overall placing of the LEU in one year. Without `colocacao`, `obs` says why there is none. */
+export interface ColocacaoGeral { ano: number; colocacao?: string; obs?: string; fonte?: string }
 export interface Campeonato {
     slug: string
     nome: string
@@ -39,14 +40,39 @@ export function colocacaoPorExtenso(colocacao: string): string {
         .replace(/campeã(?!o)/gi, (palavra) => `${palavra}o`)
 }
 
+const maiuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1)
+
+/**
+ * A result as written in the data, split in its modality and which of its prizes it is: the naipe ("Handebol Feminino"), the
+ * dispute ("Beisebol & Softbol (softbol)") or the game ("E-sports (FIFA)"). `nome`: the prize on its own, "FIFA (E-Sports)".
+ * `prova`: the event of a modality, "salto triplo".
+ */
+export function premioDe(escrito: string): { modalidade: string; premio: string; nome: string; prova?: string } {
+    const [, base, detalhe] = /^(.*?)(?: \((.+)\))?$/.exec(escrito)!
+    if (detalhe && /^e-sports$/i.test(base)) return { modalidade: 'E-Sports', premio: detalhe, nome: `${detalhe} (E-Sports)` }
+    if (detalhe && base.includes(' & ')) return { modalidade: base, premio: maiuscula(detalhe), nome: maiuscula(detalhe) }
+    const [, modalidade, naipe = ''] = /^(.*?)(?: (Feminino|Masculino|Misto))?$/.exec(base)!
+    return { modalidade, premio: naipe, nome: base, prova: detalhe }
+}
+
+/** The items of each modality together, in the order in which the first of each one comes. */
+export function porModalidade<T>(itens: T[], escrito: (item: T) => string): { modalidade: string; itens: T[] }[] {
+    const grupos = new Map<string, T[]>()
+    for (const item of itens) {
+        const { modalidade } = premioDe(escrito(item))
+        grupos.set(modalidade, [...(grupos.get(modalidade) ?? []), item])
+    }
+    return [...grupos].map(([modalidade, doGrupo]) => ({ modalidade, itens: doGrupo }))
+}
+
 /** Titles of the LEU in a competition and the year of the latest one. */
-export function resumoDeTitulos(resultados: { ano: number | null; colocacao: string }[]): { total: number; ultimo: number } | undefined {
-    const titulos = resultados.filter((r) => ehTitulo(r.colocacao))
+export function resumoDeTitulos(resultados: { ano: number | null; colocacao: string; prova?: true }[]): { total: number; ultimo: number } | undefined {
+    const titulos = resultados.filter((r) => valeTrofeu(r) && ehTitulo(r.colocacao))
     return titulos.length ? { total: titulos.length, ultimo: Math.max(...titulos.map((r) => r.ano ?? 0)) } : undefined
 }
 
-export function titulosDe(resultados: { colocacao: string }[]): number {
-    return resultados.filter((r) => ehTitulo(r.colocacao)).length
+export function titulosDe(resultados: { colocacao: string; prova?: true }[]): number {
+    return resultados.filter((r) => valeTrofeu(r) && ehTitulo(r.colocacao)).length
 }
 
 /** Events shown on the site for now (the rest of eventos.json is kept for later). */

@@ -11,7 +11,7 @@ const TRY = 2.16
  * straight and with the palm open, keeps him at a distance and pushes him over. Then the dive for the line, with both hands on
  * the ball. The hand-off is allowed; jumping over a tackler, as over a hurdle, is not (World Rugby, law 9).
  */
-const heroi = atuar([
+export const heroi = atuar([
     { em: 0, q: [-184, -44], t: 18, h: -4, b: 0.2, m: [-208, -58], n: [-153, -57], p: [-206, -20], l: [-168, -6], cm: 1, cn: 1 },
     { em: 0.2, q: [-164, -47], t: 20, m: [-144, -64], n: [-133, -59], p: [-164, -22], l: [-180, -12] },
     { em: 0.4, q: [-144, -43], t: 22, g: -0.3, h: -6, b: 0.4, m: [-160, -62], n: [-113, -55], p: [-124, -6], l: [-168, -26], cm: 0.6 },
@@ -26,10 +26,10 @@ const heroi = atuar([
     { em: 1.96, q: [6, -56], t: 88, c: -2, h: 2, b: 1, m: [74, -46], n: [77, -48], p: [-34, -71], l: [-31, -56], cm: 0, cn: 0 },
     { em: TRY, q: [22, -30], t: 86, c: 4, h: 6, b: 1, m: [89, -15], n: [92, -16], p: [-17, -52], l: [-13, -38], cm: -0.5, cn: -0.5 },
     { em: 2.32, q: [30, -16], t: 82, c: -6, h: -4, b: 0.6, m: [97, -15], n: [100, -16], p: [-7, -38], l: [-10, -24] },
-    { em: 2.62, q: [36, -15], t: 72, c: -16, h: -14, b: 0.4, m: [97, -15], n: [100, -16], p: [-5, -14], l: [-6, -8], jl: 0.6 },
-    { em: 2.9, q: [46, -28], t: 34, c: 2, h: -6, b: 0.4, m: [92, -32], n: [92, -38], p: [18, -6], l: [64, -5], jp: 1, jl: -1, cm: 1, cn: 1 },
-    { em: 3.18, f: 1, q: [46, -31], t: -4, c: -8, h: -22, b: 1, m: [70, -106], n: [10, -80], p: [24, -6], l: [68, -5], cm: 0.4, cn: -1 },
-    { em: 3.66, f: 1, q: [46, -31], t: -6, c: -8, h: -26, m: [70, -109], n: [8, -84] },
+    { em: 2.62, q: [36, -15], t: 72, c: -16, h: -14, b: 0.4, m: [97, -15], n: [100, -16], p: [-5, -14], l: [-6, -8] },
+    { em: 2.9, q: [46, -28], t: 34, c: 2, h: -6, b: 0.4, m: [92, -32], n: [92, -38], p: [18, -6], l: [64, -5], cm: 1, cn: 1 },
+    { em: 3.18, f: 1, q: [46, -31], t: -4, c: -8, h: -22, b: 1, m: [78, -84], n: [10, -80], p: [24, -6], l: [68, -5], cm: 0.4, cn: -1 },
+    { em: 3.66, f: 1, q: [46, -31], t: -6, c: -8, h: -26, m: [79, -87], n: [8, -84] },
 ])
 
 /** Faster than him, and almost there; the palm stops the chest, the legs go on, and he falls on his back. */
@@ -47,7 +47,7 @@ const rival = atuar([
 ])
 
 /** The oval ball, seen from the side: a shade, the two seams and the laces. */
-function oval(ctx: CanvasRenderingContext2D, [x, y]: Ponto, giro: number) {
+export function oval(ctx: CanvasRenderingContext2D, [x, y]: Ponto, giro: number) {
     const corpo = new Path2D('M-13 0C-9 -7.6 -4 -8.6 0 -8.6S9 -7.6 13 0C9 7.6 4 8.6 0 8.6S-9 7.6 -13 0Z')
     ctx.save()
     ctx.translate(x, y)
@@ -76,7 +76,7 @@ function haga(ctx: CanvasRenderingContext2D) {
 
 const noChao: Ponto = [104, -8]
 /** In the far arm in the run, in both hands in the dive, on the grass after the try and up in the air in the end. */
-function ondeBola(t: number, u: Corpo): { em: Ponto; giro: number } {
+export function ondeBola(t: number, u: Corpo): { em: Ponto; giro: number } {
     const debaixoDoBraco: Ponto = [u.maoL[0] + 2, u.maoL[1] - 9]
     const nasMaos: Ponto = [u.maoP[0] + 13, u.maoP[1] + 4]
     if (t < TRY) {
