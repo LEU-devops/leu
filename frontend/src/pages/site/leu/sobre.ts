@@ -19,8 +19,8 @@ export const sobre = {
     ],
     reune: `Reúne ${totalAtleticas} atléticas e ${totalCursos} cursos de engenharia.`,
     comoAtua: 'Como a LEU atua',
-    /** Phones, under the court, before the first tap. */
-    convite: 'Toque em uma atlética ou escolha uma área.',
+    /** How to use the court: on phones, under it, before the first tap; on computers, under the title. */
+    convite: { celular: 'Toque em uma atlética ou escolha uma área.', computador: 'Aponte para uma área e veja a jogada dela.' },
     frentes: {
         times: { nome: 'Times', para: '/times', acao: 'Ver os times', texto: 'Equipes de quadra, campo, piscina, mesa e videogame, com alunos de todas as engenharias.' },
         campeonatos: { nome: 'Campeonatos', para: '/campeonatos', acao: 'Ver os campeonatos', texto: 'A COPA ENG, a COPA BIXE e o JUBILEU, em que as atléticas disputam entre si.' },

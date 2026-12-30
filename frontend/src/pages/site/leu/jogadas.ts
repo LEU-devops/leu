@@ -32,8 +32,6 @@ const NO_AR = 'linear'
 const LENTA = 'cubic-bezier(0.2,0.75,0.8,0.25)'
 /** From the hang in the air to the end of the slow motion. */
 const SOLTA = 'cubic-bezier(0.5,0.15,0.85,0.45)'
-/** How big the shield gets at the top of the jump of the finish. */
-export const ALTO = 1.5
 
 const andar = ([x, y, yLarga = y]: Ponto, [dx, dy]: readonly [number, number]): Ponto => [x + dx, y + dy, yLarga + dy]
 

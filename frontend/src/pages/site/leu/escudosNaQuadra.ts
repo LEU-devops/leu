@@ -21,7 +21,7 @@ const noComputador: Record<Pagina, readonly Ponto[]> = {
     campeonatos: [[72, 320], [400, 320], [600, 100], [600, 540], [880, 320], [1128, 320], [1000, 320], [755, 165], [755, 475]],
     // Volleyball, five waiting for the serve in a W, three in front and two behind | four in a diamond, the base of the teams of four: one at the net, two wings, one at the back.
     // Each shield goes to the side of the court where it already is in the circle: 0 and 5 to 8 to the left, 1 to 4 to the right.
-    social: [[190, 264, 226], [815, 118], [770, 320], [985, 320], [815, 522], [395, 522], [190, 376, 414], [375, 320], [395, 118]],
+    social: [[190, 264, 226], [800, 118], [770, 320], [985, 320], [800, 522], [395, 522], [190, 376, 414], [375, 320], [395, 118]],
     // Handball, 3-3 attacking to the right: goalkeeper, centre back, a back and a wing on each side (2 and 4, 5 and 3), pivot on the 6 m line | goalkeeper, who marks the pivot.
     atleticas: [[72, 320], [775, 320], [720, 178], [804, 564], [804, 76], [720, 462], [970, 266], [1128, 320], [970, 374]],
 }
@@ -39,7 +39,9 @@ function noCirculo(i: number, raio: string): [x: string, y: string] {
     return [`${raio} * ${Math.cos(angulo).toFixed(4)}`, `${raio} * ${Math.sin(angulo).toFixed(4)}`]
 }
 
-const mover = (x: string, y: string) => `calc(-50% + ${x}) calc(-50% + ${y})`
+/** On whole pixels: between two of them, the browser blurs the shield. Browsers without `round()` go without it. */
+const inteiros = typeof CSS !== 'undefined' && CSS.supports('width: round(1.5px, 1px)')
+const mover = (x: string, y: string) => (inteiros ? `calc(-50% + round(${x}, 1px)) calc(-50% + round(${y}, 1px))` : `calc(-50% + ${x}) calc(-50% + ${y})`)
 
 export type Tela = 'computador' | 'celular'
 
@@ -58,6 +60,24 @@ export function lugar(tela: Tela, [x, y, yLarga = y]: Ponto): string {
 export function lugarNoComputador(i: number, ativa: Pagina | null): CSSProperties {
     const jogador = ativa && noComputador[ativa][i]
     return { translate: jogador ? lugar('computador', jogador) : mover(...noCirculo(i, 'min(17cqw, 150px)')) }
+}
+
+/** While somebody chooses who plays the button football. */
+export interface Escolha {
+    /** The number of the shield of each side, or null. */
+    times: readonly [number | null, number | null]
+    aoEscolher: (i: number) => void
+}
+
+/** The side of shield `i`: 0 or 1, or -1 when nobody chose it. */
+export const ladoDe = (escolha: Escolha | undefined, i: number) => escolha?.times.indexOf(i) ?? -1
+
+/** Where the two shields of the button football wait, each one in the half it defends, while the other seven stay round the circle. */
+export const vagas: readonly [Ponto, Ponto] = [[160, 320], [1040, 320]]
+
+/** Computers, while somebody chooses who plays. `lado`: 0 or 1 when the shield is one of the two, else -1. */
+export function lugarNaEscolha(i: number, lado: number): CSSProperties {
+    return lado < 0 ? { translate: mover(...noCirculo(i, 'min(18.2cqw, 200px)')) } : { translate: lugar('computador', vagas[lado]), scale: 1.35 }
 }
 
 /** Phones, at rest: round the LEU in the whole height of the court, because in the centre circle there is no room for nine fingertips (44px each, from a court 280px wide on). */

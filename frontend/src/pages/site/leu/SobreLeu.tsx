@@ -4,9 +4,8 @@ import { BotaoSimbolo } from '../../../components/site/patada/SimboloLeu'
 import { textoCorrido } from '../../../components/site/estilosPagina'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { cx } from '../../../lib/cx'
+import ComoAtua from './ComoAtua'
 import NumerosLeu from './NumerosLeu'
-import QuadraCelular from './QuadraCelular'
-import QuadraComputador from './QuadraComputador'
 import { sobre } from './sobre'
 
 const corrido = cx(textoCorrido, 'max-w-[56ch] leu-lg:text-xl')
@@ -37,8 +36,7 @@ export default function SobreLeu() {
             </div>
             <div data-cor-menu className="on-dark bg-leu-black text-leu-paper">
                 <div className="container-site py-10 leu-md:py-16">
-                    <h2>{sobre.comoAtua}</h2>
-                    {larga ? <QuadraComputador /> : <QuadraCelular />}
+                    <ComoAtua larga={larga} />
                 </div>
             </div>
         </section>

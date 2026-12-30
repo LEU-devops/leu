@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, type Ref } from 'react'
-import { IconHeartHandshake, IconShield, IconShirtSport, IconTrophy, IconX } from '@tabler/icons-react'
-import { Link } from 'react-router-dom'
+import { IconBallFootball, IconHeartHandshake, IconShield, IconShirtSport, IconTrophy, IconX } from '@tabler/icons-react'
 import TextoLongo from '../../../components/site/TextoLongo'
-import EscudoAtletica from '../../../components/site/EscudoAtletica'
 import { Button } from '../../../components/ui'
-import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { menosMovimento } from '../../../lib/rolar'
-import { listarAtleticas } from '../../../services/leu'
 import type { Atletica } from '../../../types/site'
 import BolaDaJogada from './BolaDaJogada'
+import { VagasNoCelular } from './botao/Preparo'
+import QuadraDeFutsal from './botao/QuadraDeFutsal'
+import { textosJogo } from './botao/textos'
 import BotaoRasgo from './BotaoRasgo'
 import CenaDoPonto from './CenaDoPonto'
-import { lugarNoCelular, noPreto } from './escudosNaQuadra'
+import EscudoDaQuadra from './EscudoDaQuadra'
+import { lugarNoCelular, type Escolha } from './escudosNaQuadra'
 import { comCirculo, linhas, nomePiso, nomesQuadras, type Pagina } from './quadras'
 import { sobre } from './sobre'
 import { useJogada } from './useJogada'
@@ -28,18 +28,18 @@ const opcoes = [
  * The court, lying down. At rest (`pagina` null) it is the multi-sport floor: all the lines, faint, and the nine shields round
  * the LEU, each one a link to its atlética. With a sport, only its own lines, which draw themselves, and the shields go to
  * stand as its players and make a play of it (jogadas.ts); in the court of the atléticas they are links too. `aberta`: the sport
- * somebody chose; `pagina` is also the basketball of the play the court makes on its own (useJogada.ts).
+ * somebody chose; `pagina` is also the basketball of the play the court makes on its own (useJogada.ts). With `escolha`, the futsal court of the button football, with the shields round the LEU, to be chosen.
  */
-function Piso({ aberta, pagina, atleticas, aoVoltar, quadra, escudos, bola }: { aberta: Pagina | null; pagina: Pagina | null; atleticas: Atletica[]; aoVoltar: () => void; quadra: Ref<HTMLDivElement>; escudos: Ref<HTMLUListElement>; bola: Ref<HTMLDivElement> }) {
-    const comLinks = aberta === null || aberta === 'atleticas'
+function Piso({ aberta, pagina, atleticas, escolha, aoVoltar, quadra, escudos, bola }: { aberta: Pagina | null; pagina: Pagina | null; atleticas: Atletica[]; escolha?: Escolha; aoVoltar?: () => void; quadra: Ref<HTMLDivElement>; escudos: Ref<HTMLUListElement>; bola: Ref<HTMLDivElement> }) {
+    const paraTocar = !!escolha || aberta === null || aberta === 'atleticas'
     return (
         <div ref={quadra} className="@container relative mt-4 aspect-[1200/592]">
-            <svg data-treme viewBox="0 24 1200 592" fill="none" stroke="#fff" strokeWidth="8" aria-hidden="true" className="absolute inset-0 size-full sm:[stroke-width:5]">
+            <svg data-treme viewBox="0 24 1200 592" fill="none" stroke="#fff" strokeWidth="8" aria-hidden="true" className="absolute inset-0 size-full overflow-visible sm:[stroke-width:5]">
                 <g className={cx('transition-opacity duration-300', pagina ? 'opacity-0' : 'opacity-30')}>
                     {linhas.filter((l) => !l.soAcesa).map((l) => <path key={l.id} d={l.d} strokeDasharray={l.tracejada ? '26 20' : undefined} />)}
                     <circle cx="600" cy="320" r="108" />
                 </g>
-                {pagina && (
+                {escolha ? <g className="animate-entrar"><QuadraDeFutsal raio={108} /></g> : pagina && (
                     <g key={pagina}>
                         {linhas.filter((l) => l.quadras.includes(pagina)).map((l) => (l.tracejada
                             ? <path key={l.id} d={l.d} strokeDasharray="26 20" className="animate-entrar [animation-delay:350ms]" />
@@ -50,13 +50,11 @@ function Piso({ aberta, pagina, atleticas, aoVoltar, quadra, escudos, bola }: { 
                 )}
             </svg>
             {/* The black behind the LEU keeps the halfway line out of it. */}
-            <BotaoRasgo aoVoltar={aberta ? aoVoltar : undefined} className="w-[max(15%,44px)] bg-leu-black! p-[1%]!" />
-            <ul ref={escudos} aria-label={sobre.reune} inert={!comLinks} className="m-0 list-none p-0">
+            <BotaoRasgo aoVoltar={aoVoltar} className="w-[max(15%,44px)] bg-leu-black! p-[1%]!" />
+            <ul ref={escudos} aria-label={sobre.reune} inert={!paraTocar} className="m-0 list-none p-0">
                 {atleticas.map((a, i) => (
-                    <li key={a.siglaCompleta} className="absolute top-1/2 left-1/2 transition-[translate] duration-600 ease-[cubic-bezier(0.3,1.2,0.5,1)]" style={lugarNoCelular(i, pagina)}>
-                        <Link to={`/atleticas/${a.siglaCompleta}`} aria-label={a.siglaCompleta} className="flex size-[max(var(--tap-min),11.5cqw)] items-center justify-center rounded-full transition-[scale,background-color] duration-150 focus-visible:rounded-full active:scale-115 active:bg-white/20">
-                            <EscudoAtletica atletica={a} decorativo semMoldura className={cx('[--tamanho:clamp(32px,9.6cqw,68px)]', noPreto[a.siglaCompleta])} />
-                        </Link>
+                    <li key={a.siglaCompleta} className="absolute top-1/2 left-1/2 transition-[translate] duration-600 ease-[cubic-bezier(0.3,1.2,0.5,1)]" style={lugarNoCelular(i, escolha ? null : pagina)}>
+                        <EscudoDaQuadra atletica={a} i={i} escolha={escolha} tamanho="[--tamanho:clamp(32px,9.6cqw,68px)]" className="size-[max(var(--tap-min),11.5cqw)] transition-[scale,background-color] duration-150 active:scale-115 active:bg-white/20" />
                     </li>
                 ))}
             </ul>
@@ -69,13 +67,13 @@ function Piso({ aberta, pagina, atleticas, aoVoltar, quadra, escudos, bola }: { 
 /**
  * The board on phones and tablets, which have no pointing: the four areas and, below them, the multi-sport floor. The first tap
  * on an area marks it and turns the floor into its court, in the same place, with what the area is and the button to its page.
- * A second tap on the same area brings the multi-sport floor back, and so does a tap on the LEU, in the centre.
+ * A second tap on the same area brings the multi-sport floor back, and so does a tap on the LEU, in the centre. `aoJogar`: opens the
+ * button football, offered at rest and in the futsal court. With `escolha`, the two places of the match (`nomes`) instead of the areas.
  */
-export default function QuadraCelular() {
+export default function QuadraCelular({ atleticas, escolha, nomes, aoJogar }: { atleticas: Atletica[]; escolha?: Escolha; nomes: readonly string[]; aoJogar: () => void }) {
     const [ativa, setAtiva] = useState<Pagina | null>(null)
-    const atleticas = useAsync(listarAtleticas, []).dados ?? []
     const bloco = useRef<HTMLDivElement>(null)
-    const { quadra, escudos, bola, pagina } = useJogada<HTMLDivElement>('celular', atleticas.length > 0, ativa)
+    const { quadra, escudos, bola, pagina } = useJogada<HTMLDivElement>('celular', atleticas.length > 0 && !escolha, escolha ? 'campeonatos' : ativa)
 
     // What opened stays whole on screen, with the four areas above it.
     useEffect(() => {
@@ -84,7 +82,7 @@ export default function QuadraCelular() {
 
     return (
         <div ref={bloco} className="mt-6 scroll-mb-5">
-            <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-4">
+            {escolha ? <VagasNoCelular atleticas={atleticas} times={escolha.times} nomes={nomes} /> : <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-4">
                 {opcoes.map(({ id, Icone }) => {
                     const marcada = id === ativa
                     return (
@@ -102,21 +100,26 @@ export default function QuadraCelular() {
                         </li>
                     )
                 })}
-            </ul>
-            <Piso aberta={ativa} pagina={pagina} atleticas={atleticas} aoVoltar={() => setAtiva(null)} quadra={quadra} escudos={escudos} bola={bola} />
+            </ul>}
+            <Piso aberta={ativa} pagina={pagina} atleticas={atleticas} escolha={escolha} aoVoltar={ativa && !escolha ? () => setAtiva(null) : undefined} quadra={quadra} escudos={escudos} bola={bola} />
+            {!escolha && <>
             {/* Always in the page: a screen reader only announces what changes inside a region that was already there. */}
             <div aria-live="polite">
                 <div key={ativa}>
                     <p className="condensada m-0 mt-3 text-[20px] leading-none">{ativa ? nomesQuadras[ativa] : nomePiso}</p>
                     {/* Room for the longest of the four texts, so that the button stays where it is from one to the other. */}
-                    <TextoLongo className={cx('mt-2 leading-normal text-leu-gray-400', ativa && 'min-h-[4.5em] animate-entrar [animation-delay:350ms] sm:min-h-0')}>{ativa ? sobre.frentes[ativa].texto : sobre.convite}</TextoLongo>
+                    <TextoLongo className={cx('mt-2 leading-normal text-leu-gray-400', ativa && 'min-h-[4.5em] animate-entrar [animation-delay:350ms] sm:min-h-0')}>{ativa ? sobre.frentes[ativa].texto : sobre.convite.celular}</TextoLongo>
                 </div>
             </div>
-            {ativa && (
-                <div key={`acao-${ativa}`} className="mt-4 animate-entrar [animation-delay:450ms]">
-                    <Button to={sobre.frentes[ativa].para} className="min-h-12 max-sm:w-full">{sobre.frentes[ativa].acao}</Button>
-                </div>
-            )}
+            <div key={`acao-${ativa}`} className={cx('mt-4 flex flex-wrap gap-2.5', ativa && 'animate-entrar [animation-delay:450ms]')}>
+                {ativa && <Button to={sobre.frentes[ativa].para} className="min-h-12 max-sm:w-full">{sobre.frentes[ativa].acao}</Button>}
+                {(!ativa || ativa === 'campeonatos') && (
+                    <Button variante={ativa ? 'contornoClaro' : 'primario'} onClick={aoJogar} disabled={atleticas.length < 2} className="min-h-12 max-sm:w-full">
+                        <IconBallFootball size={22} stroke={1.8} aria-hidden="true" />{textosJogo.jogar}
+                    </Button>
+                )}
+            </div>
+            </>}
         </div>
     )
 }

@@ -131,6 +131,11 @@
 	}
 }
 
+/* Big words over the lines of the court, without a box behind them: the black follows the letters and cuts the lines round them. */
+@utility recortado {
+	text-shadow: 0.07em 0 var(--black), -0.07em 0 var(--black), 0 0.07em var(--black), 0 -0.07em var(--black), 0.05em 0.05em var(--black), -0.05em 0.05em var(--black), 0.05em -0.05em var(--black), -0.05em -0.05em var(--black);
+}
+
 @utility container-site {
 	box-sizing: border-box;
 	width: 100%;
