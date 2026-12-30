@@ -3,10 +3,10 @@ import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { usePageMeta } from '../../../hooks/usePageMeta'
 import ComoAtua from './ComoAtua'
 
-const t = textos.paginas.futebolDeBotoes
+const t = textos.paginas.championsLeugue
 
 /** The button football at an address of its own, to send to somebody: the same game of the home page (ComoAtua.tsx), already open. */
-export default function FutebolDeBotoesPage() {
+export default function ChampionsLeuguePage() {
     const larga = useMediaQuery('(min-width: 60rem)')
     usePageMeta(t.titulo, t.descricao)
     return (

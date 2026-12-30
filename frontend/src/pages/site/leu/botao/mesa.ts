@@ -3,7 +3,7 @@ import { vagas } from '../escudosNaQuadra'
 import { criarRastro } from '../rastro'
 import { soltarFogos } from './fogos'
 import { rede } from './gol'
-import { arrumar, avancar, bolaDe, copiar, dar, FORCA_MAXIMA, GOL, goleiroJoga, GOLS_PARA_VENCER, novaPartida, parada, passarVez, pensar, type Lado, type Nivel, type Partida, type Peteleco } from './regras'
+import { arrumar, avancar, bolaDe, copiar, dar, doRetrato, FORCA_MAXIMA, GOL, goleiroJoga, GOLS_PARA_VENCER, novaPartida, parada, passarVez, pensar, retratar, TELA, terminar, type Lado, type Nivel, type Partida, type Peteleco, type Retrato } from './regras'
 import { afastar, anunciar, aproximar, CAMERA_LENTA, empurrao, esticar, impacto, ritmo, saltoFinal, suave, T, type Botao } from './ultimoGol'
 
 /** The table on screen: takes the match (regras.ts) to the elements of Partida.tsx, and turns the finger, the mouse or the keys into flicks. */
@@ -23,6 +23,17 @@ export interface Partes {
 export interface Opcoes {
     /** Who the computer plays as, or null with two people. */
     nivel: Nivel | null
+    /** The side of whoever is here, which is always the one on the left, or below on phones. With two people on the same device, 0. */
+    eu: Lado
+    /** The other side is a person on another device (ligacao.ts): its flicks come by `receber`. */
+    longe: boolean
+    /** Nobody flicks yet. */
+    presa: boolean
+    /** Who begins, and the table of a match that was already going on. */
+    saida: Lado
+    inicio: Retrato | null
+    /** A flick of here, and the table it leaves, for the other device. */
+    aoLancar?: (jogada: Peteleco, fica: Retrato) => void
     /** The court standing up, on phones: team 0 attacks to the top. */
     emPe: boolean
     /** Reduced motion: the match goes on, without the shake, the jump and the strokes of the goal. */
@@ -46,14 +57,26 @@ export interface Aviso {
     lances: number
 }
 
-export interface Mesa { virar: (emPe: boolean) => void; recomecar: () => void; tirar: () => void }
+export interface Mesa {
+    virar: (emPe: boolean) => void
+    recomecar: (saida?: Lado) => void
+    /** The flick of the other device, and how it ended there. */
+    receber: (jogada: Peteleco, fica: Retrato) => void
+    /** Straight to that table, without the flicks in between. */
+    acertar: (fica: Retrato) => void
+    /** The computer takes the place of the person who was on the other device. */
+    porComputador: (nivel: Nivel) => void
+    /** Something is still moving: the next flick waits. */
+    ocupada: () => boolean
+    tirar: () => void
+}
 
 /** Room round the lines, for the goals. */
 const BORDA = 26
 /** What the court shows of the 1200 x 640 board (../quadras.ts), lying down. */
 export const MUNDO = { x: -BORDA, y: 30 - BORDA, largo: 1200 + BORDA * 2, alto: 580 + BORDA * 2 } as const
-/** The board on screen, for the drawings: standing up, it turns a quarter to the left. */
-export const giroDaQuadra = (emPe: boolean) => (emPe ? `matrix(0 -1 1 0 ${-MUNDO.y} ${MUNDO.x + MUNDO.largo})` : `translate(${-MUNDO.x} ${-MUNDO.y})`)
+/** The board on screen, for the drawings: standing up, it turns a quarter to the left. Who plays as team 1 sees it from the other side. */
+export const giroDaQuadra = (emPe: boolean, eu: Lado = 0) => (emPe ? `matrix(0 -1 1 0 ${-MUNDO.y} ${MUNDO.x + MUNDO.largo})` : `translate(${-MUNDO.x} ${-MUNDO.y})`) + (eu ? ' rotate(180 600 320)' : '')
 /** One unit of the board, in cqw of the court. */
 export const unidade = (emPe: boolean) => 100 / (emPe ? MUNDO.alto : MUNDO.largo)
 
@@ -69,8 +92,6 @@ const FESTA = 1.7
 const VOLTA = 0.6
 /** With reduced motion, the result waits this long after the last goal. */
 const LER_O_GOL = 1.5
-/** One step of the match on screen, in seconds. */
-const PASSO = 1 / 120 - 1e-6
 
 const limitar = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 /** As the shields of the presentation go to their places: a little past them and back. */
@@ -81,8 +102,11 @@ interface Mira { peca: number; x: number; y: number; ponteiro: number | null }
 type Lugar = readonly [x: number, y: number]
 
 export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, rastro: desenhoDoRastro }: Partes, op: Opcoes, avisar: (a: Aviso) => void): Mesa {
-    let { emPe } = op
-    let p: Partida = novaPartida(0)
+    const { eu } = op
+    let { emPe, nivel, longe } = op
+    let p: Partida = op.inicio ? doRetrato(op.inicio) : novaPartida(op.saida)
+    /** How the flick of the other device ended there. */
+    let certo: Retrato | null = null
     let mira: Mira | null = null
     let movendo = false
     let pensando = false
@@ -113,15 +137,21 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         relogios.add(r)
     }
 
-    const doComputador = () => op.nivel !== null && p.vez === 1
-    const livre = () => !movendo && !pensando && !festa && !volta && fim === null && !doComputador()
+    const doOutro = () => (nivel !== null || longe) && p.vez !== eu
+    /** The party of the end goes on by itself, and holds nobody. */
+    const ocupada = () => movendo || pensando || volta !== null || (festa !== null && !resultado)
+    const livre = () => !op.presa && !ocupada() && fim === null && !doOutro()
     const minha = (i: number) => p.pecas[i].lado === p.vez && (!p.pecas[i].goleiro || goleiroJoga(p, p.vez))
     const falar = () => avisar({ vez: p.vez, placar: [...p.placar], livre: livre(), goleiro: goleiroJoga(p, p.vez), decisivo: decisivo?.lento ? decisivo.autor : null, gol: festa && { lado: festa.lado, autor: festa.autor }, fim, resultado, lances })
 
     /* ---------------------------------------------------------------- Drawing */
 
+    /** The board seen from the side of whoever is here, and back. */
+    const daqui = ([x, y]: Lugar): Lugar => (eu ? [1200 - x, 640 - y] : [x, y])
+
     /** From the board to the court on screen, in px from its top left corner. */
-    function naTela([x, y]: Lugar): Lugar {
+    function naTela(lugar: Lugar): Lugar {
+        const [x, y] = daqui(lugar)
         return emPe ? [(y - MUNDO.y) * escala, (MUNDO.x + MUNDO.largo - x) * escala] : [(x - MUNDO.x) * escala, (y - MUNDO.y) * escala]
     }
 
@@ -137,7 +167,7 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
     function noQuadro(e: { clientX: number; clientY: number }): Lugar {
         const r = quadra.getBoundingClientRect()
         const [a, b] = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]
-        return emPe ? [MUNDO.x + (1 - b) * MUNDO.largo, MUNDO.y + a * MUNDO.alto] : [MUNDO.x + a * MUNDO.largo, MUNDO.y + b * MUNDO.alto]
+        return daqui(emPe ? [MUNDO.x + (1 - b) * MUNDO.largo, MUNDO.y + a * MUNDO.alto] : [MUNDO.x + a * MUNDO.largo, MUNDO.y + b * MUNDO.alto])
     }
 
     /** Where a piece is drawn: on the way back it is not in its place yet. The ball comes along the floor, without the bounce of the shields. */
@@ -240,8 +270,9 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         }
         sobra += passou * ritmo(falta)
         let feito: Lado | null = null
-        while (sobra >= 1 / 120 && feito === null) {
-            feito = avancar(p, PASSO)
+        // It ends in the exact step in which everything stops, whatever the screen: the goalkeepers never stop following the ball.
+        while (sobra >= 1 / 120 && feito === null && !parada(p)) {
+            feito = avancar(p, TELA)
             sobra -= 1 / 120
             rastro.passar(bolaDe(p).x, bolaDe(p).y)
             if (decisivo) decisivo.passos--
@@ -255,14 +286,38 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         movendo = false
         rastro.apagar()
         passarVez(p)
+        if (certo && !conferir(certo)) return acertar(certo)
+        certo = null
         falar()
         talvezPense()
+    }
+
+    /** Whether the flick of the other device ended here as it did there. It always should. The least difference is taken out before it grows. */
+    function conferir({ pecas: la, vez, placar }: Retrato): boolean {
+        if (vez !== p.vez || placar.some((gols, i) => gols !== p.placar[i]) || la.some(([x, y], i) => Math.abs(x - p.pecas[i].x) > 1 || Math.abs(y - p.pecas[i].y) > 1)) return false
+        la.forEach(([x, y], i) => Object.assign(p.pecas[i], { x, y }))
+        return true
+    }
+
+    function acertar(fica: Retrato) {
+        const de = lugares()
+        certo = mira = null
+        movendo = false
+        p = doRetrato(fica)
+        const venceu = p.placar.findIndex((gols) => gols >= GOLS_PARA_VENCER)
+        if (venceu < 0) return voltar(de)
+        // The match ended out of sight: the last goal is celebrated here now.
+        volta = null
+        p.placar[venceu]--
+        marcou(venceu as Lado)
+        pedir()
     }
 
     const lugares = (): Botao[] => p.pecas.map(({ x, y, r }) => ({ x, y, r }))
 
     function marcou(lado: Lado) {
         movendo = false
+        if (certo && certo.placar[lado] !== p.placar[lado] + 1) return acertar(certo)
         p.placar[lado]++
         if (p.placar[lado] >= GOLS_PARA_VENCER) fim = lado
         const autor = p.ultimo[lado]
@@ -289,7 +344,7 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
             return
         }
         // The strokes go to the inside of the court, from the goal where the ball got in.
-        if (estouro) estouro.style.rotate = `${(lado === 0 ? 0 : 180) - (emPe ? 90 : 0)}deg`
+        if (estouro) estouro.style.rotate = `${(lado === eu ? 0 : 180) - (emPe ? 90 : 0)}deg`
         const [gx, gy] = naTela([lado === 0 ? 1180 : 20, bolaDe(p).y])
         const ms = FESTA * 1000
         const doGol = `calc(-50% + ${(gx - cx).toFixed(1)}px) calc(-50% + ${(gy - cy).toFixed(1)}px)`
@@ -310,7 +365,7 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         if (op.calma || !p.placar.includes(GOLS_PARA_VENCER - 1)) return null
         const copia = copiar(p)
         for (let passos = 1; passos < 120 * 9; passos++) {
-            const lado = avancar(copia, PASSO)
+            const lado = avancar(copia, TELA)
             if (lado !== null) return p.placar[lado] + 1 < GOLS_PARA_VENCER ? null : { passos, lado, autor: copia.ultimo[lado], lento: false }
             if (parada(copia)) break
         }
@@ -379,6 +434,7 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
     function recolocar() {
         const de = lugares()
         arrumar(p, (1 - festa!.lado) as Lado)
+        certo = null
         voltar(de)
     }
 
@@ -394,18 +450,21 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
 
     /** The turn of the computer: it waits a little, shows what it is going to do and does it. */
     function talvezPense() {
-        if (!doComputador() || fim !== null) return
+        if (nivel === null || !doOutro() || fim !== null) return
+        const forca = nivel
         pensando = true
         falar()
-        depois(300, () => {
-            const jogada = pensar(p, op.nivel!)
-            mira = { peca: jogada.peca, x: (-jogada.vx / FORCA_MAXIMA) * PUXAO, y: (-jogada.vy / FORCA_MAXIMA) * PUXAO, ponteiro: null }
-            pedir()
-            depois(480, () => {
-                mira = null
-                pensando = false
-                lancar(jogada)
-            })
+        depois(300, () => mostrarELancar(pensar(p, forca)))
+    }
+
+    /** A flick that is not of whoever is here is seen before it happens. */
+    function mostrarELancar(jogada: Peteleco) {
+        mira = { peca: jogada.peca, x: (-jogada.vx / FORCA_MAXIMA) * PUXAO, y: (-jogada.vy / FORCA_MAXIMA) * PUXAO, ponteiro: null }
+        pedir()
+        depois(480, () => {
+            mira = null
+            pensando = false
+            lancar(jogada)
         })
     }
 
@@ -423,7 +482,9 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         const v = Math.hypot(x, y)
         if (v < DESISTE) return pedir()
         const k = (Math.min(1, v / PUXAO) * FORCA_MAXIMA) / v
-        lancar({ peca, vx: -x * k, vy: -y * k })
+        const jogada = { peca, vx: -x * k, vy: -y * k }
+        if (longe) op.aoLancar?.(jogada, retratar(terminar(p, jogada)))
+        lancar(jogada)
     }
 
     const naMao = (e: PointerEvent) => mira !== null && mira.ponteiro === e.pointerId
@@ -515,21 +576,37 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
     const olho = new ResizeObserver(medir)
     olho.observe(quadra)
     medir()
+    // The page of a match that is over was opened again.
+    if (p.placar.includes(GOLS_PARA_VENCER)) depois(0, () => acertar(op.inicio!))
 
     return {
         virar(agora) {
             emPe = agora
             medir()
         },
-        recomecar() {
+        recomecar(saida = eu) {
             esquecer()
             const de = lugares()
-            p = novaPartida(0)
-            mira = fim = null
+            p = novaPartida(saida)
+            mira = fim = certo = null
             movendo = pensando = false
             lances = 0
             voltar(de)
         },
+        receber(jogada, fica) {
+            certo = fica
+            pensando = true
+            falar()
+            mostrarELancar(jogada)
+        },
+        acertar,
+        porComputador(forca) {
+            nivel = forca
+            longe = false
+            falar()
+            if (!ocupada()) talvezPense()
+        },
+        ocupada,
         tirar() {
             vivo = false
             esquecer()

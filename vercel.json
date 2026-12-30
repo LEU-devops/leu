@@ -34,7 +34,7 @@
           "destination": "/compartilhar/inicio.html"
         },
         {
-          "src": "/(atleticas|times|campeonatos|social|parcerias|futebol-de-botoes|contato|privacidade|cookies)/?",
+          "src": "/(atleticas|times|campeonatos|social|parcerias|champions-leugue|contato|privacidade|cookies)/?",
           "destination": "/compartilhar/$1.html"
         },
         {

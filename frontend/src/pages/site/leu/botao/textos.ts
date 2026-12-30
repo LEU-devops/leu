@@ -1,11 +1,13 @@
 import type { Nivel } from './regras'
 
-/** Texts of the button football and of what leads to it. */
+/** Texts of the Champions Leugue, the button football, and of what leads to it. The name is always written like this. */
 export const textosJogo = {
-    titulo: 'Futebol de botões',
-    jogar: 'Jogar futebol de botões',
+    titulo: 'Champions Leugue',
+    jogar: 'Jogar Champions Leugue',
     voltar: 'Voltar',
-    regras: 'Puxe um botão para trás, mire e solte. É um lance para cada atlética, e vence quem fizer dois gols. Com a bola na sua área, o goleiro também joga.',
+    regras: 'Puxe um botão para trás, mire e solte. Vence quem fizer dois gols.',
+    /** Goes on from `regras` where there is room. */
+    goleiro: 'Com a bola na sua área, o goleiro também joga.',
     /** The two places of the match, against the computer and with two people. */
     lados: { computador: ['Sua atlética', 'Adversária'], dois: ['Jogador 1', 'Jogador 2'] },
     /** What to do next, while the two are chosen. */
@@ -20,18 +22,41 @@ export const textosJogo = {
     denovo: 'Jogar de novo',
     dica: 'Puxe um botão para trás e solte.',
     teclado: 'No teclado: Tab escolhe o botão, as setas miram e dão força, e Enter solta.',
-    quadra: 'Mesa de futebol de botões',
+    quadra: 'Mesa da Champions Leugue',
     /** The link of the rematch (desafio.ts): what who opens it reads, and what who won sends. */
     desafio: {
         chamou: (quem: string) => `${quem} te desafiou!`,
-        joga: (com: string) => `Você joga com a ${com}`,
+        joga: (com: string) => `Você joga com a ${com}, contra o computador`,
         botao: (quem: string) => `Desafiar a ${quem}`,
-        texto: (venceu: string, perdeu: string) => `A ${venceu} venceu a ${perdeu} no futebol de botões da LEU. Aceita a revanche?`,
+        texto: (venceu: string, perdeu: string) => `A ${venceu} venceu a ${perdeu} na Champions Leugue, o futebol de botões da LEU. Aceita a revanche?`,
+    },
+    /** A match on two devices (online.ts). */
+    online: {
+        botao: 'Online',
+        criar: 'Criar partida',
+        criando: 'Criando a partida',
+        falhou: 'Não deu para criar a partida online. Tente de novo.',
+        espera: (quem: string) => `Esperando a ${quem}`,
+        mande: 'Mande o link: a partida começa quando a outra pessoa entrar. Ele vale por 1 hora.',
+        mandar: 'Mandar o link',
+        texto: (quem: string, contra: string) => `A ${quem} desafia a ${contra} na Champions Leugue, o futebol de botões da LEU. Entre para jogar agora, ao vivo:`,
+        joga: (com: string) => `Você joga com a ${com}, ao vivo`,
+        entrar: 'Entrar na partida',
+        saiu: (quem: string) => `A ${quem} saiu`,
+        saiuDica: 'Você pode terminar a partida contra o computador.',
+        demora: (quem: string) => `A ${quem} está demorando.`,
+        computador: 'Continuar contra o computador',
+        semRede: 'Sem conexão. Tentando de novo.',
+        revanche: 'Revanche',
+        sair: 'Sair da partida',
+        acabou: 'Essa partida online já acabou. Comece outra.',
+        cheia: 'Essa partida já tem duas pessoas. Comece outra.',
+        naoAbriu: 'A partida online não abriu. Recarregue a página ou comece outra.',
     },
     /** Sending the link of the game (Mandar.tsx), from its page and from the challenge. */
     convite: {
         botao: 'Convidar',
-        texto: 'Futebol de botões da LEU: escolha a sua atlética e jogue.',
+        texto: 'Champions Leugue, o futebol de botões da LEU: escolha a sua atlética e jogue.',
         copiado: 'Copiado',
         colar: 'Convite copiado, com o link. Agora é só colar na conversa.',
         falhou: 'Copie o link:',

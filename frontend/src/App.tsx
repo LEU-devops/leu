@@ -28,7 +28,7 @@ const EventoPage = lazy(() => import('./pages/site/eventos/EventoPage'))
 const EventosPage = lazy(() => import('./pages/site/eventos/EventosPage'))
 const MinhaAreaPage = lazy(() => import('./pages/site/conta/MinhaAreaPage'))
 const NaoEncontradaPage = lazy(() => import('./pages/site/erro/NaoEncontradaPage'))
-const FutebolDeBotoesPage = lazy(() => import('./pages/site/leu/FutebolDeBotoesPage'))
+const ChampionsLeuguePage = lazy(() => import('./pages/site/leu/ChampionsLeuguePage'))
 const ParceirosPage = lazy(() => import('./pages/site/parceiros/ParceirosPage'))
 const ContatoPage = lazy(() => import('./pages/site/contato/ContatoPage'))
 const ContatosAdminPage = lazy(() => import('./pages/site/contato/ContatosAdminPage'))
@@ -58,7 +58,7 @@ export default function App() {
                 <Route path="/" element={<LeuPage />} />
                 <Route path="/atleticas/:sigla?" element={<AtleticasPage />} />
                 <Route path="/times/:id?" element={<TimesPage />} />
-                <Route path="/futebol-de-botoes" element={<FutebolDeBotoesPage />} />
+                <Route path="/champions-leugue" element={<ChampionsLeuguePage />} />
                 <Route path="/parcerias" element={<ParceirosPage />} />
                 <Route path="/social" element={<SocialPage />} />
                 <Route path="/contato" element={<ContatoPage />} />

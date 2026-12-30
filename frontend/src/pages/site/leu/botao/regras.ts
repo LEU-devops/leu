@@ -14,6 +14,9 @@ export interface Partida { pecas: Peca[]; vez: Lado; placar: [number, number]; /
 export interface Peteleco { peca: number; vx: number; vy: number }
 export type Choque = { x: number; y: number; forca: number }
 
+/** The table with everything stopped: what one device tells the other (online.ts). The positions are in the order of `pecas`. */
+export interface Retrato { pecas: [x: number, y: number][]; vez: Lado; placar: [number, number]; ultimo: [number, number] }
+
 export const QUADRA = { x0: 20, x1: 1180, y0: 30, y1: 610 } as const
 export { GOL }
 export const RAIO = 32
@@ -22,11 +25,16 @@ export const RAIO_BOLA = 15
 export const FORCA_MAXIMA = 1650
 export const GOLS_PARA_VENCER = 2
 const PASSO = 1 / 240
+/** One step of the match on screen, in seconds (mesa.ts). */
+export const TELA = 1 / 120 - 1e-6
 const GOLEIRO_X = 58
 /** Closer than this to a goal line, the ball is hard to take out: there is hardly room for a button behind it. */
 const FUNDO = 70
 
 const linha: [number, number][] = [[230, 320], [390, 150], [390, 490], [505, 320]]
+/** Not Math.hypot: its last digits change from one browser to another, and two devices have to see the same match. */
+const norma = (x: number, y: number) => Math.sqrt(x * x + y * y)
+
 /** Everybody back to the places. `saida`: who starts, with a button near the ball; the other pivô waits out of the circle. */
 export function arrumar(p: Partida, saida: Lado) {
     p.vez = saida
@@ -63,7 +71,7 @@ export function dar(p: Partida, { peca, vx, vy }: Peteleco) {
     const c = p.pecas[peca]
     p.tocou = false
     p.chutou = peca
-    const v = Math.hypot(vx, vy)
+    const v = norma(vx, vy)
     const k = v > FORCA_MAXIMA ? FORCA_MAXIMA / v : 1
     c.vx = vx * k
     c.vy = vy * k
@@ -74,7 +82,7 @@ const prender = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 /** With the ball in the area of `lado`, its goalkeeper can be flicked too, as any button. */
 export function goleiroJoga(p: Partida, lado: Lado): boolean {
     const { x, y } = bolaDe(p)
-    return Math.hypot(x - (lado === 0 ? QUADRA.x0 : QUADRA.x1), y - prender(y, AREA.y0, AREA.y1)) <= AREA.raio
+    return norma(x - (lado === 0 ? QUADRA.x0 : QUADRA.x1), y - prender(y, AREA.y0, AREA.y1)) <= AREA.raio
 }
 
 /** The goalkeeper, whole, in the area of its side: at the edge it loses the speed that would take it out. */
@@ -87,7 +95,7 @@ function prenderNaArea(c: Peca) {
         dx = c.r
         if (c.vx * frente < 0) c.vx = 0
     }
-    const d = Math.hypot(dx, dy)
+    const d = norma(dx, dy)
     if (d > limite) {
         const [nx, ny] = [dx / d, dy / d]
         dx = Math.max(c.r, nx * limite)
@@ -105,11 +113,11 @@ function passo(p: Partida, dt: number, aoBater?: (c: Choque) => void): Lado | nu
     const bola = bolaDe(p)
     const n = pecas.length
     for (const c of pecas) {
-        const v = Math.hypot(c.vx, c.vy)
+        const v = norma(c.vx, c.vy)
         if (c.goleiro && v === 0) {
             // The goalkeeper slides along the line after the ball, slower than a good shot. Pushed out of it, it comes back at the same pace.
             const [dx, dy] = [(c.lado === 0 ? GOLEIRO_X : 1200 - GOLEIRO_X) - c.x, prender(bola.y, GOL.y0 + 18, GOL.y1 - 18) - c.y]
-            const k = Math.min(1, (80 * dt) / (Math.hypot(dx, dy) || 1))
+            const k = Math.min(1, (80 * dt) / (norma(dx, dy) || 1))
             c.x += dx * k
             c.y += dy * k
         }
@@ -166,7 +174,7 @@ function passo(p: Partida, dt: number, aoBater?: (c: Choque) => void): Lado | nu
             for (const x of [QUADRA.x0, QUADRA.x1]) {
                 for (const y of [GOL.y0, GOL.y1]) {
                     const [dx, dy] = [c.x - x, c.y - y]
-                    const d = Math.hypot(dx, dy)
+                    const d = norma(dx, dy)
                     if (d >= c.r || d === 0) continue
                     const [nx, ny] = [dx / d, dy / d]
                     c.x = x + nx * c.r
@@ -196,6 +204,31 @@ export function avancar(p: Partida, dt: number, aoBater?: (c: Choque) => void): 
     return null
 }
 
+/** The table after a flick, already with the next one to play: at once, what the screen takes some seconds to show. */
+export function terminar(p: Partida, jogada: Peteleco): Partida {
+    const fim = copiar(p)
+    dar(fim, jogada)
+    for (;;) {
+        const lado = avancar(fim, TELA)
+        if (lado !== null) {
+            fim.placar[lado]++
+            if (fim.placar[lado] < GOLS_PARA_VENCER) arrumar(fim, (1 - lado) as Lado)
+            return fim
+        }
+        if (parada(fim)) {
+            passarVez(fim)
+            return fim
+        }
+    }
+}
+
+export const retratar = (p: Partida): Retrato => ({ pecas: p.pecas.map(({ x, y }) => [x, y]), vez: p.vez, placar: [...p.placar], ultimo: [...p.ultimo] })
+export function doRetrato({ pecas, vez, placar, ultimo }: Retrato): Partida {
+    const p = novaPartida(vez)
+    pecas.forEach(([x, y], i) => Object.assign(p.pecas[i], { x, y }))
+    return { ...p, placar: [...placar], ultimo: [...ultimo] }
+}
+
 /** The flick that ends by itself, up to the ball stopping. */
 function prever(p: Partida, jogada: Peteleco): { fim: Partida; gol: Lado | null } {
     const fim = copiar(p)
@@ -216,7 +249,7 @@ const DESVIOS = [[-0.9, 0.5], [-0.6, -0.8], [-0.3, 1], [0.3, -1], [0.6, 0.8], [0
 /** The same flick, off by some degrees and by a part of the strength. */
 function desviar({ peca, vx, vy }: Peteleco, graus: number, forca: number): Peteleco {
     const angulo = Math.atan2(vy, vx) + (graus * Math.PI) / 180
-    const v = Math.hypot(vx, vy) * (1 + forca)
+    const v = norma(vx, vy) * (1 + forca)
     return { peca, vx: Math.cos(angulo) * v, vy: Math.sin(angulo) * v }
 }
 
@@ -241,10 +274,10 @@ export function pensar(p: Partida, nivel: Nivel, sorte: () => number = Math.rand
         let nota = avanco - Math.abs(b.y - 320) * 0.35
         // By a goal line, any of them, the ball is no good to anybody.
         if (noFundo(b) !== null) nota -= 900
-        if (gol !== null) nota = gol === lado ? 5000 - (Math.hypot(jogada.vx, jogada.vy) / FORCA_MAXIMA) * 100 : -5000
+        if (gol !== null) nota = gol === lado ? 5000 - (norma(jogada.vx, jogada.vy) / FORCA_MAXIMA) * 100 : -5000
         if (!fim.tocou) nota -= 1500
         // The rival flicks next: a ball close to one of its buttons is a present.
-        const rival = Math.min(...fim.pecas.filter((q) => q.lado === 1 - lado && !q.goleiro).map((q) => Math.hypot(q.x - b.x, q.y - b.y)))
+        const rival = Math.min(...fim.pecas.filter((q) => q.lado === 1 - lado && !q.goleiro).map((q) => norma(q.x - b.x, q.y - b.y)))
         return nota + Math.min(rival, 260) * 0.7
     }
 
@@ -255,10 +288,10 @@ export function pensar(p: Partida, nivel: Nivel, sorte: () => number = Math.rand
         // Out of the goal line: along it, to both sides, and across the court.
         if (fundo !== null) alvos.push([bola.x, -400], [bola.x, 1040], [600, 30], [600, 610], [fundo === 0 ? 300 : 900, 320])
         const angulos = alvos.flatMap(([x, y]) => {
-            const d = Math.hypot(x - bola.x, y - bola.y) || 1
+            const d = norma(x - bola.x, y - bola.y) || 1
             const [ux, uy] = [(x - bola.x) / d, (y - bola.y) / d]
             const [gx, gy] = [bola.x - ux * (c.r + bola.r) - c.x, bola.y - uy * (c.r + bola.r) - c.y]
-            const g = Math.hypot(gx, gy) || 1
+            const g = norma(gx, gy) || 1
             return (gx * ux + gy * uy) / g > 0.2 ? [Math.atan2(gy, gx)] : []
         })
         angulos.push(Math.atan2(bola.y - c.y, bola.x - c.x))

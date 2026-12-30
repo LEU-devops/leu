@@ -50,26 +50,46 @@ export function VagasNoCelular({ atleticas, times, nomes }: { atleticas: Atletic
     )
 }
 
-/** Under the court: how hard the computer plays, or two people, what is missing and the way to the match. `nivel` null: two people. */
-export function Preparo({ atleticas, times, nivel, falhou, aoMudar, aoComecar }: { atleticas: Atletica[]; times: Escolha['times']; nivel: Nivel | null; falhou: boolean; aoMudar: (nivel: Nivel | null) => void; aoComecar: () => void }) {
+/** Who is on the other side: the computer, somebody on the same device or somebody on another one. */
+export type Contra = Nivel | 'dois' | 'online'
+
+interface Props {
+    atleticas: Atletica[]
+    times: Escolha['times']
+    contra: Contra
+    /** The server has online matches (online.ts). */
+    temOnline: boolean
+    /** Something went wrong, instead of what is missing. */
+    aviso: string | null
+    /** An online match is being made. */
+    criando: boolean
+    aoMudar: (contra: Contra) => void
+    aoComecar: () => void
+}
+
+/** Under the court: who plays on the other side, what is missing and the way to the match. */
+export function Preparo({ atleticas, times, contra, temOnline, aviso, criando, aoMudar, aoComecar }: Props) {
     const [a, b] = times
-    const passos = nivel ? t.passos.computador : t.passos.dois
+    const passos = contra === 'dois' ? t.passos.dois : t.passos.computador
+    const comecar = contra === 'online' ? t.online.criar : t.comecar
     const falta = times.indexOf(null)
-    const recado = falhou ? t.falhou : a === null || b === null ? passos[falta] : `${apelidoDe(atleticas[a].siglaCompleta)} contra ${apelidoDe(atleticas[b].siglaCompleta)}`
+    const recado = aviso ?? (criando ? t.online.criando : a === null || b === null ? passos[falta] : `${apelidoDe(atleticas[a].siglaCompleta)} contra ${apelidoDe(atleticas[b].siglaCompleta)}`)
     return (
         <div className="z-2 mt-4 flex animate-entrar bg-leu-black leu-md:sticky leu-md:bottom-0 leu-md:mt-2 leu-md:py-3 flex-col gap-x-8 gap-y-4 leu-md:mt-6 leu-md:flex-row leu-md:items-center leu-md:justify-between">
             <div role="group" aria-label={t.dificuldade} className="flex flex-wrap items-center gap-1 min-[390px]:gap-1.5 sm:gap-2">
                 <span aria-hidden="true" className="mr-1 font-semibold max-sm:hidden">{t.dificuldade}</span>
-                {t.niveis.map(([id, nome]) => <button key={id} type="button" className={pilula} aria-pressed={nivel === id} onClick={() => aoMudar(id)}>{nome}</button>)}
-                <span aria-hidden="true" className="mx-1 h-6 w-px bg-leu-gray-700 max-sm:hidden" />
-                <button type="button" className={pilula} aria-pressed={nivel === null} onClick={() => aoMudar(null)}>{t.dois}</button>
+                {t.niveis.map(([id, nome]) => <button key={id} type="button" className={pilula} aria-pressed={contra === id} onClick={() => aoMudar(id)}>{nome}</button>)}
+                {/* On phones, the people go to a line of their own when there are two ways to play with them. */}
+                <span aria-hidden="true" className={cx('sm:mx-1 sm:h-6 sm:w-px sm:bg-leu-gray-700', temOnline ? 'max-sm:w-full' : 'max-sm:hidden')} />
+                <button type="button" className={pilula} aria-pressed={contra === 'dois'} onClick={() => aoMudar('dois')}>{t.dois}</button>
+                {temOnline && <button type="button" className={pilula} aria-pressed={contra === 'online'} onClick={() => aoMudar('online')}>{t.online.botao}</button>}
             </div>
             {/* On phones there is no room for the sentence: the button itself says what is missing. */}
             <div className="flex items-center gap-5 max-sm:flex-col max-sm:items-stretch max-sm:gap-3">
-                <p role="status" className={cx('m-0 leading-tight', !falhou && 'max-sm:sr-only')}>{recado}</p>
-                <Button onClick={aoComecar} disabled={falta >= 0} className="min-h-12 shrink-0">
-                    {falta >= 0 && <span className="sm:hidden">{recado}</span>}
-                    <span className={cx(falta >= 0 && 'max-sm:hidden')}>{t.comecar}</span>
+                <p role="status" className={cx('m-0 leading-tight', !aviso && 'max-sm:sr-only')}>{recado}</p>
+                <Button onClick={aoComecar} disabled={falta >= 0 || criando} className="min-h-12 shrink-0">
+                    {falta >= 0 && <span className="sm:hidden">{passos[falta]}</span>}
+                    <span className={cx(falta >= 0 && 'max-sm:hidden')}>{comecar}</span>
                 </Button>
             </div>
         </div>

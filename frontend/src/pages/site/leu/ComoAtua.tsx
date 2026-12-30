@@ -7,11 +7,13 @@ import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { menosMovimento } from '../../../lib/rolar'
 import { listarAtleticas } from '../../../services/leu'
+import type { Atletica } from '../../../types/site'
 import { chegarDescendo } from './botao/chegar'
-import { enderecoDoJogo, lerDesafio } from './botao/desafio'
+import { enderecoDaPartida, enderecoDoJogo, lerDesafio } from './botao/desafio'
 import Mandar from './botao/Mandar'
-import type { Nivel } from './botao/regras'
-import { Preparo } from './botao/Preparo'
+import { criar, entrar, Recusa, temOnline, ver, type Lugar } from './botao/online'
+import type { Sala } from './botao/Partida'
+import { Preparo, type Contra } from './botao/Preparo'
 import { textosJogo } from './botao/textos'
 import type { Escolha } from './escudosNaQuadra'
 import QuadraCelular from './QuadraCelular'
@@ -27,20 +29,28 @@ type Modo = 'quadra' | 'escolha' | 'partida' | 'saindo'
 /**
  * "Como a LEU atua": the court of the presentation and, in its place, the button football. One button goes from one to the other:
  * the shields get a disc right there in the court, two of them are chosen by clicking and the match opens. `larga`: from 960px on. `pagina`: the game
- * at its own address (FutebolDeBotoesPage.tsx), without the presentation; there, the link of a challenge (botao/desafio.ts) opens the match at once.
+ * at its own address (ChampionsLeuguePage.tsx), without the presentation; there, the link of a challenge (botao/desafio.ts) opens the match at once,
+ * and the online matches (botao/online.ts) always are, so that opening the page again does not lose them.
  */
 export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pagina?: boolean }) {
     const [modo, setModo] = useState<Modo>(pagina ? 'escolha' : 'quadra')
     const [times, setTimes] = useState<Escolha['times']>([null, null])
-    const [nivel, setNivel] = useState<Nivel | null>('medio')
-    const [falhou, setFalhou] = useState(false)
+    const [escolhido, setContra] = useState<Contra>('medio')
+    const [aviso, setAviso] = useState<string | null>(null)
     const [desafiado, setDesafiado] = useState(false)
-    const { search: busca } = useLocation()
+    const [sala, setSala] = useState<Sala | null>(null)
+    const [aberto, setAberto] = useState(false)
+    /** The online matches can close with somebody there. */
+    const contra = escolhido === 'online' && !aberto ? 'medio' : escolhido
+    const [criando, setCriando] = useState(false)
+    const { search: busca, state } = useLocation()
+    /** The place of this device in the online match of the address. */
+    const meu = (state as { botao?: Lugar } | null)?.botao ?? null
     const navegar = useNavigate()
     const { dados, status } = useAsync(listarAtleticas, [])
     const atleticas = dados ?? []
     /** The match of a challenge is on its way: the choice does not show before it. */
-    const abrindo = pagina && modo === 'escolha' && !falhou && (status === 'carregando' ? busca.includes('desafio=') : dados !== undefined && lerDesafio(busca, dados) !== null)
+    const abrindo = pagina && modo === 'escolha' && !aviso && (status === 'carregando' ? busca.includes('desafio=') : dados !== undefined && lerDesafio(busca, dados) !== null)
     /** Somebody already went from one part to another: until then, a page that has just opened stays where it is. */
     const mexeu = useRef(false)
     const secao = useRef<HTMLDivElement>(null)
@@ -54,8 +64,9 @@ export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pa
     const irPara = (novo: Modo) => {
         mexeu.current = true
         setModo(novo)
-        setFalhou(false)
+        setAviso(null)
         setDesafiado(false)
+        setSala(null)
         // The challenge was answered: opening the page again does not bring it back.
         if (busca) navegar({ search: '' }, { replace: true })
     }
@@ -65,25 +76,78 @@ export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pa
         carregarPartida().catch(() => {})
     }
     const comecar = () => {
-        carregarPartida().then(() => irPara('partida'), () => setFalhou(true))
+        if (contra === 'online') abrirOnline(atleticas[casa!], atleticas[fora!]).then((abriu) => { if (!abriu) setAviso(textosJogo.online.falhou) })
+        else carregarPartida().then(() => irPara('partida'), () => setAviso(textosJogo.falhou))
     }
+    /** An online match, which opens by its address, as for who gets the link. False: the server did not make it. */
+    const abrirOnline = async (quem: Atletica, contraQuem: Atletica) => {
+        setCriando(true)
+        setAviso(null)
+        try {
+            const lugar = await criar()
+            navegar(enderecoDaPartida(quem, contraQuem, lugar.id), { replace: pagina, state: { botao: lugar } })
+            return true
+        } catch {
+            return false
+        } finally {
+            setCriando(false)
+        }
+    }
+    /** The challenge of who won. If it does not work, the button becomes the one of a link to play with the computer. */
+    const desafiar = async (quem: Atletica, contraQuem: Atletica) => {
+        const abriu = await abrirOnline(quem, contraQuem)
+        if (!abriu) setAberto(false)
+        return abriu
+    }
+    const recusar = (motivo: string) => {
+        irPara('escolha')
+        setAviso(motivo)
+    }
+    const entrarNaPartida = async () => {
+        try {
+            navegar({ search: busca }, { replace: true, state: { botao: await entrar(sala!.id) } })
+        } catch (erro) {
+            const status = erro instanceof Recusa ? erro.status : 0
+            recusar(status === 409 ? textosJogo.online.cheia : status === 404 ? textosJogo.online.acabou : textosJogo.online.naoAbriu)
+        }
+    }
+
+    // The online matches are only offered when the server has them.
+    useEffect(() => {
+        if (!jogo) return
+        let ativo = true
+        temOnline().then((tem) => { if (ativo) setAberto(tem) })
+        return () => { ativo = false }
+    }, [jogo])
 
     // Who comes by the link of a challenge goes straight to the match, once the letters are there: they move what is above it.
     useEffect(() => {
         const desafio = pagina && dados ? lerDesafio(busca, dados) : null
         if (!desafio) return
         let ativo = true
-        const abrir = (carregou: boolean) => {
+        const { partida, times: [minha, dele], nivel } = desafio
+        const chave = partida && meu?.id === partida ? meu.chave : null
+        const abrir = (nova: Sala | null, problema: string | null) => {
             if (!ativo) return
-            setTimes(desafio.times)
-            setNivel(desafio.nivel)
-            setDesafiado(carregou)
-            setFalhou(!carregou)
-            setModo(carregou ? 'partida' : 'escolha')
+            // Team 0 is of who made the online match. Without it, of who is here.
+            setTimes(nova ? [dele, minha] : [minha, dele])
+            setContra(partida ? 'online' : nivel)
+            setSala(nova)
+            setDesafiado(!partida && !problema)
+            setAviso(problema)
+            setModo(problema ? 'escolha' : 'partida')
         }
-        Promise.all([carregarPartida(), document.fonts.ready]).then(() => abrir(true), () => abrir(false))
+        const t = textosJogo.online
+        Promise.all([partida && ver(partida), carregarPartida(), document.fonts.ready]).then(
+            ([situacao]) => {
+                if (!partida || !situacao) abrir(null, partida ? t.naoAbriu : null)
+                else if (situacao.cheia && !chave) abrir(null, t.cheia)
+                else abrir({ id: partida, eu: chave ? meu!.eu : 1, chave, situacao }, null)
+            },
+            (erro) => abrir(null, !partida ? textosJogo.falhou : erro instanceof Recusa && erro.status === 404 ? t.acabou : t.naoAbriu),
+        )
         return () => { ativo = false }
-    }, [pagina, busca, dados])
+    }, [pagina, busca, dados, meu])
     useEffect(() => {
         if (desafiado) titulo.current?.focus({ preventScroll: true })
     }, [desafiado])
@@ -102,7 +166,7 @@ export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pa
     }, [modo, larga])
 
     const escolha = modo === 'escolha' || modo === 'saindo' ? { times: modo === 'saindo' ? [null, null] as const : times, aoEscolher } : undefined
-    const nomes = nivel ? textosJogo.lados.computador : textosJogo.lados.dois
+    const nomes = contra === 'dois' ? textosJogo.lados.dois : textosJogo.lados.computador
     const Quadra = larga ? QuadraComputador : QuadraCelular
     const Titulo = pagina ? 'h1' : 'h2'
 
@@ -111,7 +175,7 @@ export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pa
             <div className="flex items-center justify-between gap-x-6 leu-md:items-end">
                 <div>
                     <Titulo ref={titulo} tabIndex={-1} className={cx('text-(length:--text-h2) focus:shadow-none focus:outline-none', jogo && 'max-sm:text-[26px]')}>{jogo ? textosJogo.titulo : sobre.comoAtua}{desafiado && casa !== null && fora !== null && <span className="sr-only">. {textosJogo.desafio.chamou(apelidoDe(atleticas[fora].siglaCompleta))} {textosJogo.desafio.joga(apelidoDe(atleticas[casa].siglaCompleta))}.</span>}</Titulo>
-                    {larga && modo !== 'partida' && <p className="m-0 mt-3 max-w-none text-leu-gray-400">{modo === 'escolha' ? textosJogo.regras : sobre.convite.computador}</p>}
+                    {larga && modo !== 'partida' && <p className="m-0 mt-3 max-w-none text-leu-gray-400">{modo === 'escolha' ? `${textosJogo.regras} ${textosJogo.goleiro}` : sobre.convite.computador}</p>}
                 </div>
                 {pagina && modo === 'escolha' ? (
                     <Mandar rotulo={textosJogo.convite.botao} texto={textosJogo.convite.texto} url={window.location.origin + enderecoDoJogo} variante="contornoClaro" tamanho={larga ? 'md' : 'sm'} className="shrink-0" />
@@ -129,12 +193,24 @@ export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pa
 
             {abrindo ? <div className="min-h-[70svh]" /> : modo === 'partida' && casa !== null && fora !== null ? (
                 <div className="mt-4 min-h-[60svh] leu-md:mt-6">
-                    <Suspense fallback={null}><Partida casa={atleticas[casa]} fora={atleticas[fora]} nivel={nivel} desafio={desafiado} aoTrocar={() => irPara('escolha')} /></Suspense>
+                    <Suspense fallback={null}>
+                        <Partida
+                            key={sala ? `${sala.id} ${sala.chave}` : 'aqui'}
+                            casa={atleticas[casa]}
+                            fora={atleticas[fora]}
+                            nivel={sala || contra === 'dois' || contra === 'online' ? null : contra}
+                            sala={sala}
+                            desafio={desafiado}
+                            aoTrocar={() => irPara('escolha')}
+                            aoEntrar={entrarNaPartida}
+                            aoDesafiar={aberto ? desafiar : null}
+                        />
+                    </Suspense>
                 </div>
             ) : (
                 <>
                     <Quadra atleticas={atleticas} escolha={escolha} nomes={nomes} aoJogar={jogar} />
-                    {modo === 'escolha' && <Preparo atleticas={atleticas} times={times} nivel={nivel} falhou={falhou} aoMudar={setNivel} aoComecar={comecar} />}
+                    {modo === 'escolha' && <Preparo atleticas={atleticas} times={times} contra={contra} temOnline={aberto} aviso={aviso} criando={criando} aoMudar={setContra} aoComecar={comecar} />}
                 </>
             )}
         </div>
