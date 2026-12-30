@@ -11,6 +11,7 @@ import type { Atletica } from '../../../types/site'
 import { chegarDescendo } from './botao/chegar'
 import { acharPeloLink, enderecoDaPartida, lerContra, lerDesafio, lerPartida, noLink } from './botao/desafio'
 import LinkDaPartida from './botao/LinkDaPartida'
+import { acordar } from './botao/audio'
 import { criar, entrar, escolher, Recusa, sair, temOnline, ver, type Lugar, type Situacao } from './botao/online'
 import type { Sala } from './botao/Partida'
 import { Preparo, type Contra } from './botao/Preparo'
@@ -93,6 +94,8 @@ export default function ComoAtua({ larga, pagina = false }: { larga: boolean; pa
         if (novo === 'online') setTimes(([a]) => [a, null])
     }
     const comecar = () => {
+        // Some browsers only let the sound of the match begin inside the click.
+        acordar()
         if (convite) entrarNaPartida(convite)
         else if (online) abrirOnline().then((abriu) => { if (!abriu) setAviso(textosJogo.online.falhou) })
         else carregarPartida().then(() => irPara('partida'), () => setAviso(textosJogo.falhou))

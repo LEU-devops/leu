@@ -12,7 +12,8 @@ export type Nivel = 'facil' | 'medio' | 'dificil'
 export interface Peca { x: number; y: number; vx: number; vy: number; r: number; m: number; lado: Lado | null; goleiro: boolean }
 export interface Partida { pecas: Peca[]; vez: Lado; placar: [number, number]; /** The button that was flicked met the ball. */ tocou: boolean; /** The last button of each side to meet the ball: who scored. */ ultimo: [number, number]; /** The piece of the last flick. */ chutou: number }
 export interface Peteleco { peca: number; vx: number; vy: number }
-export type Choque = { x: number; y: number; forca: number }
+/** `toque`: a button and the ball. `bola`: it is the ball, and not a button, that knocks on the edge or on the post. */
+export type Choque = { tipo: 'toque' | 'botoes' | 'borda' | 'trave'; bola: boolean; x: number; y: number; forca: number }
 
 /** The table with everything stopped: what one device tells the other (online.ts). The positions are in the order of `pecas`. */
 export interface Retrato { pecas: [x: number, y: number][]; vez: Lado; placar: [number, number]; ultimo: [number, number] }
@@ -107,7 +108,7 @@ function prenderNaArea(c: Peca) {
     c.y = meio + dy
 }
 
-/** One step of time. Returns who scored, or null. `aoBater`: each knock, for who draws. */
+/** One step of time. Returns who scored, or null. `aoBater`: each knock, for who makes the sound of it (mesa.ts). */
 function passo(p: Partida, dt: number, aoBater?: (c: Choque) => void): Lado | null {
     const { pecas } = p
     const bola = bolaDe(p)
@@ -158,7 +159,7 @@ function passo(p: Partida, dt: number, aoBater?: (c: Choque) => void): Lado | nu
                 if (jogou && a.lado === p.vez) p.tocou = true
                 if (jogou) p.ultimo[a.lado] = i
             }
-            aoBater?.({ x: a.x + nx * a.r, y: a.y + ny * a.r, forca: -vn })
+            aoBater?.({ tipo: b === bola ? 'toque' : 'botoes', bola: b === bola, x: a.x + nx * a.r, y: a.y + ny * a.r, forca: -vn })
         }
     }
     for (const c of pecas) {
@@ -180,17 +181,17 @@ function passo(p: Partida, dt: number, aoBater?: (c: Choque) => void): Lado | nu
                     c.x = x + nx * c.r
                     c.y = y + ny * c.r
                     const vn = c.vx * nx + c.vy * ny
-                    if (vn < 0) { c.vx -= 1.7 * vn * nx; c.vy -= 1.7 * vn * ny; aoBater?.({ x, y, forca: -vn }) }
+                    if (vn < 0) { c.vx -= 1.7 * vn * nx; c.vy -= 1.7 * vn * ny; aoBater?.({ tipo: 'trave', bola: true, x, y, forca: -vn }) }
                 }
             }
         } else {
             const [a, b] = [QUADRA.x0 + c.r, QUADRA.x1 - c.r]
-            if (c.x < a) { c.x = a; if (c.vx < 0) { aoBater?.({ x: QUADRA.x0, y: c.y, forca: -c.vx }); c.vx *= -0.7 } }
-            if (c.x > b) { c.x = b; if (c.vx > 0) { aoBater?.({ x: QUADRA.x1, y: c.y, forca: c.vx }); c.vx *= -0.7 } }
+            if (c.x < a) { c.x = a; if (c.vx < 0) { aoBater?.({ tipo: 'borda', bola: c === bola, x: QUADRA.x0, y: c.y, forca: -c.vx }); c.vx *= -0.7 } }
+            if (c.x > b) { c.x = b; if (c.vx > 0) { aoBater?.({ tipo: 'borda', bola: c === bola, x: QUADRA.x1, y: c.y, forca: c.vx }); c.vx *= -0.7 } }
         }
         const [a, b] = [QUADRA.y0 + c.r, QUADRA.y1 - c.r]
-        if (c.y < a) { c.y = a; if (c.vy < 0) { aoBater?.({ x: c.x, y: QUADRA.y0, forca: -c.vy }); c.vy *= -0.7 } }
-        if (c.y > b) { c.y = b; if (c.vy > 0) { aoBater?.({ x: c.x, y: QUADRA.y1, forca: c.vy }); c.vy *= -0.7 } }
+        if (c.y < a) { c.y = a; if (c.vy < 0) { aoBater?.({ tipo: 'borda', bola: c === bola, x: c.x, y: QUADRA.y0, forca: -c.vy }); c.vy *= -0.7 } }
+        if (c.y > b) { c.y = b; if (c.vy > 0) { aoBater?.({ tipo: 'borda', bola: c === bola, x: c.x, y: QUADRA.y1, forca: c.vy }); c.vy *= -0.7 } }
     }
     return null
 }

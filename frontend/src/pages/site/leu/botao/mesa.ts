@@ -3,7 +3,8 @@ import { vagas } from '../escudosNaQuadra'
 import { criarRastro } from '../rastro'
 import { soltarFogos } from './fogos'
 import { rede } from './gol'
-import { arrumar, avancar, bolaDe, copiar, dar, doRetrato, FORCA_MAXIMA, GOL, goleiroJoga, GOLS_PARA_VENCER, novaPartida, parada, passarVez, pensar, retratar, TELA, terminar, type Lado, type Nivel, type Partida, type Peteleco, type Retrato } from './regras'
+import { arrumar, avancar, bolaDe, copiar, dar, doRetrato, FORCA_MAXIMA, GOL, goleiroJoga, GOLS_PARA_VENCER, novaPartida, parada, passarVez, pensar, retratar, TELA, terminar, type Choque, type Lado, type Nivel, type Partida, type Peteleco, type Retrato } from './regras'
+import { montarSons, type Toque } from './sons'
 import { afastar, anunciar, aproximar, CAMERA_LENTA, empurrao, esticar, impacto, ritmo, saltoFinal, suave, T, type Botao } from './ultimoGol'
 
 /** The table on screen: takes the match (regras.ts) to the elements of Partida.tsx, and turns the finger, the mouse or the keys into flicks. */
@@ -91,6 +92,10 @@ const DEDO = 34
 /** The celebration and the way back to the places, in seconds. */
 const FESTA = 1.7
 const VOLTA = 0.6
+/** A knock this fast is the strongest one to be heard, and slower than the least it is not heard. */
+const PANCADA = { cheia: 1300, menor: 45 } as const
+/** How long the whistle of the end takes: it stops when the champion falls. */
+const APITO_FINAL = 0.88
 /** With reduced motion, the result waits this long after the last goal. */
 const LER_O_GOL = 1.5
 
@@ -123,6 +128,9 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
     /** Everybody on the way to the places, from where they were. */
     let volta: { t: number; de: readonly Botao[] } | null = null
     const rastro = criarRastro(desenhoDoRastro)
+    const sons = montarSons()
+    /** The whistle of the beginning was not heard yet. */
+    let apitar = !op.inicio
     let giro = 0
     let quadro = 0
     let antes = 0
@@ -223,6 +231,34 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         desenharMira()
     }
 
+    /* ---------------------------------------------------------------- Sound (sons.ts) */
+
+    /** From which side of the screen a place of the board is heard: never only from one of them. */
+    const ladoDe = (x: number, y: number) => limitar((naTela([x, y])[0] / (escala * (emPe ? MUNDO.alto : MUNDO.largo)) - 0.5) * 1.2, -0.6, 0.6)
+
+    function bater({ tipo, bola: daBola, x, y, forca }: Choque) {
+        if (forca < PANCADA.menor) return
+        const toque: Toque = { forca: limitar(forca / PANCADA.cheia) ** 0.75, lado: ladoDe(x, y) }
+        // The ball is lighter than a button.
+        if (tipo === 'borda') toque.tom = daBola ? 1.35 : 0.9
+        sons.tocar(tipo, toque)
+    }
+
+    /** What the ball and the buttons do on the floor, `ritmo` times slower in slow motion. */
+    function arrastar(devagar = 1) {
+        const b = bolaDe(p)
+        const outros = movendo ? p.pecas : onda?.pecas ?? []
+        const rapido = outros.reduce((v, c) => (c.lado === null ? v : Math.max(v, Math.hypot(c.vx, c.vy))), 0)
+        sons.mover(movendo ? Math.hypot(b.vx, b.vy) * devagar : 0, rapido * devagar, ladoDe(b.x, b.y))
+    }
+
+    /** Everybody is in their places, and there is somebody to play with. */
+    function comecou() {
+        if (!apitar || presa || volta) return
+        apitar = false
+        sons.tocar('apito')
+    }
+
     /* ---------------------------------------------------------------- Time */
 
     function pedir() { if (!quadro && vivo) quadro = requestAnimationFrame(rodar) }
@@ -249,11 +285,13 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
             volta.t += passou
             if (volta.t >= VOLTA || op.calma) {
                 volta = null
+                comecou()
                 falar()
                 talvezPense()
             }
         }
         desenhar()
+        if (!movendo) arrastar()
         if (movendo || volta || (festa && festa.t < (epico() ? T.fim : FESTA))) pedir()
         else antes = 0
     }
@@ -263,6 +301,8 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         if (decisivo && !decisivo.lento && falta <= CAMERA_LENTA) {
             decisivo.lento = true
             falar()
+            sons.lento(true)
+            sons.tocar('tensao')
             // Up and down it stops at the court; to the sides, it goes on to the edges of the screen.
             quadra.style.overflowY = 'clip'
             const { width, height } = quadra.getBoundingClientRect()
@@ -273,7 +313,7 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         let feito: Lado | null = null
         // It ends in the exact step in which everything stops, whatever the screen: the goalkeepers never stop following the ball.
         while (sobra >= 1 / 120 && feito === null && !parada(p)) {
-            feito = avancar(p, TELA)
+            feito = avancar(p, TELA, bater)
             sobra -= 1 / 120
             rastro.passar(bolaDe(p).x, bolaDe(p).y)
             if (decisivo) decisivo.passos--
@@ -282,6 +322,7 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         const v = Math.hypot(b.vx, b.vy)
         giro += v * passou * (b.vx < 0 ? -2.2 : 2.2)
         rastro.seguir(passou * ritmo(falta), v)
+        arrastar(ritmo(falta))
         if (feito !== null) return marcou(feito)
         if (!parada(p)) return
         movendo = false
@@ -326,7 +367,30 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         festa = { t: 0, lado, autor, de: { x, y, r } }
         decisivo = null
         falar()
+        torcer(lado)
         comemorar(festa.autor, lado)
+    }
+
+    /** The net, the stands and the bateria. At the end of the match, the whistle comes before it. */
+    function torcer(lado: Lado) {
+        sons.lento(false)
+        sons.tocar('rede', { lado: ladoDe(lado === 0 ? 1180 : 20, bolaDe(p).y) })
+        sons.tocar('torcida', { espera: 0.05, dura: 3.4 })
+        if (fim === null) {
+            sons.tocar('batida', { espera: 0.12 })
+            sons.tocar('palmas', { espera: 0.5, dura: 2.8, forca: 0.8 })
+        } else {
+            sons.tocar('apitoFinal', { espera: (epico() ? T.cai : LER_O_GOL) - APITO_FINAL })
+            if (!epico()) festejar(LER_O_GOL)
+        }
+    }
+
+    /** The party of who won. */
+    function festejar(espera = 0) {
+        sons.tocar('bateria', { espera })
+        // Under the bateria, and not over it.
+        sons.tocar('torcida', { espera, dura: 8, tom: 0.95, forca: 0.6 })
+        sons.tocar('palmas', { espera: espera + 0.3 })
     }
 
     /** The goal of the presentation (cena.ts), in this court. */
@@ -408,7 +472,9 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
                 c.vy = (dy / d) * empurrao(d)
             })
             animacoes.push(...impacto(cena, pecas.filter((_, i) => i !== autor)))
-            pararFogos = soltarFogos(quadra.querySelector<HTMLCanvasElement>('[data-fogos]')!)
+            sons.tocar('queda')
+            festejar()
+            pararFogos = soltarFogos(quadra.querySelector<HTMLCanvasElement>('[data-fogos]')!, (som, x) => sons.tocar(som, { forca: 0.55 + Math.random() * 0.45, lado: x * 1.4 - 0.7, tom: 0.85 + Math.random() * 0.3 }))
         }
         if (t >= T.resultado) {
             if (!resultado) {
@@ -420,7 +486,8 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
             campeao.x += (alvo.x - campeao.x) * k
             campeao.y += (alvo.y - campeao.y) * k
         }
-        avancar(onda, passou)
+        // The ball of this wave does not exist.
+        avancar(onda, passou, (c) => { if (c.tipo !== 'toque') bater(c) })
     }
 
     /** Everybody to the places of `p`, from `de`. */
@@ -440,6 +507,8 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
     }
 
     function lancar(jogada: Peteleco) {
+        const { x, y } = p.pecas[jogada.peca]
+        sons.tocar('peteleco', { forca: 0.35 + 0.65 * limitar(Math.hypot(jogada.vx, jogada.vy) / FORCA_MAXIMA), lado: ladoDe(x, y) })
         dar(p, jogada)
         decisivo = preverUltimoGol()
         movendo = true
@@ -562,6 +631,7 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         animacoes = []
         pararFogos?.()
         pararFogos = null
+        sons.calar()
         quadra.style.overflowY = ''
         if (festa && epico()) {
             escudoDe(festa.autor)!.style.rotate = ''
@@ -592,6 +662,7 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
             mira = fim = certo = null
             movendo = pensando = false
             lances = 0
+            apitar = true
             voltar(de)
         },
         receber(jogada, fica) {
@@ -609,12 +680,14 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         },
         liberar() {
             presa = false
+            comecou()
             falar()
         },
         ocupada,
         tirar() {
             vivo = false
             esquecer()
+            sons.tirar()
             cancelAnimationFrame(quadro)
             olho.disconnect()
             sinal.abort()

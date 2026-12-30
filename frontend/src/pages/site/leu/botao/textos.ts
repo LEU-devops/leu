@@ -23,6 +23,7 @@ export const textosJogo = {
     dica: 'Puxe um botão para trás e solte.',
     teclado: 'No teclado: Tab escolhe o botão, as setas miram e dão força, e Enter solta.',
     quadra: 'Mesa da Champions Leugue',
+    som: { tirar: 'Tirar o som', ligar: 'Ligar o som' },
     trocarNivel: (nivel: string) => `Dificuldade: ${nivel}. Trocar`,
     /** The link of the rematch (desafio.ts): what who opens it reads, and what who won sends. */
     desafio: {

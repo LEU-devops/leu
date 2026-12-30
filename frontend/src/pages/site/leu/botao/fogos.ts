@@ -75,8 +75,8 @@ function tracar() {
 
 interface Papel { x: number; y: number; vx: number; vy: number; idade: number; vida: number; gira: number; giro: number; vira: number; fase: number; tipo: 'fita' | 'aro' | 'pata'; tinta: Tinta }
 
-/** Starts it on `quadro`. Returns how to stop it before the end. */
-export function soltarFogos(quadro: HTMLCanvasElement): () => void {
+/** Starts it on `quadro`. `aoSoar`: a rocket opened or the cannons fired, and where, from 0, the left, to 1. Returns how to stop it before the end. */
+export function soltarFogos(quadro: HTMLCanvasElement, aoSoar: (som: 'fogos' | 'confete', x: number) => void): () => void {
     const g = quadro.getContext('2d')
     if (!g) return () => {}
     const estilo = getComputedStyle(quadro)
@@ -164,6 +164,7 @@ export function soltarFogos(quadro: HTMLCanvasElement): () => void {
 
     function atirar(quantos: number) {
         for (const lado of [0, 1]) {
+            aoSoar('confete', lado)
             for (let i = 0; i < quantos; i++) {
                 // Most of them fall on their side, and some get to the middle.
                 const longe = 0.03 + 0.5 * Math.random() ** 1.5
@@ -217,6 +218,7 @@ export function soltarFogos(quadro: HTMLCanvasElement): () => void {
             const idade = t - f.t - SOBE
             const dura = f.abre === 'pata' ? PATA.fim : RISCOS
             if (idade < dura) resta = true
+            if (idade >= 0 && idade < passou) aoSoar('fogos', f.x)
             if (t < f.t || idade >= dura) continue
             if (idade < 0) subir(f, 1 + idade / SOBE)
             else (f.abre === 'pata' ? abrirPata : abrirRiscos)(f, idade)

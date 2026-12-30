@@ -21,6 +21,7 @@ import { ligar, type Ligacao } from './ligacao'
 import Modo from './Modo'
 import type { Lugar, Situacao } from './online'
 import QuadraDeFutsal from './QuadraDeFutsal'
+import Som from './Som'
 import { giroDaQuadra, montarMesa, MUNDO, unidade, type Aviso, type Mesa } from './mesa'
 import { novaPartida, RAIO_BOLA, type Lado, type Nivel } from './regras'
 import { textosJogo as t } from './textos'
@@ -266,7 +267,10 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoMudarNivel
                 ))}
                 {/* On a phone lying down it stays on the side of who is here, where the hand already is. */}
                 <div className="z-4 col-start-2 row-start-1 flex min-h-12 flex-col items-center justify-center gap-1 text-center deitado:col-start-1 deitado:min-h-0 deitado:items-start deitado:self-end deitado:pb-2 deitado:text-left">
-                    <Modo nivel={doComputador} online={online} aoMudar={mudarNivel} />
+                    <div className="flex items-center gap-1.5 leu-md:gap-2 deitado:flex-col deitado:items-start">
+                        <Modo nivel={doComputador} online={online} aoMudar={mudarNivel} />
+                        <Som className="max-sm:portrait:hidden deitado:-order-1 deitado:size-7" />
+                    </div>
                     <p className="m-0 max-w-28 text-[13px] leading-[1.1] font-semibold sm:text-sm leu-md:max-w-none leu-md:text-lg leu-md:leading-tight deitado:min-h-[2.2em] deitado:max-w-16 deitado:text-[13px]">
                         <span role="status" className={cx(online && outro === 'espera' && 'sr-only')}>{recado}</span>
                         <span className="sr-only">{`. Placar: ${nomes[0]} ${placar[0]}, ${nomes[1]} ${placar[1]}.`}</span>
@@ -375,7 +379,9 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoMudarNivel
             </div>
 
             {/* On phones there is room for one line: how to play until the first flick, and then how to begin again. */}
-            <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 pt-1 text-[15px] max-[379px]:text-sm leading-tight text-leu-gray-400 leu-md:pt-3 deitado:col-span-3 deitado:px-4">
+            <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 pt-1 text-[15px] max-[379px]:text-sm leading-tight text-leu-gray-400 leu-md:pt-3 max-sm:portrait:flex-nowrap max-sm:portrait:gap-x-3 deitado:col-span-3 deitado:px-4">
+                {/* On a phone standing up there is no room for it over the court, between the names. */}
+                <Som className="size-9 sm:hidden landscape:hidden" />
                 {aviso ? <p role="status" className="m-0 max-w-none text-leu-paper deitado:pointer-events-none deitado:absolute deitado:top-[calc(100svh-3.25rem)] deitado:left-1/2 deitado:-translate-x-1/2 deitado:rounded-full deitado:bg-leu-black deitado:px-4 deitado:py-1.5 deitado:whitespace-nowrap">{aviso}</p> : <p className={cx('m-0 max-w-none', (lances > 0 || chamada) && 'max-leu-md:hidden')}>{t.dica}<span className="max-leu-md:hidden"> {t.teclado}</span></p>}
                 <div className="flex shrink-0 gap-5 max-leu-md:grow max-leu-md:justify-end">
                     {!online && <button type="button" onClick={() => mesa.current?.recomecar()} className={cx(acao, lances === 0 ? 'max-leu-md:hidden' : 'max-leu-md:mr-auto')}>{t.recomecar}</button>}
