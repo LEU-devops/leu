@@ -1,4 +1,4 @@
-import { GOL } from './gol'
+import { AREA, GOL } from './gol'
 
 /*
  * The rules and the physics of the table: no drawing here, only numbers. The board is the 1200 x 640 of the court (../quadras.ts);
@@ -33,7 +33,7 @@ export function arrumar(p: Partida, saida: Lado) {
     p.pecas = []
     for (const lado of [0, 1] as const) {
         const em = (x: number, y: number) => p.pecas.push({ x: lado ? 1200 - x : x, y, vx: 0, vy: 0, r: RAIO, m: 3, lado, goleiro: false })
-        p.pecas.push({ x: lado ? 1200 - GOLEIRO_X : GOLEIRO_X, y: 320, vx: 0, vy: 0, r: RAIO_GOLEIRO, m: 3, lado, goleiro: true })
+        p.pecas.push({ x: lado ? 1200 - GOLEIRO_X : GOLEIRO_X, y: 320, vx: 0, vy: 0, r: RAIO_GOLEIRO, m: 5, lado, goleiro: true })
         linha.forEach(([x, y], i) => em(i === 3 && lado !== saida ? 410 : x, y))
     }
     p.pecas.push({ x: 600, y: 320, vx: 0, vy: 0, r: RAIO_BOLA, m: 1, lado: null, goleiro: false })
@@ -65,20 +65,42 @@ export function dar(p: Partida, { peca, vx, vy }: Peteleco) {
 
 const prender = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 
+/** The goalkeeper, whole, in the area of its side: at the edge it loses the speed that would take it out. */
+function prenderNaArea(c: Peca) {
+    const [linha, frente] = c.lado === 0 ? [QUADRA.x0, 1] : [QUADRA.x1, -1]
+    const limite = AREA.raio - c.r
+    const meio = prender(c.y, AREA.y0, AREA.y1)
+    let [dx, dy] = [(c.x - linha) * frente, c.y - meio]
+    if (dx < c.r) {
+        dx = c.r
+        if (c.vx * frente < 0) c.vx = 0
+    }
+    const d = Math.hypot(dx, dy)
+    if (d > limite) {
+        const [nx, ny] = [dx / d, dy / d]
+        dx = Math.max(c.r, nx * limite)
+        dy = Math.sign(dy) * Math.sqrt(limite * limite - dx * dx)
+        const vn = c.vx * frente * nx + c.vy * ny
+        if (vn > 0) { c.vx -= vn * nx * frente; c.vy -= vn * ny }
+    }
+    c.x = linha + dx * frente
+    c.y = meio + dy
+}
+
 /** One step of time. Returns who scored, or null. `aoBater`: each knock, for who draws. */
 function passo(p: Partida, dt: number, aoBater?: (c: Choque) => void): Lado | null {
     const { pecas } = p
     const bola = bolaDe(p)
     const n = pecas.length
     for (const c of pecas) {
-        if (c.goleiro) {
-            // The goalkeeper slides along the line after the ball, slower than a good shot.
-            const alvo = prender(bola.y, GOL.y0 + 18, GOL.y1 - 18)
-            c.y += prender(alvo - c.y, -80 * dt, 80 * dt)
-            c.vx = c.vy = 0
-            continue
-        }
         const v = Math.hypot(c.vx, c.vy)
+        if (c.goleiro && v === 0) {
+            // The goalkeeper slides along the line after the ball, slower than a good shot. Pushed out of it, it comes back at the same pace.
+            const [dx, dy] = [(c.lado === 0 ? GOLEIRO_X : 1200 - GOLEIRO_X) - c.x, prender(bola.y, GOL.y0 + 18, GOL.y1 - 18) - c.y]
+            const k = Math.min(1, (80 * dt) / (Math.hypot(dx, dy) || 1))
+            c.x += dx * k
+            c.y += dy * k
+        }
         if (v === 0) continue
         const freio = (c === bola ? 140 + 0.5 * v : 430 + 0.9 * v) * dt
         const k = v <= freio || v < 16 ? 0 : (v - freio) / v
@@ -96,9 +118,8 @@ function passo(p: Partida, dt: number, aoBater?: (c: Choque) => void): Lado | nu
             if (d2 >= perto * perto) continue
             const d = Math.sqrt(d2) || 0.01
             const [nx, ny] = [dx / d, dy / d]
-            // The goalkeeper is held by the hand of its team: nobody pushes it.
-            const [ia, ib] = [a.goleiro ? 0 : 1 / a.m, b.goleiro ? 0 : 1 / b.m]
-            if (ia + ib === 0) continue
+            // The buttons push the goalkeeper, the ball does not: a save is a save.
+            const [ia, ib] = [a.goleiro && b === bola ? 0 : 1 / a.m, 1 / b.m]
             const sobra = (perto - d) / (ia + ib)
             a.x -= nx * sobra * ia
             a.y -= ny * sobra * ia
@@ -119,7 +140,10 @@ function passo(p: Partida, dt: number, aoBater?: (c: Choque) => void): Lado | nu
         }
     }
     for (const c of pecas) {
-        if (c.goleiro) continue
+        if (c.goleiro) {
+            prenderNaArea(c)
+            continue
+        }
         const dentro = c === bola && c.y > GOL.y0 && c.y < GOL.y1
         if (dentro) {
             if (c.x < QUADRA.x0 - c.r * 0.6) return 1

@@ -1,7 +1,8 @@
-import { GOL } from './gol'
+import { AREA, GOL } from './gol'
 
 const { y0, y1, fundo } = GOL
-const AREAS = 'M20 100A174 174 0 0 1 194 274V366A174 174 0 0 1 20 540M1180 100A174 174 0 0 0 1006 274V366A174 174 0 0 0 1180 540'
+const { raio: R } = AREA
+const AREAS = [[20, R, 1], [1180, -R, 0]].map(([x, fora, giro]) => `M${x} ${AREA.y0 - R}A${R} ${R} 0 0 ${giro} ${x + fora} ${AREA.y0}V${AREA.y1}A${R} ${R} 0 0 ${giro} ${x} ${AREA.y1 + R}`).join('')
 const ESCANTEIOS = 'M20 52A22 22 0 0 0 42 30M1158 30A22 22 0 0 0 1180 52M1180 588A22 22 0 0 0 1158 610M42 610A22 22 0 0 0 20 588'
 const GOLS = `M20 ${y0}H${20 - fundo}V${y1}H20M1180 ${y0}H${1180 + fundo}V${y1}H1180`
 const rede = (de: number) => [1, 2].map((n) => `M${de + (n * fundo) / 3} ${y0}V${y1}`).join('') + Array.from({ length: 11 }, (_, n) => `M${de} ${y0 + ((n + 1) * (y1 - y0)) / 12}h${fundo}`).join('')

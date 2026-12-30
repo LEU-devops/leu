@@ -2,8 +2,8 @@ import type { Nivel } from './regras'
 
 /** Texts of the button football and of what leads to it. */
 export const textosJogo = {
-    titulo: 'Futsal de botão',
-    jogar: 'Jogar futsal de botão',
+    titulo: 'Futebol de botões',
+    jogar: 'Jogar futebol de botões',
     voltar: 'Voltar',
     regras: 'Puxe um botão para trás, mire e solte. É um lance para cada atlética, e vence quem fizer dois gols.',
     /** The two places of the match, against the computer and with two people. */
@@ -20,5 +20,5 @@ export const textosJogo = {
     denovo: 'Jogar de novo',
     dica: 'Puxe um botão para trás e solte.',
     teclado: 'No teclado: Tab escolhe o botão, as setas miram e dão força, e Enter solta.',
-    quadra: 'Mesa de futsal de botão',
+    quadra: 'Mesa de futebol de botões',
 }

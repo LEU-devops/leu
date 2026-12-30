@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react'
 import type { Pagina } from './quadras'
 
-/** Shields with dark parts that vanish on black: a thin white outline that follows the drawing or, when the shield has a single dark colour, its white version. */
+/** Shields with dark parts that vanish on black: a thin outline that follows the drawing, white or, in the AAAFEAGRI, in the green of its own ring; when the shield has a single dark colour, its white version. The others keep only the outline of their own drawing, as in /atleticas (naCor.ts). */
 const contornoBranco = '[filter:drop-shadow(1px_0_#fff)_drop-shadow(-1px_0_#fff)_drop-shadow(0_1px_#fff)_drop-shadow(0_-1px_#fff)]'
-export const noPreto: Record<string, string> = { AAAMEC: 'brightness-0 invert', AAAFEA: contornoBranco, AAAFEAGRI: contornoBranco, AAAKI: contornoBranco }
+const contornoVerde = '[filter:drop-shadow(1px_0_#2C8800)_drop-shadow(-1px_0_#2C8800)_drop-shadow(0_1px_#2C8800)_drop-shadow(0_-1px_#2C8800)]'
+export const noPreto: Record<string, string> = { AAAMEC: 'brightness-0 invert', AAAFEA: contornoBranco, AAAFEAGRI: contornoVerde }
 
 /** `yLarga`, on computers: where `y` gets to when the court has its full width, for who stands between two texts, which need less height there. */
 export type Ponto = readonly [x: number, y: number, yLarga?: number]
