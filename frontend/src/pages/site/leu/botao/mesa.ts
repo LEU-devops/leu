@@ -27,7 +27,7 @@ export interface Opcoes {
     eu: Lado
     /** The other side is a person on another device (ligacao.ts): its flicks come by `receber`. */
     longe: boolean
-    /** Nobody flicks yet. */
+    /** Nobody flicks until `liberar`: the other person has not come. */
     presa: boolean
     /** Who begins, and the table of a match that was already going on. */
     saida: Lado
@@ -66,6 +66,7 @@ export interface Mesa {
     acertar: (fica: Retrato) => void
     /** The computer takes the place of the person who was on the other device. */
     porComputador: (nivel: Nivel) => void
+    liberar: () => void
     /** Something is still moving: the next flick waits. */
     ocupada: () => boolean
     tirar: () => void
@@ -103,7 +104,7 @@ type Lugar = readonly [x: number, y: number]
 
 export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, rastro: desenhoDoRastro }: Partes, op: Opcoes, avisar: (a: Aviso) => void): Mesa {
     const { eu } = op
-    let { emPe, nivel, longe } = op
+    let { emPe, nivel, longe, presa } = op
     let p: Partida = op.inicio ? doRetrato(op.inicio) : novaPartida(op.saida)
     /** How the flick of the other device ended there. */
     let certo: Retrato | null = null
@@ -140,7 +141,7 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
     const doOutro = () => (nivel !== null || longe) && p.vez !== eu
     /** The party of the end goes on by itself, and holds nobody. */
     const ocupada = () => movendo || pensando || volta !== null || (festa !== null && !resultado)
-    const livre = () => !op.presa && !ocupada() && fim === null && !doOutro()
+    const livre = () => !presa && !ocupada() && fim === null && !doOutro()
     const minha = (i: number) => p.pecas[i].lado === p.vez && (!p.pecas[i].goleiro || goleiroJoga(p, p.vez))
     const falar = () => avisar({ vez: p.vez, placar: [...p.placar], livre: livre(), goleiro: goleiroJoga(p, p.vez), decisivo: decisivo?.lento ? decisivo.autor : null, gol: festa && { lado: festa.lado, autor: festa.autor }, fim, resultado, lances })
 
@@ -457,11 +458,11 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
         depois(300, () => mostrarELancar(pensar(p, forca)))
     }
 
-    /** A flick that is not of whoever is here is seen before it happens. */
-    function mostrarELancar(jogada: Peteleco) {
+    /** A flick that is not of whoever is here is seen before it happens: for less time when it is of a person, who has already let go on the other device. */
+    function mostrarELancar(jogada: Peteleco, antes = 480) {
         mira = { peca: jogada.peca, x: (-jogada.vx / FORCA_MAXIMA) * PUXAO, y: (-jogada.vy / FORCA_MAXIMA) * PUXAO, ponteiro: null }
         pedir()
-        depois(480, () => {
+        depois(antes, () => {
             mira = null
             pensando = false
             lancar(jogada)
@@ -597,7 +598,7 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
             certo = fica
             pensando = true
             falar()
-            mostrarELancar(jogada)
+            mostrarELancar(jogada, 120)
         },
         acertar,
         porComputador(forca) {
@@ -605,6 +606,10 @@ export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, ras
             longe = false
             falar()
             if (!ocupada()) talvezPense()
+        },
+        liberar() {
+            presa = false
+            falar()
         },
         ocupada,
         tirar() {

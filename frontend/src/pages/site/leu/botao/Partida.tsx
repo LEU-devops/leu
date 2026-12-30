@@ -13,11 +13,12 @@ import CenaDoPonto from '../CenaDoPonto'
 import RastroDaBola from '../RastroDaBola'
 import Chamada from './Chamada'
 import { chegarDescendo } from './chegar'
-import { enderecoDaPartida, linkDoDesafio } from './desafio'
+import { linkDoDesafio } from './desafio'
 import Disco from './Disco'
+import LinkDaPartida from './LinkDaPartida'
 import Mandar from './Mandar'
 import { ligar, type Ligacao } from './ligacao'
-import type { Situacao } from './online'
+import type { Lugar, Situacao } from './online'
 import QuadraDeFutsal from './QuadraDeFutsal'
 import { giroDaQuadra, montarMesa, MUNDO, unidade, type Aviso, type Mesa } from './mesa'
 import { novaPartida, RAIO_BOLA, type Lado, type Nivel } from './regras'
@@ -37,42 +38,51 @@ const IMPACTO = Array.from({ length: 24 }, (_, i) => {
 
 /** How long the challenge stays in the centre, in ms. */
 const ANUNCIO = 2600
-/** Until the next question to the server (ligacao.ts), in ms: while nobody opens the link, in the turn of the other person, in the turn of here and after the end. */
-const RITMO = { espera: 2000, dele: 1200, minha: 5000, fim: 3000 } as const
+/** Until the next question to the server (ligacao.ts), in ms: while nobody opens the link, in the turn of the other person and in the turn of here. */
+const RITMO = { espera: 1500, dele: 1200, minha: 5000 } as const
 /** The other person is taking long to flick, in ms, and the match that ended is erased if nobody wants another. */
 const DEMORA = 45_000
 const ENCERRA = 120_000
+/** How hard the computer plays when it takes the place of who left. */
+const SUBSTITUTO: Nivel = 'medio'
 
-/** A match with somebody on another device (online.ts). `chave` null: whoever opened the link has not said yes. */
-export interface Sala { id: string; eu: Lado; chave: string | null; situacao: Situacao }
+/** A match with somebody on another device (online.ts). */
+export interface Sala extends Lugar { situacao: Situacao }
+
+const completa = (s: Situacao) => s.casa !== null && s.fora !== null
 
 const acao = 'toque cursor-pointer border-0 bg-transparent p-0 font-body text-[15px] font-semibold text-leu-paper underline underline-offset-4 hover:decoration-2'
 
-/** Puts the match in the middle of the screen, with the title when there is room. */
-function chegarNaPartida(partida: HTMLElement, direto?: boolean) {
+/** Puts the match in the middle of the screen, with the title when there is room. On a phone lying down (`deitado`, in base.css), only the court. */
+function chegarNaPartida(partida: HTMLElement, quadra: HTMLElement, direto?: boolean) {
     const secao = partida.closest<HTMLElement>('[data-jogo]')
-    const { top, height } = (secao && secao.offsetHeight <= window.innerHeight - 16 ? secao : partida).getBoundingClientRect()
+    const deitado = window.matchMedia('(orientation: landscape) and (max-height: 31rem)').matches
+    // The match is still coming in, a little below its place, so what is measured is where it will be.
+    const base = partida.parentElement!.getBoundingClientRect().top
+    const [top, height] = deitado ? [base + quadra.offsetTop, quadra.offsetHeight]
+        : secao && secao.offsetHeight <= window.innerHeight - 16 ? [secao.getBoundingClientRect().top, secao.offsetHeight]
+        : [base, partida.offsetHeight]
     return chegarDescendo(Math.round(window.scrollY + top - Math.max(8, (window.innerHeight - height) / 2)), direto)
 }
 
 interface Props {
-    /** Team 0 and team 1. Who is here plays with the first one, except when they opened the link of an online match. */
-    casa: Atletica
-    fora: Atletica
+    /** Team 0 and team 1. Who is here plays with the first one, except when they opened the link of an online match. Null: the other person has not chosen yet. */
+    casa: Atletica | null
+    fora: Atletica | null
     /** How hard the computer plays, or null: two people, on this device or, with `sala`, on two. */
     nivel: Nivel | null
     sala: Sala | null
     /** Opened by the link of a challenge against the computer (desafio.ts), which `fora` made. */
     desafio: boolean
     aoTrocar: () => void
-    /** Yes to the online match of the link. */
-    aoEntrar: () => void
+    /** The two are in the online match, with their atléticas. It does not change while the page is open. */
+    aoChegar: (situacao: Situacao) => void
     /** Makes an online match for the challenge of who won, or null when the server has none: the challenge is a link to play with the computer. False: it did not work. */
     aoDesafiar: ((quem: Atletica, contra: Atletica) => Promise<boolean>) | null
 }
 
 /** A match of futsal with buttons (futebol de botão), in the place of the court of the presentation. Loaded only when somebody is choosing who plays. */
-export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, aoEntrar, aoDesafiar }: Props) {
+export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, aoChegar, aoDesafiar }: Props) {
     // Lying down on wide or landscape screens, standing up on portrait ones.
     const emPe = useMediaQuery('(orientation: portrait) and (max-width: 59.99rem)')
     const bloco = useRef<HTMLDivElement>(null)
@@ -87,7 +97,7 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
     const eu = sala?.eu ?? 0
     const [anuncio, setAnuncio] = useState(desafio)
     /** The other person, in an online match. `encerrada`: the match is over and does not exist any more. */
-    const [outro, setOutro] = useState<'espera' | 'aqui' | 'saiu' | 'encerrada'>(sala && !sala.situacao.cheia ? 'espera' : 'aqui')
+    const [outro, setOutro] = useState<'espera' | 'aqui' | 'saiu' | 'encerrada'>(sala && !completa(sala.situacao) ? 'espera' : 'aqui')
     const [semRede, setSemRede] = useState(false)
     const [demora, setDemora] = useState(false)
     /** The computer took the place of the person who left. */
@@ -99,43 +109,50 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
     /** Who the court is looking at: everybody else fades. */
     const destaque = gol?.autor ?? decisivo
     const times = [casa, fora] as const
-    const nomes = times.map((a) => apelidoDe(a.siglaCompleta))
+    const nomes = times.map((a) => (a ? apelidoDe(a.siglaCompleta) : t.online.adversario))
     const online = sala !== null && !substituto
-    /** Whoever opened the link is still outside. */
-    const convite = sala !== null && !sala.chave
     /** Two people sharing this device. */
     const dois = nivel === null && sala === null
     /** The words in the middle, which fade the table. */
-    const chamada = anuncio || (online && fim === null && (convite || outro !== 'aqui'))
+    const chamada = anuncio || (online && fim === null && outro !== 'aqui')
 
     useEffect(() => {
         let agora: Aviso | null = null
+        /** Since when the other person is the one to flick. */
+        let desde = Date.now()
         const nova = montarMesa(
             { quadra: quadra.current!, cena: cena.current!, pecas: [...quadra.current!.querySelectorAll<HTMLElement>('[data-peca]')], bola: bola.current!, mira: mira.current!, rastro: rastro.current! },
             {
-                nivel, eu, longe: sala !== null, presa: sala !== null && !sala.chave, saida: sala?.situacao.saida ?? 0, inicio: sala?.situacao.lance?.depois ?? null,
+                nivel, eu, longe: sala !== null, presa: sala !== null && !completa(sala.situacao), saida: sala?.situacao.saida ?? 0, inicio: sala?.situacao.lance?.depois ?? null,
                 emPe: quadra.current!.dataset.emPe === 'true', calma: menosMovimento(),
                 aoLancar: (jogada, fica) => ligacao.current?.mandar(jogada, fica),
             },
             // The shout is measured as soon as somebody scores, already with the name in it.
             (aviso) => {
+                if (aviso.vez !== agora?.vez || aviso.lances !== agora.lances || aviso.fim !== agora.fim) desde = Date.now()
                 agora = aviso
                 if (aviso.gol) flushSync(() => setEstado(aviso))
                 else setEstado(aviso)
             },
         )
         mesa.current = nova
-        if (!sala?.chave) return () => {
+        if (!sala) return () => {
             nova.tirar()
             mesa.current = null
         }
-        let cheia = sala.situacao.cheia
+        let cheia = completa(sala.situacao)
+        const minhaVez = () => agora !== null && agora.fim === null && agora.vez === eu
         const fio = ligar({ id: sala.id, chave: sala.chave, eu }, sala.situacao, {
             ocupada: nova.ocupada,
-            ritmo: () => (!cheia ? RITMO.espera : agora && agora.fim !== null ? RITMO.fim : agora?.vez === eu ? RITMO.minha : RITMO.dele),
-            aoEntrar: () => {
+            ritmo: () => (!cheia ? RITMO.espera : minhaVez() ? RITMO.minha : RITMO.dele),
+            // Whoever takes too long is no longer waited for all the time.
+            atento: () => !(cheia && minhaVez()) && Date.now() - desde < DEMORA,
+            aoEntrar: (situacao) => {
                 cheia = true
+                desde = Date.now()
+                aoChegar(situacao)
                 setOutro('aqui')
+                nova.liberar()
             },
             aoReceber: nova.receber,
             aoAcertar: nova.acertar,
@@ -154,11 +171,11 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
             nova.tirar()
             mesa.current = ligacao.current = null
         }
-    }, [nivel, sala, eu])
+    }, [nivel, sala, eu, aoChegar])
 
     useEffect(() => mesa.current?.virar(emPe), [emPe])
     const peloLink = desafio || sala !== null
-    useEffect(() => chegarNaPartida(bloco.current!, peloLink || undefined), [emPe, peloLink])
+    useEffect(() => chegarNaPartida(bloco.current!, quadra.current!, peloLink || undefined), [emPe, peloLink])
 
     // The challenge leaves by itself or with the first touch. The cookies notice, which covers a part of the court, is read first.
     useEffect(() => {
@@ -172,7 +189,7 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
     }, [resultado])
 
     // Whoever is waiting for the other person knows when it is too long.
-    const aguardando = online && outro === 'aqui' && fim === null && !convite && vez !== eu
+    const aguardando = online && outro === 'aqui' && fim === null && vez !== eu
     useEffect(() => {
         if (!aguardando) return
         const relogio = window.setTimeout(() => setDemora(true), DEMORA)
@@ -195,7 +212,7 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
     const continuar = () => {
         ligacao.current?.sair()
         setSubstituto(true)
-        mesa.current?.porComputador('medio')
+        mesa.current?.porComputador(SUBSTITUTO)
     }
     const deixar = () => {
         if (online) ligacao.current?.sair()
@@ -208,24 +225,33 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
     }
 
     const daVez = !dois && vez === eu ? 'Sua vez' : `Vez da ${nomes[vez]}`
-    const recado = fim !== null ? 'Fim de jogo' : gol ? `Gol da ${nomes[gol.lado]}!` : online && outro === 'espera' && !convite ? t.online.espera(nomes[1 - eu]) : daVez
+    const recado = fim !== null ? 'Fim de jogo' : gol ? `Gol da ${nomes[gol.lado]}!` : online && outro === 'espera' ? t.online.espera : daVez
     /** Somebody who is here won, and not the computer. */
     const venceu = fim !== null && (fim === eu || dois)
+    const [ganhou, perdeu] = fim === null ? [null, null] : [times[fim], times[1 - fim]]
     const podeRevanche = online && outro === 'aqui'
     const aviso = !online || fim !== null ? null : semRede ? t.online.semRede : demora ? t.online.demora(nomes[1 - eu]) : null
+    const modo = online ? t.online.botao : dois ? t.dois : t.modo(t.niveis.find(([id]) => id === (nivel ?? SUBSTITUTO))![1])
     const u = unidade(emPe)
 
+    /** The button of an atlética, or the empty place of who has not come. */
+    const disco = (lado: Lado, halo?: boolean) => {
+        const atletica = times[lado]
+        return atletica ? <Disco atletica={atletica} halo={halo} /> : <span className="absolute inset-0 rounded-full border-2 border-dashed border-leu-gray-400 motion-safe:animate-pulse" />
+    }
+
+    // On a phone lying down, the court takes all the height, from side to side of the screen, and each team goes to its side of it, with whose turn it is.
     return (
-        <div ref={bloco} className="animate-entrar">
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 leu-md:pb-4">
+        <div ref={bloco} className="relative animate-entrar deitado:mx-[calc(50%-50vw)] deitado:grid deitado:grid-cols-[minmax(3rem,1fr)_auto_minmax(3rem,1fr)] deitado:items-center deitado:gap-x-1 deitado:pr-[max(4px,env(safe-area-inset-right))] deitado:pl-[max(4px,env(safe-area-inset-left))]">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 leu-md:pb-4 deitado:contents">
                 {([0, 1] as const).map((lado) => (
-                    <div key={lado} aria-hidden="true" className={cx('row-start-1 flex min-w-0 items-center gap-2 transition-opacity duration-200 leu-md:gap-3', lado !== eu && 'col-start-3 flex-row-reverse', fim === null && !gol && vez !== lado && 'opacity-50')}>
-                        <span className="relative size-10 shrink-0 leu-md:size-13"><Disco atletica={times[lado]} /></span>
-                        <span className="condensada text-[clamp(17px,4.6vw,28px)] leading-none">{nomes[lado]}</span>
+                    <div key={lado} aria-hidden="true" className={cx('row-start-1 flex min-w-0 items-center gap-2 transition-opacity duration-200 leu-md:gap-3 deitado:flex-col deitado:gap-1.5', lado === eu ? 'deitado:col-start-1' : 'col-start-3 flex-row-reverse', fim === null && !gol && vez !== lado && 'opacity-50')}>
+                        <span className="relative size-10 shrink-0 leu-md:size-13 deitado:size-10">{disco(lado)}</span>
+                        <span className={cx('condensada text-[clamp(17px,4.6vw,28px)] leading-none deitado:text-[15px]', !times[lado] && 'deitado:hidden')}>{nomes[lado]}</span>
                         <span className="condensada text-[clamp(32px,8.6vw,48px)] leading-none font-extrabold tabular-nums">{placar[lado]}</span>
                     </div>
                 ))}
-                <p className="col-start-2 row-start-1 m-0 text-center max-w-15 min-[380px]:max-w-20 leu-md:max-w-none text-sm leading-tight font-semibold leu-md:text-lg">
+                <p className={cx('col-start-2 row-start-1 m-0 text-center max-w-15 min-[380px]:max-w-20 leu-md:max-w-none text-sm leading-tight font-semibold leu-md:text-lg deitado:max-w-16 deitado:self-end deitado:justify-self-center deitado:pb-3 deitado:text-[13px]', vez === eu ? 'deitado:col-start-1' : 'deitado:col-start-3')}>
                     <span role="status" className={cx(online && outro === 'espera' && 'sr-only')}>{recado}</span>
                     <span className="sr-only">{`. Placar: ${nomes[0]} ${placar[0]}, ${nomes[1]} ${placar[1]}.`}</span>
                 </p>
@@ -235,11 +261,11 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
             <div
                 ref={quadra}
                 role="group"
-                aria-label={t.quadra}
+                aria-label={`${t.quadra}. ${modo}`}
                 data-em-pe={emPe}
                 onPointerDown={() => setAnuncio(false)}
                 onKeyDown={() => setAnuncio(false)}
-                className={cx('@container relative mx-auto select-none', emPe
+                className={cx('@container relative mx-auto select-none deitado:col-start-2 deitado:row-start-1 deitado:w-[min(calc(100vw-7rem-max(4px,env(safe-area-inset-left))-max(4px,env(safe-area-inset-right))),calc((100svh-16px)*1.981))]!', emPe
                     ? 'aspect-[632/1252] w-[min(100%,calc((100svh-120px)*0.5048))] sm:w-[min(100%,calc((100svh-230px)*0.5048))]'
                     : 'aspect-[1252/632] w-[min(100%,calc((100svh-112px)*1.981))] leu-md:w-[min(100%,calc((100svh-150px)*1.981))] leu-md:[@media(min-height:56rem)]:w-[min(100%,calc((100svh-250px)*1.981))]')}
             >
@@ -254,6 +280,10 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
                     <span aria-hidden="true" style={{ width: `${(LEU * u).toFixed(3)}cqw` }} className={cx('pointer-events-none absolute top-1/2 left-1/2 -translate-1/2 transition-opacity duration-200', (destaque !== null || fim !== null || chamada) && 'opacity-0')}>
                         <SimboloLeu cor="branco" className="opacity-50" />
                     </span>
+                    {/* How it is being played, painted by the halfway line, where nobody stands at the start. */}
+                    <span aria-hidden="true" className={cx('condensada pointer-events-none absolute flex items-center gap-[0.35em] whitespace-nowrap text-leu-paper/65 uppercase transition-opacity duration-200', emPe ? 'bottom-[calc(50%+0.5em)] left-[7%] text-[clamp(14px,5.4cqw,24px)]' : 'bottom-[7%] left-[calc(50%+0.6em)] text-[clamp(14px,2cqw,24px)]', 'leading-none', (destaque !== null || fim !== null || chamada) && 'opacity-0')}>
+                        {online && <span className="size-[0.5em] rounded-full bg-leu-red-vivo" />}{modo}
+                    </span>
                     <svg viewBox={emPe ? `0 0 ${MUNDO.alto} ${MUNDO.largo}` : `0 0 ${MUNDO.largo} ${MUNDO.alto}`} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible text-leu-red-vivo">
                         <RastroDaBola ref={rastro} transform={giroDaQuadra(emPe, eu)} />
                     </svg>
@@ -263,7 +293,7 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
                     </svg>
 
                     {/* The party of who wins (fogos.ts): over the lines and under the buttons, from side to side of the screen. Its colour is the one of the atlética, light enough for the black. */}
-                    {fim !== null && !menosMovimento() && <canvas data-fogos aria-hidden="true" style={{ color: `oklch(from ${times[fim].paleta.primaria} max(l, 0.62) c h)` }} className="pointer-events-none absolute -top-14 left-1/2 h-[calc(100%+96px)] w-screen -translate-x-1/2 text-leu-paper" />}
+                    {fim !== null && !menosMovimento() && <canvas data-fogos aria-hidden="true" style={{ color: `oklch(from ${times[fim]?.paleta.primaria ?? '#fff'} max(l, 0.62) c h)` }} className="pointer-events-none absolute -top-14 left-1/2 h-[calc(100%+96px)] w-screen -translate-x-1/2 text-leu-paper" />}
 
                     {PECAS.map((c, i) => {
                         const lado = c.lado as Lado
@@ -274,9 +304,9 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
                             'data-vez': pode || undefined,
                             // Until the court is measured (mesa.ts), which puts whole pixels in it.
                             style: { width: `${(c.r * 2 * u).toFixed(3)}cqw` },
-                            className: cx('group absolute top-0 left-0 aspect-square rounded-full transition-opacity duration-300', chamada && 'opacity-30', destaque !== null && (destaque === i ? 'z-1' : !gol && c.goleiro && lado !== PECAS[destaque].lado ? '' : 'opacity-30')),
+                            className: cx('group absolute top-0 left-0 aspect-square rounded-full transition-opacity duration-300', chamada && times[lado] && 'opacity-30', destaque !== null && (destaque === i ? 'z-1' : !gol && c.goleiro && lado !== PECAS[destaque].lado ? '' : 'opacity-30')),
                         }
-                        const desenho = <span data-escudo className="pointer-events-none absolute inset-0"><Disco atletica={times[lado]} halo={deQuemJoga} /></span>
+                        const desenho = <span data-escudo className="pointer-events-none absolute inset-0">{disco(lado, deQuemJoga)}</span>
                         // The room of the finger is never smaller than a fingertip, and there the page does not scroll.
                         return deQuemJoga ? (
                             <button key={i} type="button" aria-label={`${dois ? t.lados.dois[lado] : t.lados.computador[0]}: ${c.goleiro ? 'goleiro' : `botão ${i - lado * 5}`}`} aria-disabled={!pode} tabIndex={c.goleiro && !pode ? -1 : undefined} {...propriedades} className={cx(propriedades.className, (!c.goleiro || pode) && 'touch-none', 'border-0 bg-transparent p-0 before:absolute before:inset-[min(0px,calc((100%-48px)/2))] before:rounded-full focus-visible:rounded-full data-vez:cursor-grab data-vez:active:cursor-grabbing')}>{desenho}</button>
@@ -296,14 +326,9 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
                 </div>
 
                 {desafio && <Chamada titulo={t.desafio.chamou(nomes[1])} dica={t.desafio.joga(nomes[0])} some={!anuncio} />}
-                {convite && (
-                    <Chamada titulo={t.desafio.chamou(nomes[0])} dica={t.online.joga(nomes[1])}>
-                        <Button onClick={aoEntrar} className="min-h-12">{t.online.entrar}</Button>
-                    </Chamada>
-                )}
-                {sala && !convite && !sala.situacao.cheia && (
-                    <Chamada titulo={t.online.espera(nomes[1])} dica={t.online.mande} some={outro !== 'espera'}>
-                        <Mandar rotulo={t.online.mandar} texto={t.online.texto(nomes[0], nomes[1])} url={window.location.origin + enderecoDaPartida(casa, fora, sala.id)} className="min-h-12" />
+                {sala && !completa(sala.situacao) && (
+                    <Chamada titulo={t.online.espera} dica={eu ? t.online.escolhendo : undefined} longo some={outro !== 'espera'}>
+                        {eu === 0 && <LinkDaPartida />}
                     </Chamada>
                 )}
                 {online && outro === 'saiu' && (
@@ -323,9 +348,9 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
                                 {/* On two devices, the rematch is with the same person, while they are there. */}
                                 {podeRevanche ? <Button onClick={() => ligacao.current?.revanche()}>{t.online.revanche}</Button> : (
                                     <>
-                                        {venceu && (aoDesafiar
-                                            ? <Button onClick={() => desafiar(times[fim], times[1 - fim])} disabled={criando}>{t.desafio.botao(nomes[1 - fim])}</Button>
-                                            : <Mandar rotulo={t.desafio.botao(nomes[1 - fim])} texto={t.desafio.texto(nomes[fim], nomes[1 - fim])} url={linkDoDesafio(times[fim], times[1 - fim], nivel)} />)}
+                                        {venceu && perdeu && (aoDesafiar
+                                            ? <Button onClick={() => desafiar(ganhou!, perdeu)} disabled={criando}>{t.desafio.botao(nomes[1 - fim])}</Button>
+                                            : <Mandar rotulo={t.desafio.botao(nomes[1 - fim])} texto={t.desafio.texto(nomes[fim], nomes[1 - fim])} url={linkDoDesafio(ganhou!, perdeu, nivel)} />)}
                                         {!online && <Button variante={venceu ? 'contornoClaro' : 'primario'} onClick={() => mesa.current?.recomecar()} className={cx(venceu && 'bg-leu-black')}>{t.denovo}</Button>}
                                     </>
                                 )}
@@ -337,12 +362,12 @@ export default function Partida({ casa, fora, nivel, sala, desafio, aoTrocar, ao
             </div>
 
             {/* On phones there is room for one line: how to play until the first flick, and then how to begin again. */}
-            <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-1 text-[15px] leading-tight text-leu-gray-400 leu-md:pt-3">
-                {aviso ? <p role="status" className="m-0 max-w-none text-leu-paper">{aviso}</p> : <p className={cx('m-0 max-w-none', lances > 0 && 'max-leu-md:hidden')}>{t.dica}<span className="max-leu-md:hidden"> {t.teclado}</span></p>}
+            <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-1 text-[15px] max-[379px]:text-sm leading-tight text-leu-gray-400 leu-md:pt-3 deitado:col-span-3 deitado:px-4">
+                {aviso ? <p role="status" className="m-0 max-w-none text-leu-paper deitado:pointer-events-none deitado:absolute deitado:top-[calc(100svh-3.25rem)] deitado:left-1/2 deitado:-translate-x-1/2 deitado:rounded-full deitado:bg-leu-black deitado:px-4 deitado:py-1.5 deitado:whitespace-nowrap">{aviso}</p> : <p className={cx('m-0 max-w-none', (lances > 0 || chamada) && 'max-leu-md:hidden')}>{t.dica}<span className="max-leu-md:hidden"> {t.teclado}</span></p>}
                 <div className="flex shrink-0 gap-5 max-leu-md:grow max-leu-md:justify-end">
                     {!online && <button type="button" onClick={() => mesa.current?.recomecar()} className={cx(acao, lances === 0 ? 'max-leu-md:hidden' : 'max-leu-md:mr-auto')}>{t.recomecar}</button>}
                     {online && demora && fim === null && <button type="button" onClick={continuar} className={acao}>{t.online.computador}</button>}
-                    <button type="button" onClick={deixar} className={acao}>{online && !convite ? t.online.sair : t.trocar}</button>
+                    <button type="button" onClick={deixar} className={acao}>{online ? t.online.sair : t.trocar}</button>
                 </div>
             </div>
         </div>

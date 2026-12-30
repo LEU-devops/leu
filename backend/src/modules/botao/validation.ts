@@ -28,6 +28,9 @@ function parseRetrato(raw: unknown): Retrato | null {
     };
 }
 
+/** The nickname of an atlética, as the site writes it ("feagri"), or null. Which ones exist is known by the site. */
+export const parseAtletica = (value: unknown): string | null => (typeof value === "string" && /^[a-z]{2,12}$/.test(value) ? value : null);
+
 /** The flick in the body of POST /botao/:id/lances, or null when it makes no sense. */
 export function parseLance(body: unknown): Lance | null {
     const { n, peca, vx, vy, depois } = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;

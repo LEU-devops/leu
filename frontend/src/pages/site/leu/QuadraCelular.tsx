@@ -33,7 +33,7 @@ const opcoes = [
 function Piso({ aberta, pagina, atleticas, escolha, aoVoltar, quadra, escudos, bola }: { aberta: Pagina | null; pagina: Pagina | null; atleticas: Atletica[]; escolha?: Escolha; aoVoltar?: () => void; quadra: Ref<HTMLDivElement>; escudos: Ref<HTMLUListElement>; bola: Ref<HTMLDivElement> }) {
     const paraTocar = !!escolha || aberta === null || aberta === 'atleticas'
     return (
-        <div ref={quadra} className="@container relative mt-4 aspect-[1200/592]">
+        <div ref={quadra} className={cx('@container relative mt-4 aspect-[1200/592]', escolha && 'deitado:mt-0')}>
             <svg data-treme viewBox="0 24 1200 592" fill="none" stroke="#fff" strokeWidth="8" aria-hidden="true" className="absolute inset-0 size-full overflow-visible sm:[stroke-width:5]">
                 <g className={cx('transition-opacity duration-300', pagina ? 'opacity-0' : 'opacity-30')}>
                     {linhas.filter((l) => !l.soAcesa).map((l) => <path key={l.id} d={l.d} strokeDasharray={l.tracejada ? '26 20' : undefined} />)}
@@ -81,8 +81,8 @@ export default function QuadraCelular({ atleticas, escolha, nomes, aoJogar }: { 
     }, [ativa])
 
     return (
-        <div ref={bloco} className="mt-6 scroll-mb-5">
-            {escolha ? <VagasNoCelular atleticas={atleticas} times={escolha.times} nomes={nomes} /> : <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-4">
+        <div ref={bloco} className={cx('mt-6 scroll-mb-5', escolha && 'deitado:mt-4 deitado:grid deitado:grid-cols-[minmax(8.75rem,1fr)_min(100%-10rem,(100svh-5.75rem)*2.027)] deitado:items-center deitado:gap-x-6')}>
+            {escolha ? <VagasNoCelular atleticas={atleticas} escolha={escolha} nomes={nomes} /> : <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-4">
                 {opcoes.map(({ id, Icone }) => {
                     const marcada = id === ativa
                     return (

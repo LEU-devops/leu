@@ -30,8 +30,8 @@ const textosNaQuadra = [
     [878, 404, 292, 188],
 ] as const
 
-/** The court of the choice is the board in its own shape, as tall as the window lets it be (`--acima`: less the menu, in the page of the game). The presentation stretches it, because of the texts. */
-const quadraDaEscolha = 'mt-4 h-(--alto) max-w-[calc(var(--alto)*1.875)] [--alto:min(clamp(340px,calc(100svh-240px-var(--acima,0px)),640px),calc((100vw-80px)*0.5333))] [--tamanho:min(10.8cqw,96px)]'
+/** The court of the choice is the board in its own shape, as tall as the window lets it be (`--acima`: less the menu, in the page of the game, and `--link`, the box of the online match). The presentation stretches it, because of the texts. */
+const quadraDaEscolha = 'mt-4 h-(--alto) max-w-[calc(var(--alto)*1.875)] [--alto:min(clamp(340px,calc(100svh-240px-var(--acima,0px)-var(--link,0px)),640px),calc((100vw-80px)*0.5333))] [--tamanho:min(10.8cqw,96px)]'
 
 /** Tactical board on a multi-sport floor, from 960 px on: the nine atléticas round the LEU in the centre circle and each thing the league does, in the corners. Pointing at one lights up its court and its title, and the nine shields leave the circle to stand as the players of that sport and make a play of it (jogadas.ts). With `escolha`, it is the futsal court of the button football, without the areas and the plays: `nomes` are the two places. */
 export default function QuadraComputador({ atleticas, escolha, nomes }: { atleticas: Atletica[]; escolha?: Escolha; nomes: readonly string[] }) {
@@ -71,7 +71,7 @@ export default function QuadraComputador({ atleticas, escolha, nomes }: { atleti
             </div>
 
             {/* The pieces: on the line of the circle at rest, in the positions of the sport when its corner is lit. */}
-            {escolha && <VagasNaQuadra atleticas={atleticas} times={escolha.times} nomes={nomes} />}
+            {escolha && <VagasNaQuadra atleticas={atleticas} escolha={escolha} nomes={nomes} />}
             <ul ref={escudos} className="m-0 list-none p-0" aria-label={sobre.reune}>
                 {atleticas.map((a, i) => (
                     <li key={a.siglaCompleta} className="absolute top-1/2 left-1/2 transition-[translate,scale] duration-600 ease-[cubic-bezier(0.3,1.2,0.5,1)]" style={escolha ? lugarNaEscolha(i, ladoDe(escolha, i)) : lugarNoComputador(i, ativa)}>

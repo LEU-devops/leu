@@ -1,11 +1,11 @@
 import { Request, Response, Router } from "express";
 import { ValidationError } from "../organizations/controller";
-import { criar, entrar, jogar, limpar, revanche, sair, ver } from "./controller";
-import { parseLance } from "./validation";
+import { criar, entrar, escolher, esperar, jogar, limpar, revanche, sair, ver } from "./controller";
+import { parseAtletica, parseLance } from "./validation";
 
 /**
  * The online button football (/champions-leugue): two devices that take turns and ask from time to time if there is something new.
- * No login, and nothing about who plays. Errors are answered by the error middleware.
+ * No login, and nothing about who plays but the atlética of each side, erased with the match. Errors are answered by the error middleware.
  */
 const router = Router();
 
@@ -31,15 +31,27 @@ router.post("/", async (_req: Request, res: Response) => {
     return res.status(201).json(partida);
 });
 
-/** `?v=` is the version the device already has: 204 when it is still the one. */
+/** `?v=` is the version the device already has: 204 when it is still the one. With `&espera=1`, only after waiting for another. */
 router.get("/:id", async (req: Request<{ id: string }>, res: Response) => {
-    const situacao = await ver(req.params.id);
-    if (req.query.v === String(situacao.versao)) return res.sendStatus(204);
+    const { v, espera } = req.query;
+    const situacao = v && espera ? await esperar(req.params.id, Number(v), () => res.destroyed) : await ver(req.params.id);
+    if (!situacao || v === String(situacao.versao)) return res.sendStatus(204);
     return res.json(situacao);
 });
 
+/** Body: `atletica`. */
 router.post("/:id/entrar", async (req: Request<{ id: string }>, res: Response) => {
-    res.status(201).json(await entrar(req.params.id));
+    const atletica = parseAtletica(req.body?.atletica);
+    if (!atletica) throw new ValidationError("The atlética is invalid");
+    res.status(201).json(await entrar(req.params.id, atletica));
+});
+
+/** Body: `chave` and `atletica`. */
+router.post("/:id/atletica", async (req: Request<{ id: string }>, res: Response) => {
+    const atletica = parseAtletica(req.body?.atletica);
+    if (!atletica) throw new ValidationError("The atlética is invalid");
+    await escolher(req.params.id, req.body.chave, atletica);
+    res.sendStatus(204);
 });
 
 /** Body: `chave`, `rodada` and the flick. */

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Mesa, Retrato } from "../../types/botao";
-import { acabou, parseLance, podeJogar } from "./validation";
+import { acabou, parseAtletica, parseLance, podeJogar } from "./validation";
 
 const depois: Retrato = { pecas: Array.from({ length: 11 }, (_, i) => [100 + i * 90, 320]), vez: 0, placar: [0, 0], ultimo: [4, 9] };
 const corpo = { n: 1, peca: 9, vx: -900.5, vy: 12, depois };
@@ -25,6 +25,13 @@ describe("parseLance", () => {
             { ...corpo, depois: { ...depois, pecas: depois.pecas.slice(1) } }, { ...corpo, depois: { ...depois, pecas: depois.pecas.map(() => [5000, 0]) } },
         ];
         for (const errado of errados) assert.equal(parseLance(errado), null, JSON.stringify(errado));
+    });
+});
+
+describe("parseAtletica", () => {
+    it("reads only a nickname", () => {
+        assert.equal(parseAtletica("feagri"), "feagri");
+        for (const errado of [undefined, null, 1, "", "F", "FEEC", "fe ec", "<b>", "a".repeat(13), ["feec"], {}]) assert.equal(parseAtletica(errado), null);
     });
 });
 

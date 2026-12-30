@@ -67,6 +67,8 @@ export interface Escolha {
     /** The number of the shield of each side, or null. */
     times: readonly [number | null, number | null]
     aoEscolher: (i: number) => void
+    /** The other person chooses the second one, on another device: what goes in its place until then. Null: the two are chosen here. */
+    outro: string | null
 }
 
 /** The side of shield `i`: 0 or 1, or -1 when nobody chose it. */

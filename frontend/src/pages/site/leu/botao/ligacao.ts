@@ -7,7 +7,10 @@ export interface Ouvinte {
     ocupada: () => boolean
     /** Until the next question to the server, in ms. */
     ritmo: () => number
-    aoEntrar: () => void
+    /** What comes next is of the other person: the question waits in the server for it, and it is seen here at once. */
+    atento: () => boolean
+    /** The two are in, with their atléticas. */
+    aoEntrar: (s: Situacao) => void
     aoReceber: (jogada: Peteleco, fica: Retrato) => void
     aoAcertar: (fica: Retrato) => void
     aoRecomecar: (saida: Lado) => void
@@ -27,7 +30,8 @@ export interface Ligacao {
 }
 
 /** Keeps two devices in the same match: sends the flicks of here and asks the server, from time to time, for the ones of the other. */
-export function ligar({ id, chave }: Lugar, { versao, cheia, rodada, lance }: Situacao, ouvinte: Ouvinte): Ligacao {
+export function ligar({ id, chave }: Lugar, { versao, casa, fora, rodada, lance }: Situacao, ouvinte: Ouvinte): Ligacao {
+    let cheia = casa !== null && fora !== null
     /** The last flick that is on the table of here. -1: lost, the next answer puts everything in place. */
     let n = lance?.n ?? 0
     let envio: Lance | null = null
@@ -35,11 +39,14 @@ export function ligar({ id, chave }: Lugar, { versao, cheia, rodada, lance }: Si
     let relogio = 0
     let ocupado = false
     let vivo = true
+    /** The question that is waiting in the server, which a flick of here does not wait for. */
+    let espera: AbortController | null = null
+    let interrompida = false
 
     function aplicar(s: Situacao) {
-        if (s.cheia && !cheia) {
+        if (s.casa && s.fora && !cheia) {
             cheia = true
-            ouvinte.aoEntrar()
+            ouvinte.aoEntrar(s)
         }
         if (s.rodada !== rodada || (n < 0 && !s.lance)) {
             rodada = s.rodada
@@ -57,6 +64,7 @@ export function ligar({ id, chave }: Lugar, { versao, cheia, rodada, lance }: Si
 
     function acabar() {
         vivo = false
+        espera?.abort()
         window.clearTimeout(relogio)
         document.removeEventListener('visibilitychange', voltou)
     }
@@ -72,7 +80,8 @@ export function ligar({ id, chave }: Lugar, { versao, cheia, rodada, lance }: Si
                 await mandarLance(id, { ...vai, chave, rodada })
                 if (envio === vai) envio = null
             } else if (!ouvinte.ocupada() && document.visibilityState === 'visible') {
-                const s = await ver(id, versao)
+                espera = new AbortController()
+                const s = await ver(id, versao, ouvinte.atento(), espera)
                 if (s && vivo && !envio && !ouvinte.ocupada()) aplicar(s)
             }
             if (erros > 1 && vivo) ouvinte.aoCair(false)
@@ -80,7 +89,8 @@ export function ligar({ id, chave }: Lugar, { versao, cheia, rodada, lance }: Si
         } catch (erro) {
             const status = erro instanceof Recusa ? erro.status : 0
             if (!vivo) return
-            if (status === 404 || status === 403) {
+            if (interrompida) erros = 0
+            else if (status === 404 || status === 403) {
                 acabar()
                 ouvinte.aoSair()
             } else if (status === 409 || status === 400) {
@@ -89,9 +99,10 @@ export function ligar({ id, chave }: Lugar, { versao, cheia, rodada, lance }: Si
                 n = -1
             } else if (++erros === 2) ouvinte.aoCair(true)
         } finally {
-            ocupado = false
+            ocupado = interrompida = false
+            espera = null
         }
-        if (vivo) relogio = window.setTimeout(perguntar, erros ? Math.min(8000, 500 * 2 ** erros) : envio ? 0 : ouvinte.ocupada() ? 300 : ouvinte.ritmo())
+        if (vivo) relogio = window.setTimeout(perguntar, erros ? Math.min(8000, 500 * 2 ** erros) : envio ? 0 : ouvinte.ocupada() || (document.visibilityState === 'visible' && ouvinte.atento()) ? 100 : ouvinte.ritmo())
     }
     /** Back from the conversation where the link was sent. */
     function voltou() { if (document.visibilityState === 'visible') perguntar() }
@@ -103,6 +114,10 @@ export function ligar({ id, chave }: Lugar, { versao, cheia, rodada, lance }: Si
         mandar(jogada, depois) {
             if (!vivo) return
             envio = { ...jogada, n: ++n, depois }
+            if (espera) {
+                interrompida = true
+                espera.abort()
+            }
             perguntar()
         },
         revanche() {

@@ -1,5 +1,5 @@
 {
-  "id": "447e4f17-892b-4868-88d3-e335f360655c",
+  "id": "77a613a6-cb9b-4761-9d65-1a0f95938fe9",
   "prevId": "3ece64b9-6583-4faa-9fee-1105afeabab1",
   "version": "7",
   "dialect": "postgresql",
@@ -2118,6 +2118,18 @@
         "chave_fora": {
           "name": "chave_fora",
           "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "atletica_casa": {
+          "name": "atletica_casa",
+          "type": "varchar(12)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "atletica_fora": {
+          "name": "atletica_fora",
+          "type": "varchar(12)",
           "primaryKey": false,
           "notNull": false
         },
