@@ -1,16 +1,23 @@
 import { estourar, GRITO, parte, saltar } from '../cena'
 import { vagas } from '../escudosNaQuadra'
-import { arrumar, avancar, bolaDe, dar, FORCA_MAXIMA, GOL, GOLS_PARA_VENCER, novaPartida, parada, passarVez, pensar, type Lado, type Nivel, type Partida, type Peteleco } from './regras'
+import { criarRastro } from '../rastro'
+import { soltarFogos } from './fogos'
+import { rede } from './gol'
+import { arrumar, avancar, bolaDe, copiar, dar, FORCA_MAXIMA, GOL, GOLS_PARA_VENCER, novaPartida, parada, passarVez, pensar, type Lado, type Nivel, type Partida, type Peteleco } from './regras'
+import { afastar, anunciar, aproximar, CAMERA_LENTA, empurrao, esticar, impacto, ritmo, saltoFinal, suave, T, type Botao } from './ultimoGol'
 
 /** The table on screen: takes the match (regras.ts) to the elements of Partida.tsx, and turns the finger, the mouse or the keys into flicks. */
 
 export interface Partes {
     quadra: HTMLElement
+    /** Everything in the court that the camera of the last goal moves. */
+    cena: HTMLElement
     /** In the order of `pecas` of the match, without the ball. */
     pecas: readonly HTMLElement[]
     bola: HTMLElement
     mira: SVGPathElement
-    rastro: SVGPathElement
+    /** The trail of the ball (../RastroDaBola.tsx). */
+    rastro: SVGGElement
 }
 
 export interface Opcoes {
@@ -27,8 +34,12 @@ export interface Aviso {
     placar: readonly [number, number]
     /** Somebody can flick now. */
     livre: boolean
+    /** The ball is about to go in, and it is the last goal: who scores it. */
+    decisivo: number | null
     gol: { lado: Lado; autor: number } | null
     fim: Lado | null
+    /** The last goal was celebrated: time to say who won. */
+    resultado: boolean
     /** Flicks since the beginning of the match. */
     lances: number
 }
@@ -52,9 +63,12 @@ const DESISTE = 24
 /** The celebration and the way back to the places, in seconds. */
 const FESTA = 1.7
 const VOLTA = 0.6
+/** With reduced motion, the result waits this long after the last goal. */
+const LER_O_GOL = 1.5
+/** One step of the match on screen, in seconds. */
+const PASSO = 1 / 120 - 1e-6
 
 const limitar = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
-const suave = (k: number) => k * k * (3 - 2 * k)
 /** As the shields of the presentation go to their places: a little past them and back. */
 const elastico = (k: number) => 1 + 2.1 * (k - 1) ** 3 + 1.1 * (k - 1) ** 2
 
@@ -62,7 +76,7 @@ const elastico = (k: number) => 1 + 2.1 * (k - 1) ** 3 + 1.1 * (k - 1) ** 2
 interface Mira { peca: number; x: number; y: number; ponteiro: number | null }
 type Lugar = readonly [x: number, y: number]
 
-export function montarMesa({ quadra, pecas, bola, mira: desenhoDaMira, rastro: desenhoDoRastro }: Partes, op: Opcoes, avisar: (a: Aviso) => void): Mesa {
+export function montarMesa({ quadra, cena, pecas, bola, mira: desenhoDaMira, rastro: desenhoDoRastro }: Partes, op: Opcoes, avisar: (a: Aviso) => void): Mesa {
     let { emPe } = op
     let p: Partida = novaPartida(0)
     let mira: Mira | null = null
@@ -70,10 +84,16 @@ export function montarMesa({ quadra, pecas, bola, mira: desenhoDaMira, rastro: d
     let pensando = false
     let lances = 0
     let fim: Lado | null = null
-    let festa: { t: number; lado: Lado; autor: number } | null = null
+    let resultado = false
+    /** `de`: where who scored was. */
+    let festa: { t: number; lado: Lado; autor: number; de: Botao } | null = null
+    /** The flick that ends the match, known since it began: the steps until the goal, and whether it is already in slow motion. */
+    let decisivo: { passos: number; lado: Lado; autor: number; lento: boolean } | null = null
+    /** The buttons scattered by the champion: the same ones, with a ball that hits nobody. */
+    let onda: Partida | null = null
     /** Everybody on the way to the places, from where they were. */
-    let volta: { t: number; de: readonly Lugar[] } | null = null
-    let rastro: Lugar[] = []
+    let volta: { t: number; de: readonly Botao[] } | null = null
+    const rastro = criarRastro(desenhoDoRastro)
     let giro = 0
     let quadro = 0
     let antes = 0
@@ -82,6 +102,7 @@ export function montarMesa({ quadra, pecas, bola, mira: desenhoDaMira, rastro: d
     /** Pixels of the screen in one unit of the board. */
     let escala = 0
     let animacoes: (Animation | undefined)[] = []
+    let pararFogos: (() => void) | null = null
     const relogios = new Set<number>()
     const depois = (ms: number, f: () => void) => {
         const r = window.setTimeout(() => { relogios.delete(r); f() }, ms)
@@ -91,7 +112,7 @@ export function montarMesa({ quadra, pecas, bola, mira: desenhoDaMira, rastro: d
     const doComputador = () => op.nivel !== null && p.vez === 1
     const livre = () => !movendo && !pensando && !festa && !volta && fim === null && !doComputador()
     const minha = (i: number) => p.pecas[i].lado === p.vez && !p.pecas[i].goleiro
-    const falar = () => avisar({ vez: p.vez, placar: [...p.placar], livre: livre(), gol: festa && { lado: festa.lado, autor: festa.autor }, fim, lances })
+    const falar = () => avisar({ vez: p.vez, placar: [...p.placar], livre: livre(), decisivo: decisivo?.lento ? decisivo.autor : null, gol: festa && { lado: festa.lado, autor: festa.autor }, fim, resultado, lances })
 
     /* ---------------------------------------------------------------- Drawing */
 
@@ -105,30 +126,38 @@ export function montarMesa({ quadra, pecas, bola, mira: desenhoDaMira, rastro: d
     /** Buttons of whole pixels: with a part of one, the circle comes out uneven. */
     function medir() {
         escala = quadra.getBoundingClientRect().width / (emPe ? MUNDO.alto : MUNDO.largo)
-        pecas.forEach((el, i) => { el.style.width = `${inteiro(p.pecas[i].r * escala) * 2}px` })
+        if (resultado && festa) Object.assign(p.pecas[festa.autor], lugarDoCampeao())
         desenhar()
     }
 
-    function noQuadro(e: PointerEvent): Lugar {
+    function noQuadro(e: { clientX: number; clientY: number }): Lugar {
         const r = quadra.getBoundingClientRect()
         const [a, b] = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]
         return emPe ? [MUNDO.x + (1 - b) * MUNDO.largo, MUNDO.y + a * MUNDO.alto] : [MUNDO.x + a * MUNDO.largo, MUNDO.y + b * MUNDO.alto]
     }
 
     /** Where a piece is drawn: on the way back it is not in its place yet. The ball comes along the floor, without the bounce of the shields. */
-    function onde(i: number): Lugar {
-        const { x, y } = p.pecas[i]
-        if (!volta) return [x, y]
-        const [dx, dy] = volta.de[i]
-        const k = (i === pecas.length ? suave : elastico)(limitar(volta.t / VOLTA))
-        return [dx + (x - dx) * k, dy + (y - dy) * k]
+    function onde(i: number): Botao {
+        const { x, y, vx, vy, r } = p.pecas[i]
+        // In slow motion there are several frames in each step of the match.
+        if (decisivo?.lento) return { x: x + vx * sobra, y: y + vy * sobra, r }
+        if (!volta) return { x, y, r }
+        const de = volta.de[i]
+        const k = limitar(volta.t / VOLTA)
+        const m = (i === pecas.length ? suave : elastico)(k)
+        return { x: de.x + (x - de.x) * m, y: de.y + (y - de.y) * m, r: de.r + (r - de.r) * suave(k) }
     }
 
     function por(el: HTMLElement, i: number) {
-        const raio = i === pecas.length ? p.pecas[i].r * escala : inteiro(p.pecas[i].r * escala)
-        const [x, y] = naTela(onde(i)).map((v) => v - raio)
+        const lugar = onde(i)
+        const raio = i === pecas.length ? lugar.r * escala : inteiro(lugar.r * escala)
+        if (i < pecas.length) {
+            const largura = `${raio * 2}px`
+            if (el.style.width !== largura) el.style.width = largura
+        }
+        const [x, y] = naTela([lugar.x, lugar.y]).map((v) => v - raio)
         // Standing still, on whole pixels too. On the way, wherever it is, or it would go in steps.
-        const parado = !movendo && !volta
+        const parado = !movendo && !volta && !(epico() && festa!.t < T.fim)
         el.style.translate = parado ? `${inteiro(x)}px ${inteiro(y)}px` : `${x.toFixed(2)}px ${y.toFixed(2)}px`
     }
 
@@ -154,7 +183,8 @@ export function montarMesa({ quadra, pecas, bola, mira: desenhoDaMira, rastro: d
         pecas.forEach(por)
         por(bola, pecas.length)
         ;(bola.firstElementChild as HTMLElement).style.rotate = `${giro.toFixed(0)}deg`
-        desenhoDoRastro.setAttribute('d', rastro.length > 1 ? `M${rastro.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}` : '')
+        const { x, y } = onde(pecas.length)
+        rastro.desenhar(x, y)
         desenharMira()
     }
 
@@ -171,10 +201,15 @@ export function montarMesa({ quadra, pecas, bola, mira: desenhoDaMira, rastro: d
             festa.t += passou
             // The ball dies in the net.
             const b = bolaDe(p)
-            const fundo = festa.lado === 0 ? 1180 + GOL.fundo - b.r - 4 : 20 - GOL.fundo + b.r + 4
+            const estica = epico() ? esticar(festa.t) : 0
+            const fundo = festa.lado === 0 ? 1180 + GOL.fundo - b.r - 4 + Math.max(0, estica) : 20 - GOL.fundo + b.r + 4 - Math.max(0, estica)
             b.x += (fundo - b.x) * Math.min(1, passou * 22)
-            if (festa.t > 0.26) rastro = []
-            if (festa.t >= FESTA && fim === null) recolocar()
+            rastro.seguir(passou, 0)
+            if (epico()) encerrar(passou, estica)
+            else {
+                if (fim !== null && festa.t >= LER_O_GOL) mostrarResultado()
+                if (festa.t >= FESTA && fim === null) recolocar()
+            }
         } else if (volta) {
             volta.t += passou
             if (volta.t >= VOLTA || op.calma) {
@@ -184,37 +219,52 @@ export function montarMesa({ quadra, pecas, bola, mira: desenhoDaMira, rastro: d
             }
         }
         desenhar()
-        if (movendo || volta || (festa && festa.t < FESTA)) pedir()
+        if (movendo || volta || (festa && festa.t < (epico() ? T.fim : FESTA))) pedir()
         else antes = 0
     }
 
     function correr(passou: number) {
-        sobra += passou
+        const falta = decisivo ? decisivo.passos / 120 - sobra : Infinity
+        if (decisivo && !decisivo.lento && falta <= CAMERA_LENTA) {
+            decisivo.lento = true
+            falar()
+            // Up and down it stops at the court; to the sides, it goes on to the edges of the screen.
+            quadra.style.overflowY = 'clip'
+            const { width, height } = quadra.getBoundingClientRect()
+            const [gx, gy] = naTela([decisivo.lado === 0 ? 1180 : 20, 320])
+            animacoes.push(aproximar(cena, [gx / width, gy / height]))
+        }
+        sobra += passou * ritmo(falta)
         let feito: Lado | null = null
         while (sobra >= 1 / 120 && feito === null) {
-            feito = avancar(p, 1 / 120 - 1e-6)
+            feito = avancar(p, PASSO)
             sobra -= 1 / 120
+            rastro.passar(bolaDe(p).x, bolaDe(p).y)
+            if (decisivo) decisivo.passos--
         }
         const b = bolaDe(p)
         const v = Math.hypot(b.vx, b.vy)
         giro += v * passou * (b.vx < 0 ? -2.2 : 2.2)
-        // Only a strong ball leaves a trail.
-        if (v > 520) rastro.push([b.x, b.y])
-        if (rastro.length > (v > 520 ? 12 : 0)) rastro.shift()
+        rastro.seguir(passou * ritmo(falta), v)
         if (feito !== null) return marcou(feito)
         if (!parada(p)) return
         movendo = false
-        rastro = []
+        rastro.apagar()
         passarVez(p)
         falar()
         talvezPense()
     }
 
+    const lugares = (): Botao[] => p.pecas.map(({ x, y, r }) => ({ x, y, r }))
+
     function marcou(lado: Lado) {
         movendo = false
         p.placar[lado]++
         if (p.placar[lado] >= GOLS_PARA_VENCER) fim = lado
-        festa = { t: 0, lado, autor: p.ultimo[lado] }
+        const autor = p.ultimo[lado]
+        const { x, y, r } = p.pecas[autor]
+        festa = { t: 0, lado, autor, de: { x, y, r } }
+        decisivo = null
         falar()
         comemorar(festa.autor, lado)
     }
@@ -223,7 +273,8 @@ export function montarMesa({ quadra, pecas, bola, mira: desenhoDaMira, rastro: d
     function comemorar(autor: number, lado: Lado) {
         const grito = parte(quadra, 'grito')
         const estouro = parte(quadra, 'estouro')
-        const [ax, ay] = naTela(onde(autor))
+        const { x, y } = p.pecas[autor]
+        const [ax, ay] = naTela([x, y])
         const [cx, cy] = naTela([600, 320])
         // Who scores jumps in the middle of the court: the shout gives way, up or down, to the side with more room.
         const [folgaX, folgaY] = [(grito?.clientWidth ?? 0) / 2, (grito?.clientHeight ?? 0) / 2].map((meio) => meio + p.pecas[autor].r * 1.6 * escala)
@@ -237,29 +288,97 @@ export function montarMesa({ quadra, pecas, bola, mira: desenhoDaMira, rastro: d
         if (estouro) estouro.style.rotate = `${(lado === 0 ? 0 : 180) - (emPe ? 90 : 0)}deg`
         const [gx, gy] = naTela([lado === 0 ? 1180 : 20, bolaDe(p).y])
         const ms = FESTA * 1000
-        animacoes = [
-            ...estourar(quadra, `calc(-50% + ${(gx - cx).toFixed(1)}px) calc(-50% + ${(gy - cy).toFixed(1)}px)`, 20, ms),
-            saltar(pecas[autor].querySelector('[data-escudo]'), [0, 840], -360, ms),
-        ]
+        const doGol = `calc(-50% + ${(gx - cx).toFixed(1)}px) calc(-50% + ${(gy - cy).toFixed(1)}px)`
+        if (epico()) {
+            const camera = afastar(cena)
+            camera.finished.then(() => { quadra.style.overflowY = '' }, () => {})
+            animacoes.push(camera, ...estourar(quadra, doGol, 20, ms, T.grita * 1000 - 20))
+        } else animacoes = [...estourar(quadra, doGol, 20, ms), saltar(escudoDe(autor), [0, 840], -360, ms)]
+    }
+
+    /* ---------------------------------------------------------------- The last goal (ultimoGol.ts) */
+
+    const epico = () => fim !== null && !op.calma
+    const escudoDe = (i: number) => pecas[i].querySelector<HTMLElement>('[data-escudo]')
+
+    /** Whether the flick that has just begun ends the match: the same steps always end the same way. */
+    function preverUltimoGol() {
+        if (op.calma || !p.placar.includes(GOLS_PARA_VENCER - 1)) return null
+        const copia = copiar(p)
+        for (let passos = 1; passos < 120 * 9; passos++) {
+            const lado = avancar(copia, PASSO)
+            if (lado !== null) return p.placar[lado] + 1 < GOLS_PARA_VENCER ? null : { passos, lado, autor: copia.ultimo[lado], lento: false }
+            if (parada(copia)) break
+        }
+        return null
+    }
+
+    /** Over the name of who won, where Partida.tsx keeps the room for it. */
+    function lugarDoCampeao(): { x: number; y: number } {
+        const vaga = quadra.querySelector('[data-campeao]')?.getBoundingClientRect()
+        const [x, y] = vaga ? noQuadro({ clientX: vaga.x + vaga.width / 2, clientY: vaga.y + vaga.height / 2 }) : [600, 320]
+        return { x, y }
+    }
+
+    function mostrarResultado() {
+        if (resultado) return
+        resultado = true
+        falar()
+    }
+
+    /** One frame of it, from the goal to the champion over the result. */
+    function encerrar(passou: number, estica: number) {
+        const { t, lado, autor, de } = festa!
+        const campeao = p.pecas[autor]
+        quadra.querySelector(`[data-rede="${lado}"]`)?.setAttribute('d', rede(lado, bolaDe(p).y, t < T.cai ? estica : 0))
+        const { giro: graus, ...lugar } = saltoFinal(de, t)
+        Object.assign(campeao, lugar)
+        escudoDe(autor)!.style.rotate = graus ? `${graus.toFixed(1)}deg` : ''
+        if (t < T.cai) return
+        if (!onda) {
+            campeao.m = 1e6
+            onda = { ...p, pecas: [...p.pecas.slice(0, -1), { ...bolaDe(p), x: 600, y: 320, vx: 0, vy: 0, r: 0, m: 1e-6 }] }
+            onda.pecas.forEach((c) => {
+                if (c === campeao || c.lado === null) return
+                const [dx, dy] = [c.x - 600, c.y - 320]
+                const d = Math.hypot(dx, dy) || 1
+                c.vx = (dx / d) * empurrao(d)
+                c.vy = (dy / d) * empurrao(d)
+            })
+            animacoes.push(...impacto(cena, pecas.filter((_, i) => i !== autor)))
+            pararFogos = soltarFogos(quadra.querySelector<HTMLCanvasElement>('[data-fogos]')!)
+        }
+        if (t >= T.resultado) {
+            if (!resultado) {
+                mostrarResultado()
+                animacoes.push(...anunciar(quadra, cena))
+            }
+            const alvo = lugarDoCampeao()
+            const k = suave(limitar((t - T.resultado) / (T.chega - T.resultado)))
+            campeao.x += (alvo.x - campeao.x) * k
+            campeao.y += (alvo.y - campeao.y) * k
+        }
+        avancar(onda, passou)
     }
 
     /** Everybody to the places of `p`, from `de`. */
-    function voltar(de: readonly Lugar[]) {
+    function voltar(de: readonly Botao[]) {
         festa = null
-        rastro = []
+        rastro.apagar()
         volta = { t: 0, de }
         falar()
         pedir()
     }
 
     function recolocar() {
-        const de = p.pecas.map(({ x, y }): Lugar => [x, y])
+        const de = lugares()
         arrumar(p, (1 - festa!.lado) as Lado)
         voltar(de)
     }
 
     function lancar(jogada: Peteleco) {
         dar(p, jogada)
+        decisivo = preverUltimoGol()
         movendo = true
         lances++
         antes = sobra = 0
@@ -371,10 +490,19 @@ export function montarMesa({ quadra, pecas, bola, mira: desenhoDaMira, rastro: d
         relogios.clear()
         animacoes.forEach((a) => a?.cancel())
         animacoes = []
+        pararFogos?.()
+        pararFogos = null
+        quadra.style.overflowY = ''
+        if (festa && epico()) {
+            escudoDe(festa.autor)!.style.rotate = ''
+            quadra.querySelector(`[data-rede="${festa.lado}"]`)?.setAttribute('d', rede(festa.lado))
+        }
+        decisivo = onda = null
+        resultado = false
     }
 
     // The two chosen shields open into the teams, from where they were waiting.
-    const chegada = p.pecas.map(({ lado, x, y }): Lugar => (lado === null ? [x, y] : [vagas[lado][0], vagas[lado][1]]))
+    const chegada = p.pecas.map(({ lado, x, y, r }) => (lado === null ? { x, y, r } : { x: vagas[lado][0], y: vagas[lado][1], r }))
     voltar(chegada)
     const olho = new ResizeObserver(medir)
     olho.observe(quadra)
@@ -387,7 +515,7 @@ export function montarMesa({ quadra, pecas, bola, mira: desenhoDaMira, rastro: d
         },
         recomecar() {
             esquecer()
-            const de = p.pecas.map(({ x, y }): Lugar => [x, y])
+            const de = lugares()
             p = novaPartida(0)
             mira = fim = null
             movendo = pensando = false

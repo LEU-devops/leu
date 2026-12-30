@@ -10,7 +10,7 @@ export type Lado = 0 | 1
 export type Nivel = 'facil' | 'medio' | 'dificil'
 
 export interface Peca { x: number; y: number; vx: number; vy: number; r: number; m: number; lado: Lado | null; goleiro: boolean }
-export interface Partida { pecas: Peca[]; vez: Lado; placar: [number, number]; /** The button that was flicked met the ball. */ tocou: boolean; /** The last button of each side to meet the ball: who scored. */ ultimo: [number, number] }
+export interface Partida { pecas: Peca[]; vez: Lado; placar: [number, number]; /** The button that was flicked met the ball. */ tocou: boolean; /** The last button of each side to meet the ball: who scored. */ ultimo: [number, number]; /** The piece of the last flick. */ chutou: number }
 export interface Peteleco { peca: number; vx: number; vy: number }
 export type Choque = { x: number; y: number; forca: number }
 
@@ -23,6 +23,8 @@ export const FORCA_MAXIMA = 1650
 export const GOLS_PARA_VENCER = 2
 const PASSO = 1 / 240
 const GOLEIRO_X = 58
+/** Closer than this to a goal line, the ball is hard to take out: there is hardly room for a button behind it. */
+const FUNDO = 70
 
 const linha: [number, number][] = [[230, 320], [390, 150], [390, 490], [505, 320]]
 /** Everybody back to the places. `saida`: who starts, with a button near the ball; the other pivô waits out of the circle. */
@@ -40,13 +42,16 @@ export function arrumar(p: Partida, saida: Lado) {
 }
 
 export function novaPartida(saida: Lado = 0): Partida {
-    const p: Partida = { pecas: [], vez: saida, placar: [0, 0], tocou: false, ultimo: [4, 9] }
+    const p: Partida = { pecas: [], vez: saida, placar: [0, 0], tocou: false, ultimo: [4, 9], chutou: 4 }
     arrumar(p, saida)
     return p
 }
 
 export const bolaDe = (p: Partida) => p.pecas[p.pecas.length - 1]
 export const copiar = (p: Partida): Partida => ({ ...p, placar: [...p.placar], ultimo: [...p.ultimo], pecas: p.pecas.map((c) => ({ ...c })) })
+/** The side whose goal line the ball is close to, or null. */
+const noFundo = (b: Peca): Lado | null => (b.x - QUADRA.x0 < FUNDO ? 0 : QUADRA.x1 - b.x < FUNDO ? 1 : null)
+
 /** One flick each: after everything stops, it is always the other side. */
 export function passarVez(p: Partida) {
     p.vez = (1 - p.vez) as Lado
@@ -57,6 +62,7 @@ export const parada = (p: Partida) => p.pecas.every((c) => c.vx === 0 && c.vy ==
 export function dar(p: Partida, { peca, vx, vy }: Peteleco) {
     const c = p.pecas[peca]
     p.tocou = false
+    p.chutou = peca
     const v = Math.hypot(vx, vy)
     const k = v > FORCA_MAXIMA ? FORCA_MAXIMA / v : 1
     c.vx = vx * k
@@ -133,8 +139,10 @@ function passo(p: Partida, dt: number, aoBater?: (c: Choque) => void): Lado | nu
             b.vx += impulso * ib * nx
             b.vy += impulso * ib * ny
             if (b === bola && a.lado !== null) {
-                if (a.lado === p.vez && !a.goleiro) p.tocou = true
-                if (!a.goleiro) p.ultimo[a.lado] = i
+                // A save is not a touch: the goalkeeper only plays the ball when it is the one flicked.
+                const jogou = !a.goleiro || i === p.chutou
+                if (jogou && a.lado === p.vez) p.tocou = true
+                if (jogou) p.ultimo[a.lado] = i
             }
             aoBater?.({ x: a.x + nx * a.r, y: a.y + ny * a.r, forca: -vn })
         }
@@ -196,18 +204,50 @@ function prever(p: Partida, jogada: Peteleco): { fim: Partida; gol: Lado | null 
 }
 
 const erro: Record<Nivel, { graus: number; forca: number }> = { facil: { graus: 6, forca: 0.22 }, medio: { graus: 2.6, forca: 0.12 }, dificil: { graus: 1, forca: 0.04 } }
+/** Part of the error in the angle and in the strength, to see how risky a flick is. */
+const DESVIOS = [[-0.9, 0.5], [-0.6, -0.8], [-0.3, 1], [0.3, -1], [0.6, 0.8], [0.9, -0.5]] as const
 
-/** The flick of the computer: every button, to several corners, with several strengths. The best one goes out with the error of the level. */
+/** The same flick, off by some degrees and by a part of the strength. */
+function desviar({ peca, vx, vy }: Peteleco, graus: number, forca: number): Peteleco {
+    const angulo = Math.atan2(vy, vx) + (graus * Math.PI) / 180
+    const v = Math.hypot(vx, vy) * (1 + forca)
+    return { peca, vx: Math.cos(angulo) * v, vy: Math.sin(angulo) * v }
+}
+
+/**
+ * The flick of the computer: every button, to several corners, with several strengths. The best one goes out with the error of the level.
+ * With the ball by its own goal line, where the buttons do not get behind it, the goalkeeper can play too.
+ */
 export function pensar(p: Partida, nivel: Nivel, sorte: () => number = Math.random): Peteleco {
     const lado = p.vez
     const bola = bolaDe(p)
     const golX = lado === 0 ? QUADRA.x1 : QUADRA.x0
     const frente = lado === 0 ? 1 : -1
-    let melhor: { nota: number; jogada: Peteleco } | null = null
+    const fundo = noFundo(bola)
+    const e = erro[nivel]
+    const lances: { nota: number; jogada: Peteleco }[] = []
+
+    /** How good the table is for the computer after a flick. */
+    function avaliar(jogada: Peteleco): number {
+        const { fim, gol } = prever(p, jogada)
+        const b = bolaDe(fim)
+        const avanco = lado === 0 ? b.x : 1200 - b.x
+        let nota = avanco - Math.abs(b.y - 320) * 0.35
+        // By a goal line, any of them, the ball is no good to anybody.
+        if (noFundo(b) !== null) nota -= 900
+        if (gol !== null) nota = gol === lado ? 5000 - (Math.hypot(jogada.vx, jogada.vy) / FORCA_MAXIMA) * 100 : -5000
+        if (!fim.tocou) nota -= 1500
+        // The rival flicks next: a ball close to one of its buttons is a present.
+        const rival = Math.min(...fim.pecas.filter((q) => q.lado === 1 - lado && !q.goleiro).map((q) => Math.hypot(q.x - b.x, q.y - b.y)))
+        return nota + Math.min(rival, 260) * 0.7
+    }
+
     p.pecas.forEach((c, i) => {
-        if (c.lado !== lado || c.goleiro) return
+        if (c.lado !== lado || (c.goleiro && fundo !== lado)) return
         const alvos: [number, number][] = [234, 258, 290, 320, 350, 382, 406].map((y) => [golX, y])
         alvos.push([golX, -260], [golX, 900], [bola.x + frente * 300, bola.y])
+        // Out of the goal line: along it, to both sides, and across the court.
+        if (fundo !== null) alvos.push([bola.x, -400], [bola.x, 1040], [600, 30], [600, 610], [fundo === 0 ? 300 : 900, 320])
         const angulos = alvos.flatMap(([x, y]) => {
             const d = Math.hypot(x - bola.x, y - bola.y) || 1
             const [ux, uy] = [(x - bola.x) / d, (y - bola.y) / d]
@@ -219,22 +259,19 @@ export function pensar(p: Partida, nivel: Nivel, sorte: () => number = Math.rand
         for (const angulo of angulos) {
             for (const forca of [0.45, 0.7, 1]) {
                 const jogada = { peca: i, vx: Math.cos(angulo) * FORCA_MAXIMA * forca, vy: Math.sin(angulo) * FORCA_MAXIMA * forca }
-                const { fim, gol } = prever(p, jogada)
-                const b = bolaDe(fim)
-                const avanco = lado === 0 ? b.x : 1200 - b.x
-                let nota = avanco - Math.abs(b.y - 320) * 0.35
-                if (gol !== null) nota = gol === lado ? 5000 - forca * 100 : -5000
-                if (!fim.tocou) nota -= 1500
-                // The rival flicks next: a ball close to one of its buttons is a present.
-                const rival = Math.min(...fim.pecas.filter((q) => q.lado === 1 - lado && !q.goleiro).map((q) => Math.hypot(q.x - b.x, q.y - b.y)))
-                nota += Math.min(rival, 260) * 0.7
-                if (!melhor || nota > melhor.nota) melhor = { nota, jogada }
+                lances.push({ nota: avaliar(jogada), jogada })
             }
         }
     })
-    const { jogada } = melhor! as { jogada: Peteleco }
-    const e = erro[nivel]
-    const angulo = Math.atan2(jogada.vy, jogada.vx) + ((sorte() + sorte() - 1) * e.graus * Math.PI) / 180
-    const v = Math.hypot(jogada.vx, jogada.vy) * (1 + (sorte() * 2 - 1) * e.forca)
-    return { peca: jogada.peca, vx: Math.cos(angulo) * v, vy: Math.sin(angulo) * v }
+    lances.sort((a, b) => b.nota - a.nota)
+    // In its own half, a flick a little off can be an own goal: the best ones are tried again with the errors of the level.
+    if (Math.abs(bola.x - golX) > 600) {
+        const firmes = lances.splice(0, 12).map(({ nota, jogada }) => {
+            const notas = DESVIOS.map(([graus, forca]) => avaliar(desviar(jogada, graus * e.graus, forca * e.forca)))
+            return { nota: (nota + notas.reduce((soma, n) => soma + n)) / (1 + notas.length), jogada }
+        })
+        lances.unshift(...firmes.sort((a, b) => b.nota - a.nota))
+    }
+    const { jogada } = lances[0]
+    return desviar(jogada, (sorte() + sorte() - 1) * e.graus, (sorte() * 2 - 1) * e.forca)
 }

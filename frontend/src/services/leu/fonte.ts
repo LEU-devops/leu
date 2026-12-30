@@ -11,7 +11,7 @@ import { getToken } from '../auth'
 import { limparDados } from '../../lib/temDado'
 
 /** First segment of the paths the backend already answers. Add one here when its endpoint exists. */
-const RECURSOS_NA_API = ['atleticas', 'diretorias', 'auth']
+const RECURSOS_NA_API = ['atleticas', 'diretorias', 'auth', 'password-reset']
 
 export function usandoMock(caminho: string): boolean {
     return import.meta.env.VITE_DATA_SOURCE !== 'api' || !RECURSOS_NA_API.includes(caminho.split(/[/?]/)[1])
@@ -83,12 +83,15 @@ export function buscar<T>(caminho: string, mock: () => T | undefined): Promise<T
     return promessa.then((d) => limparDados(structuredClone(d)))
 }
 
-/** Sends `corpo` to the API with POST, or waits and answers `respostaMock` when using mocks. */
-export async function enviar<T>(caminho: string, corpo: unknown, respostaMock: T): Promise<T> {
+/** Settles when every list the page has asked for has arrived, or failed. */
+export const listasACaminho = () => Promise.allSettled([...cache.values()].map((c) => c.promessa))
+
+/** Sends `corpo` to the API, or waits and answers `respostaMock` when using mocks. */
+export async function enviar<T>(caminho: string, corpo: unknown, respostaMock: T, method: 'POST' | 'PUT' = 'POST'): Promise<T> {
     if (usandoMock(caminho)) return simular(respostaMock)
     const token = getToken()
     const resposta = await fetch(`${baseApi}${caminho}`, {
-        method: 'POST',
+        method,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify(corpo),
     })

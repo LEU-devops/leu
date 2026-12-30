@@ -23,7 +23,7 @@
           "continue": true
         },
         {
-          "src": "/(?:entrar|criar-conta|login|register|minha-area|contatos-recebidos|gestao|entidade|home|chaveamentos|tabela|pontuacao|atletismo|natacao|admin)(?:/.*)?",
+          "src": "/(?:entrar|criar-conta|esqueci-a-senha|nova-senha|login|register|minha-area|contatos-recebidos|gestao|entidade|home|chaveamentos|tabela|pontuacao|atletismo|natacao|admin)(?:/.*)?",
           "headers": {
             "X-Robots-Tag": "noindex"
           },

@@ -18,13 +18,15 @@ const SchedulePage = lazy(() => import('./pages/SchedulePage'))
 const StandingsPage = lazy(() => import('./pages/StandingsPage'))
 const AtleticasPage = lazy(() => import('./pages/site/atleticas/AtleticasPage'))
 const PaginaConta = lazy(() => import('./pages/site/conta/PaginaConta'))
+const EsqueciSenhaPage = lazy(() => import('./pages/site/conta/EsqueciSenhaPage'))
+const NovaSenhaPage = lazy(() => import('./pages/site/conta/NovaSenhaPage'))
 const EntidadePage = lazy(() => import('./pages/site/entidade/EntidadePage'))
 const EntidadesPage = lazy(() => import('./pages/site/entidade/EntidadesPage'))
 const GestaoEntidadePage = lazy(() => import('./pages/site/gestao/GestaoEntidadePage'))
 const GestaoPage = lazy(() => import('./pages/site/gestao/GestaoPage'))
 const EventoPage = lazy(() => import('./pages/site/eventos/EventoPage'))
 const EventosPage = lazy(() => import('./pages/site/eventos/EventosPage'))
-const MinhaAreaPage = lazy(() => import('./pages/site/paginas').then((m) => ({ default: m.MinhaAreaPage })))
+const MinhaAreaPage = lazy(() => import('./pages/site/conta/MinhaAreaPage'))
 const NaoEncontradaPage = lazy(() => import('./pages/site/erro/NaoEncontradaPage'))
 const ParceirosPage = lazy(() => import('./pages/site/parceiros/ParceirosPage'))
 const ContatoPage = lazy(() => import('./pages/site/contato/ContatoPage'))
@@ -72,6 +74,8 @@ export default function App() {
 
                 <Route path="/entrar" element={<PaginaConta key="entrar" modo="entrar" />} />
                 <Route path="/criar-conta" element={<PaginaConta key="criar" modo="criar" />} />
+                <Route path="/esqueci-a-senha" element={<EsqueciSenhaPage />} />
+                <Route path="/nova-senha" element={<NovaSenhaPage />} />
                 <Route path="/minha-area" element={<RotaProtegida><MinhaAreaPage /></RotaProtegida>} />
                 <Route path="/contatos-recebidos" element={<RotaProtegida><ContatosAdminPage /></RotaProtegida>} />
                 <Route path="/gestao" element={<RotaProtegida exige="gestao"><GestaoPage /></RotaProtegida>} />

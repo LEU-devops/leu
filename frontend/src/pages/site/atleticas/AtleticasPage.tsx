@@ -9,6 +9,7 @@ import { listarAtleticas } from '../../../services/leu'
 import FaixaInfo from './FaixaInfo'
 import HeroAtleticas from './HeroAtleticas'
 import ListaAtleticas from './ListaAtleticas'
+import MinhaAtletica from './MinhaAtletica'
 import PaginaAtletica from './PaginaAtletica'
 
 /** /atleticas (list of strips) and /atleticas/:sigla (page of one atlética). */
@@ -47,6 +48,7 @@ export default function AtleticasPage() {
     return (
         <>
             <HeroAtleticas />
+            <MinhaAtletica lista={atleticas.dados ?? []} />
             <ListaAtleticas estado={atleticas} />
             <FaixaInfo />
         </>

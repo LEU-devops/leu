@@ -10,6 +10,8 @@ import { AsAtleticas, CabecalhoEvento, type RedesDoEvento } from '../componentes
 import type { EventoComCampea } from '../campeonatosDaLeu'
 import GradeModalidades from '../GradeModalidades'
 import ListaDeCampeonatos from '../ListaDeCampeonatos'
+import ModalidadeDoAno from './ModalidadeDoAno'
+import Passos from './Passos'
 import Secao from './Secao'
 
 /** The last line and the top come from shared components: only here their small letters follow the scale of the page. */
@@ -45,14 +47,16 @@ export default function PaginaDaLeu({ evento, nome, logo, redes, campeas, childr
                 </Secao>
                 {campeas}
                 <Secao id="como-funciona" titulo="Como funciona">
-                    <TextoLongo className={paragrafo}>{texto.comoFunciona}</TextoLongo>
+                    {texto.passos ? <Passos passos={texto.passos} /> : <TextoLongo className={paragrafo}>{texto.comoFunciona}</TextoLongo>}
                     <h3 className={subtitulo}>Quem participa</h3>
                     <AsAtleticas fora={texto.naoParticipam} />
                     {texto.modalidades && (
                         <>
                             <h3 className={subtitulo}>Modalidades</h3>
-                            <GradeModalidades modalidades={texto.modalidades} />
-                            {texto.notaModalidades && <TextoLongo className="mt-6 max-w-[65ch] text-leu-gray-700">{texto.notaModalidades}</TextoLongo>}
+                            <GradeModalidades
+                                modalidades={texto.modalidades.filter((m) => m !== texto.rodizio?.par.nome && m !== texto.rodizio?.impar.nome)}
+                                doAno={texto.rodizio && <ModalidadeDoAno evento={evento} rodizio={texto.rodizio} />}
+                            />
                         </>
                     )}
                 </Secao>

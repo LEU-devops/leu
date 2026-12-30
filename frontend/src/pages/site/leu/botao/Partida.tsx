@@ -9,19 +9,25 @@ import { cx } from '../../../../lib/cx'
 import { menosMovimento } from '../../../../lib/rolar'
 import type { Atletica } from '../../../../types/site'
 import CenaDoPonto from '../CenaDoPonto'
+import RastroDaBola from '../RastroDaBola'
 import { chegarDescendo } from './chegar'
 import Disco from './Disco'
 import QuadraDeFutsal from './QuadraDeFutsal'
 import { giroDaQuadra, montarMesa, MUNDO, unidade, type Aviso, type Mesa } from './mesa'
 import { novaPartida, RAIO_BOLA, type Lado, type Nivel } from './regras'
 import { textosJogo as t } from './textos'
+import { CAMPEAO } from './ultimoGol'
 
 /** Five of each side: who they are does not change during the match, only where they are. */
 const PECAS = novaPartida().pecas.filter((c) => c.lado !== null)
 /** The LEU in the centre circle, whose diameter is 216. */
 const LEU = 176
-/** The result waits for the goal to be celebrated. */
-const FESTEJO = 1500
+/** Strokes of the fall of the champion, out of the centre circle, one long and one short. */
+const IMPACTO = Array.from({ length: 24 }, (_, i) => {
+    const [x, y] = [Math.cos((i * Math.PI) / 12), Math.sin((i * Math.PI) / 12)]
+    const [de, ate] = [124, i % 2 ? 172 : 232]
+    return `M${(x * de).toFixed(1)} ${(y * de).toFixed(1)}L${(x * ate).toFixed(1)} ${(y * ate).toFixed(1)}`
+})
 
 const acao = 'toque cursor-pointer border-0 bg-transparent p-0 font-body text-[15px] font-semibold text-leu-paper underline underline-offset-4 hover:decoration-2'
 
@@ -38,19 +44,22 @@ export default function Partida({ casa, fora, nivel, aoTrocar }: { casa: Atletic
     const emPe = useMediaQuery('(orientation: portrait) and (max-width: 59.99rem)')
     const bloco = useRef<HTMLDivElement>(null)
     const quadra = useRef<HTMLDivElement>(null)
+    const cena = useRef<HTMLDivElement>(null)
     const bola = useRef<HTMLSpanElement>(null)
     const mira = useRef<SVGPathElement>(null)
-    const rastro = useRef<SVGPathElement>(null)
+    const rastro = useRef<SVGGElement>(null)
     const denovo = useRef<HTMLDivElement>(null)
     const mesa = useRef<Mesa | null>(null)
-    const [estado, setEstado] = useState<Aviso>({ vez: 0, placar: [0, 0], livre: false, gol: null, fim: null, lances: 0 })
-    const { vez, placar, livre, gol, fim, lances } = estado
+    const [estado, setEstado] = useState<Aviso>({ vez: 0, placar: [0, 0], livre: false, decisivo: null, gol: null, fim: null, resultado: false, lances: 0 })
+    const { vez, placar, livre, decisivo, gol, fim, resultado, lances } = estado
+    /** Who the court is looking at: everybody else fades. */
+    const destaque = gol?.autor ?? decisivo
     const times = [casa, fora] as const
     const nomes = times.map((a) => apelidoDe(a.siglaCompleta))
 
     useEffect(() => {
         const nova = montarMesa(
-            { quadra: quadra.current!, pecas: [...quadra.current!.querySelectorAll<HTMLElement>('[data-peca]')], bola: bola.current!, mira: mira.current!, rastro: rastro.current! },
+            { quadra: quadra.current!, cena: cena.current!, pecas: [...quadra.current!.querySelectorAll<HTMLElement>('[data-peca]')], bola: bola.current!, mira: mira.current!, rastro: rastro.current! },
             { nivel, emPe: quadra.current!.dataset.emPe === 'true', calma: menosMovimento() },
             // The shout is measured as soon as somebody scores, already with the name in it.
             (aviso) => (aviso.gol ? flushSync(() => setEstado(aviso)) : setEstado(aviso)),
@@ -65,18 +74,9 @@ export default function Partida({ casa, fora, nivel, aoTrocar }: { casa: Atletic
     useEffect(() => mesa.current?.virar(emPe), [emPe])
     useEffect(() => chegarNaPartida(bloco.current!), [emPe])
 
-    const [acabou, setAcabou] = useState(false)
     useEffect(() => {
-        if (fim === null) return
-        const relogio = window.setTimeout(() => setAcabou(true), FESTEJO)
-        return () => {
-            window.clearTimeout(relogio)
-            setAcabou(false)
-        }
-    }, [fim])
-    useEffect(() => {
-        if (acabou) denovo.current?.querySelector('button')?.focus({ preventScroll: true })
-    }, [acabou])
+        if (resultado) denovo.current?.querySelector('button')?.focus({ preventScroll: true })
+    }, [resultado])
 
     const daVez = nivel && vez === 0 ? 'Sua vez' : `Vez da ${nomes[vez]}`
     const recado = fim !== null ? 'Fim de jogo' : gol ? `Gol da ${nomes[gol.lado]}!` : daVez
@@ -108,52 +108,64 @@ export default function Partida({ casa, fora, nivel, aoTrocar }: { casa: Atletic
                     ? 'aspect-[632/1252] w-[min(100%,calc((100svh-120px)*0.5048))] sm:w-[min(100%,calc((100svh-230px)*0.5048))]'
                     : 'aspect-[1252/632] w-[min(100%,calc((100svh-112px)*1.981))] leu-md:w-[min(100%,calc((100svh-150px)*1.981))] leu-md:[@media(min-height:56rem)]:w-[min(100%,calc((100svh-250px)*1.981))]')}
             >
-                <svg data-treme viewBox={emPe ? `0 0 ${MUNDO.alto} ${MUNDO.largo}` : `0 0 ${MUNDO.largo} ${MUNDO.alto}`} strokeWidth={emPe ? 5.5 : 4} aria-hidden="true" className="absolute inset-0 size-full overflow-visible">
-                    <g transform={giroDaQuadra(emPe)}>
-                        <QuadraDeFutsal raio={108} />
-                    </g>
-                </svg>
-                {/* The LEU, painted on the floor: faint, because the ball and the buttons go over it. It leaves the centre to the shout and to the result. */}
-                <span aria-hidden="true" style={{ width: `${(LEU * u).toFixed(3)}cqw` }} className={cx('pointer-events-none absolute top-1/2 left-1/2 -translate-1/2 transition-opacity duration-200', (gol || fim !== null) && 'opacity-0')}>
-                    <SimboloLeu cor="branco" className="opacity-50" />
-                </span>
-                <svg viewBox={emPe ? `0 0 ${MUNDO.alto} ${MUNDO.largo}` : `0 0 ${MUNDO.largo} ${MUNDO.alto}`} fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible stroke-leu-red-vivo">
-                    <path ref={rastro} strokeWidth={6} transform={giroDaQuadra(emPe)} />
-                </svg>
+                {/* All that the camera of the last goal moves (ultimoGol.ts). The result stays out of it. */}
+                <div ref={cena} className="absolute inset-0 origin-top-left">
+                    <svg data-treme viewBox={emPe ? `0 0 ${MUNDO.alto} ${MUNDO.largo}` : `0 0 ${MUNDO.largo} ${MUNDO.alto}`} strokeWidth={emPe ? 5.5 : 4} aria-hidden="true" className="absolute inset-0 size-full overflow-visible">
+                        <g transform={giroDaQuadra(emPe)}>
+                            <QuadraDeFutsal raio={108} />
+                        </g>
+                    </svg>
+                    {/* The LEU, painted on the floor: faint, because the ball and the buttons go over it. It leaves the centre to the shout and to the result. */}
+                    <span aria-hidden="true" style={{ width: `${(LEU * u).toFixed(3)}cqw` }} className={cx('pointer-events-none absolute top-1/2 left-1/2 -translate-1/2 transition-opacity duration-200', (destaque !== null || fim !== null) && 'opacity-0')}>
+                        <SimboloLeu cor="branco" className="opacity-50" />
+                    </span>
+                    <svg viewBox={emPe ? `0 0 ${MUNDO.alto} ${MUNDO.largo}` : `0 0 ${MUNDO.largo} ${MUNDO.alto}`} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible text-leu-red-vivo">
+                        <RastroDaBola ref={rastro} transform={giroDaQuadra(emPe)} />
+                    </svg>
 
-                {PECAS.map((c, i) => {
-                    const lado = c.lado as Lado
-                    const deQuemJoga = !c.goleiro && (lado === 0 || !nivel)
-                    const propriedades = {
-                        'data-peca': deQuemJoga ? 'mao' : '',
-                        'data-vez': (livre && lado === vez && !c.goleiro) || undefined,
-                        // Until the court is measured (mesa.ts), which puts whole pixels in it.
-                        style: { width: `${(c.r * 2 * u).toFixed(3)}cqw` },
-                        className: cx('group absolute top-0 left-0 aspect-square rounded-full transition-opacity duration-300', gol && (gol.autor === i ? 'z-1' : 'opacity-30')),
-                    }
-                    const desenho = <span data-escudo className="pointer-events-none absolute inset-0"><Disco atletica={times[lado]} halo={deQuemJoga} /></span>
-                    // The room of the finger is never smaller than a fingertip, and there the page does not scroll.
-                    return deQuemJoga ? (
-                        <button key={i} type="button" aria-label={`${t.lados[nivel ? 'computador' : 'dois'][lado]}: botão ${i - lado * 5}`} aria-disabled={!(livre && lado === vez)} {...propriedades} className={cx(propriedades.className, 'touch-none border-0 bg-transparent p-0 before:absolute before:inset-[min(0px,calc((100%-48px)/2))] before:rounded-full focus-visible:rounded-full data-vez:cursor-grab data-vez:active:cursor-grabbing')}>{desenho}</button>
-                    ) : <div key={i} {...propriedades}>{desenho}</div>
-                })}
+                    <svg data-impacto viewBox="-600 -600 1200 1200" fill="none" aria-hidden="true" style={{ width: `${(1200 * u).toFixed(3)}cqw` }} className="pointer-events-none absolute top-1/2 left-1/2 aspect-square -translate-1/2 overflow-visible stroke-leu-paper">
+                        {IMPACTO.map((d) => <path key={d} d={d} pathLength={1} strokeWidth={7} strokeDasharray="1 3" strokeDashoffset={1.02} />)}
+                    </svg>
 
-                <span ref={bola} aria-hidden="true" style={{ width: `${(RAIO_BOLA * 2 * u).toFixed(3)}cqw` }} className="pointer-events-none absolute top-0 left-0 z-1 aspect-square">
-                    <span className="block size-full rounded-full bg-leu-black"><IconBallFootball viewBox="2 2 20 20" stroke={2} className="block size-full" /></span>
-                </span>
-                {/* The direction and the strength of the button, and nothing about the ball (mesa.ts). Over it, or a weak flick would have its point hidden. */}
-                <svg viewBox={emPe ? `0 0 ${MUNDO.alto} ${MUNDO.largo}` : `0 0 ${MUNDO.largo} ${MUNDO.alto}`} aria-hidden="true" className="pointer-events-none absolute inset-0 z-1 size-full overflow-visible">
-                    <g transform={giroDaQuadra(emPe)}>
-                        <path ref={mira} style={{ display: 'none' }} strokeWidth={8} strokeLinejoin="round" className="fill-leu-paper stroke-leu-black [paint-order:stroke]" />
-                    </g>
-                </svg>
-                <CenaDoPonto pagina="campeonatos" nome={nomes[gol?.lado ?? 0]} grande />
+                    {/* The party of who wins (fogos.ts): over the lines and under the buttons, from side to side of the screen. Its colour is the one of the atlética, light enough for the black. */}
+                    {fim !== null && !menosMovimento() && <canvas data-fogos aria-hidden="true" style={{ color: `oklch(from ${times[fim].paleta.primaria} max(l, 0.62) c h)` }} className="pointer-events-none absolute -top-14 left-1/2 h-[calc(100%+96px)] w-screen -translate-x-1/2 text-leu-paper" />}
 
-                {acabou && (
+                    {PECAS.map((c, i) => {
+                        const lado = c.lado as Lado
+                        const deQuemJoga = !c.goleiro && (lado === 0 || !nivel)
+                        const propriedades = {
+                            'data-peca': deQuemJoga ? 'mao' : '',
+                            'data-vez': (livre && lado === vez && !c.goleiro) || undefined,
+                            // Until the court is measured (mesa.ts), which puts whole pixels in it.
+                            style: { width: `${(c.r * 2 * u).toFixed(3)}cqw` },
+                            className: cx('group absolute top-0 left-0 aspect-square rounded-full transition-opacity duration-300', destaque !== null && (destaque === i ? 'z-1' : !gol && c.goleiro && lado !== PECAS[destaque].lado ? '' : 'opacity-30')),
+                        }
+                        const desenho = <span data-escudo className="pointer-events-none absolute inset-0"><Disco atletica={times[lado]} halo={deQuemJoga} /></span>
+                        // The room of the finger is never smaller than a fingertip, and there the page does not scroll.
+                        return deQuemJoga ? (
+                            <button key={i} type="button" aria-label={`${t.lados[nivel ? 'computador' : 'dois'][lado]}: botão ${i - lado * 5}`} aria-disabled={!(livre && lado === vez)} {...propriedades} className={cx(propriedades.className, 'touch-none border-0 bg-transparent p-0 before:absolute before:inset-[min(0px,calc((100%-48px)/2))] before:rounded-full focus-visible:rounded-full data-vez:cursor-grab data-vez:active:cursor-grabbing')}>{desenho}</button>
+                        ) : <div key={i} {...propriedades}>{desenho}</div>
+                    })}
+
+                    <span ref={bola} aria-hidden="true" style={{ width: `${(RAIO_BOLA * 2 * u).toFixed(3)}cqw` }} className="pointer-events-none absolute top-0 left-0 z-1 aspect-square">
+                        <span className="block size-full rounded-full bg-leu-black"><IconBallFootball viewBox="2 2 20 20" stroke={2} className="block size-full" /></span>
+                    </span>
+                    {/* The direction and the strength of the button, and nothing about the ball (mesa.ts). Over it, or a weak flick would have its point hidden. */}
+                    <svg viewBox={emPe ? `0 0 ${MUNDO.alto} ${MUNDO.largo}` : `0 0 ${MUNDO.largo} ${MUNDO.alto}`} aria-hidden="true" className="pointer-events-none absolute inset-0 z-1 size-full overflow-visible">
+                        <g transform={giroDaQuadra(emPe)}>
+                            <path ref={mira} style={{ display: 'none' }} strokeWidth={8} strokeLinejoin="round" className="fill-leu-paper stroke-leu-black [paint-order:stroke]" />
+                        </g>
+                    </svg>
+                    <CenaDoPonto pagina="campeonatos" nome={nomes[gol?.lado ?? 0]} grande />
+                </div>
+
+                {resultado && (
                     <div className="absolute inset-0 z-3 grid place-items-center">
-                        <div ref={denovo} className="flex max-w-[96%] animate-entrar flex-col items-center gap-6 text-center">
-                            <h3 className="condensada recortado m-0 text-[clamp(40px,9.5cqw,112px)]! leading-none font-extrabold! uppercase">{nomes[fim ?? 0]} venceu!</h3>
-                            <div className="flex flex-wrap justify-center gap-2.5">
+                        <div ref={denovo} className={cx('flex max-w-[96%] flex-col items-center gap-3 text-center leu-md:gap-4', menosMovimento() && 'animate-entrar')}>
+                            {/* The place of the champion, which is the button that scored the last goal (mesa.ts). */}
+                            {!menosMovimento() && <span data-campeao aria-hidden="true" className="aspect-square" style={{ width: `${(CAMPEAO * 2 * u).toFixed(3)}cqw` }} />}
+                            <h3 data-venceu className="condensada recortado m-0 text-[clamp(40px,9.5cqw,112px)]! leading-none font-extrabold! uppercase">{nomes[fim ?? 0]} venceu!</h3>
+                            <div data-acoes className="flex flex-wrap justify-center gap-2.5 pt-2">
                                 <Button onClick={() => mesa.current?.recomecar()}>{t.denovo}</Button>
                                 <Button variante="contornoClaro" onClick={aoTrocar} className="bg-leu-black">{t.trocar}</Button>
                             </div>

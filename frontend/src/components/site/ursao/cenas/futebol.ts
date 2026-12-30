@@ -4,7 +4,7 @@ const CHUTE = 1.5
 const GOL = CHUTE + 0.24
 
 /** Bicycle kick: the back to the goal, the body turns in the air and the foot meets the ball upside down. */
-const heroi = atuar([
+export const heroi = atuar([
     { em: 0, q: [6, -42], t: 10, h: -20, m: [22, -52], n: [-6, -56], p: [-6, -5], l: [14, -5] },
     { em: 0.34, f: 0.4, q: [4, -33], t: 26, c: 8, h: -34, m: [-14, -40], n: [-10, -44], p: [-8, -5], l: [14, -5], cm: -1, cn: -1 },
     { em: 0.56, q: [2, -62], t: -14, h: -40, m: [-14, -96], n: [8, -100], p: [6, -20], l: [22, -50], cm: 0.5, cn: 0.5 },
@@ -62,7 +62,7 @@ export const futebol: Cena = {
         estilhacos(ctx, [-16, -2], t - 2.06, { n: 22, forca: 140, tamanho: 2.8, abertura: 130, forma: 'caco', cor: grama.clara })
         estilhacos(ctx, [4, -2], t - 0.5, { n: 10, forca: 90, tamanho: 2.2, abertura: 120, forma: 'caco', cor: grama.clara, semente: 3 })
         impacto(ctx, encontro, t - CHUTE, 44, 2)
-        urso(ctx, u, { bracoAtras: t > 2.62 })
+        urso(ctx, u)
         gramaNaFrente(ctx, -300, 300)
         if (t < CHUTE + 0.1) {
             if (t >= CHUTE) rastro(ctx, ondeBola, t, t - CHUTE, 10)

@@ -10,6 +10,8 @@ interface Props {
     icone: ReactNode
     /** Side of the icon where the label opens. */
     posicao: 'acima' | 'abaixo'
+    /** Beside a big title: the label opens from the icon to the right, so that it does not cover the title. */
+    paraDireita?: boolean
     className?: string
     /** Colours of the label, when white with black text does not suit the background. */
     classeEtiqueta?: string
@@ -18,13 +20,15 @@ interface Props {
 const ATRASO_MOUSE_MS = 150
 /** Smallest space between the label and the sides of the screen. */
 const MARGEM = 8
+/** Space between the side of the link and the drawing inside it, where the label to the right starts. */
+const RECUO = 7
 
 /**
  * Social network link shown only as its icon, with no frame, like the ones in the footer.
  * Its name appears in a label with the mouse or the keyboard focus, never with touch. The label is inside the link,
  * so the mouse can move onto it, and is hidden from screen readers, which already read the description.
  */
-export default function LinkRede({ href, nome, descricao, icone, posicao, className, classeEtiqueta }: Props) {
+export default function LinkRede({ href, nome, descricao, icone, posicao, paraDireita, className, classeEtiqueta }: Props) {
     const [aberta, setAberta] = useState(false)
     const link = useRef<HTMLAnchorElement>(null)
     const etiqueta = useRef<HTMLSpanElement>(null)
@@ -32,16 +36,16 @@ export default function LinkRede({ href, nome, descricao, icone, posicao, classN
 
     useEffect(() => () => window.clearTimeout(timer.current), [])
 
-    // Centred on the icon, and pushed back in when it would leave the screen.
+    // Centred on the icon, or from it to the right, and pushed back in when it would leave the screen.
     useLayoutEffect(() => {
         if (!aberta || !link.current || !etiqueta.current) return
         const { left, width } = link.current.getBoundingClientRect()
         const meio = left + width / 2
         const metade = etiqueta.current.offsetWidth / 2
         const limite = document.documentElement.clientWidth - MARGEM
-        const desvio = Math.max(0, MARGEM + metade - meio) + Math.min(0, limite - metade - meio)
-        etiqueta.current.style.marginLeft = `${desvio}px`
-    }, [aberta])
+        const centro = Math.min(Math.max(paraDireita ? left + RECUO + metade : meio, MARGEM + metade), limite - metade)
+        etiqueta.current.style.marginLeft = `${centro - meio}px`
+    }, [aberta, paraDireita])
 
     // On the document, because with the mouse the link has no focus.
     useEffect(() => {
@@ -87,7 +91,7 @@ export default function LinkRede({ href, nome, descricao, icone, posicao, classN
                     aberta ? 'block opacity-100 starting:opacity-0' : 'pointer-events-none hidden opacity-0',
                 )}
             >
-                <span className={cx('block rounded-campo bg-leu-paper px-2.5 py-1.5 font-body text-sm leading-[1.3] font-semibold tracking-normal whitespace-nowrap [text-shadow:none] text-leu-black normal-case font-stretch-normal', classeEtiqueta)}>{nome}</span>
+                <span className={cx('block rounded-campo bg-leu-paper px-2.5 py-1.5 font-body text-sm leading-[1.3] font-semibold tracking-normal whitespace-nowrap [text-shadow:none] [word-spacing:normal] text-leu-black normal-case font-stretch-normal', classeEtiqueta)}>{nome}</span>
             </span>
         </a>
     )

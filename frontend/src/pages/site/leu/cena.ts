@@ -9,12 +9,13 @@ export const GRITO = 1000
 export const ALTO = 1.5
 
 /** A part of the scene (CenaDoPonto.tsx). */
-export const parte = (quadra: HTMLElement, nome: 'rastro' | 'estouro' | 'grito') => quadra.querySelector<HTMLElement | SVGElement>(`[data-cena="${nome}"]`)
+export const parte = (quadra: HTMLElement, nome: 'estouro' | 'grito') => quadra.querySelector<HTMLElement | SVGElement>(`[data-cena="${nome}"]`)
 
-/** Strokes leave the place of the point (`onde`, a CSS translate), the centre shouts and the lines of the court shake. */
-export function estourar(quadra: HTMLElement, onde: string, ponto: number, fim: number): (Animation | undefined)[] {
+/** Strokes leave the place of the point (`onde`, a CSS translate), the centre shouts, `espera` ms later, and the lines of the court shake. */
+export function estourar(quadra: HTMLElement, onde: string, ponto: number, fim: number, espera = 0): (Animation | undefined)[] {
     const em = (ms: number) => ms / fim
-    const some = ponto + GRITO
+    const grita = ponto + espera
+    const some = grita + GRITO
     const estouro = parte(quadra, 'estouro')
     const treme = [[0, 0], [6, -4], [-5, 4], [4, 3], [-3, -2], [2, 1], [0, 0]].map(([x, y], i) => ({ transform: `translate(${x}px, ${y}px)`, offset: em(ponto + i * 55) }))
     return [
@@ -28,8 +29,8 @@ export function estourar(quadra: HTMLElement, onde: string, ponto: number, fim: 
         ], fim)),
         parte(quadra, 'grito')?.animate([
             { opacity: 0, scale: 2.4, offset: 0 },
-            { opacity: 0, scale: 2.4, offset: em(ponto), easing: SOBE },
-            { opacity: 1, scale: 1, offset: em(ponto + 200) },
+            { opacity: 0, scale: 2.4, offset: em(grita), easing: SOBE },
+            { opacity: 1, scale: 1, offset: em(grita + 200) },
             { opacity: 1, scale: 1.06, offset: em(some - 160), easing: DESCE },
             { opacity: 0, scale: 0.9, offset: em(some) },
             { opacity: 0, scale: 0.9, offset: 1 },

@@ -12,7 +12,8 @@ export function timeDaModalidade(nome: string, times: Time[]): Time | undefined 
     const ultima = palavras[palavras.length - 1]?.toLowerCase()
     const naipe = ultima === 'masculino' || ultima === 'feminino' ? ultima : null
     const esporte = naipe ? palavras.slice(0, -1).join(' ') : semParenteses
-    const chave = chaveEsporte(esporte)
+    // The team of the e-sports has a name of its own.
+    const chave = /^e-sports$/i.test(esporte) ? 'cybears' : chaveEsporte(esporte)
     const doEsporte = times.filter((t) => chaveEsporte(t.modalidade) === chave)
     if (doEsporte.length === 0) return undefined
     if (!naipe) return doEsporte.length === 1 ? doEsporte[0] : undefined

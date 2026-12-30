@@ -336,24 +336,19 @@ export interface Extras {
     /** Drawn over the head, from its centre and turned with it: a headset. */
     naCabeca?: () => void
     tinta?: Tinta
-    /** The near arm goes behind the head. */
-    bracoAtras?: boolean
 }
 
-export function urso(ctx: Pincel, u: Corpo, { roupa, naMao, naMaoDeLonge, naCabeca, tinta = tintaUrso, bracoAtras }: Extras = {}) {
-    const perto = () => {
-        naMao?.(u)
-        braco(ctx, u.ombroP, u.cotoveloP, u.maoP, tinta, false)
-    }
+/** From the far side to the near one: the near arm is always in front of the head. A hand that has to go behind it is the far one. */
+export function urso(ctx: Pincel, u: Corpo, { roupa, naMao, naMaoDeLonge, naCabeca, tinta = tintaUrso }: Extras = {}) {
     naMaoDeLonge?.(u)
     braco(ctx, u.ombroL, u.cotoveloL, u.maoL, tinta, true)
     perna(ctx, u.coxaL, u.joelhoL, u.peL, u.pontaL, tinta, true)
     tronco(ctx, u, tinta)
     perna(ctx, u.coxaP, u.joelhoP, u.peP, u.pontaP, tinta, false)
     roupa?.(u)
-    if (bracoAtras) perto()
     cabeca(ctx, u, tinta, naCabeca)
-    if (!bracoAtras) perto()
+    naMao?.(u)
+    braco(ctx, u.ombroP, u.cotoveloP, u.maoP, tinta, false)
 }
 
 /* ------------------------------------------------------------------ Effects */

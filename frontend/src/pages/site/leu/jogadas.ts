@@ -20,8 +20,6 @@ export interface Cena {
     voo: readonly [sai: number, pousa: number]
     /** Degrees it turns in the air. */
     giro?: number
-    /** From when the ball leaves a trail. */
-    rastro: number
     /** The ball gets there: the time of one of the steps of `bola`, whose place is the one of the effect. */
     ponto: number
 }
@@ -60,7 +58,7 @@ export const jogadas: Record<Pagina, (tela: Tela) => Jogada> = {
             ],
             altura: [[720, 1], [1340, 1], [1660, 2.1], [1980, 1.5], [2640, 1.5], [2740, 0.7]],
             corridas: { 0: [[1100, 0, 0], [1560, corre, 0, 1, LENTA], [2640, voa, 0]] },
-            cena: { autor: 0, voo: [1560, 2860], rastro: 1340, ponto: 2740 },
+            cena: { autor: 0, voo: [1560, 2860], ponto: 2740 },
             fim: 4200,
         }
     },
@@ -91,7 +89,7 @@ export const jogadas: Record<Pagina, (tela: Tela) => Jogada> = {
                 7: [[780, 0, 0], [1100, -55, -75]],
                 8: [[1380, 0, 0], [1980, 60, 50]],
             },
-            cena: { autor: 3, voo: [1940, 2780], giro: -360, rastro: 2460, ponto: 2720 },
+            cena: { autor: 3, voo: [1940, 2780], giro: -360, ponto: 2720 },
             fim: 4200,
         }
     },
@@ -127,7 +125,7 @@ export const jogadas: Record<Pagina, (tela: Tela) => Jogada> = {
                 [ATACA]: [[2060, 0, 0], [2440, salto[0] * 0.85, salto[1] * 0.85], [2600, ...salto]],
                 [BLOQUEIA]: [[2160, 0, 0], [2640, ...bloqueio], [2900, ...bloqueio, 1.2], [3200, ...bloqueio]],
             },
-            cena: { autor: ATACA, voo: [2360, 3260], rastro: 3000, ponto: 3140 },
+            cena: { autor: ATACA, voo: [2360, 3260], ponto: 3140 },
             fim: 4600,
         }
     },
@@ -160,7 +158,7 @@ export const jogadas: Record<Pagina, (tela: Tela) => Jogada> = {
                 7: [[2280, 0, 0], [2540, 0, 60]],
                 8: [[1400, 0, 0], [1740, ...marca], [2100, ...marca, 1.2], [2400, ...marca]],
             },
-            cena: { autor: 5, voo: [1480, 2480], rastro: 2260, ponto: 2560 },
+            cena: { autor: 5, voo: [1480, 2480], ponto: 2560 },
             fim: 4000,
         }
     },
