@@ -31,7 +31,6 @@ export const textos = {
             titulo: 'Liga das Engenharias da Unicamp',
             texto: 'Entidade que representa as engenharias da Unicamp no esporte universitário, integra os cursos de Campinas e de Limeira e mobiliza estudantes em ações sociais.',
             botaoSobre: 'Conheça a LEU',
-            botaoFazerParte: 'Quero fazer parte',
         },
         times: {
             titulo: 'Escolha o seu time',

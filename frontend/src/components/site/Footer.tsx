@@ -10,11 +10,11 @@ import { BotaoSimbolo } from './patada/SimboloLeu'
 const ano = Math.max(2027, new Date().getFullYear())
 
 /**
- * One grid for the whole footer: brand, pages, address and, from 1200px, the networks. The space between two columns (`--vao`) is
- * the same everywhere, also between the two columns of pages, and the last line follows the same columns.
+ * One grid for the whole footer: brand, the two columns of pages, address and, from 1200px, the networks. Each column is as wide as its
+ * text and what is left is shared equally between them, so a longer name never runs over the next column. The last line follows the same columns.
  */
-const grade = 'grid gap-y-6 md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-x-(--vao) md:[--vao:clamp(24px,calc((100vw-690px)/3),72px)] leu-lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] leu-lg:[--vao:clamp(56px,calc((100vw-972px)/4),73px)]'
-const link = 'inline-flex min-h-(--tap-min) pointer-coarse:min-w-(--tap-min) items-center gap-2 whitespace-nowrap text-lg font-semibold text-leu-paper underline-offset-4 hover:underline pointer-fine:min-h-9'
+const grade = 'grid gap-y-6 md:grid-cols-[repeat(4,auto)] md:justify-between md:gap-x-6 leu-lg:grid-cols-[repeat(5,auto)]'
+const link = 'inline-flex min-h-(--tap-min) pointer-coarse:min-w-(--tap-min) items-center gap-2 whitespace-nowrap text-lg max-[374px]:text-base font-semibold text-leu-paper underline-offset-4 hover:underline pointer-fine:min-h-9'
 const linkMenor = 'flex min-h-(--tap-min) items-center text-[13px] text-leu-paper underline-offset-4 hover:underline pointer-fine:min-h-6'
 /** From 768px each line of the identification is as tall as the policy beside it, with a mouse or on touch. */
 const linhaMenor = 'block md:flex md:min-h-(--tap-min) md:items-center md:gap-x-[0.5ch] md:pointer-fine:min-h-6'
@@ -57,14 +57,14 @@ export default function Footer() {
     return (
         <footer data-cor-menu className="on-dark border-t border-leu-graphite bg-leu-black text-leu-paper">
             <div className={`container-site pt-10 md:pt-14 ${grade}`}>
-                {/* As tall as the four rows of pages beside it, so that both have the same middle. */}
-                <div className="flex items-center gap-4 self-start md:h-[calc(4*var(--tap-min))] md:gap-5 md:pointer-fine:h-36">
-                    <BotaoSimbolo cor="branco" className="size-16 shrink-0 md:size-24 leu-md:size-28" />
-                    <p className="m-0 font-display text-[40px] leading-none font-extrabold md:text-5xl leu-md:text-[56px]">{nome}</p>
+                {/* As tall as the four rows of pages beside it, so that both have the same middle. On an upright tablet the name goes under the symbol. */}
+                <div className="flex items-center gap-4 self-start md:h-[calc(4*var(--tap-min))] md:max-leu-md:flex-col md:max-leu-md:justify-center md:max-leu-md:gap-3 leu-md:gap-5 md:pointer-fine:h-36">
+                    <BotaoSimbolo cor="branco" className="size-16 shrink-0 md:size-20 leu-md:size-24" />
+                    <p className="m-0 font-display text-[40px] leading-none font-extrabold leu-md:text-5xl">{nome}</p>
                 </div>
 
-                <nav aria-label="Páginas do site">
-                    <ul className="m-0 grid list-none grid-flow-col grid-rows-4 p-0 max-md:grid-cols-2 md:gap-x-(--vao)">
+                <nav aria-label="Páginas do site" className="md:col-span-2 md:grid md:grid-cols-subgrid md:content-start">
+                    <ul className="m-0 grid list-none grid-flow-col grid-rows-4 p-0 max-md:grid-cols-2 md:col-span-2 md:grid-cols-subgrid">
                         {[...menuInstitucional, ...menuEventos].map((i) => <li key={i.para}><Link to={i.para} className={link}>{i.rotulo}</Link></li>)}
                         <li><Link to={enderecoDoJogo} className={link}>{textosJogo.titulo}</Link></li>
                     </ul>

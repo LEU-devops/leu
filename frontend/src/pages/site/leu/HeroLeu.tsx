@@ -21,11 +21,10 @@ const camisa = { giro: -1.5, inclina: -1, estica: 1.085, tecido: ['#0f1720', '#1
 const pata: PataNaFoto = { ...camisa, foto: [2560, 1182], centro: [2005.3, 543.6], largura: 42.1 }
 const pataCelular: PataNaFoto = { ...camisa, foto: [1240, 2324], centro: [796.1, 699.5], largura: 56.2 }
 
-/** The first two go down this same page: the teams and the atléticas are already in the menu. The third is the game, which is not. */
+/** The first goes down this same page: the teams and the atléticas are already in the menu. The second is the game, which is not. */
 const acoes = (
     <>
-        <Button href="#sobre" onClick={rolarAte} className="min-h-12 max-sm:grow max-sm:px-3">{t.botaoSobre}</Button>
-        <Button href="#fazer-parte" onClick={rolarAte} variante="contornoClaro" className="min-h-12 max-sm:grow max-sm:px-3">{t.botaoFazerParte}</Button>
+        <Button href="#sobre" onClick={rolarAte} className="min-h-12 max-sm:w-full max-sm:px-3">{t.botaoSobre}</Button>
         <Button to={enderecoDoJogo} variante="contornoClaro" className="min-h-12 max-sm:w-full max-sm:px-3"><IconBallFootball size={22} stroke={1.8} aria-hidden="true" />{textosJogo.jogar}</Button>
     </>
 )
