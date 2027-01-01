@@ -57,17 +57,15 @@ export interface Estilo {
     subtitulo: string | null
 
     corTitulo: string
-    corCaixa: string
-    opacidadeCaixa: number
+    /** Scores, dates and the "X". */
     corTexto: string
     corLinhas: string
     corDestaque: string
-    corTextoDestaque: string
-    /** 0 = square, 1 = fully rounded. */
-    cantos: number
+    /** Circle behind each team logo, for backgrounds of a colour close to theirs. */
+    circulo: boolean
+    corCirculo: string
 
     desenho: Desenho
-    escudos: boolean
     placares: boolean
     data: boolean
     local: boolean
@@ -83,12 +81,11 @@ export interface Estilo {
 
 export const LUGAR_PADRAO: Lugar = { x: 0, y: 0, tamanho: 1 }
 
-type Cores = Pick<Estilo, 'corTitulo' | 'corCaixa' | 'opacidadeCaixa' | 'corTexto' | 'corLinhas' | 'corDestaque' | 'corTextoDestaque'>
+type Cores = Pick<Estilo, 'corTitulo' | 'corTexto' | 'corLinhas' | 'corDestaque'>
 
 export const PALETAS: { nome: string; cores: Cores }[] = [
-    { nome: 'Caixas claras', cores: { corTitulo: '#ffffff', corCaixa: '#ffffff', opacidadeCaixa: 0.95, corTexto: '#0a0a0a', corLinhas: '#ffffff', corDestaque: '#c10000', corTextoDestaque: '#ffffff' } },
-    { nome: 'Caixas escuras', cores: { corTitulo: '#ffffff', corCaixa: '#0a0a0a', opacidadeCaixa: 0.75, corTexto: '#ffffff', corLinhas: '#ffffff', corDestaque: '#c10000', corTextoDestaque: '#ffffff' } },
-    { nome: 'Caixas vermelhas', cores: { corTitulo: '#ffffff', corCaixa: '#c10000', opacidadeCaixa: 0.95, corTexto: '#ffffff', corLinhas: '#ffffff', corDestaque: '#ffffff', corTextoDestaque: '#c10000' } },
+    { nome: 'Letras brancas', cores: { corTitulo: '#ffffff', corTexto: '#ffffff', corLinhas: '#ffffff', corDestaque: '#ff2a22' } },
+    { nome: 'Letras pretas', cores: { corTitulo: '#0a0a0a', corTexto: '#0a0a0a', corLinhas: '#0a0a0a', corDestaque: '#c10000' } },
 ]
 
 /** The site's own font, in its two widths. The uploaded ones are added to these. */
@@ -116,12 +113,12 @@ export const ESTILO_INICIAL: Estilo = {
     titulos: {},
     subtitulo: null,
     ...PALETAS[0].cores,
-    cantos: 0,
+    circulo: false,
+    corCirculo: '#ffffff',
     desenho: 'auto',
-    escudos: true,
     placares: true,
     data: true,
-    local: true,
+    local: false,
     fases: true,
     timeDestaque: null,
     logo: 'branca',

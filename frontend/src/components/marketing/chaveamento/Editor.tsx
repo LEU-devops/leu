@@ -355,7 +355,6 @@ export default function Editor({ dados }: { dados: Dados }) {
                         onChange={(desenho) => mudar({ desenho })}
                     />
                     <div className="grid grid-cols-2">
-                        <Marcar rotulo="Escudos" valor={estilo.escudos} onChange={(escudos) => mudar({ escudos })} />
                         <Marcar rotulo="Placares" valor={estilo.placares} onChange={(placares) => mudar({ placares })} />
                         <Marcar rotulo="Data e hora" valor={estilo.data} onChange={(data) => mudar({ data })} />
                         <Marcar rotulo="Local" valor={estilo.local} onChange={(local) => mudar({ local })} />
@@ -374,13 +373,11 @@ export default function Editor({ dados }: { dados: Dados }) {
                     <div className="grid grid-cols-2 gap-x-3 gap-y-1">
                         <Cor rotulo="Título" valor={estilo.corTitulo} onChange={(corTitulo) => mudar({ corTitulo })} />
                         <Cor rotulo="Linhas" valor={estilo.corLinhas} onChange={(corLinhas) => mudar({ corLinhas })} />
-                        <Cor rotulo="Caixas" valor={estilo.corCaixa} onChange={(corCaixa) => mudar({ corCaixa })} />
-                        <Cor rotulo="Texto" valor={estilo.corTexto} onChange={(corTexto) => mudar({ corTexto })} />
+                        <Cor rotulo="Placares e datas" valor={estilo.corTexto} onChange={(corTexto) => mudar({ corTexto })} />
                         <Cor rotulo="Destaque" valor={estilo.corDestaque} onChange={(corDestaque) => mudar({ corDestaque })} />
-                        <Cor rotulo="Texto do destaque" valor={estilo.corTextoDestaque} onChange={(corTextoDestaque) => mudar({ corTextoDestaque })} />
                     </div>
-                    <Deslizante rotulo="Opacidade das caixas" valor={estilo.opacidadeCaixa} min={0} max={1} onChange={(opacidadeCaixa) => mudar({ opacidadeCaixa })} />
-                    <Deslizante rotulo="Cantos arredondados" valor={estilo.cantos} min={0} max={1} onChange={(cantos) => mudar({ cantos })} />
+                    <Marcar rotulo="Círculo atrás dos escudos" valor={estilo.circulo} onChange={(circulo) => mudar({ circulo })} />
+                    {estilo.circulo && <Cor rotulo="Cor do círculo" valor={estilo.corCirculo} onChange={(corCirculo) => mudar({ corCirculo })} />}
                 </Grupo>
 
                 <Grupo titulo="Logo">

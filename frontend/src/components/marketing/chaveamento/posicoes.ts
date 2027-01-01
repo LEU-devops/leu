@@ -8,13 +8,22 @@ export interface Area {
     h: number
 }
 
-export interface Caixa {
-    partida: BracketMatch
-    /** Centre of the box. */
-    cx: number
-    cy: number
+/** Space of a match, measured in team logos (1 = the side of a logo). */
+export interface Bloco {
     w: number
     h: number
+    /** How much of it is the date: below the teams in `vertical`, beside them in the others. */
+    info: number
+    temInfo: (partida: BracketMatch) => boolean
+}
+
+export interface Confronto {
+    partida: BracketMatch
+    /** Centre of its space. */
+    cx: number
+    cy: number
+    /** In the half that advances to the left, the date goes on the left of the teams. */
+    espelhado: boolean
 }
 
 export interface Ligacao {
@@ -29,15 +38,19 @@ export interface RotuloDeFase {
     y: number
     /** Written from bottom to top, beside the row. */
     deitado: boolean
+    /** Room for it along the text. */
+    largura: number
 }
 
 export interface Posicoes {
-    caixas: Caixa[]
+    confrontos: Confronto[]
+    /** Side of a team logo, in px. */
+    lado: number
     ligacoes: Ligacao[]
     fases: RotuloDeFase[]
 }
 
-/** The arrangement that leaves the biggest boxes for the proportion of the image. */
+/** The arrangement that leaves the biggest logos for the proportion of the image. */
 export function desenhoParaMedida({ largura, altura }: Medida): Exclude<Desenho, 'auto'> {
     return largura > altura * 1.2 ? 'lados' : 'vertical'
 }
@@ -46,8 +59,8 @@ export function desenhoParaMedida({ largura, altura }: Medida): Exclude<Desenho,
  * Places every match of a bracket inside `area`. The rounds advance along one axis (x, or y in `vertical`) and the
  * matches of a round share the other one. A round where only byes are left in a half takes no space.
  */
-export function posicionar(partidas: BracketMatch[], area: Area, desenho: Exclude<Desenho, 'auto'>, comFases: boolean, folga: number): Posicoes {
-    if (partidas.length === 0) return { caixas: [], ligacoes: [], fases: [] }
+export function posicionar(partidas: BracketMatch[], area: Area, desenho: Exclude<Desenho, 'auto'>, bloco: Bloco, maiorLado: number, comFases: boolean, folga: number): Posicoes {
+    if (partidas.length === 0) return { confrontos: [], lado: 0, ligacoes: [], fases: [] }
     const vertical = desenho === 'vertical'
     const faixaDaFase = comFases ? folga : 0
     // The round names go above the columns, or beside the rows (on both sides, to keep the bracket centred).
@@ -76,7 +89,7 @@ export function posicionar(partidas: BracketMatch[], area: Area, desenho: Exclud
         return ((p.position % quantas) + 0.5) / quantas
     }
 
-    // Every box has the same size: the room of the tightest round.
+    // Every match has the same size: the room of the tightest round.
     const porNivel = new Map<number, number[]>()
     for (const p of partidas) porNivel.set(nivelDe(p), [...(porNivel.get(nivelDe(p)) ?? []), centro(p)])
     let vaga = 1
@@ -84,11 +97,11 @@ export function posicionar(partidas: BracketMatch[], area: Area, desenho: Exclud
         centros.sort((a, b) => a - b)
         centros.forEach((c, i) => { vaga = Math.min(vaga, 2 * c, 2 * (1 - c), i > 0 ? c - centros[i - 1] : 1) })
     }
-    let w = vertical ? vaga * atravessado * 0.92 : passo * 0.84
-    let h = vertical ? passo * 0.74 : vaga * atravessado * 0.86
-    // Wide enough for the name of a team beside a score like "1 (4)".
-    h = Math.min(h, w * 0.48)
-    w = Math.min(w, h * 3)
+    const lado = vertical
+        ? Math.min((vaga * atravessado * 0.87) / bloco.w, (passo * 0.76) / bloco.h, maiorLado)
+        : Math.min((passo * 0.84) / bloco.w, (vaga * atravessado * 0.84) / bloco.h, maiorLado)
+    const w = lado * bloco.w
+    const h = lado * bloco.h
 
     const ponto = (p: BracketMatch): [number, number] => {
         const aoLongo = (nivelDe(p) + 0.5) * passo
@@ -96,10 +109,17 @@ export function posicionar(partidas: BracketMatch[], area: Area, desenho: Exclud
         return vertical ? [util.x + naFase, util.y + aoLongo] : [util.x + aoLongo, util.y + naFase]
     }
 
-    const caixas = partidas.map((partida): Caixa => {
+    const confrontos = partidas.map((partida): Confronto => {
         const [cx, cy] = ponto(partida)
-        return { partida, cx, cy, w, h }
+        return { partida, cx, cy, espelhado: !vertical && metadeDe(partida) === 1 }
     })
+
+    /** From the centre of a match to where its line starts, going down/right (1) or up/left (-1). Without a date the line comes closer. */
+    const borda = (p: BracketMatch, sentido: 1 | -1) => {
+        const ladoDaInfo = !vertical && metadeDe(p) === 1 ? -1 : 1
+        const vazio = sentido === ladoDaInfo && !bloco.temInfo(p) ? bloco.info * lado : 0
+        return sentido * ((vertical ? h : w) / 2 - vazio + lado * 0.1)
+    }
 
     const ligacoes = partidas.flatMap((de): Ligacao[] => {
         const para = porLugar.get(`${de.round + 1}-${Math.floor(de.position / 2)}`)
@@ -107,21 +127,22 @@ export function posicionar(partidas: BracketMatch[], area: Area, desenho: Exclud
         const [x1, y1] = ponto(de)
         const [x2, y2] = ponto(para)
         const sentido = metadeDe(de) === 0 ? 1 : -1
+        const volta = sentido === 1 ? -1 : 1
         if (vertical) {
-            const a = y1 + (sentido * h) / 2
-            const b = y2 - (sentido * h) / 2
+            const a = y1 + borda(de, sentido)
+            const b = y2 + borda(para, volta)
             return [{ de, pontos: [[x1, a], [x1, (a + b) / 2], [x2, (a + b) / 2], [x2, b]] }]
         }
-        const a = x1 + (sentido * w) / 2
-        const b = x2 - (sentido * w) / 2
+        const a = x1 + borda(de, sentido)
+        const b = x2 + borda(para, volta)
         return [{ de, pontos: [[a, y1], [(a + b) / 2, y1], [(a + b) / 2, y2], [b, y2]] }]
     })
 
     const nomes = new Map(partidas.map((p) => [nivelDe(p), stageLabel(fases - p.round)]))
     const rotulos = comFases
         ? [...nomes].map(([nivel, texto]): RotuloDeFase => vertical
-            ? { texto, x: area.x + folga * 0.3, y: util.y + (nivel + 0.5) * passo, deitado: true }
-            : { texto, x: util.x + (nivel + 0.5) * passo, y: area.y + folga * 0.4, deitado: false })
+            ? { texto, x: area.x + folga * 0.3, y: util.y + (nivel + 0.5) * passo, deitado: true, largura: passo * 0.84 }
+            : { texto, x: util.x + (nivel + 0.5) * passo, y: area.y + folga * 0.4, deitado: false, largura: passo * 0.94 })
         : []
-    return { caixas, ligacoes, fases: rotulos }
+    return { confrontos, lado, ligacoes, fases: rotulos }
 }
