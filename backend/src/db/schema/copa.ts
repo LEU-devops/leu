@@ -1,4 +1,5 @@
-import { type AnyPgColumn, boolean, integer, pgTable, primaryKey, serial, unique, varchar } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { type AnyPgColumn, boolean, integer, pgTable, primaryKey, serial, unique, uniqueIndex, varchar } from "drizzle-orm/pg-core";
 import type { Gender, MatchStatus, ModalityType, Stage } from "../../types/competition";
 import { isoTimestamp } from "../columns";
 import { organizations } from "./base";
@@ -195,6 +196,8 @@ export const events = pgTable("events", {
     demonstrativa: boolean().notNull().default(false),
     /** Double points, and a single athlete (the relay team) per team instead of two. */
     revezamento: boolean().notNull().default(false),
+    /** Last resort when teams are still tied after counting places: the best placed in this event is ahead. At most one per modality. */
+    desempate: boolean().notNull().default(false),
     /** Closed by the organizers: the results are final and the event scores. */
     finished: boolean().notNull().default(false),
     /** Display order within the modality. */
@@ -206,6 +209,7 @@ export const events = pgTable("events", {
     venue_id: integer().references(() => venues.id, { onDelete: "set null" }),
 }, (table) => [
     unique().on(table.edition_id, table.modality_code, table.name),
+    uniqueIndex("events_one_desempate").on(table.edition_id, table.modality_code).where(sql`${table.desempate}`),
 ]);
 
 /** A team may appear up to twice in an event (two athletes; one in a relay), so the key is the position. */

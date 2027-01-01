@@ -65,6 +65,8 @@ interface EventSpec {
     name: string;
     demonstrativa?: boolean;
     revezamento?: boolean;
+    /** Breaks the ties left after counting places; one per modality. */
+    desempate?: boolean;
     /** Team ids by position (first = winner); a team may appear twice (once in a relay). */
     positions: (number | null)[];
     finished: boolean;
@@ -79,7 +81,7 @@ async function events(editionId: number, code: string, teams: number[], specs: E
     const ref = { editionId, code };
     await setRegistrations(ref, { teamIds: teams });
     for (const spec of specs) {
-        const view = await createEvent(ref, { name: spec.name, demonstrativa: spec.demonstrativa ?? false, revezamento: spec.revezamento ?? false });
+        const view = await createEvent(ref, { name: spec.name, demonstrativa: spec.demonstrativa ?? false, revezamento: spec.revezamento ?? false, desempate: spec.desempate ?? false });
         const event = view.events.find((e) => e.name === spec.name)!;
         await setEventResults(ref, event.id, { positions: spec.positions });
         if (spec.finished) await updateEvent(ref, event.id, { finished: true });
@@ -186,7 +188,7 @@ export async function seedCopas(president: string): Promise<void> {
     // Atletismo Masculino: three events closed, one in progress, one demonstration.
     const sun = DAYS_2026[1];
     await events(ED.ENG_2026, "ATM", [FEE, FEA, KI, MEC, XD, ECA], [
-        { name: "100m rasos", positions: [FEE, KI, FEA, FEE, MEC, XD, ECA, KI], finished: true, at: at(sun, "08:00") },
+        { name: "100m rasos", desempate: true, positions: [FEE, KI, FEA, FEE, MEC, XD, ECA, KI], finished: true, at: at(sun, "08:00") },
         { name: "400m", positions: [FEA, FEE, MEC, KI, FEA, XD], finished: true, at: at(sun, "08:30") },
         { name: "Revezamento 4x100m", revezamento: true, positions: [FEE, FEA, KI, MEC, ECA, XD], finished: true, at: at(sun, "09:00"), minutes: 20 },
         { name: "1500m", positions: [MEC, FEE, FEA], finished: false, at: at(sun, "09:30"), minutes: 45 },
@@ -194,7 +196,7 @@ export async function seedCopas(president: string): Promise<void> {
     ]);
     // Natação Feminino
     await events(ED.ENG_2026, "NTF", [FEE, FEA, KI, MEC, XD], [
-        { name: "50m livre", positions: [FEA, FEE, FEA, KI, XD, MEC], finished: true, at: at(sun, "13:30") },
+        { name: "50m livre", desempate: true, positions: [FEA, FEE, FEA, KI, XD, MEC], finished: true, at: at(sun, "13:30") },
         { name: "50m costas", positions: [FEE, KI, FEA, MEC], finished: true, at: at(sun, "14:00") },
         { name: "Revezamento 4x50m livre", revezamento: true, positions: [FEE, FEA], finished: false },
     ]);
@@ -222,7 +224,7 @@ export async function seedCopas(president: string): Promise<void> {
         [["1", "2", "b"]],
     ]);
     await events(ED.BIXO_2026, "ATF", [FEE, FEA, KI, MEC], [
-        { name: "100m rasos", positions: [FEE, FEA, FEE, KI, MEC], finished: true },
+        { name: "100m rasos", desempate: true, positions: [FEE, FEA, FEE, KI, MEC], finished: true },
         { name: "Revezamento 4x100m", revezamento: true, positions: [FEA, FEE, KI, MEC], finished: true },
     ]);
     await updateTeam(ED.BIXO_2026, FEA, { bonusTorcida: true });

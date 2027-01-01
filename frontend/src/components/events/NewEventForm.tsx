@@ -11,10 +11,10 @@ interface Props {
     onChange: (view: EventsView) => void
 }
 
-/** Adds an event to the modality: a name and how it scores (revezamento and/or demonstrativa). */
+/** Adds an event to the modality: a name and how it scores (revezamento and/or demonstrativa), and whether it breaks ties. */
 export default function NewEventForm({ modality, onChange }: Props) {
     const [name, setName] = useState('')
-    const [flags, setFlags] = useState<EventFlags>({ demonstrativa: false, revezamento: false })
+    const [flags, setFlags] = useState<EventFlags>({ demonstrativa: false, revezamento: false, desempate: false })
     const [error, setError] = useState<string | null>(null)
     const [isSaving, setIsSaving] = useState(false)
     const nameInput = useRef<HTMLInputElement>(null)
@@ -27,7 +27,8 @@ export default function NewEventForm({ modality, onChange }: Props) {
         setIsSaving(true)
         try {
             onChange(await createEvent(modality, trimmed, flags))
-            setName('') // keep the flags, so several relays can be added in a row
+            setName('')
+            setFlags({ ...flags, desempate: false }) // keep the others, so several relays can be added in a row; only one event is the desempate
             nameInput.current?.focus()
         } catch (saveError) {
             setError(errorMessage(saveError, 'Não foi possível adicionar a prova.'))

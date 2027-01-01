@@ -9,17 +9,20 @@ export function isEventsModality(type: ModalityType): type is 'provas' {
     return type === 'provas'
 }
 
-/** How an event scores. The flags are independent: a relay can also be a demonstration. */
+/** How an event counts. The flags are independent: a relay can also be a demonstration. */
 export interface EventFlags {
     /** Positions are recorded but nobody scores. */
     demonstrativa: boolean
     /** Double points, and one athlete per team instead of two. */
     revezamento: boolean
+    /** Last resort to break a tie in the classification. At most one per modality: marking one unmarks the other. */
+    desempate: boolean
 }
 
 export const EVENT_FLAGS: { key: keyof EventFlags; label: string; hint: string }[] = [
     { key: 'revezamento', label: 'Revezamento', hint: 'Pontua em dobro, 1 equipe por time' },
     { key: 'demonstrativa', label: 'Demonstrativa', hint: 'Não pontua' },
+    { key: 'desempate', label: 'Desempate', hint: 'Último critério de desempate, só uma prova por modalidade' },
 ]
 
 /** Athletes a team may enter in one event (one in a relay): only the best placed one scores. */
