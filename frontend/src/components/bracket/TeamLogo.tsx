@@ -1,3 +1,5 @@
+import { logoPath } from './logos'
+
 interface Props {
     name: string
     className?: string
@@ -9,33 +11,8 @@ export default function TeamLogo(props: Props) {
     return <LogoImage key={props.name} {...props} />
 }
 
-const LOGOS_MAP: Record<string, string> = {
-    AAAECA: 'AAAAECA',
-    AAAETA: 'AAAAETA',
-    AAAFEA: 'AAAAFEA',
-    AAAFEAGRI: 'AAAAFEAGRI',
-    AAAFEE: 'AAAAFEE',
-    AAAFEQ: 'AAAAFEQ',
-    AAAMEC: 'AAAMEC',
-    AAAKI: 'AAAAKI',
-    AAAXD: 'AAAXD',
-    ECA: 'AAAECA',
-    ETA: 'AAAETA',
-    FEA: 'AAAFEA',
-    FEAGRI: 'AAAFEAGRI',
-    FEE: 'AAAFEE',
-    FEEC: 'AAAFEE',
-    FEQ: 'AAAFEQ',
-    EQ: 'AAAFEQ',
-    MEC: 'AAAMEC',
-    AKI: 'AAAKI',
-    KI: 'AAAKI',
-    XD: 'AAAXD',
-}
-
 function LogoImage({ name, className = 'h-7 w-7' }: Props) {
-    const imageName = LOGOS_MAP[name]
-    const src = imageName && `/logos/${imageName}.webp`
+    const src = logoPath(name)
 
     if (!src) {
         return (

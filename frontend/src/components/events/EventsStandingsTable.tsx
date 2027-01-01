@@ -14,6 +14,7 @@ function EventHeader({ event }: { event: ModalityEvent }) {
     const tags = [
         event.revezamento ? <span key="relay" className="text-amber-800">×2</span> : null,
         event.demonstrativa ? 'demo' : null,
+        event.desempate ? 'desempate' : null,
         event.finished ? 'fim' : 'aberta',
     ].filter((t) => t !== null)
     return (

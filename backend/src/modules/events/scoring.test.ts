@@ -5,9 +5,10 @@ import { athletesPerTeam, computeEventsPlacements, eventEntries, eventPoints, ma
 
 const r = (min: number, max: number = min): Range => ({ min, max });
 
-const NORMAL = { demonstrativa: false, revezamento: false };
-const RELAY = { demonstrativa: false, revezamento: true };
-const DEMO = { demonstrativa: true, revezamento: false };
+const NORMAL = { demonstrativa: false, revezamento: false, desempate: false };
+const RELAY = { ...NORMAL, revezamento: true };
+const DEMO = { ...NORMAL, demonstrativa: true };
+const DECIDER = { ...NORMAL, desempate: true };
 
 /** Shorthand for an event: `e(id, flags, finished, [1st, 2nd, ...])` where the array lists the team of each position (null = empty). */
 function e(id: number, flags: typeof NORMAL, finished: boolean, positions: (number | null)[] = []): EventInput {
@@ -88,7 +89,7 @@ describe("computeEventsPlacements", () => {
         // Two finished events with the 4 teams: table [6, 4, 2, 1].
         const events = [e(1, NORMAL, true, [1, 2, 3, 4]), e(2, NORMAL, true, [2, 1, 4, 3])];
         assert.deepEqual(by(FOUR, events, "score"), { 1: r(10), 2: r(10), 3: r(3), 4: r(3) });
-        assert.deepEqual(by(FOUR, events, "position"), { 1: r(1), 2: r(1), 3: r(3), 4: r(3) }); // ties share the position
+        assert.deepEqual(by(FOUR, events, "position"), { 1: r(1), 2: r(1), 3: r(3), 4: r(3) }); // same places and no "desempate" event: shared
         assert.deepEqual(by(FOUR, events, "points"), { 1: r(6), 2: r(6), 3: r(2), 4: r(2) });
         assert.deepEqual(by(FOUR, events, "status"), { 1: "champion", 2: "champion", 3: "eliminated", 4: "eliminated" });
     });
@@ -135,7 +136,7 @@ describe("computeEventsPlacements", () => {
         assert.deepEqual(by(FOUR, events, "points"), { 1: r(4, 6), 2: r(2, 6), 3: r(1, 4), 4: r(1, 2) });
     });
 
-    it("shares the position on a tie only once everything is finished", () => {
+    it("shares an unbreakable tie only once everything is finished", () => {
         const events = [e(1, NORMAL, true, [1, 2, 3, 4]), e(2, NORMAL, true, [2, 1, 4, 3]), e(3, DEMO, false)];
         assert.deepEqual(by(FOUR, events, "position"), { 1: r(1, 2), 2: r(1, 2), 3: r(3, 4), 4: r(3, 4) });
         const closed = events.map((x) => ({ ...x, finished: true }));
@@ -160,6 +161,53 @@ describe("computeEventsPlacements", () => {
 
     it("returns nothing for a modality without registrations", () => {
         assert.deepEqual(computeEventsPlacements([], [e(1, NORMAL, true)]), []);
+    });
+});
+
+describe("tiebreak", () => {
+    // Table for 4 teams: [6, 4, 2, 1]; for 3 teams: [5, 3, 1].
+    it("puts the team with more first places ahead", () => {
+        const events = [e(1, NORMAL, true, [1, 2, 3, 4]), e(2, NORMAL, true, [3, 2, 1, 4])];
+        // 1: 6+2 = 8 (1st, 3rd); 2: 4+4 = 8 (2nd, 2nd); 3: 2+6 = 8 (3rd, 1st).
+        assert.deepEqual(by(FOUR, events, "score"), { 1: r(8), 2: r(8), 3: r(8), 4: r(2) });
+        assert.deepEqual(by(FOUR, events, "position"), { 1: r(1), 2: r(3), 3: r(1), 4: r(4) });
+        assert.deepEqual(by(FOUR, events, "points"), { 1: r(6), 2: r(2), 3: r(6), 4: r(1) });
+    });
+
+    it("counts the places of every athlete, also the ones that do not score", () => {
+        // Both win one event and are second among the teams in the other, but 1 also has a second athlete in 2nd.
+        const events = [e(1, NORMAL, true, [1, 1, 2, 3, 4]), e(2, NORMAL, true, [2, 3, 1, 4])];
+        const level = [e(1, NORMAL, true, [1, 1, 2, 3, 4]), e(2, NORMAL, true, [2, 1, 3, 4])];
+        assert.deepEqual(by(FOUR, level, "score"), { 1: r(10), 2: r(10), 3: r(4), 4: r(2) });
+        assert.deepEqual(by(FOUR, level, "position"), { 1: r(1), 2: r(2), 3: r(3), 4: r(4) });
+        assert.deepEqual(by(FOUR, events, "score"), { 1: r(8), 2: r(10), 3: r(6), 4: r(2) }); // the score still comes first
+    });
+
+    it("decides by the marked event only when every place count is the same", () => {
+        const mirrored = (first: typeof NORMAL, second: typeof NORMAL) => [e(1, first, true, [1, 2, 3, 4]), e(2, second, true, [2, 1, 4, 3])];
+        assert.deepEqual(by(FOUR, mirrored(DECIDER, NORMAL), "position"), { 1: r(1), 2: r(2), 3: r(3), 4: r(4) });
+        assert.deepEqual(by(FOUR, mirrored(NORMAL, DECIDER), "position"), { 1: r(2), 2: r(1), 3: r(4), 4: r(3) });
+        assert.deepEqual(computeEventsPlacements(FOUR, mirrored(NORMAL, DECIDER)).map((p) => p.team_id), [2, 1, 4, 3]);
+        assert.deepEqual(by(FOUR, mirrored(NORMAL, DECIDER), "status"), { 1: "eliminated", 2: "champion", 3: "eliminated", 4: "eliminated" });
+        // Team 2 beats team 1 in the marked event, but team 1 has more first places.
+        const places = [e(1, NORMAL, true, [1, 2, 3, 4]), e(2, DECIDER, true, [3, 2, 1, 4])];
+        assert.deepEqual(by(FOUR, places, "position"), { 1: r(2), 2: r(3), 3: r(1), 4: r(4) });
+    });
+
+    it("puts a team that took part in the marked event ahead of one that did not", () => {
+        const events = [e(1, NORMAL, true, [1, 3, 4]), e(2, DECIDER, true, [2, 3, 4])];
+        // 1 and 2 have 5 points and one win each; only 2 took part in the marked event.
+        assert.deepEqual(by(FOUR, events, "position"), { 1: r(3), 2: r(2), 3: r(1), 4: r(4) });
+    });
+
+    it("ignores the places of demonstrations", () => {
+        const events = [e(1, NORMAL, true, [1, 2, 3, 4]), e(2, NORMAL, true, [2, 1, 4, 3]), e(3, DEMO, true, [2, 3, 1, 4])];
+        assert.deepEqual(by(FOUR, events, "position"), { 1: r(1), 2: r(1), 3: r(3), 4: r(3) });
+    });
+
+    it("does not break ties while an event is open", () => {
+        const events = [e(1, DECIDER, true, [1, 2, 3, 4]), e(2, NORMAL, true, [2, 1, 4, 3]), e(3, DEMO, false)];
+        assert.deepEqual(by(FOUR, events, "position"), { 1: r(1, 2), 2: r(1, 2), 3: r(3, 4), 4: r(3, 4) });
     });
 });
 

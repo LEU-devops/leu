@@ -412,6 +412,7 @@ export const textos = {
         /** The description is also the text of the cover. */
         campeonatos: { titulo: 'Campeonatos', descricao: 'Três campeonatos são da LEU, entre as atléticas. Nos outros, as nove jogam juntas contra outras universidades.' },
         copaAoVivo: { titulo: 'Copas ao vivo', descricao: 'Tabela de jogos, chaveamentos, provas e pontuação das copas da LEU.' },
+        marketingCopas: { titulo: 'Marketing das Copas', descricao: 'Ferramentas para as diretorias de marketing da LEU e das atléticas divulgarem as copas.' },
         championsLeugue: { titulo: 'Champions Leugue', descricao: 'Champions Leugue, o futebol de botões da LEU: escolha a sua atlética da Engenharia Unicamp e jogue contra outra, no celular ou no computador.' },
         contato: { titulo: 'Contato', descricao: 'Fale com a Liga das Engenharias da Unicamp. Envie sua mensagem pelo formulário.' },
         privacidade: { titulo: 'Política de Privacidade', descricao: 'Como a LEU trata os dados pessoais de quem utiliza o site: finalidades, bases legais, prazos, segurança e direitos do titular.' },

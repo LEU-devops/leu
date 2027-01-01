@@ -47,12 +47,12 @@ router.put("/:code/registrations", ...canManage, async (req: Request, res: Respo
     res.json(await setRegistrations(await ref(req), req.body ?? {}));
 });
 
-/** Body: { "name": "100m rasos", "demonstrativa"?: boolean, "revezamento"?: boolean } (both default to false). */
+/** Body: { "name": "100m rasos", "demonstrativa"?: boolean, "revezamento"?: boolean, "desempate"?: boolean } (all default to false). */
 router.post("/:code/events", ...canManage, async (req: Request, res: Response) => {
     res.status(201).json(await createEvent(await ref(req), req.body ?? {}));
 });
 
-/** Body: { "name"?, "demonstrativa"?, "revezamento"?, "finished"? }. Fields left out keep their value. */
+/** Body: { "name"?, "demonstrativa"?, "revezamento"?, "desempate"?, "finished"? }. Fields left out keep their value; at most one event is the "desempate". */
 router.put("/:code/events/:id", ...canManage, async (req: Request, res: Response) => {
     res.json(await updateEvent(await ref(req), eventId(req), req.body ?? {}));
 });

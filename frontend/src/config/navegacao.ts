@@ -75,6 +75,21 @@ export const menuCopa: ItemMenu[] = [
     { rotulo: 'Campeões', para: rotasCopa.campeoes },
 ]
 
+/** Tools for the marketing boards of the LEU and the atléticas. Opened only by its direct link: no menu or page points to it. */
+export const rotasMarketing = {
+    inicio: '/copas/marketing',
+    chaveamento: '/copas/marketing/chaveamento',
+    tabela: '/copas/marketing/tabela',
+    entrevista: '/copas/marketing/entrevista',
+} as const
+
+/** Side menu of MarketingLayout. */
+export const menuMarketing: ItemMenu[] = [
+    { rotulo: 'Chaveamento', para: rotasMarketing.chaveamento },
+    { rotulo: 'Tabela', para: rotasMarketing.tabela },
+    { rotulo: 'Entrevista', para: rotasMarketing.entrevista },
+]
+
 export const rotasConta = {
     entrar: '/entrar',
     criarConta: '/criar-conta',

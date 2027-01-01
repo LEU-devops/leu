@@ -6,7 +6,7 @@ interface Props {
     onChange: (flags: EventFlags) => void
 }
 
-/** The two independent checkboxes that say how an event scores. */
+/** The independent checkboxes that say how an event counts. */
 export default function EventFlagsFields({ value, disabled, onChange }: Props) {
     return (
         <>

@@ -1,0 +1,2 @@
+ALTER TABLE "events" ADD COLUMN "desempate" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "events_one_desempate" ON "events" USING btree ("edition_id","modality_code") WHERE "events"."desempate";

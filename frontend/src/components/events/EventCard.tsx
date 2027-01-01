@@ -1,17 +1,19 @@
 import { useState, type FormEvent } from 'react'
-import { ERROR_BOX, INPUT_CLASS, PRIMARY_BUTTON, SMALL_BUTTON, SMALL_DANGER } from '../copas/estilos'
-import { deleteEvent, setEventResults, updateEvent, type EventsView } from '../../services/competition'
+import { INPUT_CLASS, PRIMARY_BUTTON, SMALL_BUTTON, SMALL_DANGER } from '../copas/estilos'
+import type { Editar } from '../../hooks/useEdicaoOtimista'
+import type { EventsView } from '../../services/competition'
 import { athletesPerTeam, EVENT_FLAGS, formatSchedule, type EventEntry, type EventFlags, type ModalityEvent, type ModalityRef, type Team, type TimeSlot, type Venue } from '../../types/competition'
 import TeamLogo from '../bracket/TeamLogo'
 import Select from '../Select'
 import EventFlagsFields from './EventFlagsFields'
 import EventScheduleDialog from './EventScheduleDialog'
 import { formatMinutes } from '../schedule/time'
-import { errorMessage } from './shared'
+import { agendarProva, aindaNaoSalva, alterarProva, colocar, removerProva } from './edicoes'
 
 const FLAG_BADGE: Record<keyof EventFlags, string> = {
     demonstrativa: 'border-leu-gray-200 bg-leu-gray-100 text-leu-gray-700',
     revezamento: 'border-amber-300 bg-amber-50 text-amber-900',
+    desempate: 'border-leu-red bg-leu-red-soft text-leu-black',
 }
 
 interface Props {
@@ -20,7 +22,7 @@ interface Props {
     /** Registered teams: the options of every position. */
     teams: Team[]
     canEdit: boolean
-    onChange: (view: EventsView) => void
+    editar: Editar<EventsView>
     /** What scheduling needs: the other events, venues, default times and duration. */
     schedule: { events: ModalityEvent[]; venues: Venue[]; timeSlots: TimeSlot[]; defaultMinutes: number; sportId: number }
 }
@@ -34,14 +36,14 @@ function entryNote(entry: EventEntry | null): string | null {
 }
 
 /** One event: its name, flags and state, and a table with the team of each position (up to 2 athletes per team). */
-export default function EventCard({ modality, event, teams, canEdit, onChange, schedule }: Props) {
-    const [error, setError] = useState<string | null>(null)
-    const [isBusy, setIsBusy] = useState(false)
+export default function EventCard({ modality, event, teams, canEdit: canManage, editar, schedule }: Props) {
     const [isEditing, setIsEditing] = useState(false)
     const [isScheduling, setIsScheduling] = useState(false)
     const [name, setName] = useState(event.name)
-    const [flags, setFlags] = useState<EventFlags>({ demonstrativa: event.demonstrativa, revezamento: event.revezamento })
+    const [flags, setFlags] = useState<EventFlags>({ demonstrativa: event.demonstrativa, revezamento: event.revezamento, desempate: event.desempate })
 
+    // Enquanto o servidor não dá o id da prova nova, não há o que editar nela.
+    const canEdit = canManage && !aindaNaoSalva(event)
     const perTeam = athletesPerTeam(event)
     const teamById = new Map(teams.map((t) => [t.id, t]))
     const byPosition = new Map(event.results.map((r) => [r.position, r]))
@@ -58,57 +60,31 @@ export default function EventCard({ modality, event, teams, canEdit, onChange, s
         ? [formatSchedule(event.scheduled_at), formatMinutes(event.duration_minutes ?? schedule.defaultMinutes), venue?.display_name].filter(Boolean).join(' · ')
         : null
 
-    async function run(action: () => Promise<EventsView>, fallback: string): Promise<boolean> {
-        setError(null)
-        setIsBusy(true)
-        try {
-            onChange(await action())
-            return true
-        } catch (saveError) {
-            setError(errorMessage(saveError, fallback))
-            return false
-        } finally {
-            setIsBusy(false)
-        }
-    }
-
-    function place(position: number, teamId: number | null) {
-        const length = Math.max(position, lastFilled)
-        const next = Array.from({ length }, (_, i) => (i + 1 === position ? teamId : (byPosition.get(i + 1)?.team_id ?? null)))
-        // Trailing empty positions are not sent.
-        while (next.length > 0 && next[next.length - 1] === null) next.pop()
-        run(() => setEventResults(modality, event.id, next), 'Não foi possível salvar o resultado.')
-    }
-
-    async function save(formEvent: FormEvent<HTMLFormElement>) {
+    function save(formEvent: FormEvent<HTMLFormElement>) {
         formEvent.preventDefault()
         const trimmed = name.trim()
         if (!trimmed) return
         const changes: Partial<EventFlags & { name: string }> = {}
         if (trimmed !== event.name) changes.name = trimmed
         for (const flag of EVENT_FLAGS) if (flags[flag.key] !== event[flag.key]) changes[flag.key] = flags[flag.key]
-        if (Object.keys(changes).length === 0) {
-            setIsEditing(false)
-            return
-        }
-        const ok = await run(() => updateEvent(modality, event.id, changes), 'Não foi possível alterar a prova.')
-        if (ok) setIsEditing(false)
+        if (Object.keys(changes).length > 0) editar(alterarProva(modality, event, changes))
+        setIsEditing(false)
     }
 
     function startEditing() {
         setName(event.name)
-        setFlags({ demonstrativa: event.demonstrativa, revezamento: event.revezamento })
+        setFlags({ demonstrativa: event.demonstrativa, revezamento: event.revezamento, desempate: event.desempate })
         setIsEditing(true)
     }
 
     function remove() {
         const warning = athletes > 0 ? `\nOs ${athletes} ${athletes === 1 ? 'resultado registrado será perdido' : 'resultados registrados serão perdidos'}.` : ''
         if (!window.confirm(`Remover a prova "${event.name}"?${warning}`)) return
-        run(() => deleteEvent(modality, event.id), 'Não foi possível remover a prova.')
+        editar(removerProva(modality, event))
     }
 
     function toggleFinished() {
-        run(() => updateEvent(modality, event.id, { finished: !event.finished }), 'Não foi possível alterar a prova.')
+        editar(alterarProva(modality, event, { finished: !event.finished }))
     }
 
     function pointsText(entry: EventEntry | null): { text: string; title: string; muted: boolean } {
@@ -116,20 +92,21 @@ export default function EventCard({ modality, event, teams, canEdit, onChange, s
         if (!event.finished) return { text: '–', title: 'Pontua ao encerrar a prova', muted: true }
         if (!entry.scores) return { text: '–', title: 'Segundo atleta do time: não pontua nem ocupa lugar', muted: true }
         if (event.demonstrativa) return { text: '–', title: 'Demonstrativa: não pontua', muted: true }
-        return { text: String(entry.points ?? 0), title: `${entry.place}º entre ${teamsIn} ${teamsIn === 1 ? 'time' : 'times'}`, muted: (entry.points ?? 0) === 0 }
+        if (entry.points === null) return { text: '…', title: 'Calculando os pontos', muted: true }
+        return { text: String(entry.points), title: `${entry.place}º entre ${teamsIn} ${teamsIn === 1 ? 'time' : 'times'}`, muted: entry.points === 0 }
     }
 
     return (
-        <article className={`flex flex-col overflow-hidden rounded-card border bg-white transition ${event.finished ? 'border-leu-gray-200' : 'border-leu-gray-400'} ${isBusy ? 'opacity-60' : ''}`}>
+        <article className={`flex flex-col overflow-hidden rounded-card border bg-white transition ${event.finished ? 'border-leu-gray-200' : 'border-leu-gray-400'}`}>
             <header className="flex flex-wrap items-start gap-2 border-b border-leu-gray-200 px-4 py-3">
                 {isEditing ? (
                     <form className="flex flex-1 flex-wrap items-center gap-2" onSubmit={save}>
-                        <input className={`${INPUT_CLASS} min-w-0 flex-1 basis-40`} value={name} required autoFocus disabled={isBusy} aria-label="Nome da prova" onChange={(e) => setName(e.target.value)} />
-                        <EventFlagsFields value={flags} disabled={isBusy} onChange={setFlags} />
-                        <button type="submit" className={PRIMARY_BUTTON} disabled={isBusy || !name.trim()}>
+                        <input className={`${INPUT_CLASS} min-w-0 flex-1 basis-40`} value={name} required autoFocus aria-label="Nome da prova" onChange={(e) => setName(e.target.value)} />
+                        <EventFlagsFields value={flags} onChange={setFlags} />
+                        <button type="submit" className={PRIMARY_BUTTON} disabled={!name.trim()}>
                             Salvar
                         </button>
-                        <button type="button" className={SMALL_BUTTON} disabled={isBusy} onClick={() => setIsEditing(false)}>
+                        <button type="button" className={SMALL_BUTTON} onClick={() => setIsEditing(false)}>
                             Cancelar
                         </button>
                     </form>
@@ -152,16 +129,16 @@ export default function EventCard({ modality, event, teams, canEdit, onChange, s
                         </div>
                         {canEdit ? (
                             <span className="ml-auto flex items-center gap-1">
-                                <button type="button" className={`${SMALL_BUTTON} ${event.finished ? '' : 'text-emerald-700 hover:text-emerald-800'}`} disabled={isBusy} onClick={toggleFinished}>
+                                <button type="button" className={`${SMALL_BUTTON} ${event.finished ? '' : 'text-emerald-700 hover:text-emerald-800'}`} onClick={toggleFinished}>
                                     {event.finished ? 'Reabrir' : 'Encerrar'}
                                 </button>
-                                <button type="button" className={SMALL_BUTTON} disabled={isBusy} onClick={() => setIsScheduling(true)}>
+                                <button type="button" className={SMALL_BUTTON} onClick={() => setIsScheduling(true)}>
                                     Agendar
                                 </button>
-                                <button type="button" className={SMALL_BUTTON} disabled={isBusy} onClick={startEditing}>
+                                <button type="button" className={SMALL_BUTTON} onClick={startEditing}>
                                     Editar
                                 </button>
-                                <button type="button" className={SMALL_DANGER} disabled={isBusy} onClick={remove}>
+                                <button type="button" className={SMALL_DANGER} onClick={remove}>
                                     Remover
                                 </button>
                             </span>
@@ -170,10 +147,9 @@ export default function EventCard({ modality, event, teams, canEdit, onChange, s
                 )}
             </header>
 
-            {error ? <p className={`${ERROR_BOX} m-3`}>{error}</p> : null}
             {isScheduling ? (
-                <EventScheduleDialog modality={modality} event={event} events={schedule.events} venues={schedule.venues} timeSlots={schedule.timeSlots}
-                    defaultMinutes={schedule.defaultMinutes} sportId={schedule.sportId} onClose={() => setIsScheduling(false)} onChange={onChange} />
+                <EventScheduleDialog event={event} events={schedule.events} venues={schedule.venues} timeSlots={schedule.timeSlots}
+                    defaultMinutes={schedule.defaultMinutes} sportId={schedule.sportId} onClose={() => setIsScheduling(false)} onSave={(value) => editar(agendarProva(modality, event, value))} />
             ) : null}
 
             {teams.length === 0 ? (
@@ -205,9 +181,9 @@ export default function EventCard({ modality, event, teams, canEdit, onChange, s
                                         <span className="flex items-center gap-1">
                                             {canFill ? (
                                                 <>
-                                                    <Select value={entry?.team_id ?? ''} options={options} onChange={(id) => place(position, id)} placeholder="—" className="py-1.5" />
+                                                    <Select value={entry?.team_id ?? ''} options={options} onChange={(id) => id !== entry?.team_id && editar(colocar(modality, event, position, id))} placeholder="—" className="py-1.5" />
                                                     {entry ? (
-                                                        <button type="button" className={`${SMALL_BUTTON} shrink-0`} disabled={isBusy} aria-label={`Limpar ${position}º lugar`} title="Limpar" onClick={() => place(position, null)}>
+                                                        <button type="button" className={`${SMALL_BUTTON} shrink-0`} aria-label={`Limpar ${position}º lugar`} title="Limpar" onClick={() => editar(colocar(modality, event, position, null))}>
                                                             ×
                                                         </button>
                                                     ) : null}

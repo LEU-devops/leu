@@ -1,13 +1,10 @@
 import { useEffect, useState } from 'react'
-import { setEventSchedule, type EventsView } from '../../services/competition'
-import type { ModalityEvent, ModalityRef, TimeSlot, Venue } from '../../types/competition'
-import { ERROR_BOX, SMALL_BUTTON, SMALL_PRIMARY } from '../copas/estilos'
+import type { ModalityEvent, TimeSlot, Venue } from '../../types/competition'
+import { SMALL_BUTTON, SMALL_PRIMARY } from '../copas/estilos'
 import ScheduleFields, { type StartSuggestion } from '../schedule/ScheduleFields'
 import { addMinutes, joinLocal, scheduleProblem, splitLocal, type ScheduleValue } from '../schedule/time'
-import { errorMessage } from './shared'
 
 interface Props {
-    modality: ModalityRef
     event: ModalityEvent
     /** Every event of the modality, to offer "right after" the others. */
     events: ModalityEvent[]
@@ -17,16 +14,14 @@ interface Props {
     defaultMinutes: number
     sportId: number
     onClose: () => void
-    onChange: (view: EventsView) => void
+    onSave: (schedule: { scheduledAt: string | null, durationMinutes: number | null, venueId: number | null }) => void
 }
 
 /** When, for how long and where an event happens. */
-export default function EventScheduleDialog({ modality, event, events, venues, timeSlots, defaultMinutes, sportId, onClose, onChange }: Props) {
+export default function EventScheduleDialog({ event, events, venues, timeSlots, defaultMinutes, sportId, onClose, onSave }: Props) {
     // An event without a venue starts at the venue of the other events, usually the same track or pool.
     const usualVenue = events.find((other) => other.venue_id !== null)?.venue_id ?? null
     const [value, setValue] = useState<ScheduleValue>({ ...splitLocal(event.scheduled_at), minutes: event.duration_minutes, venueId: event.venue_id ?? usualVenue })
-    const [error, setError] = useState<string | null>(null)
-    const [saving, setSaving] = useState(false)
 
     useEffect(() => {
         function onKeyDown(keyEvent: KeyboardEvent) {
@@ -45,16 +40,9 @@ export default function EventScheduleDialog({ modality, event, events, venues, t
 
     const problem = scheduleProblem(value)
 
-    async function save() {
-        setSaving(true)
-        setError(null)
-        try {
-            onChange(await setEventSchedule(modality, event.id, { scheduledAt: joinLocal(value.date, value.time), durationMinutes: value.minutes, venueId: value.venueId }))
-            onClose()
-        } catch (saveError) {
-            setError(errorMessage(saveError, 'Não foi possível salvar o horário.'))
-            setSaving(false)
-        }
+    function save() {
+        onSave({ scheduledAt: joinLocal(value.date, value.time), durationMinutes: value.minutes, venueId: value.venueId })
+        onClose()
     }
 
     return (
@@ -70,11 +58,10 @@ export default function EventScheduleDialog({ modality, event, events, venues, t
                 <h2 id="event-schedule-title" className="mt-0.5 mb-3 text-xl">{event.name}</h2>
                 <ScheduleFields value={value} onChange={setValue} slots={timeSlots.map((slot) => slot.starts_at)} defaultMinutes={defaultMinutes} venues={venues} sportId={sportId} suggestions={suggestions} />
                 {problem ? <p className="mt-2 text-xs text-leu-gray-700">{problem}</p> : null}
-                {error ? <p className={`mt-3 ${ERROR_BOX}`}>{error}</p> : null}
                 <div className="mt-4 flex justify-end gap-2">
                     <button type="button" className={SMALL_BUTTON} onClick={onClose}>Cancelar</button>
-                    <button type="button" className={SMALL_PRIMARY} disabled={saving || problem !== null} onClick={() => void save()}>
-                        {saving ? 'Salvando...' : 'Salvar'}
+                    <button type="button" className={SMALL_PRIMARY} disabled={problem !== null} onClick={save}>
+                        Salvar
                     </button>
                 </div>
             </div>
