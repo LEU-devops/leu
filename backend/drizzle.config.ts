@@ -1,5 +1,6 @@
-import "dotenv/config";
 import { defineConfig } from "drizzle-kit";
+
+import { databaseUrl } from "./src/db/config";
 
 /** Used by `npm run db:migrate`, `npm run db:studio` and `npm run db:generate` (which needs no database). */
 export default defineConfig({
@@ -7,6 +8,6 @@ export default defineConfig({
     schema: "./src/db/schema/index.ts",
     out: "./data/migrations",
     dbCredentials: {
-        url: process.env.SUPABASE_POSTGRES_URL!
+        url: databaseUrl()!
     },
 });
