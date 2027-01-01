@@ -103,6 +103,7 @@ export default function Editor({ dados }: { dados: Dados }) {
             fundo: fundo?.previa ?? null,
             escudos: dados.escudos,
             logo: { ...dados.logos, propria: logoPropria, nenhuma: null }[estilo.logo],
+            simbolos: dados.logos,
             fonteTitulo: fonte(estilo.fonteTitulo),
             fonteTexto: fonte(estilo.fonteTexto),
         }
