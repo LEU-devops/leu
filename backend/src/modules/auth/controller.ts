@@ -63,7 +63,7 @@ function normalizeCpf(value: unknown): string | null {
   return digits;
 }
 
-function normalizeNickname(value: unknown): string {
+export function normalizeNickname(value: unknown): string {
   if (typeof value !== "string" || value.trim().length === 0)
     throw new ValidationError("nickname is required");
   const nickname = value.trim();
@@ -72,7 +72,7 @@ function normalizeNickname(value: unknown): string {
   return nickname;
 }
 
-function normalizeCourseInput(value: unknown): string | null {
+export function normalizeCourseInput(value: unknown): string | null {
   const text = normalizeOptionalText(value);
   if (text === null) return null;
   const course = normalizeCourse(text);
@@ -83,7 +83,7 @@ function normalizeCourseInput(value: unknown): string | null {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function normalizeEmail(value: unknown): string {
+export function normalizeEmail(value: unknown): string {
   const email = typeof value === "string" ? value.trim().toLowerCase() : "";
   if (!EMAIL.test(email) || email.length > 255)
     throw new ValidationError("email must be a valid e-mail");
@@ -94,7 +94,7 @@ const MIN_PASSWORD_LENGTH = 8;
 /** bcrypt ignores everything after this. */
 const MAX_PASSWORD_BYTES = 72;
 
-function validatePassword(value: unknown): string {
+export function validatePassword(value: unknown): string {
   if (typeof value !== "string" || value.length < MIN_PASSWORD_LENGTH)
     throw new ValidationError(`password must have at least ${MIN_PASSWORD_LENGTH} characters`);
   if (Buffer.byteLength(value) > MAX_PASSWORD_BYTES)

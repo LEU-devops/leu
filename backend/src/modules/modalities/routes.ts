@@ -5,9 +5,9 @@ import { resolveEditionId } from "../editions/controller";
 import {
     clearMatchResult,
     ConflictError,
-    createBracket,
     createModality,
     deleteModality,
+    updateModality,
     getBracket,
     getEditionModality,
     listCatalog,
@@ -47,9 +47,14 @@ router.get("/catalog", async (_req: Request, res: Response) => {
     res.json(await listCatalog());
 });
 
-/** Body: `{ code, name, type, editionIds?: number[] }`: a new catalog modality, added to those editions. */
+/** Body: `{ code, sportId, gender }`: a sport in one more gender. Type and duration are the sport's (see /sports). */
 router.post("/", ...canManage, async (req: Request, res: Response) => {
     res.status(201).json(await createModality(req.body ?? {}));
+});
+
+/** Body: `{ gender }`: another gender of the same sport. */
+router.put("/:code", ...canManage, async (req: Request, res: Response) => {
+    res.json(await updateModality(String(req.params.code).toUpperCase(), req.body ?? {}));
 });
 
 /** Removes the modality from the catalog; only when nothing was played in it in any edition. */
@@ -63,17 +68,9 @@ router.get("/:code", async (req: Request, res: Response) => {
     res.json(await getEditionModality(db, await modalityRef(req)));
 });
 
-// --- BRACKET (all routes below take `?edition=`, default: the current edition) ---
+// --- BRACKET (created by the setup of the edition, see editions/setup.ts; all routes below take `?edition=`, default: the current edition) ---
 router.get("/:code/bracket", async (req: Request, res: Response) => {
     res.json(await getBracket(await existingRef(req)));
-});
-
-/**
- * Body: { "slots": ["Time 1", "Time 2", null, "Time 3", ...] }
- * First-round slots top to bottom (length 2, 4, 8 or 16); null marks a bye for the slot's opponent.
- */
-router.post("/:code/bracket", ...canManage, async (req: Request, res: Response) => {
-    res.status(201).json(await createBracket(await modalityRef(req), req.body?.slots));
 });
 
 // --- RESULTS ---
@@ -94,7 +91,7 @@ router.delete("/:code/matches/:id/result", ...canManage, async (req: Request, re
 // --- SCHEDULE ---
 
 /**
- * Body: { "scheduledAt": "2026-11-07T17:00:00.000Z" | null, "venueId": 3 | null, "redatorTeamId": 5 | null, "mesarioTeamId": 5 | null }.
+ * Body: { "scheduledAt": "2026-11-07T17:00:00.000Z" | null, "durationMinutes": 60 | null (null = the modality's default), "venueId": 3 | null, "redatorTeamId": 5 | null, "mesarioTeamId": 5 | null }.
  * Responds with the whole bracket.
  */
 router.put("/:code/matches/:id/schedule", ...canManage, async (req: Request, res: Response) => {

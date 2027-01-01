@@ -123,6 +123,7 @@ Uma só família, Archivo (sem Archivo Black), em dois papéis:
 - **Some ao descer e volta ao subir:** 8px em uma direção bastam. Não some com um painel aberto, com o foco do teclado nele nem quando é o próprio site que rola (`rolarPara`). O que fica preso embaixo dele usa `--menu-topo`, e não `--header-h`, para subir junto.
 - **Botão:** só um, "Entrar". É vermelho; sobre outra cor, tem a cor do texto, com as letras na cor do bloco.
 - Página nova com capa entra em `rotasComCapa.ts`, para a tela de carregamento já nascer preta.
+- **Ao Vivo** (`AoVivo.tsx`, `itemAoVivo` em `config/navegacao.ts`): logo depois de Contato, no computador e no celular, leva ao acompanhamento da copa (`/copas/live`). Em vermelho, com uma bolinha que pisca antes do nome: `--color-leu-red` sobre o branco, `--color-leu-red-on-dark` sobre o preto e as capas e, sobre o vermelho ou a cor de uma atlética, a cor do texto. Com `prefers-reduced-motion`, a bolinha fica acesa, sem piscar.
 - **Menu no celular** (`MenuCelular.tsx`): tela preta inteira, itens condensados e grandes, uma linha fina entre eles, uma barra vermelha no item atual e "Fechar" por escrito.
 - No topo da página, a capa aparece atrás do menu. A área da capa é marcada com `data-capa`.
 

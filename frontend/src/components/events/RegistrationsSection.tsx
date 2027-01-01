@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { ERROR_BOX, PANEL_TITLE } from '../copas/estilos'
+import TeamChip from '../copas/TeamChip'
 import { setRegistrations, type EventsView } from '../../services/competition'
 import type { ModalityRef } from '../../types/competition'
 import type { Team } from '../../types/competition'
 import TeamLogo from '../bracket/TeamLogo'
-import { ERROR_BOX, errorMessage } from './shared'
+import { errorMessage } from './shared'
 
 interface Props {
     modality: ModalityRef
@@ -42,8 +44,8 @@ export default function RegistrationsSection({ modality, registered, allTeams, c
     return (
         <section className="space-y-3">
             <div>
-                <h3 className="text-lg font-semibold tracking-tight text-zinc-50">Inscrições</h3>
-                <p className="text-sm text-zinc-400">
+                <h4 className={PANEL_TITLE}>Inscrições</h4>
+                <p className="text-sm text-leu-gray-700">
                     {canEdit
                         ? 'Clique em um time para inscrever ou retirar. Os inscritos são as opções de cada prova; o número de inscritos define a tabela de pontos da colocação final na geral.'
                         : 'Times inscritos na modalidade. O número de inscritos define a tabela de pontos da colocação final na geral.'}
@@ -53,32 +55,18 @@ export default function RegistrationsSection({ modality, registered, allTeams, c
             {error ? <p className={ERROR_BOX}>{error}</p> : null}
 
             {teams.length === 0 ? (
-                <p className="text-sm text-zinc-500">{canEdit ? 'Nenhum time cadastrado na competição.' : 'Nenhum time inscrito.'}</p>
+                <p className="text-sm text-leu-gray-700">{canEdit ? 'Nenhum time cadastrado na competição.' : 'Nenhum time inscrito.'}</p>
             ) : (
                 <ul className="flex flex-wrap gap-2">
                     {teams.map((team) => {
                         const isRegistered = registeredIds.has(team.id)
                         const isBusy = busyId === team.id
-                        const chip = `flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm transition ${
-                            isRegistered ? 'border-red-600/60 bg-red-950/40 text-zinc-50' : 'border-white/10 bg-white/5 text-zinc-500'
-                        }`
                         return (
                             <li key={team.id}>
                                 {canEdit ? (
-                                    <button
-                                        type="button"
-                                        role="switch"
-                                        aria-checked={isRegistered}
-                                        disabled={isBusy}
-                                        onClick={() => toggle(team)}
-                                        className={`${chip} hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50`}
-                                    >
-                                        <TeamLogo name={team.name} className={`h-5 w-5 ${isRegistered ? '' : 'opacity-50 grayscale'}`} />
-                                        <span>{team.name}</span>
-                                        <span className={`text-xs ${isRegistered ? 'text-red-400' : 'text-zinc-600'}`}>{isBusy ? '…' : isRegistered ? '✓' : '+'}</span>
-                                    </button>
+                                    <TeamChip name={team.name} active={isRegistered} busy={isBusy} onToggle={() => toggle(team)} />
                                 ) : (
-                                    <span className={chip}>
+                                    <span className="flex items-center gap-2 rounded-full border border-leu-gray-400 bg-white px-3.5 py-2 text-sm font-semibold text-leu-black">
                                         <TeamLogo name={team.name} className="h-5 w-5" />
                                         <span>{team.name}</span>
                                     </span>

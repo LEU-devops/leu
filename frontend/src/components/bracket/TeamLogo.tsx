@@ -29,6 +29,7 @@ const LOGOS_MAP: Record<string, string> = {
     EQ: 'AAAFEQ',
     MEC: 'AAAMEC',
     AKI: 'AAAKI',
+    KI: 'AAAKI',
     XD: 'AAAXD',
 }
 
@@ -38,7 +39,7 @@ function LogoImage({ name, className = 'h-7 w-7' }: Props) {
 
     if (!src) {
         return (
-            <span className={`${className} inline-flex shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-semibold text-zinc-300`}>
+            <span className={`${className} inline-flex shrink-0 items-center justify-center rounded-full bg-leu-gray-200 text-[11px] font-semibold text-leu-gray-700`}>
                 {name.slice(0, 2).toUpperCase()}
             </span>
         )

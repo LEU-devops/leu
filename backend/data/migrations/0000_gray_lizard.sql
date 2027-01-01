@@ -10,6 +10,7 @@ CREATE TABLE "organization_positions" (
 --> statement-breakpoint
 CREATE TABLE "organizations" (
 	"id" serial PRIMARY KEY NOT NULL,
+	"kind" varchar(255) NOT NULL,
 	"short_name" varchar(255) NOT NULL,
 	"name" varchar(255) NOT NULL,
 	"gradient" text DEFAULT 'linear-gradient(135deg, #1f2937 0%, #111827 100%)' NOT NULL,
@@ -21,8 +22,12 @@ CREATE TABLE "organizations" (
 	"website" text,
 	"contact_email" text,
 	"store_url" text,
+	"site_code" varchar(12),
+	"courses" text[] DEFAULT '{}'::text[] NOT NULL,
+	"founded_year" integer,
 	CONSTRAINT "organizations_short_name_unique" UNIQUE("short_name"),
-	CONSTRAINT "organizations_name_unique" UNIQUE("name")
+	CONSTRAINT "organizations_name_unique" UNIQUE("name"),
+	CONSTRAINT "organizations_site_code_unique" UNIQUE("site_code")
 );
 --> statement-breakpoint
 CREATE TABLE "sports_team_stints" (
@@ -49,6 +54,7 @@ CREATE TABLE "users" (
 	"ra" text,
 	"cpf" text,
 	"profile_photo_url" text,
+	"course" text,
 	CONSTRAINT "users_ra_unique" UNIQUE("ra"),
 	CONSTRAINT "users_cpf_unique" UNIQUE("cpf")
 );
@@ -109,6 +115,9 @@ CREATE TABLE "events" (
 	"revezamento" boolean DEFAULT false NOT NULL,
 	"finished" boolean DEFAULT false NOT NULL,
 	"sort_order" integer DEFAULT 0 NOT NULL,
+	"scheduled_at" timestamp with time zone,
+	"duration_minutes" integer,
+	"venue_id" integer,
 	CONSTRAINT "events_edition_id_modality_code_name_unique" UNIQUE("edition_id","modality_code","name")
 );
 --> statement-breakpoint
@@ -129,6 +138,7 @@ CREATE TABLE "matches" (
 	"walkover" boolean DEFAULT false NOT NULL,
 	"status" varchar(255) DEFAULT 'scheduled' NOT NULL,
 	"scheduled_at" timestamp with time zone,
+	"duration_minutes" integer,
 	"venue_id" integer,
 	"redator_team_id" integer,
 	"mesario_team_id" integer,
@@ -138,7 +148,9 @@ CREATE TABLE "matches" (
 CREATE TABLE "modalities" (
 	"code" varchar(3) PRIMARY KEY NOT NULL,
 	"name" varchar(255) NOT NULL,
-	"type" varchar(255) NOT NULL
+	"sport_id" integer NOT NULL,
+	"gender" varchar(255) NOT NULL,
+	CONSTRAINT "modalities_sport_id_gender_unique" UNIQUE("sport_id","gender")
 );
 --> statement-breakpoint
 CREATE TABLE "modality_results" (
@@ -156,16 +168,31 @@ CREATE TABLE "registrations" (
 	CONSTRAINT "registrations_edition_id_modality_code_team_id_pk" PRIMARY KEY("edition_id","modality_code","team_id")
 );
 --> statement-breakpoint
+CREATE TABLE "sports" (
+	"id" serial PRIMARY KEY NOT NULL,
+	"name" varchar(255) NOT NULL,
+	"type" varchar(255) DEFAULT 'chaveamento' NOT NULL,
+	"default_minutes" integer DEFAULT 90 NOT NULL,
+	CONSTRAINT "sports_name_unique" UNIQUE("name")
+);
+--> statement-breakpoint
 CREATE TABLE "time_slots" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"edition_id" integer NOT NULL,
 	"starts_at" timestamp with time zone NOT NULL,
-	CONSTRAINT "time_slots_starts_at_unique" UNIQUE("starts_at")
+	CONSTRAINT "time_slots_edition_id_starts_at_unique" UNIQUE("edition_id","starts_at")
+);
+--> statement-breakpoint
+CREATE TABLE "venue_sports" (
+	"venue_id" integer NOT NULL,
+	"sport_id" integer NOT NULL,
+	CONSTRAINT "venue_sports_venue_id_sport_id_pk" PRIMARY KEY("venue_id","sport_id")
 );
 --> statement-breakpoint
 CREATE TABLE "venues" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"name" varchar(255) NOT NULL,
+	"display_name" varchar(255) NOT NULL,
 	"parent_id" integer,
 	CONSTRAINT "venues_parent_id_name_unique" UNIQUE("parent_id","name")
 );
@@ -209,6 +236,38 @@ CREATE TABLE "participations" (
 	CONSTRAINT "participations_edition_id_modality_code_organization_id_unique" UNIQUE("edition_id","modality_code","organization_id")
 );
 --> statement-breakpoint
+CREATE TABLE "contatos" (
+	"id" serial PRIMARY KEY NOT NULL,
+	"assunto" varchar(32) NOT NULL,
+	"origem" varchar(32) NOT NULL,
+	"nome" varchar(255) NOT NULL,
+	"email" varchar(255) NOT NULL,
+	"telefone" varchar(64),
+	"empresa" varchar(255),
+	"cargo" varchar(255),
+	"instituicao" varchar(255),
+	"curso" varchar(255),
+	"atletica" varchar(255),
+	"interesses" text[] DEFAULT '{}'::text[] NOT NULL,
+	"mensagem" text NOT NULL,
+	"consentimento" boolean NOT NULL,
+	"consentimento_em" timestamp with time zone NOT NULL,
+	"status" varchar(16) DEFAULT 'novo' NOT NULL,
+	"criado_em" timestamp with time zone DEFAULT now() NOT NULL,
+	"ip_hash" varchar(64)
+);
+--> statement-breakpoint
+CREATE TABLE "partidas_champions_leugue" (
+	"id" varchar(12) PRIMARY KEY NOT NULL,
+	"chave_casa" varchar(32) NOT NULL,
+	"chave_fora" varchar(32),
+	"atletica_casa" varchar(12),
+	"atletica_fora" varchar(12),
+	"versao" integer DEFAULT 1 NOT NULL,
+	"mesa" jsonb NOT NULL,
+	"atualizada_em" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 ALTER TABLE "organization_positions" ADD CONSTRAINT "organization_positions_organization_id_organizations_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organizations"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "organization_positions" ADD CONSTRAINT "organization_positions_user_email_users_email_fk" FOREIGN KEY ("user_email") REFERENCES "public"."users"("email") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
 ALTER TABLE "sports_team_stints" ADD CONSTRAINT "sports_team_stints_team_id_sports_teams_id_fk" FOREIGN KEY ("team_id") REFERENCES "public"."sports_teams"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -225,6 +284,7 @@ ALTER TABLE "event_results" ADD CONSTRAINT "event_results_event_id_events_id_fk"
 ALTER TABLE "event_results" ADD CONSTRAINT "event_results_team_id_organizations_id_fk" FOREIGN KEY ("team_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "events" ADD CONSTRAINT "events_edition_id_copa_editions_id_fk" FOREIGN KEY ("edition_id") REFERENCES "public"."copa_editions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "events" ADD CONSTRAINT "events_modality_code_modalities_code_fk" FOREIGN KEY ("modality_code") REFERENCES "public"."modalities"("code") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "events" ADD CONSTRAINT "events_venue_id_venues_id_fk" FOREIGN KEY ("venue_id") REFERENCES "public"."venues"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "matches" ADD CONSTRAINT "matches_edition_id_copa_editions_id_fk" FOREIGN KEY ("edition_id") REFERENCES "public"."copa_editions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "matches" ADD CONSTRAINT "matches_modality_code_modalities_code_fk" FOREIGN KEY ("modality_code") REFERENCES "public"."modalities"("code") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "matches" ADD CONSTRAINT "matches_next_match_id_matches_id_fk" FOREIGN KEY ("next_match_id") REFERENCES "public"."matches"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
@@ -234,6 +294,7 @@ ALTER TABLE "matches" ADD CONSTRAINT "matches_winner_id_organizations_id_fk" FOR
 ALTER TABLE "matches" ADD CONSTRAINT "matches_venue_id_venues_id_fk" FOREIGN KEY ("venue_id") REFERENCES "public"."venues"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "matches" ADD CONSTRAINT "matches_redator_team_id_organizations_id_fk" FOREIGN KEY ("redator_team_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "matches" ADD CONSTRAINT "matches_mesario_team_id_organizations_id_fk" FOREIGN KEY ("mesario_team_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "modalities" ADD CONSTRAINT "modalities_sport_id_sports_id_fk" FOREIGN KEY ("sport_id") REFERENCES "public"."sports"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "modality_results" ADD CONSTRAINT "modality_results_edition_id_copa_editions_id_fk" FOREIGN KEY ("edition_id") REFERENCES "public"."copa_editions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "modality_results" ADD CONSTRAINT "modality_results_modality_code_modalities_code_fk" FOREIGN KEY ("modality_code") REFERENCES "public"."modalities"("code") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "modality_results" ADD CONSTRAINT "modality_results_organization_id_organizations_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
@@ -241,6 +302,8 @@ ALTER TABLE "registrations" ADD CONSTRAINT "registrations_edition_id_copa_editio
 ALTER TABLE "registrations" ADD CONSTRAINT "registrations_modality_code_modalities_code_fk" FOREIGN KEY ("modality_code") REFERENCES "public"."modalities"("code") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "registrations" ADD CONSTRAINT "registrations_team_id_organizations_id_fk" FOREIGN KEY ("team_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "time_slots" ADD CONSTRAINT "time_slots_edition_id_copa_editions_id_fk" FOREIGN KEY ("edition_id") REFERENCES "public"."copa_editions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "venue_sports" ADD CONSTRAINT "venue_sports_venue_id_venues_id_fk" FOREIGN KEY ("venue_id") REFERENCES "public"."venues"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "venue_sports" ADD CONSTRAINT "venue_sports_sport_id_sports_id_fk" FOREIGN KEY ("sport_id") REFERENCES "public"."sports"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "venues" ADD CONSTRAINT "venues_parent_id_venues_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."venues"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "award_recipients" ADD CONSTRAINT "award_recipients_award_id_awards_id_fk" FOREIGN KEY ("award_id") REFERENCES "public"."awards"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "award_recipients" ADD CONSTRAINT "award_recipients_user_email_users_email_fk" FOREIGN KEY ("user_email") REFERENCES "public"."users"("email") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
@@ -255,5 +318,8 @@ ALTER TABLE "participations" ADD CONSTRAINT "participations_edition_id_copa_edit
 ALTER TABLE "participations" ADD CONSTRAINT "participations_modality_code_modalities_code_fk" FOREIGN KEY ("modality_code") REFERENCES "public"."modalities"("code") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "organization_positions_user_email_index" ON "organization_positions" USING btree ("user_email");--> statement-breakpoint
 CREATE UNIQUE INDEX "organization_positions_one_current" ON "organization_positions" USING btree ("organization_id","user_email") WHERE "organization_positions"."ended_on" is null;--> statement-breakpoint
+CREATE UNIQUE INDEX "organizations_one_leu" ON "organizations" USING btree ("kind") WHERE "organizations"."kind" = 'leu';--> statement-breakpoint
 CREATE INDEX "sports_team_stints_user_email_index" ON "sports_team_stints" USING btree ("user_email");--> statement-breakpoint
-CREATE UNIQUE INDEX "sports_team_stints_one_current" ON "sports_team_stints" USING btree ("team_id","user_email","role") WHERE "sports_team_stints"."ended_on" is null;
+CREATE UNIQUE INDEX "sports_team_stints_one_current" ON "sports_team_stints" USING btree ("team_id","user_email","role") WHERE "sports_team_stints"."ended_on" is null;--> statement-breakpoint
+CREATE INDEX "contatos_ip_recente" ON "contatos" USING btree ("ip_hash","criado_em");--> statement-breakpoint
+CREATE INDEX "partidas_champions_leugue_paradas" ON "partidas_champions_leugue" USING btree ("atualizada_em");

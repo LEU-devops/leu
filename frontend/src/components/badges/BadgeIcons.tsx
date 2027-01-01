@@ -5,6 +5,19 @@ interface IconProps {
     className?: string
 }
 
+/** Individual award (an athlete's placement). The ribbon uses the LEU reds. */
+export function MedalIcon({ color = PLACEMENT_COLORS.none, className = 'h-7 w-7' }: IconProps) {
+    return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M7 2h4l2 6H9L7 2z" fill="#c10000" />
+            <path d="M17 2h-4l-2 6h4l2-6z" fill="#930000" />
+            <circle cx="12" cy="15" r="6.5" fill={color} />
+            <circle cx="12" cy="15" r="4.5" fill="none" stroke="rgb(0 0 0 / 0.25)" strokeWidth="1.2" />
+            <path d="M12 12.3l.85 1.75 1.9.27-1.38 1.33.33 1.9L12 16.65l-1.7.9.33-1.9-1.38-1.33 1.9-.27z" fill="rgb(0 0 0 / 0.3)" />
+        </svg>
+    )
+}
+
 /** Team award. */
 export function TrophyIcon({ color = PLACEMENT_COLORS.none, className = 'h-7 w-7' }: IconProps) {
     return (

@@ -9,7 +9,7 @@ export { ORG };
  * Helpers shared by the seeds (kept out of data/seeds, where every file must be a seed).
  */
 
-/** Password of every seeded user, `dev@test.com` included. */
+/** Password of every sample user, `dev@test.com` included (not of the president typed in the seed). */
 export const SEED_PASSWORD = "123456";
 
 export const DEV_EMAIL = "dev@test.com";

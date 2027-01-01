@@ -3,7 +3,7 @@
  *
  * Static tokens live in @theme, so Tailwind generates utilities for them
  * (bg-leu-red, font-display, rounded-card, leu-md:…). They are prefixed with
- * "leu-" so they never replace the default palette the legacy app still uses.
+ * "leu-" so they never replace the default palette.
  *
  * Values that change with the viewport (header height, gutter, heading sizes)
  * stay as plain variables on :root; use them with Tailwind's variable syntax,
@@ -81,6 +81,10 @@
 	@keyframes descobrir {
 		0%, 66% { opacity: 1; }
 		100% { opacity: 0; }
+	}
+	@keyframes piscar {
+		0%, 100% { opacity: 1; }
+		50% { opacity: 0.2; }
 	}
 	@keyframes entrar {
 		from { opacity: 0; transform: translateY(8px); }

@@ -1,19 +1,20 @@
 import { useState, type KeyboardEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { rotasCopa } from '../../config/navegacao'
+import { HEADER_CELL, STICKY_COLUMN, TABLE_FRAME } from '../copas/estilos'
 import TeamLogo from '../bracket/TeamLogo'
 import { isEventsModality } from '../../types/competition'
 import { formatPosition, formatRange, type Range, type Standings, type StandingsCell, type StandingsModality, type StandingsTeam } from '../../types/standings'
 
-const HEADER_CELL = 'px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-500'
-const STICKY_COLUMN = 'sticky left-0 z-10 bg-[#0b0b0b]'
 
 /** Highest maximum first; ties broken by the minimum, then by name. */
 function compareTeams(a: StandingsTeam, b: StandingsTeam): number {
     return b.total.max - a.total.max || b.total.min - a.total.min || a.name.localeCompare(b.name)
 }
 
-function RangeText({ range, settledClass = 'text-zinc-50' }: { range: Range; settledClass?: string }) {
+function RangeText({ range, settledClass = 'text-leu-black' }: { range: Range; settledClass?: string }) {
     const isSettled = range.min === range.max
-    return <span className={`tabular-nums ${isSettled ? `font-semibold ${settledClass}` : 'text-zinc-300'}`}>{formatRange(range)}</span>
+    return <span className={`tabular-nums ${isSettled ? `font-bold ${settledClass}` : 'text-leu-gray-700'}`}>{formatRange(range)}</span>
 }
 
 function ModalityHeader({ modality }: { modality: StandingsModality }) {
@@ -22,11 +23,11 @@ function ModalityHeader({ modality }: { modality: StandingsModality }) {
     const state = modality.error ? 'Erro ao pontuar' : !hasBracket ? notStarted : modality.finished ? 'Encerrada' : 'Em andamento'
     const title = `${modality.name} · ${state}${hasBracket ? ` · ${modality.team_count} times` : ''}${modality.error ? `\n${modality.error}` : ''}`
     return (
-        <th scope="col" className={`${HEADER_CELL} text-center ${hasBracket && !modality.error ? '' : 'text-zinc-700'}`} title={title}>
+        <th scope="col" className={`${HEADER_CELL} text-center ${hasBracket && !modality.error ? '' : 'text-leu-gray-700/80'}`} title={title}>
             <span className="flex flex-col items-center gap-0.5">
-                <span className="tracking-[0.15em]">{modality.code}</span>
-                <span className="text-[9px] font-normal tracking-normal normal-case">
-                    {modality.error ? <span className="text-amber-400">erro</span> : !hasBracket ? '—' : modality.finished ? 'fim' : `${modality.team_count} times`}
+                <span className="tracking-[1px]">{modality.code}</span>
+                <span className="text-[11px] font-normal tracking-normal normal-case">
+                    {modality.error ? <span className="text-amber-800">erro</span> : !hasBracket ? '—' : modality.finished ? 'fim' : `${modality.team_count} times`}
                 </span>
             </span>
         </th>
@@ -34,18 +35,18 @@ function ModalityHeader({ modality }: { modality: StandingsModality }) {
 }
 
 function PointsCell({ cell }: { cell: StandingsCell | null }) {
-    if (!cell) return <td className="px-2 py-2 text-center text-zinc-700">–</td>
+    if (!cell) return <td className="px-2 py-2 text-center text-leu-gray-700/80">–</td>
 
     const title = `Colocação: ${formatPosition(cell.position)}${cell.status === 'alive' ? ' (ainda em jogo)' : ''}${cell.walkover_loss ? '\nDerrota por W.O.: não pontua' : ''}`
     return (
         <td className="px-2 py-1.5 text-center align-middle" title={title}>
             <span className="flex flex-col items-center leading-tight">
                 {cell.points ? (
-                    <RangeText range={cell.points} settledClass={cell.walkover_loss ? 'text-zinc-500' : 'text-zinc-50'} />
+                    <RangeText range={cell.points} settledClass={cell.walkover_loss ? 'text-leu-gray-700' : 'text-leu-black'} />
                 ) : (
-                    <span className="text-zinc-600" title="Modalidade com menos de 3 times não pontua">–</span>
+                    <span className="text-leu-gray-700/80" title="Modalidade com menos de 3 times não pontua">–</span>
                 )}
-                <span className={`text-[10px] tabular-nums ${cell.walkover_loss ? 'font-semibold text-amber-400' : 'text-zinc-500'}`}>
+                <span className={`text-[11px] tabular-nums ${cell.walkover_loss ? 'font-semibold text-amber-800' : 'text-leu-gray-700'}`}>
                     {cell.walkover_loss ? 'W.O.' : formatPosition(cell.position)}
                 </span>
             </span>
@@ -65,7 +66,7 @@ function BonusToggle({ team, disabled, onChange }: { team: StandingsTeam; disabl
             disabled={disabled}
             onClick={() => onChange(!earned)}
             className={`inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                earned ? 'border-emerald-500/60 bg-emerald-600/80' : 'border-white/15 bg-white/10'
+                earned ? 'border-emerald-700 bg-emerald-700' : 'border-leu-gray-400 bg-leu-gray-200'
             }`}
         >
             <span className={`h-5 w-5 rounded-full bg-white shadow transition ${earned ? 'translate-x-5' : 'translate-x-0.5'}`} />
@@ -109,8 +110,8 @@ function PenaltyInput({ team, disabled, onChange }: { team: StandingsTeam; disab
             onChange={(event) => setDraft(event.target.value)}
             onBlur={commit}
             onKeyDown={onKeyDown}
-            className={`w-16 rounded-lg border px-2 py-1 text-center tabular-nums outline-none transition focus:border-red-600 disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:dark] ${
-                team.penalty_points > 0 ? 'border-red-900/60 bg-red-950/30 font-semibold text-red-300' : 'border-white/10 bg-white/5 text-zinc-300'
+            className={`w-16 rounded-lg border px-2 py-1 text-center tabular-nums transition focus:border-leu-red disabled:cursor-not-allowed disabled:opacity-50 ${
+                team.penalty_points > 0 ? 'border-leu-red bg-leu-red-soft font-semibold text-leu-red' : 'border-leu-gray-400 bg-white text-leu-gray-700'
             }`}
         />
     )
@@ -130,18 +131,18 @@ export default function StandingsTable({ standings, onScoringChange, savingTeamI
     const canEdit = onScoringChange !== undefined
 
     return (
-        <div className="overflow-x-auto rounded-2xl border border-white/10 bg-black/65 shadow-lg shadow-black/30">
+        <div className={TABLE_FRAME}>
             <table className="w-full min-w-max border-collapse text-sm">
                 <thead>
-                    <tr className="border-b border-white/10">
+                    <tr className="border-b border-leu-gray-200">
                         <th scope="col" className={`${HEADER_CELL} ${STICKY_COLUMN} w-8 text-right`}>#</th>
                         <th scope="col" className={`${HEADER_CELL} ${STICKY_COLUMN} left-8 text-left`}>Time</th>
                         {modalities.map((modality) => (
                             <ModalityHeader key={modality.code} modality={modality} />
                         ))}
-                        <th scope="col" className={`${HEADER_CELL} border-l border-white/10 text-center`} title="Bônus de torcida (2 pontos)">Torcida</th>
+                        <th scope="col" className={`${HEADER_CELL} border-l border-leu-gray-200 text-center`} title="Bônus de torcida (2 pontos)">Torcida</th>
                         <th scope="col" className={`${HEADER_CELL} text-center`} title="Pontos de penalidade">Pen.</th>
-                        <th scope="col" className={`${HEADER_CELL} text-right text-red-400`}>Máx</th>
+                        <th scope="col" className={`${HEADER_CELL} text-right text-leu-red`}>Máx</th>
                         <th scope="col" className={`${HEADER_CELL} text-right`}>Mín</th>
                     </tr>
                 </thead>
@@ -149,45 +150,45 @@ export default function StandingsTable({ standings, onScoringChange, savingTeamI
                     {teams.map((team, index) => {
                         const isSaving = savingTeamId === team.id
                         return (
-                            <tr key={team.id} className={`border-b border-white/5 transition last:border-0 hover:bg-white/3 ${isSaving ? 'opacity-60' : ''}`}>
-                                <td className={`${STICKY_COLUMN} px-2 py-2 text-right text-xs tabular-nums text-zinc-500`}>{index + 1}</td>
-                                <th scope="row" className={`${STICKY_COLUMN} left-8 px-2 py-2 text-left font-medium text-zinc-100`}>
+                            <tr key={team.id} className={`group border-b border-leu-gray-200 last:border-0 hover:bg-leu-gray-100 ${isSaving ? 'opacity-60' : ''}`}>
+                                <td className={`${STICKY_COLUMN} px-2 py-2 text-right text-xs tabular-nums text-leu-gray-700`}>{index + 1}</td>
+                                <th scope="row" className={`${STICKY_COLUMN} left-8 px-2 py-2 text-left font-medium text-leu-black`}>
                                     <span className="flex items-center gap-2">
                                         <TeamLogo name={team.name} className="h-6 w-6" />
-                                        <span className="truncate">{team.name}</span>
+                                        <Link to={`${rotasCopa.entidades}/${team.id}`} className="truncate underline-offset-4 hover:underline">{team.name}</Link>
                                     </span>
                                 </th>
                                 {modalities.map((modality) => (
                                     <PointsCell key={modality.code} cell={team.modalities[modality.code] ?? null} />
                                 ))}
-                                <td className="border-l border-white/10 px-2 py-1.5 text-center align-middle">
+                                <td className="border-l border-leu-gray-200 px-2 py-1.5 text-center align-middle">
                                     {canEdit ? (
                                         <span className="inline-flex items-center justify-center gap-2">
                                             <BonusToggle team={team} disabled={isSaving} onChange={(earned) => onScoringChange(team.id, { bonusTorcida: earned })} />
-                                            <span className={`w-6 text-left text-xs tabular-nums ${team.bonus_torcida.earned ? 'font-semibold text-emerald-400' : 'text-zinc-700'}`}>
+                                            <span className={`w-6 text-left text-xs tabular-nums ${team.bonus_torcida.earned ? 'font-semibold text-emerald-700' : 'text-leu-gray-700/80'}`}>
                                                 {team.bonus_torcida.earned ? `+${team.bonus_torcida.points}` : '–'}
                                             </span>
                                         </span>
                                     ) : team.bonus_torcida.earned ? (
-                                        <span className="font-semibold tabular-nums text-emerald-400">+{team.bonus_torcida.points}</span>
+                                        <span className="font-semibold tabular-nums text-emerald-700">+{team.bonus_torcida.points}</span>
                                     ) : (
-                                        <span className="text-zinc-700">–</span>
+                                        <span className="text-leu-gray-700/80">–</span>
                                     )}
                                 </td>
                                 <td className="px-2 py-1.5 text-center align-middle">
                                     {canEdit ? (
                                         <PenaltyInput key={team.penalty_points} team={team} disabled={isSaving} onChange={(points) => onScoringChange(team.id, { penaltyPoints: points })} />
                                     ) : team.penalty_points > 0 ? (
-                                        <span className="font-semibold tabular-nums text-red-400">−{team.penalty_points}</span>
+                                        <span className="font-semibold tabular-nums text-leu-red">−{team.penalty_points}</span>
                                     ) : (
-                                        <span className="text-zinc-700">–</span>
+                                        <span className="text-leu-gray-700/80">–</span>
                                     )}
                                 </td>
                                 <td className="px-2 py-2 text-right text-base">
                                     <RangeText range={{ min: team.total.max, max: team.total.max }} />
                                 </td>
                                 <td className="px-2 py-2 text-right text-base">
-                                    <RangeText range={{ min: team.total.min, max: team.total.min }} settledClass="text-zinc-300" />
+                                    <RangeText range={{ min: team.total.min, max: team.total.min }} settledClass="text-leu-gray-700" />
                                 </td>
                             </tr>
                         )

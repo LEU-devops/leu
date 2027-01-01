@@ -1,11 +1,11 @@
 import { createAward } from "../../src/modules/awards/controller";
 import { addParticipationAward, createExternalParticipation } from "../../src/modules/participations/controller";
-import { DEV_EMAIL, email, ORG, type PersonKey, TEAM } from "../seed-utils";
+import { email, ORG, type PersonKey, TEAM } from "../seed-utils";
 
 /**
  * Championships outside the LEU Copas (TUSCA, Engenharíadas...) with athletes, results and the
  * individual awards given there, plus awards not tied to a championship. Created through the
- * app's controllers (as dev@test.com, LEU president), so they follow the same rules as the API.
+ * app's controllers (as the LEU president), so they follow the same rules as the API.
  */
 
 const emails = (people: PersonKey[]) => people.map(email);
@@ -35,9 +35,9 @@ const CHAMPIONSHIPS: Championship[] = [
         awards: [["Revelação do Campeonato", ["igor"]]] },
 ];
 
-export async function seedChampionships(): Promise<void> {
+export async function seedChampionships(president: string): Promise<void> {
     for (const championship of CHAMPIONSHIPS) {
-        const participation = await createExternalParticipation(DEV_EMAIL, {
+        const participation = await createExternalParticipation(president, {
             sports_team_id: championship.team,
             competition: championship.competition,
             year: championship.year,
@@ -45,11 +45,11 @@ export async function seedChampionships(): Promise<void> {
             athletes: emails(championship.athletes),
         });
         for (const [title, recipients] of championship.awards ?? [])
-            await addParticipationAward(DEV_EMAIL, participation.id!, { title, recipients: emails(recipients) });
+            await addParticipationAward(president, participation.id!, { title, recipients: emails(recipients) });
     }
 
     // Awards outside a championship.
-    await createAward(DEV_EMAIL, { organization_id: ORG.LEU, title: "Atleta do Ano", competition: "Prêmio LEU", year: 2025, placement: null, recipients: [DEV_EMAIL] });
-    await createAward(DEV_EMAIL, { organization_id: ORG.FEE, sports_team_id: TEAM.FEE_FUTSAL_F, title: "Destaque Feminino", competition: "Melhores do Ano", year: 2025, placement: "ouro", recipients: [email("gabriela")] });
-    await createAward(DEV_EMAIL, { organization_id: ORG.KI, title: "Atleta Revelação", competition: "Melhores do Ano", year: 2025, placement: null, recipients: [email("yasmin")] });
+    await createAward(president, { organization_id: ORG.LEU, title: "Atleta do Ano", competition: "Prêmio LEU", year: 2025, placement: null, recipients: [email("dev")] });
+    await createAward(president, { organization_id: ORG.FEE, sports_team_id: TEAM.FEE_FUTSAL_F, title: "Destaque Feminino", competition: "Melhores do Ano", year: 2025, placement: "ouro", recipients: [email("gabriela")] });
+    await createAward(president, { organization_id: ORG.KI, title: "Atleta Revelação", competition: "Melhores do Ano", year: 2025, placement: null, recipients: [email("yasmin")] });
 }

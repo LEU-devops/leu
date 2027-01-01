@@ -18,9 +18,13 @@ import { menosMovimento, segurarMenu } from '../lib/rolar'
  */
 function useRolagemNaNavegacao(mainRef: React.RefObject<HTMLElement | null>) {
     const { pathname: caminho, hash } = useLocation()
-    const [, raiz = '', detalhe] = caminho.split('/')
+    const partes = caminho.split('/')
+    const [, raiz = '', detalhe] = partes
     // The list and the detail page of /times and /atleticas are different pages (scroll to the top between them).
-    const pathname = `/${raiz}${detalhe && (raiz === 'times' || raiz === 'atleticas') ? '/detalhe' : ''}`
+    // Under /copas each section (/copas/live/tabela) is a page of its own; its modality tabs are not.
+    const pathname = raiz === 'copas'
+        ? partes.slice(0, 4).join('/')
+        : `/${raiz}${detalhe && (raiz === 'times' || raiz === 'atleticas') ? '/detalhe' : ''}`
     const primeira = useRef(true)
 
     useEffect(() => {

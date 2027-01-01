@@ -2,8 +2,8 @@ import type { AwardPlacement } from '../types/sports'
 
 /** Medal/trophy colors; `none` is for awards without a placement (destaque, MVP...). */
 export const PLACEMENT_COLORS: Record<AwardPlacement | 'none', string> = {
-    ouro: '#facc15',
-    prata: '#cbd5e1',
+    ouro: '#f2b90f',
+    prata: '#a9b4c2',
     bronze: '#d97706',
     none: '#f87171',
 }

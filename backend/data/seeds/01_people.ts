@@ -13,8 +13,8 @@ const COURSES: Partial<Record<PersonKey, string>> = {
 };
 
 /**
- * Every user logs in with the password "123456". `dev@test.com` is the LEU president
- * (02_organizations), so it manages every entity and the Copas.
+ * Every sample user logs in with the password "123456". The LEU president is registered before, by
+ * scripts/seed.ts; if their e-mail is one of these, the account typed there is kept.
  */
 export async function seedPeople(): Promise<void> {
     const password = await hashPassword(SEED_PASSWORD);
@@ -27,5 +27,5 @@ export async function seedPeople(): Promise<void> {
         cpf: null,
         profile_photo_url: null,
         course: COURSES[person.key] ?? null,
-    })));
+    }))).onConflictDoNothing({ target: users.email });
 }

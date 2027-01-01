@@ -1,17 +1,12 @@
 import { useEffect, useState } from 'react'
+import { ERROR_BOX, INPUT_CLASS, PANEL, PRIMARY_BUTTON, SECONDARY_BUTTON } from '../copas/estilos'
 import ConfirmDialog from '../ConfirmDialog'
-import Loading from '../Loading'
+import { Carregando } from '../ui'
 import Select from '../Select'
 import { editionLabel, useEdition } from '../../contexts/edition'
 import { closeEdition, getEditionResults, getTeams, reopenEdition, setEditionResults } from '../../services/competition'
 import type { EditionResults, ResultEntry, Team } from '../../types/competition'
 
-const INPUT_CLASS =
-    'w-20 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-zinc-50 outline-none transition placeholder:text-zinc-600 focus:border-red-600'
-const PRIMARY_BUTTON =
-    'rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50'
-const SECONDARY_BUTTON =
-    'rounded-xl border border-white/10 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50'
 
 /** Positions (and overall points) typed in, by organization id; "" = not ranked. */
 type Draft = Record<number, { position: string, points: string }>
@@ -98,11 +93,11 @@ export default function ResultsSection({ editionId }: { editionId: number }) {
     })
 
     return (
-        <section className="rounded-3xl border border-white/10 bg-black/65 p-6 backdrop-blur">
+        <section className={PANEL}>
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 className="text-lg font-semibold tracking-tight text-zinc-50">Resultados finais</h2>
-                    <p className="max-w-2xl text-sm text-zinc-400">
+                    <h3>Resultados finais</h3>
+                    <p className="max-w-2xl text-sm text-leu-gray-700">
                         A classificação que fica no histórico de campeões. Ao encerrar a edição, a pontuação atual é salva aqui; você também pode digitar as colocações, por exemplo de edições antigas sem chaveamento. Empates
                         repetem a colocação.
                     </p>
@@ -116,8 +111,8 @@ export default function ResultsSection({ editionId }: { editionId: number }) {
                 ) : null}
             </div>
 
-            {error ? <p className="mb-4 rounded-2xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</p> : null}
-            {results === null && !error ? <Loading /> : null}
+            {error ? <p className={`mb-4 ${ERROR_BOX}`}>{error}</p> : null}
+            {results === null && !error ? <Carregando /> : null}
 
             {results ? (
                 <div className="space-y-4">
@@ -135,11 +130,11 @@ export default function ResultsSection({ editionId }: { editionId: number }) {
                         />
                     </div>
 
-                    {teams.length === 0 ? <p className="text-sm text-zinc-500">Adicione os times da edição para registrar a classificação.</p> : null}
-                    <ul className="grid gap-2 sm:grid-cols-2">
+                    {teams.length === 0 ? <p className="text-sm text-leu-gray-700">Adicione os times da edição para registrar a classificação.</p> : null}
+                    <ul className="grid grid-cols-1 gap-2 leu-md:grid-cols-2">
                         {rankedFirst.map((team) => (
-                            <li key={team.id} className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-1.5">
-                                <span className="min-w-0 flex-1 truncate text-sm text-zinc-100">{team.name}</span>
+                            <li key={team.id} className="flex items-center gap-2 rounded-card-sm border border-leu-gray-200 bg-white px-3 py-1.5">
+                                <span className="min-w-0 flex-1 truncate text-sm text-leu-black">{team.name}</span>
                                 <input
                                     type="number"
                                     min={1}
@@ -147,9 +142,9 @@ export default function ResultsSection({ editionId }: { editionId: number }) {
                                     onChange={(event) => change(team.id, 'position', event.target.value)}
                                     placeholder="—"
                                     aria-label={`Colocação de ${team.name}`}
-                                    className={INPUT_CLASS}
+                                    className={`${INPUT_CLASS} w-20`}
                                 />
-                                <span className="text-xs text-zinc-500">º</span>
+                                <span className="text-xs text-leu-gray-700">º</span>
                                 {overall ? (
                                     <input
                                         type="number"
@@ -157,7 +152,7 @@ export default function ResultsSection({ editionId }: { editionId: number }) {
                                         onChange={(event) => change(team.id, 'points', event.target.value)}
                                         placeholder="pts"
                                         aria-label={`Pontos de ${team.name}`}
-                                        className={INPUT_CLASS}
+                                        className={`${INPUT_CLASS} w-20`}
                                     />
                                 ) : null}
                             </li>
@@ -166,7 +161,7 @@ export default function ResultsSection({ editionId }: { editionId: number }) {
 
                     {teams.length > 0 ? (
                         <div className="flex items-center justify-end gap-3">
-                            {saved ? <span className="text-sm text-emerald-300">Classificação salva.</span> : null}
+                            {saved ? <span className="text-sm text-emerald-700">Classificação salva.</span> : null}
                             <button type="button" disabled={busy || drafts[scope] === undefined} onClick={save} className={PRIMARY_BUTTON}>Salvar classificação</button>
                         </div>
                     ) : null}
@@ -182,7 +177,7 @@ export default function ResultsSection({ editionId }: { editionId: number }) {
                     onConfirm={() => void run(() => closeEdition(editionId), () => void reload()).then(() => setConfirmClose(false))}
                 >
                     <p>
-                        A pontuação atual da <strong className="text-zinc-100">{editionLabel(results.edition)}</strong> vira o resultado final: classificação geral e colocações já
+                        A pontuação atual da <strong className="text-leu-black">{editionLabel(results.edition)}</strong> vira o resultado final: classificação geral e colocações já
                         definidas em cada modalidade. O que já estava salvo aqui é substituído. Depois você pode corrigir à mão ou reabrir a edição.
                     </p>
                 </ConfirmDialog>

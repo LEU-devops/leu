@@ -8,6 +8,7 @@ import {
     getEventsView,
     NotFoundError,
     setEventResults,
+    setEventSchedule,
     setRegistrations,
     updateEvent,
     ValidationError,
@@ -54,6 +55,11 @@ router.post("/:code/events", ...canManage, async (req: Request, res: Response) =
 /** Body: { "name"?, "demonstrativa"?, "revezamento"?, "finished"? }. Fields left out keep their value. */
 router.put("/:code/events/:id", ...canManage, async (req: Request, res: Response) => {
     res.json(await updateEvent(await ref(req), eventId(req), req.body ?? {}));
+});
+
+/** Body: { "scheduledAt": ISO | null, "durationMinutes": 30 | null (null = the modality's default), "venueId": 3 | null }. */
+router.put("/:code/events/:id/schedule", ...canManage, async (req: Request, res: Response) => {
+    res.json(await setEventSchedule(await ref(req), eventId(req), req.body ?? {}));
 });
 
 /** Deletes the event and its results. */

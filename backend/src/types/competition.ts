@@ -1,6 +1,7 @@
-import type { cups, event_results, events, matches, modalities, time_slots, venues } from "../db/schema";
+import type { cups, event_results, events, matches, modalities, sports, time_slots, venues } from "../db/schema";
 
-export const MODALITY_TYPES = ["chaveamento", "fase_unica", "atletismo", "natacao"] as const;
+/** "chaveamento": decided by a bracket of matches; "provas": by internal events (athletics, swimming...). */
+export const MODALITY_TYPES = ["chaveamento", "provas"] as const;
 export type ModalityType = (typeof MODALITY_TYPES)[number];
 
 /**
@@ -8,12 +9,16 @@ export type ModalityType = (typeof MODALITY_TYPES)[number];
  * and swimming. Each registered team scores in every event, and the sum of those points gives
  * the final classification of the modality, which is what counts for the overall standings.
  */
-export const EVENTS_MODALITY_TYPES = ["atletismo", "natacao"] as const satisfies readonly ModalityType[];
-export type EventsModalityType = (typeof EVENTS_MODALITY_TYPES)[number];
-
-export function isEventsModality(type: ModalityType): type is EventsModalityType {
-    return (EVENTS_MODALITY_TYPES as readonly ModalityType[]).includes(type);
+export function isEventsModality(type: ModalityType): type is "provas" {
+    return type === "provas";
 }
+
+/** The gender ("naipe") of a modality. */
+export const GENDERS = ["masculino", "feminino", "absoluto"] as const;
+export type Gender = (typeof GENDERS)[number];
+
+/** How a gender shows in a modality's name ("Vôlei Masculino"). */
+export const GENDER_NAMES: Record<Gender, string> = { masculino: "Masculino", feminino: "Feminino", absoluto: "Absoluto" };
 
 export type Cup = typeof cups.$inferSelect;
 
@@ -30,15 +35,22 @@ export interface CopaEdition {
     finished: boolean;
 }
 
-export type Modality = typeof modalities.$inferSelect;
+export type Sport = typeof sports.$inferSelect;
+
+/** A row of the modality catalog: a sport in one gender. */
+export type CatalogRow = typeof modalities.$inferSelect;
+
+/** A modality as the API returns it: the catalog row with its sport's type and default duration. */
+export type Modality = CatalogRow & Pick<Sport, "type" | "default_minutes">;
 
 /** A modality as played in one edition: what brackets, events and standings work with. */
 export interface ModalityInEdition extends Modality {
     edition_id: CopaEdition["id"];
 }
 
-/** Catalog view: a modality with the editions that have it. */
+/** Catalog view: a modality with its sport's name and the editions that have it. */
 export interface CatalogModality extends Modality {
+    sport_name: string;
     edition_ids: CopaEdition["id"][];
 }
 

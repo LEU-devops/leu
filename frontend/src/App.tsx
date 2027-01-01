@@ -2,20 +2,21 @@ import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import RotaProtegida from './auth/RotaProtegida'
 import AvisoCookies from './components/site/AvisoCookies'
-import { rotasConta } from './config/navegacao'
+import { rotasConta, rotasCopa } from './config/navegacao'
 import SiteLayout from './layouts/SiteLayout'
 import LeuPage from './pages/site/leu/LeuPage'
 
 // Everything but the layout and the home loads when its route is opened, so the first visit downloads
-// only what the home needs (the competition app and the management pages were all in one 600 KB file).
-const LegacyLayout = lazy(() => import('./layouts/LegacyLayout'))
-const AppLayout = lazy(() => import('./layouts/AppLayout'))
-const AdminPage = lazy(() => import('./pages/AdminPage'))
-const BracketsPage = lazy(() => import('./pages/BracketsPage'))
-const EventsPage = lazy(() => import('./pages/EventsPage'))
-const HomePage = lazy(() => import('./pages/HomePage'))
-const SchedulePage = lazy(() => import('./pages/SchedulePage'))
-const StandingsPage = lazy(() => import('./pages/StandingsPage'))
+// only what the home needs (the Copas and the management pages were all in one 600 KB file).
+const CopaLayout = lazy(() => import('./layouts/CopaLayout'))
+const BracketsPage = lazy(() => import('./pages/site/copas/BracketsPage'))
+const ChampionsPage = lazy(() => import('./pages/site/copas/ChampionsPage'))
+const EditionSetupPage = lazy(() => import('./pages/site/copas/edition-setup/EditionSetupPage'))
+const EventsPage = lazy(() => import('./pages/site/copas/EventsPage'))
+const ManagePage = lazy(() => import('./pages/site/copas/ManagePage'))
+const OrganizationCopasPage = lazy(() => import('./pages/site/copas/OrganizationCopasPage'))
+const SchedulePage = lazy(() => import('./pages/site/copas/SchedulePage'))
+const StandingsPage = lazy(() => import('./pages/site/copas/StandingsPage'))
 const AtleticasPage = lazy(() => import('./pages/site/atleticas/AtleticasPage'))
 const PaginaConta = lazy(() => import('./pages/site/conta/PaginaConta'))
 const EsqueciSenhaPage = lazy(() => import('./pages/site/conta/EsqueciSenhaPage'))
@@ -49,6 +50,27 @@ function RedirecionaEvento() {
     return <Navigate to={`/campeonatos/${slug}`} replace />
 }
 
+/** Old addresses of the competition app, from before it moved to /copas/live. */
+const enderecosAntigosCopa: [string, string][] = [
+    ['/home', rotasCopa.live],
+    ['/tabela', rotasCopa.tabela],
+    ['/chaveamentos', rotasCopa.chaveamentos],
+    ['/atletismo', rotasCopa.provas],
+    ['/natacao', rotasCopa.provas],
+    [`${rotasCopa.live}/atletismo`, rotasCopa.provas],
+    [`${rotasCopa.live}/natacao`, rotasCopa.provas],
+    ['/pontuacao', rotasCopa.pontuacao],
+    ['/campeoes', rotasCopa.campeoes],
+    ['/admin', rotasCopa.gerenciar],
+]
+
+/** Keeps the rest of the path (the modality) and the query. */
+function RedirecionaCopa({ para }: { para: string }) {
+    const resto = useParams()['*']
+    const { search } = useLocation()
+    return <Navigate to={{ pathname: resto ? `${para}/${resto}` : para, search }} replace />
+}
+
 export default function App() {
     return (
         <Suspense fallback={null}>
@@ -74,6 +96,20 @@ export default function App() {
                 <Route path="/parceiros" element={<Navigate to="/parcerias" replace />} />
                 <Route path="/tusca" element={<Navigate to="/campeonatos/tusca" replace />} />
 
+                {/* Copas ao vivo: tabela, chaveamentos, provas, pontuação and their management */}
+                <Route path={rotasCopa.live} element={<CopaLayout />}>
+                    <Route index element={<Navigate to={rotasCopa.tabela} replace />} />
+                    <Route path="tabela" element={<SchedulePage />} />
+                    <Route path="chaveamentos/:code?" element={<BracketsPage />} />
+                    <Route path="provas/:code?" element={<EventsPage />} />
+                    <Route path="pontuacao" element={<StandingsPage />} />
+                    <Route path="campeoes" element={<ChampionsPage />} />
+                    <Route path="entidades/:id" element={<OrganizationCopasPage />} />
+                    <Route path="gerenciar" element={<RotaProtegida exige="copas"><ManagePage /></RotaProtegida>} />
+                    <Route path="gerenciar/edicoes/nova" element={<RotaProtegida exige="copas"><EditionSetupPage /></RotaProtegida>} />
+                    <Route path="gerenciar/edicoes/:id" element={<RotaProtegida exige="copas"><EditionSetupPage /></RotaProtegida>} />
+                </Route>
+
                 <Route path="/entrar" element={<PaginaConta key="entrar" modo="entrar" />} />
                 <Route path="/criar-conta" element={<PaginaConta key="criar" modo="criar" />} />
                 <Route path="/esqueci-a-senha" element={<EsqueciSenhaPage />} />
@@ -91,18 +127,9 @@ export default function App() {
             <Route path="/login" element={<RedirecionaConta para={rotasConta.entrar} />} />
             <Route path="/register" element={<RedirecionaConta para={rotasConta.criarConta} />} />
 
-            {/* Competition app (unchanged pages, dark shell) */}
-            <Route element={<LegacyLayout />}>
-                <Route element={<AppLayout />}>
-                    <Route path="/home" element={<HomePage />} />
-                    <Route path="/chaveamentos/:code?" element={<BracketsPage />} />
-                    <Route path="/tabela" element={<SchedulePage />} />
-                    <Route path="/pontuacao" element={<StandingsPage />} />
-                    <Route path="/atletismo/:code?" element={<EventsPage type="atletismo" />} />
-                    <Route path="/natacao/:code?" element={<EventsPage type="natacao" />} />
-                    <Route path="/admin" element={<AdminPage />} />
-                </Route>
-            </Route>
+            {enderecosAntigosCopa.map(([de, para]) => (
+                <Route key={de} path={`${de}/*`} element={<RedirecionaCopa para={para} />} />
+            ))}
         </Routes>
         <AvisoCookies />
         </Suspense>

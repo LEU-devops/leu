@@ -4,7 +4,6 @@ import { requireCopasManager } from "../../middlewares/permission.middleware";
 import {
     ConflictError,
     createCup,
-    createEdition,
     deleteCup,
     deleteEdition,
     getEdition,
@@ -15,8 +14,8 @@ import {
     updateEdition,
     ValidationError,
 } from "./controller";
-import { addModalityToEdition, removeModalityFromEdition } from "../modalities/controller";
-import { addTeam, listTeams, removeTeam, updateTeam } from "../teams/controller";
+import { listTeams, updateTeam } from "../teams/controller";
+import { createEdition, getSetup, updateSetup } from "./setup";
 import { closeEdition, getResults, reopenEdition, setResults } from "../results/controller";
 
 const canManage = [authMiddleware, requireCopasManager];
@@ -71,11 +70,21 @@ router.get("/", async (req: Request, res: Response) => {
 });
 
 /**
- * Body: `{ cupId, year, name?: string (shown instead of the cup's name), makeCurrent?: boolean }`.
- * Starts with the modalities and teams of the cup's last edition.
+ * Creates the edition with everything in it, all or nothing. Body: the setup (see EditionSetupInput
+ * in setup.ts) plus `makeCurrent?: boolean`.
  */
 router.post("/", ...canManage, async (req: Request, res: Response) => {
     res.status(201).json(await createEdition(req.body ?? {}));
+});
+
+/** Teams, modalities, who plays each one and the brackets, with what can no longer change. */
+router.get("/:id/setup", async (req: Request, res: Response) => {
+    res.json(await getSetup(parseId(req.params.id)));
+});
+
+/** Replaces the setup, all or nothing. Body: see EditionSetupInput in setup.ts. 409 when it would undo something already played. */
+router.put("/:id/setup", ...canManage, async (req: Request, res: Response) => {
+    res.json(await updateSetup(parseId(req.params.id), req.body ?? {}));
 });
 
 /** Body: any of `{ cupId, year, name, isCurrent: true }`. */
@@ -88,22 +97,6 @@ router.delete("/:id", ...canManage, async (req: Request, res: Response) => {
     res.sendStatus(204);
 });
 
-/** Adds a catalog modality to the edition. */
-router.put("/:id/modalities/:code", ...canManage, async (req: Request, res: Response) => {
-    const id = parseId(req.params.id);
-    await getEdition(id);
-    await addModalityToEdition({ editionId: id, code: String(req.params.code).toUpperCase() });
-    res.sendStatus(204);
-});
-
-/** Takes a modality out of the edition; only when nothing was played in it there. */
-router.delete("/:id/modalities/:code", ...canManage, async (req: Request, res: Response) => {
-    const id = parseId(req.params.id);
-    await getEdition(id);
-    await removeModalityFromEdition({ editionId: id, code: String(req.params.code).toUpperCase() });
-    res.sendStatus(204);
-});
-
 // Teams: the organizations playing the edition (a team's id is its organization id).
 
 /** Public: the teams of the edition with their names there and their bonus/penalty. */
@@ -113,22 +106,9 @@ router.get("/:id/teams", async (req: Request, res: Response) => {
     res.json(await listTeams(id));
 });
 
-/** Body: `{ organizationId, displayName? }` (default: the organization's short name). */
-router.post("/:id/teams", ...canManage, async (req: Request, res: Response) => {
-    const id = parseId(req.params.id);
-    await getEdition(id);
-    res.status(201).json(await addTeam(id, req.body ?? {}));
-});
-
 /** Body: any of `{ displayName, bonusTorcida, penaltyPoints }`. */
 router.put("/:id/teams/:organizationId", ...canManage, async (req: Request, res: Response) => {
     res.json(await updateTeam(parseId(req.params.id), parseId(req.params.organizationId), req.body ?? {}));
-});
-
-/** Only a team that has not played or been ranked in the edition. */
-router.delete("/:id/teams/:organizationId", ...canManage, async (req: Request, res: Response) => {
-    await removeTeam(parseId(req.params.id), parseId(req.params.organizationId));
-    res.sendStatus(204);
 });
 
 // Results: the saved final classification, overall and per modality.
