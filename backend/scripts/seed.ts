@@ -26,7 +26,7 @@ import { type Database, db, first, MIGRATIONS_FOLDER, runMigrations } from "../s
 const { cups, modalities, organization_positions, organizations, sports, users, venue_sports, venues } = schema;
 
 /** Ref do projeto de produção no Supabase (não é segredo). Protege a produção mesmo com NODE_ENV=dev. */
-const PRODUCTION_REF: string | null = null;
+const PRODUCTION_REF = "yphjjuhckqfsjhomltxs";
 
 const TABLES: PgTable[] = Object.values(schema);
 
@@ -219,8 +219,6 @@ async function main() {
     const isProduction = process.env.NODE_ENV === "production" || id === PRODUCTION_REF;
     console.log(`\nProjeto:  ${id.slice(0, 4)}…`);
     console.log(`Ambiente: ${isProduction ? "PRODUÇÃO" : "desenvolvimento"}`);
-    if (!isProduction && !PRODUCTION_REF)
-        console.log("          (só pelo NODE_ENV: PRODUCTION_REF não está preenchido em scripts/seed.ts)");
 
     let counts = await countRows();
     const { pending, incompatible } = await migrationStatus(counts.size > 0);
