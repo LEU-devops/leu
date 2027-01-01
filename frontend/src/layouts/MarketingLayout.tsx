@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import EditionProvider from '../components/EditionProvider'
 import { menuMarketing } from '../config/navegacao'
 import { textos } from '../content/textos'
 import { useItemAtivoVisivel } from '../hooks/useItemAtivoVisivel'
@@ -16,7 +17,7 @@ export default function MarketingLayout() {
     const navRef = useItemAtivoVisivel<HTMLElement>(pathname)
 
     return (
-        <>
+        <EditionProvider>
             <section data-capa className="on-dark bg-leu-black text-leu-paper" aria-label={t.titulo}>
                 <div className="container-site pt-[calc(var(--header-h)+16px)] pb-5 leu-md:pt-[calc(var(--header-h)+24px)] leu-md:pb-7">
                     <h1 className="text-[26px] leu-md:text-[34px]">{t.titulo}</h1>
@@ -50,6 +51,6 @@ export default function MarketingLayout() {
                     <Outlet />
                 </div>
             </div>
-        </>
+        </EditionProvider>
     )
 }
