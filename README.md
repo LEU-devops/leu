@@ -144,7 +144,7 @@ Etapa 2 (assinatura no site):
 ### Outros
 
 - [ ] Calendário Anual
-- [ ] Na página do mkt, ter o chaveamento em formato de post do insta.
+- [x] Na página do mkt, ter o chaveamento em formato de post do insta.
 - [ ] Página de cada AAA (presidência, diretoria, cursos, conquistas)
 - [ ] Notícias/blog
 - [ ] Notificações (jogos, vendas, eventos)

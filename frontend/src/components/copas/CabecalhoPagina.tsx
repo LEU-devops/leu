@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** Title of a page under /copas/live. The h1 is the edition, in CopaLayout, so this is the h2. */
+/** Title of a page under /copas/live or /copas/marketing. The h1 is in the layout, so this is the h2. */
 export default function CabecalhoPagina({ titulo, children }: { titulo: string; children?: ReactNode }) {
     return (
         <header>
