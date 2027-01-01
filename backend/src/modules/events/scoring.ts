@@ -12,13 +12,14 @@ import { MAX_SCORING_TEAMS, MIN_SCORING_TEAMS, POINTS_TABLE, pointsFor, Standing
  * doubled in a relay and zeroed in a demonstration. An event scores only once it is finished:
  * until then every registered team may still win it.
  *
- * The sum over the events is the team's internal score, and the internal ranking is the final
- * classification of the modality: the team's position in it is what scores in the overall
+ * The sum over the events is the team's internal score. A tie in it is broken by the number of first
+ * places, then of second places and so on, and at last by the event marked as "desempate" (see
+ * compareTied). The internal ranking is the final classification of the modality: the team's position in it is what scores in the overall
  * standings, by the PONTUACAO.md table for the number of registered teams.
  */
 
 /** An event with the results recorded so far. */
-export type EventInput = Pick<Event, "id" | "demonstrativa" | "revezamento" | "finished"> & { results: Pick<EventResult, "team_id" | "position">[] };
+export type EventInput = Pick<Event, "id" | "demonstrativa" | "revezamento" | "desempate" | "finished"> & { results: Pick<EventResult, "team_id" | "position">[] };
 
 /** One athlete's result in an event, as the page shows it. */
 export interface EventEntry {
@@ -113,12 +114,51 @@ export function eventEntries(event: EventInput): EventEntry[] {
     return entries;
 }
 
+/** What breaks a tie in the internal score. */
+interface Tiebreak {
+    /** How many athletes of the team finished in each position (index 0 = first place). */
+    places: number[];
+    /** Position of the team's best athlete in the event marked as "desempate"; Infinity when it has none there. */
+    decider: number;
+}
+
+/**
+ * The places count every athlete by the position it finished in, including the second athletes,
+ * which do not score. Demonstrations are left out, since they do not count for the classification;
+ * the event marked as "desempate" decides even if it is a demonstration.
+ */
+function tiebreakOf(teamId: number, events: EventInput[]): Tiebreak {
+    const places: number[] = [];
+    let decider = Infinity;
+    for (const event of events)
+        for (const { team_id, position } of event.results) {
+            if (team_id !== teamId)
+                continue;
+            if (!event.demonstrativa)
+                places[position - 1] = (places[position - 1] ?? 0) + 1;
+            if (event.desempate)
+                decider = Math.min(decider, position);
+        }
+    return { places, decider };
+}
+
+/** Order of two teams with the same internal score: negative when `a` is ahead, 0 when nothing separates them. */
+function compareTied(a: Tiebreak, b: Tiebreak): number {
+    for (let i = 0; i < Math.max(a.places.length, b.places.length); i++) {
+        const difference = (b.places[i] ?? 0) - (a.places[i] ?? 0);
+        if (difference !== 0)
+            return difference;
+    }
+    return a.decider === b.decider ? 0 : a.decider - b.decider;
+}
+
 /**
  * Classification of the registered teams by their internal score, finished or not.
  *
  * A team's score can only grow, so its minimum is what it already has from the finished events
  * and its maximum adds the first place of every open event, whatever is recorded in it so far.
- * Once every event is finished, tied teams share the position (1, 1, 3, ...). Before that a tie
+ * Once every event is finished, ties are broken by compareTied; teams it cannot separate (no event
+ * marked, or neither took part in it) share the position (1, 1, 3, ...). Before that a tie
  * counts against the team in its worst case, since the tie may still be broken; otherwise every
  * team would be "1st" before the first event. The position ranges are bounds: a team's best
  * position assumes it reaches its maximum while every other team stays at its minimum, and vice
@@ -156,16 +196,21 @@ export function computeEventsPlacements(teamIds: number[], events: EventInput[])
 
     const finished = events.length > 0 && events.every((e) => e.finished);
     const all = [...placements.values()];
+    const tiebreaks = new Map(teamIds.map((id) => [id, tiebreakOf(id, events)]));
+    /** Final order, once every event is finished: negative when `a` is ahead, 0 when they share the position. */
+    const compareFinal = (a: EventsPlacement, b: EventsPlacement) =>
+        b.score.min - a.score.min || compareTied(tiebreaks.get(a.team_id)!, tiebreaks.get(b.team_id)!);
+
     for (const placement of all) {
         const others = all.filter((o) => o.team_id !== placement.team_id);
-        const min = 1 + others.filter((o) => o.score.min > placement.score.max).length;
-        const max = 1 + others.filter((o) => (finished ? o.score.max > placement.score.min : o.score.max >= placement.score.min)).length;
+        const min = 1 + others.filter((o) => (finished ? compareFinal(o, placement) < 0 : o.score.min > placement.score.max)).length;
+        const max = finished ? min : 1 + others.filter((o) => o.score.max >= placement.score.min).length;
         placement.position = { min, max };
         placement.status = !finished ? "alive" : min === 1 ? "champion" : "eliminated";
         placement.points = pointsFor(teamCount, placement.position, false);
     }
 
-    return all.sort((a, b) => b.score.max - a.score.max || b.score.min - a.score.min || a.team_id - b.team_id);
+    return all.sort((a, b) => (finished ? compareFinal(a, b) : b.score.max - a.score.max || b.score.min - a.score.min) || a.team_id - b.team_id);
 }
 
 /** Placements with overall points for one events modality. Throws StandingsError when there are more teams than the tables cover. */

@@ -12,6 +12,7 @@ import { errorMessage } from './shared'
 const FLAG_BADGE: Record<keyof EventFlags, string> = {
     demonstrativa: 'border-leu-gray-200 bg-leu-gray-100 text-leu-gray-700',
     revezamento: 'border-amber-300 bg-amber-50 text-amber-900',
+    desempate: 'border-leu-red bg-leu-red-soft text-leu-black',
 }
 
 interface Props {
@@ -40,7 +41,7 @@ export default function EventCard({ modality, event, teams, canEdit, onChange, s
     const [isEditing, setIsEditing] = useState(false)
     const [isScheduling, setIsScheduling] = useState(false)
     const [name, setName] = useState(event.name)
-    const [flags, setFlags] = useState<EventFlags>({ demonstrativa: event.demonstrativa, revezamento: event.revezamento })
+    const [flags, setFlags] = useState<EventFlags>({ demonstrativa: event.demonstrativa, revezamento: event.revezamento, desempate: event.desempate })
 
     const perTeam = athletesPerTeam(event)
     const teamById = new Map(teams.map((t) => [t.id, t]))
@@ -97,7 +98,7 @@ export default function EventCard({ modality, event, teams, canEdit, onChange, s
 
     function startEditing() {
         setName(event.name)
-        setFlags({ demonstrativa: event.demonstrativa, revezamento: event.revezamento })
+        setFlags({ demonstrativa: event.demonstrativa, revezamento: event.revezamento, desempate: event.desempate })
         setIsEditing(true)
     }
 

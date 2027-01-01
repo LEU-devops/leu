@@ -44,6 +44,7 @@ function ModalityEvents({ modality, canEdit }: { modality: Modality; canEdit: bo
     if (view === null) return <Carregando />
 
     const finishedCount = view.events.filter((e) => e.finished).length
+    const tiebreakEvent = view.events.find((e) => e.desempate)
     const summary = [
         `${view.teams.length} ${view.teams.length === 1 ? 'inscrito' : 'inscritos'}`,
         `${view.events.length} ${view.events.length === 1 ? 'prova' : 'provas'}`,
@@ -65,7 +66,14 @@ function ModalityEvents({ modality, canEdit }: { modality: Modality; canEdit: bo
                     <p className="text-sm text-leu-gray-700">
                         Soma dos pontos das provas encerradas. A colocação final aqui é o que pontua na tabela geral; enquanto houver provas abertas, todos os times ficam com faixas em aberto.
                     </p>
+                    <p className="text-sm text-leu-gray-700">
+                        Em caso de empate na soma, fica à frente quem tem mais primeiros lugares, depois mais segundos lugares e assim por diante, contando todos os atletas (menos nas provas demonstrativas).
+                        Se o empate continuar, vale a melhor colocação {tiebreakEvent ? <>na prova de desempate: <strong>{tiebreakEvent.name}</strong>.</> : 'na prova marcada como desempate.'}
+                    </p>
                 </div>
+                {canEdit && view.events.length > 0 && !tiebreakEvent ? (
+                    <p className={WARNING_BOX}>Nenhuma prova está marcada como desempate. Edite uma prova e marque a opção Desempate.</p>
+                ) : null}
                 {view.error ? <p className={WARNING_BOX}>{view.error}</p> : null}
                 {view.teams.length === 0 ? (
                     <p className="text-sm text-leu-gray-700">Nenhum time inscrito.</p>

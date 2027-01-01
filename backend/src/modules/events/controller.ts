@@ -171,10 +171,11 @@ export interface EventInputBody {
     name?: unknown;
     demonstrativa?: unknown;
     revezamento?: unknown;
+    desempate?: unknown;
     finished?: unknown;
 }
 
-const FLAGS = ["demonstrativa", "revezamento", "finished"] as const;
+const FLAGS = ["demonstrativa", "revezamento", "desempate", "finished"] as const;
 
 function parseName(value: unknown): string {
     const name = typeof value === "string" ? value.trim() : "";
@@ -184,8 +185,8 @@ function parseName(value: unknown): string {
 }
 
 /** The boolean fields present in the body, validated. */
-function parseFlags(input: EventInputBody): Partial<EventFlags & Pick<Event, "finished">> {
-    const flags: Partial<EventFlags & Pick<Event, "finished">> = {};
+function parseFlags(input: EventInputBody): Partial<EventFlags & Pick<Event, "desempate" | "finished">> {
+    const flags: Partial<EventFlags & Pick<Event, "desempate" | "finished">> = {};
     for (const flag of FLAGS) {
         const value = input[flag];
         if (value === undefined)
@@ -204,17 +205,24 @@ async function assertNameFree(trx: Database, ref: ModalityRef, name: string, exc
         throw new ConflictError(`Event "${clash.name}" already exists in modality ${ref.code}`);
 }
 
-/** Body: { name, demonstrativa?, revezamento? } (both default to false). The event goes to the end of the list. */
+/** Unmarks the modality's "desempate" event, so another one can take the mark (there is at most one). */
+async function clearTiebreakEvent(trx: Database, ref: ModalityRef) {
+    await trx.update(schema.events).set({ desempate: false }).where(and(inModality(schema.events, ref), eq(schema.events.desempate, true)));
+}
+
+/** Body: { name, demonstrativa?, revezamento?, desempate? } (all default to false). Marking it as "desempate" unmarks the previous one. The event goes to the end of the list. */
 export async function createEvent(ref: ModalityRef, input: EventInputBody): Promise<EventsView> {
     const name = parseName(input.name);
-    const { demonstrativa = false, revezamento = false } = parseFlags(input);
+    const { demonstrativa = false, revezamento = false, desempate = false } = parseFlags(input);
 
     await db.transaction(async (trx) => {
         await findEventsModality(trx, ref);
         await assertNameFree(trx, ref, name, null);
         const last = await first(trx.select().from(schema.events).where(inModality(schema.events, ref)).orderBy(desc(schema.events.sort_order)));
         const sort_order = (last?.sort_order ?? -1) + 1;
-        await trx.insert(schema.events).values({ edition_id: ref.editionId, modality_code: ref.code, name, demonstrativa, revezamento, sort_order });
+        if (desempate)
+            await clearTiebreakEvent(trx, ref);
+        await trx.insert(schema.events).values({ edition_id: ref.editionId, modality_code: ref.code, name, demonstrativa, revezamento, desempate, sort_order });
     });
 
     return getEventsView(ref);
@@ -242,13 +250,13 @@ async function teamsOverLimit(trx: Database, eventId: number, limit: number): Pr
     return rows.map((r) => r.name);
 }
 
-/** Body: { name?, demonstrativa?, revezamento?, finished? }. Fields left out keep their value. */
+/** Body: { name?, demonstrativa?, revezamento?, desempate?, finished? }. Fields left out keep their value; marking it as "desempate" unmarks the previous one. */
 export async function updateEvent(ref: ModalityRef, eventId: number, input: EventInputBody): Promise<EventsView> {
-    const changes: Partial<Pick<Event, "name" | "demonstrativa" | "revezamento" | "finished">> = parseFlags(input);
+    const changes: Partial<Pick<Event, "name" | "demonstrativa" | "revezamento" | "desempate" | "finished">> = parseFlags(input);
     if (input.name !== undefined)
         changes.name = parseName(input.name);
     if (Object.keys(changes).length === 0)
-        throw new ValidationError("Provide name, demonstrativa, revezamento and/or finished");
+        throw new ValidationError("Provide name, demonstrativa, revezamento, desempate and/or finished");
 
     await db.transaction(async (trx) => {
         await findEventsModality(trx, ref);
@@ -261,6 +269,8 @@ export async function updateEvent(ref: ModalityRef, eventId: number, input: Even
             if (over.length > 0)
                 throw new ConflictError(`${over.join(", ")} already placed two athletes in this event; a relay allows one per team`);
         }
+        if (changes.desempate)
+            await clearTiebreakEvent(trx, ref);
         await trx.update(schema.events).set(changes).where(eq(schema.events.id, event.id));
     });
 
