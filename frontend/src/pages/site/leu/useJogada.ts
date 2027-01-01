@@ -1,20 +1,87 @@
 import { useEffect, useRef, useState } from 'react'
 import { menosMovimento } from '../../../lib/rolar'
+import { DESCE, estourar, GRITO, PASSO, saltar, SOBE } from './cena'
 import { lugar, type Ponto, type Tela } from './escudosNaQuadra'
-import { jogadas } from './jogadas'
+import { jogadas, type Jogada } from './jogadas'
 import type { Pagina } from './quadras'
+import { criarRastro } from './rastro'
 
 /** After the court comes on screen, in ms. */
 const ESPERA = 350
 /** The ball appears, and is gone after the end, in this time. */
 const SURGE = 160
-const PASSO = 'cubic-bezier(0.45,0,0.35,1)'
-const SOBE = 'cubic-bezier(0.2,0.6,0.4,1)'
-const DESCE = 'cubic-bezier(0.6,0,0.8,0.4)'
 
-/** Plays the sport of `pagina` once, with the shields of the list and the ball (BolaDaJogada.tsx). Returns how to stop it. */
-function jogar(tela: Tela, pagina: Pagina, escudos: HTMLElement, bola: HTMLElement): () => void {
-    const { bola: caminho, altura, corridas, fim } = jogadas[pagina](tela)
+/** The claw of the LEU behind the ball whenever it runs (rastro.ts), until the point. `relogio`: the animation of the ball. Returns how to stop it. */
+function deixarRastro(quadra: HTMLElement, bola: HTMLElement, relogio: Animation, { bola: caminho, cena: { voo: [sai], ponto } }: Jogada): () => void {
+    const desenho = quadra.querySelector<SVGGElement>('[data-cena="rastro"]')
+    if (!desenho) return () => {}
+    const rastro = criarRastro(desenho)
+    /** The trail is drawn for a ball with a radius of 15. */
+    const unidade = bola.offsetWidth / 30
+    desenho.setAttribute('transform', `scale(${unidade.toFixed(3)})`)
+    /** The speed is measured on the court, whose size on a phone is another next to the ball. */
+    const naQuadra = (900 / quadra.clientWidth) * unidade
+    let antes: { ms: number; x: number; y: number } | null = null
+    let quadro = requestAnimationFrame(function rodar() {
+        const ms = Number(relogio.currentTime ?? 0)
+        if (ms >= caminho[0][0]) {
+            const [q, b] = [quadra.getBoundingClientRect(), bola.getBoundingClientRect()]
+            const [x, y] = [(b.x + b.width / 2 - q.x) / unidade, (b.y + b.height / 2 - q.y) / unidade]
+            const passou = antes ? (ms - antes.ms) / 1000 : 0
+            // In slow motion the ball is faster than it looks.
+            if (antes && passou > 0) rastro.seguir(passou, ms > ponto ? 0 : (Math.hypot(x - antes.x, y - antes.y) / passou) * naQuadra * (ms > sai ? 2 : 1))
+            rastro.passar(x, y)
+            if (!rastro.desenhar(x, y) && ms > ponto) return
+            antes = { ms, x, y }
+        }
+        quadro = requestAnimationFrame(rodar)
+    })
+    return () => {
+        cancelAnimationFrame(quadro)
+        rastro.apagar()
+    }
+}
+
+/** The finish: the others fade, who scores hangs in the air and, at the point, the court shakes, strokes leave the place and the centre shouts. */
+function encenar(tela: Tela, pagina: Pagina, quadra: HTMLElement, escudos: HTMLElement): (Animation | undefined)[] {
+    const { bola: caminho, cena, fim } = jogadas[pagina](tela)
+    const { autor, voo, giro = 0, ponto } = cena
+    const [sai] = voo
+    const em = (ms: number) => ms / fim
+    const some = ponto + GRITO
+
+    const onde = lugar(tela, caminho.find(([ms]) => ms === ponto)?.[1] ?? [600, 320])
+
+    return [
+        ...estourar(quadra, onde, ponto, fim),
+        quadra.querySelector('button')?.animate([
+            { opacity: 1, offset: 0 }, { opacity: 1, offset: em(ponto) }, { opacity: 0, offset: em(ponto + 120) },
+            { opacity: 0, offset: em(some - 80) }, { opacity: 1, offset: em(some + 160) }, { opacity: 1, offset: 1 },
+        ], fim),
+        ...[...escudos.children].map((item, i) => (i === autor
+            ? item.animate([{ zIndex: 1 }, { zIndex: 1 }], fim)
+            : item.animate([
+                { opacity: 1, offset: 0 }, { opacity: 1, offset: em(sai - 160) }, { opacity: 0.3, offset: em(sai + 160) },
+                { opacity: 0.3, offset: em(some - 160) }, { opacity: 1, offset: em(some + 160) }, { opacity: 1, offset: 1 },
+            ], fim))),
+        // The drawing of the shield, because what is round it runs and its item has the place in the formation.
+        saltar(escudos.children[autor]?.querySelector('[data-escudo]'), voo, giro, fim),
+    ]
+}
+
+/** What the play changes in an element, back to normal from where it is, without a jump. */
+function devolver(animacao: Animation) {
+    const alvo = (animacao.effect as KeyframeEffect | null)?.target
+    if (animacao.playState !== 'running' || !alvo?.isConnected) return animacao.cancel()
+    const { translate, scale, rotate, opacity } = getComputedStyle(alvo)
+    animacao.cancel()
+    alvo.animate([{ translate, scale, rotate, opacity, offset: 0 }], { duration: 320, easing: SOBE })
+}
+
+/** Plays the sport of `pagina` once in the court, with the shields of the list and the ball (BolaDaJogada.tsx). Returns how to stop it. */
+function jogar(tela: Tela, pagina: Pagina, quadra: HTMLElement, escudos: HTMLElement, bola: HTMLElement): () => void {
+    const jogada = jogadas[pagina](tela)
+    const { bola: caminho, altura, corridas, fim } = jogada
     const em = (ms: number) => ms / fim
     const sobe = bola.firstElementChild
     const gira = sobe?.firstElementChild
@@ -30,14 +97,15 @@ function jogar(tela: Tela, pagina: Pagina, escudos: HTMLElement, bola: HTMLEleme
         return { rotate: `${graus.toFixed(0)}deg`, offset: em(ms), easing: ritmo ?? PASSO }
     })
 
+    const voa = bola.animate([
+        { translate: primeiro, opacity: 0, offset: 0 },
+        { translate: primeiro, opacity: 0, offset: em(surge) },
+        ...caminho.map(([ms, onde, ritmo]) => ({ translate: no(onde), opacity: 1, offset: em(ms), easing: ritmo ?? PASSO })),
+        { translate: ultimo, opacity: 0, offset: em(some) },
+        { translate: ultimo, opacity: 0, offset: 1 },
+    ], fim)
     const animacoes = [
-        bola.animate([
-            { translate: primeiro, opacity: 0, offset: 0 },
-            { translate: primeiro, opacity: 0, offset: em(surge) },
-            ...caminho.map(([ms, onde, ritmo]) => ({ translate: no(onde), opacity: 1, offset: em(ms), easing: ritmo ?? PASSO })),
-            { translate: ultimo, opacity: 0, offset: em(some) },
-            { translate: ultimo, opacity: 0, offset: 1 },
-        ], fim),
+        voa,
         sobe?.animate([
             { scale: 0, offset: 0 },
             { scale: 0, offset: em(surge), easing: 'ease-out' },
@@ -48,29 +116,29 @@ function jogar(tela: Tela, pagina: Pagina, escudos: HTMLElement, bola: HTMLEleme
         gira?.animate([{ rotate: '0deg', offset: 0 }, ...giros, { rotate: `${graus.toFixed(0)}deg`, offset: 1 }], fim),
     ]
 
-    // The link inside the item, because the item itself has the place in the formation.
+    // What is inside the item, because the item itself has the place in the formation.
     const unidade = (dx: number, dy: number) => `${(dx / 12).toFixed(2)}cqw ${tela === 'computador' ? `${dy}px` : `${(dy / 12).toFixed(2)}cqw`}`
     const corredores = Object.entries(corridas).flatMap(([i, passos]) => {
         const el = escudos.children[Number(i)]?.firstElementChild
         if (!el) return []
         const [, dx, dy] = passos[passos.length - 1]
-        const quadros = [
+        return [el.animate([
             { translate: '0px 0px', scale: 1, offset: 0 },
-            ...passos.map(([ms, x, y, salto = 1]) => ({ translate: unidade(x, y), scale: salto, offset: em(ms), easing: PASSO })),
+            ...passos.map(([ms, x, y, salto = 1, ritmo = PASSO]) => ({ translate: unidade(x, y), scale: salto, offset: em(ms), easing: ritmo })),
             { translate: unidade(dx, dy), scale: 1, offset: em(fim - 480), easing: PASSO },
             { translate: '0px 0px', scale: 1, offset: 1 },
-        ]
-        return [{ el, corrida: el.animate(quadros, fim) }]
+        ], fim)]
     })
+    const cena = encenar(tela, pagina, quadra, escudos)
+    const pararRastro = deixarRastro(quadra, bola, voa, jogada)
 
     return () => {
+        pararRastro()
         animacoes.forEach((a) => a?.cancel())
-        for (const { el, corrida } of corredores) {
-            if (corrida.playState !== 'running' || !el.isConnected) continue
-            // From where the player is, back to the place, without a jump.
-            const { translate, scale } = getComputedStyle(el)
-            corrida.cancel()
-            el.animate([{ translate, scale, offset: 0 }], { duration: 320, easing: SOBE })
+        // The shields go back from where they are; what is only of the scene goes away at once.
+        for (const a of [...corredores, ...cena]) {
+            if (a && escudos.contains((a.effect as KeyframeEffect | null)?.target ?? null)) devolver(a)
+            else a?.cancel()
         }
     }
 }
@@ -113,8 +181,8 @@ export function useJogada<T extends HTMLElement>(tela: Tela, pronto: boolean, ab
     }, [tela, pronto, aberta])
 
     useEffect(() => {
-        if (!pagina || !pronto || !escudos.current || !bola.current || menosMovimento()) return
-        return jogar(tela, pagina, escudos.current, bola.current)
+        if (!pagina || !pronto || !quadra.current || !escudos.current || !bola.current || menosMovimento()) return
+        return jogar(tela, pagina, quadra.current, escudos.current, bola.current)
     }, [tela, pronto, pagina])
 
     return { quadra, escudos, bola, pagina }

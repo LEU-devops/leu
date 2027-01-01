@@ -56,7 +56,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
         conquistas: [
             c(2026, 'NDU Série B (2026.2)', '3º lugar (acesso à Série A)'), c(2025, 'NDU Série C (2025.2)', 'Vice-campeão'), c(2025, 'NDU Série D (2025.1)', 'Vice-campeão'), c(2024, 'NDU Série E (2024.2)', 'Vice-campeão'),
             c(2024, 'NDU Série F (2024.1)', 'Campeão'), c(2024, 'Calouríadas', 'Vice-campeão'), c(2023, 'JUC (Série Ouro)', 'Campeão'), c(2023, 'Calouríadas', 'Campeão'),
-            c(2023, 'Intercamp', 'Campeão'), c(2019, 'LAAI', 'Campeão'), c(2018, 'LAAI', 'Campeão'), c(2018, 'Olimpíadas da Unicamp', 'Campeão'),
+            c(2023, 'Intercamp', 'Campeão'), c(2019, 'LAAI', 'Campeão'), c(2019, 'TUC (2019.1)', '3º lugar (LEU\u00a0B, time de base)'), c(2018, 'LAAI', 'Campeão'), c(2018, 'Olimpíadas da Unicamp', 'Campeão'),
             c(2016, 'TUSCA', '3º lugar'), c(2014, 'Olimpíadas da Unicamp', 'Campeão'), c(2014, 'JUESP-FUPE', 'Vice-campeão'),
         ],
     },
@@ -101,7 +101,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
             c(2025, 'TUC', 'Campeã'), c(2025, 'LHI (Série Prata)', '3º lugar'), c(2024, 'TUC', 'Campeã'), c(2024, 'Olimpíadas da Unicamp', 'Campeã'),
             c(2023, 'JUC', 'Campeã'), c(2023, 'TUSCA', 'Vice-campeã'), c(2022, 'TUC', 'Campeã'), c(2022, 'Olimpíadas da Unicamp', 'Vice-campeã'),
             c(2019, 'TUC', 'Campeã'), c(2019, 'LAAI', 'Campeã'), c(2019, 'Olimpíadas da Unicamp', 'Campeã'), c(2018, 'TUSCA', 'Campeã'),
-            c(2018, 'Olimpíadas da Unicamp', 'Vice-campeã'), c(2018, 'LAAI', 'Vice-campeã'), c(2015, 'Olimpíadas da Unicamp', 'Campeã'),
+            c(2018, 'Olimpíadas da Unicamp', 'Vice-campeã'), c(2018, 'LAAI', 'Vice-campeã'), c(2015, 'Olimpíadas da Unicamp', 'Campeã'), c(2015, 'TUSCA', 'Vice-campeã'),
         ],
     },
     'volei-masculino': {
@@ -139,6 +139,18 @@ export const perfisTimes: Record<string, PerfilTime> = {
         ],
         treinos: [{ dias: 'Segundas, quartas e sextas', horario: 'das 12h às 14h', local: 'no campo da FEF ou no gramado do IB' }],
     },
+    rugby: {
+        instagram: 'unicamprugby',
+        sobre: 'Somos o time de rugby da Unicamp, com equipes masculina e feminina. A bola é oval, só pode ser passada com as mãos para o lado ou para trás, e a jogada que mais vale é o try, quando alguém a apoia no chão depois da linha do adversário.\n\nJogamos principalmente o rugby sevens, com sete atletas de cada lado. Disputamos a TUSCA, em São Carlos, um dos maiores eventos esportivos universitários do país, representando a LEU, liga das engenharias. Também já subimos ao pódio da FUPE, a federação paulista do esporte universitário. Em 2026, o time feminino voltou a jogar, em parceria com a PUC-Campinas.\n\nOs treinos são abertos, com homens e mulheres juntos, e não é preciso ter experiência. Chame no Instagram e venha conhecer o time.',
+        conquistas: [
+            c(2024, 'TUSCA (masculino)', '3º lugar'), c(2023, 'TUSCA (masculino)', '3º lugar'), c(2019, 'LAAI', 'Campeã'), c(2019, 'FUPE (masculino)', 'Vice-campeã'),
+            c(2019, 'TUSCA (masculino)', '3º lugar'), c(2018, 'Desafio CAASO', 'Campeã'), c(2018, 'FUPE', '3º lugar'), c(2018, 'Wallys Sevens (feminino)', '3º lugar'),
+            c(2017, 'TUSCA (masculino)', 'Campeã'), c(2016, 'TUSCA (masculino)', 'Campeã'), c(2016, 'CUPA (masculino)', 'Campeã'), c(2016, 'Jogos Universitários G6', 'Campeã'),
+            c(2016, 'Pira Sevens (Taça Bronze)', 'Campeã'), c(2016, 'CUPA (feminino)', 'Vice-campeã'), c(2015, 'TUSCA (masculino)', '3º lugar'), c(2013, 'TUSCA (masculino)', 'Vice-campeã'),
+            c(2010, 'TUSCA (masculino)', 'Campeã'),
+        ],
+        treinos: [{ dias: 'Terças', horario: 'às 23h', local: 'no gramado atrás do IFCH' }],
+    },
     tenis: {
         instagram: 'tenisleu',
         sobre: 'Somos o time de tênis das engenharias da Unicamp. O tênis costuma ser um esporte individual, mas aqui homens e mulheres formam uma só equipe.\n\nDisputamos a TUSCA, em São Carlos, uma das maiores competições universitárias do país, e já subimos ao pódio no masculino e no feminino. Também jogamos o Torneio Universitário de Campinas (TUC).\n\nA entrada no time é por seletivas, divulgadas no Instagram. Acompanhe o perfil e venha conhecer o tênis da LEU.',
@@ -155,7 +167,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
     xadrez: {
         instagram: 'xadrez_leu',
         sobre: 'Somos o time de xadrez das engenharias da Unicamp. Enfrentamos outras universidades no tabuleiro e pela internet.\n\nJá subimos ao pódio da TUSCA, a grande competição universitária de São Carlos, mais de uma vez. O xadrez também faz parte da COPA ENG e da COPA BIXE, as copas internas entre as atléticas de engenharia.\n\nOs alunos podem começar nessas copas, pela própria atlética, e depois jogar pela LEU. Para saber mais, mande uma mensagem no Instagram e venha conhecer o time.',
-        conquistas: [c(2023, 'TUSCA', 'Vice-campeã'), c(2021, 'Engenharíadas (online)', 'Campeã'), c(2018, 'TUSCA', 'Vice-campeã')],
+        conquistas: [c(2023, 'TUSCA', 'Vice-campeã'), c(2021, 'Engenharíadas (online)', 'Campeã'), c(2018, 'TUSCA', 'Vice-campeã'), c(2017, 'TUSCA', '3º lugar')],
     },
     atletismo: {
         instagram: 'atletismoleu',
@@ -163,14 +175,15 @@ export const perfisTimes: Record<string, PerfilTime> = {
         // Only the overall placings of the team: medals of single events, relays included, are not trophies here.
         conquistas: [
             c(2019, 'LAAI', 'Campeã'), c(2018, 'LAAI', 'Campeã'), c(2018, 'Olimpíadas da Unicamp (feminino)', 'Campeã'), c(2018, 'Olimpíadas da Unicamp (masculino)', 'Campeã'),
-            c(2018, 'TUSCA (masculino)', 'Vice-campeã'), c(2018, 'TUSCA (feminino)', '3º lugar'),
+            c(2018, 'TUSCA (masculino)', 'Vice-campeã'), c(2018, 'TUSCA (feminino)', '3º lugar'), c(2011, 'TUSCA (feminino)', 'Campeã'),
+            c(2010, 'TUSCA (feminino)', 'Vice-campeã'), c(2009, 'TUSCA (feminino)', 'Campeã'),
         ],
         treinos: [{ dias: 'Segundas e quartas', horario: 'das 20h20 às 22h', local: '' }],
     },
     natacao: {
         instagram: 'natacao.leu',
         sobre: 'Somos o time de natação das engenharias da Unicamp. Há provas individuais e de revezamento, em que alunos de cursos diferentes nadam pela mesma equipe.\n\nCompetimos contra outras universidades e já subimos ao pódio da TUSCA, em São Carlos, uma das maiores competições universitárias do país. A natação também está na COPA ENG, a competição interna entre as atléticas de engenharia.\n\nÉ possível competir primeiro pela sua atlética e, depois, nadar pela LEU. Chame no Instagram e venha conhecer o time.',
-        conquistas: [c(2018, 'Olimpíadas da Unicamp (masculino)', 'Campeã'), c(2018, 'TUSCA (masculino)', '3º lugar')],
+        conquistas: [c(2018, 'Olimpíadas da Unicamp (masculino)', 'Campeã'), c(2018, 'TUSCA (masculino)', '3º lugar'), c(2012, 'TUSCA (masculino)', 'Vice-campeã')],
     },
     judo: {
         instagram: 'judo.leu',
@@ -185,7 +198,7 @@ export const perfisTimes: Record<string, PerfilTime> = {
             c(2025, 'TUSCA (LoL inclusivo)', 'Campeã'), c(2025, 'TUSCA (LoL misto)', 'Vice-campeã'), c(2023, 'TUSCA (CS2)', 'Campeã'), c(2023, 'TUSCA (Valorant)', 'Campeã'),
             c(2023, 'TUSCA (FIFA)', 'Campeã'), c(2022, 'TUSCA (CS:GO)', 'Vice-campeã'), c(2022, 'TUSCA (FIFA)', 'Vice-campeã'), c(2022, 'TUSCA (LoL feminino)', 'Vice-campeã'),
             c(2021, 'Engenharíadas (CS:GO, online)', 'Campeã'), c(2021, 'Engenharíadas (Valorant, online)', 'Campeã'), c(2021, 'Engenharíadas (LoL, online)', 'Campeã'), c(2021, 'Engenharíadas (FIFA, online)', 'Campeã'),
-            c(2018, 'Olimpíadas da Unicamp (LoL)', '3º lugar'),
+            c(2020, 'e-TUSCA (Teamfight Tactics)', 'Campeã'), c(2018, 'Olimpíadas da Unicamp (LoL)', '3º lugar'),
         ],
     },
 }

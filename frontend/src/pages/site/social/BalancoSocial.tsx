@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import Paragrafos from '../../../components/site/Paragrafos'
-import { NumeroContando } from '../../../components/site/Contagem'
+import Contagem from '../../../components/site/Contagem'
 import { Button, EstadoAsync } from '../../../components/ui'
 import { textos } from '../../../content/textos'
 import { useAsync } from '../../../hooks/useAsync'
@@ -23,8 +23,6 @@ function celulas(simbolos: number, colunas: number) {
 
 interface PropsCampo {
     n: NumeroSocial
-    /** How much of the count is done: the symbols fill together with the number. */
-    parte: number
     /** Units in each symbol. The last symbol is cut when the count is not exact. */
     vale: number
     colunas: number
@@ -33,12 +31,13 @@ interface PropsCampo {
     className?: string
 }
 
-/** A quantity drawn with the symbol of what was given. */
-function Campo({ n, parte, vale, colunas, cheio, className }: PropsCampo) {
+/** A quantity drawn with the symbol of what was given. The symbols fill as they come on screen, like the number above them. */
+function Campo({ n, vale, colunas, cheio, className }: PropsCampo) {
     const id = useId()
+    const { ref, parte } = useContagem<SVGSVGElement>({ visivel: 0.15 })
     const simbolos = n.valor / vale
     return (
-        <svg viewBox={`0 0 ${colunas * 24} ${Math.ceil(simbolos / colunas) * 24}`} aria-hidden="true" className={cx('block w-full', className)}>
+        <svg ref={ref} viewBox={`0 0 ${colunas * 24} ${Math.ceil(simbolos / colunas) * 24}`} aria-hidden="true" className={cx('block w-full', className)}>
             <pattern id={id} width="24" height="24" patternUnits="userSpaceOnUse">
                 <g transform="translate(1.5 1.5) scale(0.875)" className={cheio ? '[&_path]:fill-current' : undefined}><n.Icone stroke={2} /></g>
             </pattern>
@@ -48,14 +47,12 @@ function Campo({ n, parte, vale, colunas, cheio, className }: PropsCampo) {
     )
 }
 
-type PropsItem = Omit<PropsCampo, 'parte'>
-
-/** The number and what it counts: one under the other, or side by side on phones, where the page has to be short. */
-function Texto({ n, parte, grande }: { n: NumeroSocial; parte: number; grande?: boolean }) {
+/** The number, which counts from the moment it comes on screen so that nobody sees it at 0, and what it counts: one under the other, or side by side on phones, where the page has to be short. */
+function Texto({ n, grande }: { n: NumeroSocial; grande?: boolean }) {
     return (
         <p className={cx('m-0 max-w-none', !grande && 'max-sm:flex max-sm:items-center max-sm:gap-x-3')}>
             <span className={cx('num flex shrink-0 items-baseline gap-x-2 leading-[0.85] font-extrabold', !grande && 'max-sm:gap-x-1')}>
-                <span className={grande ? 'text-[clamp(72px,21vw,220px)]' : 'text-[48px] sm:text-[clamp(56px,8vw,104px)]'}><NumeroContando valor={n.valor} parte={parte} /></span>
+                <span className={grande ? 'text-[clamp(72px,21vw,220px)]' : 'text-[48px] sm:text-[clamp(56px,8vw,104px)]'}><Contagem valor={n.valor} visivel={0} /></span>
                 {n.unidade && <span className={grande ? 'text-[clamp(28px,5vw,64px)]' : 'text-[24px] sm:text-[clamp(24px,3vw,40px)]'}>{n.unidade}</span>}
             </span>
             <span className={cx('block font-semibold', grande ? 'mt-3 text-xl sm:text-2xl leu-md:text-3xl' : 'leading-tight text-balance sm:mt-3 sm:text-lg leu-md:text-xl')}>{n.rotulo}</span>
@@ -64,23 +61,21 @@ function Texto({ n, parte, grande }: { n: NumeroSocial; parte: number; grande?: 
 }
 
 /** A quantity in the width of the block: the number and, below it, the symbols. `aoLado`: two of them side by side on wide screens. */
-function Quantidade({ grande, aoLado, ...campo }: PropsItem & { grande?: boolean; aoLado?: boolean }) {
-    const { ref, parte } = useContagem<HTMLDivElement>({ visivel: 0.35 })
+function Quantidade({ grande, aoLado, ...campo }: PropsCampo & { grande?: boolean; aoLado?: boolean }) {
     return (
-        <div ref={ref} className={cx('mt-9 first-of-type:mt-0 sm:mt-14', aoLado && 'leu-md:mt-0')}>
-            <Texto n={campo.n} parte={parte} grande={grande} />
-            <Campo {...campo} parte={parte} className={cx('mt-4', grande ? 'sm:mt-8' : 'sm:mt-6')} />
+        <div className={cx('mt-9 first-of-type:mt-0 sm:mt-14', aoLado && 'leu-md:mt-0')}>
+            <Texto n={campo.n} grande={grande} />
+            <Campo {...campo} className={cx('mt-4', grande ? 'sm:mt-8' : 'sm:mt-6')} />
         </div>
     )
 }
 
 /** One symbol for each donation, item, child or event. On wide screens there are two in a row, the number over its symbols. */
-function Linha(campo: PropsItem) {
-    const { ref, parte } = useContagem<HTMLLIElement>({ visivel: 0.35 })
+function Linha(campo: PropsCampo) {
     return (
-        <li ref={ref} className="grid gap-x-12 gap-y-3.5 border-t border-leu-gray-200 py-5 sm:gap-y-6 sm:py-9 leu-md:content-start leu-md:py-10">
-            <Texto n={campo.n} parte={parte} />
-            <Campo {...campo} parte={parte} />
+        <li className="grid gap-x-12 gap-y-3.5 border-t border-leu-gray-200 py-5 sm:gap-y-6 sm:py-9 leu-md:content-start leu-md:py-10">
+            <Texto n={campo.n} />
+            <Campo {...campo} />
         </li>
     )
 }

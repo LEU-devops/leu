@@ -1,22 +1,24 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import UrsaoDoEsporte from '../../../components/site/ursao/UrsaoDoEsporte'
+import SimboloDoUrsao from '../../../components/site/ursao/SimboloDoUrsao'
 import { chaveEsporte } from '../../../data/iconesEsportes'
 import { useAsync } from '../../../hooks/useAsync'
 import { cx } from '../../../lib/cx'
 import { listarTimes } from '../../../services/leu'
 import type { Time } from '../../../types/site'
 
-/** "Beisebol & Softbol" is one team that plays the two sports. */
-const joga = (time: Time, esporte: string) => time.modalidade.split(' & ').some((m) => chaveEsporte(m) === chaveEsporte(esporte)) || chaveEsporte(time.modalidade) === chaveEsporte(esporte)
+/** "Beisebol & Softbol" is one team that plays the two sports, and the one of rugby plays the sevens. */
+const joga = (time: Time, esporte: string) => time.modalidade.split(' & ').some((m) => chaveEsporte(m) === chaveEsporte(esporte)) || chaveEsporte(time.modalidade) === chaveEsporte(esporte).replace(/^rugby-sevens$/, 'rugby')
 
 /** One team: its page. Two (masculino and feminino): /times with the sport already searched, where the card asks which one. */
 const destino = (times: Time[]) => (times.length === 1 ? `/times/${times[0].id}` : `/times?q=${encodeURIComponent(times[0].modalidade)}`)
 
 /**
- * Modalities of an event in a still grid, in alphabetical order: the Ursão playing each one, in black on white, with the name under it, aligned to
- * the left. `comTimes`: the LEU plays there with its own teams, so each sport that has one links to it, with the name underlined.
+ * Modalities of an event in a still grid, in alphabetical order: the Ursão of the cards of /times playing each one, in black and
+ * white with nothing behind him, and the name under it, aligned to the left. `comTimes`: the LEU plays there with its own teams, so each sport that has one links to it, with the name underlined.
+ * `doAno`: what takes the end of the grid, three places wide, for the modality that is not there every year.
  */
-export default function GradeModalidades({ modalidades, comTimes }: { modalidades: string[]; comTimes?: boolean }) {
+export default function GradeModalidades({ modalidades, comTimes, doAno }: { modalidades: string[]; comTimes?: boolean; doAno?: ReactNode }) {
     const times = useAsync(listarTimes, []).dados ?? []
     const emOrdem = [...modalidades].sort((a, b) => a.localeCompare(b, 'pt-BR'))
     return (
@@ -26,8 +28,8 @@ export default function GradeModalidades({ modalidades, comTimes }: { modalidade
                 const doEsporte = comTimes ? times.filter((t) => joga(t, nome)) : []
                 const conteudo = (
                     <>
-                        <UrsaoDoEsporte esporte={chaveEsporte(nome)} className="size-16 [--corte:var(--color-leu-paper)] leu-md:size-24" />
-                        <span className="condensada mt-3 block text-[length:clamp(14px,4.1vw,24px)] leading-none decoration-2 underline-offset-4 group-hover:decoration-4 in-[a]:leading-[1.3] in-[a]:underline leu-md:mt-4">{nome}</span>
+                        <SimboloDoUrsao esporte={chaveEsporte(nome)} className="block size-[clamp(72px,24vw,96px)] leu-md:size-32" />
+                        <span className="condensada mt-2.5 block text-[length:clamp(14px,4.1vw,24px)] leading-[1.3] [word-spacing:0.12em] decoration-2 underline-offset-4 group-hover:decoration-4 in-[a]:underline leu-md:mt-3">{nome}</span>
                     </>
                 )
                 return (
@@ -41,6 +43,7 @@ export default function GradeModalidades({ modalidades, comTimes }: { modalidade
                     </li>
                 )
             })}
+            {doAno && <li className="col-span-3">{doAno}</li>}
         </ul>
     )
 }

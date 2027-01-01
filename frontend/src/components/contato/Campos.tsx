@@ -9,7 +9,12 @@ interface Base {
     /** Visible label. */
     rotulo: string
     obrigatorio?: boolean
-    erro?: string
+    /** `true`: something is wrong, and `dica` already says what. */
+    erro?: string | true
+    /** Under the block, always on screen: what to write, or the rules it has to follow. */
+    dica?: ReactNode
+    /** Button over the right end of the block. */
+    acao?: ReactNode
     className?: string
 }
 
@@ -17,31 +22,33 @@ interface Base {
  * Filled block, with no border, that holds the label and the control. On black. A white line goes around it with the focus,
  * and a red one with an error. The label takes the whole width, so a click anywhere in the block gets to the control.
  */
-function Bloco({ id, rotulo, obrigatorio, erro, className, children }: Base & { children: ReactNode }) {
+function Bloco({ id, rotulo, obrigatorio, erro, dica, acao, className, children }: Base & { children: ReactNode }) {
     return (
         <div className={cx('min-w-0', className)}>
-            <div className={cx('rounded-campo bg-leu-graphite transition-[background-color,box-shadow] duration-150 ease-leu hover:bg-leu-paper/10 has-focus-visible:bg-leu-paper/10 has-focus-visible:shadow-[inset_0_0_0_2px_var(--color-leu-paper)]', erro && 'shadow-[inset_0_0_0_2px_var(--color-leu-red-on-dark)]')}>
+            <div className={cx('relative rounded-campo bg-leu-graphite transition-[background-color,box-shadow] duration-150 ease-leu hover:bg-leu-paper/10 has-focus-visible:bg-leu-paper/10 has-focus-visible:shadow-[inset_0_0_0_2px_var(--color-leu-paper)]', erro && 'shadow-[inset_0_0_0_2px_var(--color-leu-red-on-dark)]')}>
                 <label htmlFor={id} className="block cursor-text px-4 pt-(--recuo) text-sm font-semibold text-leu-gray-400">
                     {rotulo}
                     {!obrigatorio && <span className="font-normal"> (opcional)</span>}
                 </label>
                 {children}
+                {acao}
             </div>
-            {erro && <p id={`${id}-erro`} className="m-0 mt-2 text-sm font-semibold text-leu-red-on-dark">{erro}</p>}
+            {typeof erro === 'string' && <p id={`${id}-erro`} data-erro className="m-0 mt-2 text-sm font-semibold text-leu-red-on-dark">{erro}</p>}
+            {dica && <div id={`${id}-dica`} className="mt-2 text-sm text-leu-gray-400">{dica}</div>}
         </div>
     )
 }
 
-const ligacao = ({ id, erro, obrigatorio }: Base) => ({
+const ligacao = ({ id, erro, dica, obrigatorio }: Base) => ({
     id,
     'aria-required': obrigatorio || undefined,
     'aria-invalid': erro ? true : undefined,
-    'aria-describedby': erro ? `${id}-erro` : undefined,
+    'aria-describedby': [typeof erro === 'string' && `${id}-erro`, dica && `${id}-dica`].filter(Boolean).join(' ') || undefined,
 })
 
-export function CampoTexto({ id, rotulo, obrigatorio, erro, className, ...resto }: Base & InputHTMLAttributes<HTMLInputElement>) {
-    const base = { id, rotulo, obrigatorio, erro, className }
-    return <Bloco {...base}><input {...ligacao(base)} className={controle} {...resto} /></Bloco>
+export function CampoTexto({ id, rotulo, obrigatorio, erro, dica, acao, className, ...resto }: Base & InputHTMLAttributes<HTMLInputElement>) {
+    const base = { id, rotulo, obrigatorio, erro, dica, acao, className }
+    return <Bloco {...base}><input {...ligacao(base)} className={cx(controle, !!acao && 'pr-14')} {...resto} /></Bloco>
 }
 
 /**
@@ -78,7 +85,7 @@ export function Aceite({ id, erro, marcado, onMudar, children }: { id: string; e
                 <input id={id} type="checkbox" checked={marcado} aria-required="true" aria-invalid={erro ? true : undefined} aria-describedby={erro ? `${auto}-erro` : undefined} className="mt-px size-5 shrink-0 cursor-pointer accent-leu-paper" onChange={(e) => onMudar(e.target.checked)} />
                 <span>{children}</span>
             </label>
-            {erro && <p id={`${auto}-erro`} className="m-0 text-sm font-semibold text-leu-red-on-dark">{erro}</p>}
+            {erro && <p id={`${auto}-erro`} data-erro className="m-0 text-sm font-semibold text-leu-red-on-dark">{erro}</p>}
         </div>
     )
 }

@@ -1,17 +1,17 @@
-import { aosSaltos, atuar, bola, chao, chapa, cores, disco, estilhacos, foco, impacto, limitar, naQuadra, passagem, poeira, rastro, sombraNoChao, traco, trajeto, urso, valor, velocidade, voo, type Cena, type Corpo, type Ponto } from './motor'
+import { aosSaltos, atuar, bola, chao, chapa, cores, estilhacos, foco, impacto, limitar, naQuadra, passagem, poeira, rastro, sombraNoChao, traco, trajeto, urso, valor, velocidade, voo, type Cena, type Corpo, type Ponto } from './motor'
 
 const BATE = 1.72
 const FURA = BATE + 0.11
 
 /** A rally too fast to follow, a high ball, and the smash that breaks the table. */
-const heroi = atuar([
+export const heroi = atuar([
     { em: 0, q: [-50, -36], t: 24, h: -4, m: [-22, -58], n: [-34, -50], p: [-66, -5], l: [-36, -5] },
     { em: 0.1, q: [-51, -36], t: 20, m: [-42, -48], n: [-26, -54] },
     { em: 0.18, q: [-47, -36], t: 26, m: [-10, -66], n: [-40, -50] },
-    { em: 0.24, q: [-47, -36], t: 28, m: [-14, -78], n: [-42, -50] },
+    { em: 0.24, q: [-47, -36], t: 28, m: [-6, -68], n: [-42, -50] },
     { em: 0.36, q: [-52, -36], t: 18, m: [-34, -52], n: [-24, -56] },
     { em: 0.44, q: [-46, -36], t: 28, h: -6, m: [-6, -68], n: [-40, -50] },
-    { em: 0.5, q: [-46, -36], t: 30, m: [-12, -80], n: [-42, -50] },
+    { em: 0.5, q: [-46, -36], t: 30, m: [-4, -69], n: [-42, -50] },
     { em: 0.62, q: [-52, -36], t: 18, m: [-36, -50], n: [-24, -56] },
     { em: 0.7, q: [-46, -36], t: 28, h: -8, m: [-8, -70], n: [-40, -50] },
     { em: 0.94, q: [-48, -33], t: 20, h: -30, m: [-52, -46], n: [-14, -76], cm: 0.4 },
@@ -30,13 +30,13 @@ function raquete(ctx: CanvasRenderingContext2D, u: Corpo, giro: number) {
     ctx.save()
     ctx.translate(u.maoP[0], u.maoP[1])
     ctx.rotate((giro * Math.PI) / 180)
-    traco(ctx, 'M0 0H16', 7, cores.preto)
-    traco(ctx, 'M0 0H16', 3.6)
-    disco(ctx, [22, 0], 9.6, cores.preto, 3)
-    ctx.beginPath()
-    ctx.arc(22, 0, 9.6, 0, Math.PI * 2)
-    ctx.clip()
-    disco(ctx, [20, -2], 9.6, cores.branco, 0)
+    // A black blade, with a white edge and the grip in sight: all white, it was taken for a ball.
+    traco(ctx, 'M0 0H15', 7.4, cores.preto)
+    traco(ctx, 'M0 0H15', 3.6)
+    const lamina = 'M13 -4C15 -11 22 -13 28 -11.6C36 -10 38 -4 38 0C38 4 36 10 28 11.6C22 13 15 11 13 4Z'
+    traco(ctx, lamina, 7, cores.preto)
+    chapa(ctx, lamina, cores.preto, 0)
+    traco(ctx, lamina, 2.2)
     ctx.restore()
 }
 
@@ -113,7 +113,7 @@ export const tenisDeMesa: Cena = {
         poeira(ctx, [-40, 0], t - 1.04, 9)
         impacto(ctx, golpe, t - BATE, 30, 4)
         impacto(ctx, furo, tau, 48, 6)
-        urso(ctx, u, { bracoAtras: t > 1.02 && t < BATE - 0.05, naMao: (v) => raquete(ctx, v, angulo(t)) })
+        urso(ctx, u, { naMao: (v) => raquete(ctx, v, angulo(t)) })
         if (t < BATE + 0.24) rastro(ctx, ondeBola, t, t < 0.9 ? 0.09 : 0.12, 4.6)
         if (t < BATE + 0.16) bola(ctx, ondeBola(t), 4.2, 0)
         estilhacos(ctx, furo, tau, { n: 34, forca: 280, abertura: 170, tamanho: 5, forma: 'caco' })

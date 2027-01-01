@@ -26,36 +26,22 @@
     {
       "idx": 3,
       "version": "7",
-      "when": 1797800189794,
-      "tag": "0003_schedule_defaults",
+      "when": 1797839578661,
+      "tag": "0003_contatos",
       "breakpoints": true
     },
     {
       "idx": 4,
       "version": "7",
-      "when": 1797803775615,
-      "tag": "0004_sports_and_venue_links",
+      "when": 1798656593564,
+      "tag": "0004_partidas_champions_leugue",
       "breakpoints": true
     },
     {
       "idx": 5,
       "version": "7",
-      "when": 1797892154378,
-      "tag": "0005_modality_types",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1797901487858,
-      "tag": "0006_sport_defaults",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1798484629558,
-      "tag": "0007_contatos",
+      "when": 1798765440504,
+      "tag": "0005_copas",
       "breakpoints": true
     }
   ]

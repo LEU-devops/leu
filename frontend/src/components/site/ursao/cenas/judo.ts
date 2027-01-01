@@ -3,13 +3,13 @@ import { atuar, chao, cores, estilhacos, foco, impacto, passagem, poeira, sombra
 const CAI = 1.5
 
 /** Ippon: the hips go under, the rival turns over the back and falls on it. Then, the bow. */
-const heroi = atuar([
-    { em: 0, q: [6, -44], t: 4, h: 0, m: [-6, -84], n: [30, -78], p: [-8, -5], l: [22, -5], cm: 1 },
-    { em: 0.24, q: [8, -34], t: 14, c: 6, h: 10, b: 0.3, m: [12, -96], n: [26, -82], p: [-4, -5], l: [24, -5] },
-    { em: 0.48, q: [4, -37], t: 44, c: 12, h: 24, b: 0.7, m: [44, -84], n: [46, -76], cm: 0.8 },
-    { em: 0.72, q: [-2, -43], t: 66, c: 14, h: 40, b: 1, m: [52, -72], n: [56, -66], p: [-10, -5], l: [18, -5] },
-    { em: 1.22, q: [-6, -44], t: 76, c: 16, h: 46, b: 1, m: [54, -60], n: [58, -56] },
-    { em: CAI, q: [-8, -40], t: 78, c: 14, h: 40, b: 1, m: [44, -26], n: [48, -22], p: [-10, -5], l: [18, -5] },
+export const heroi = atuar([
+    { em: 0, q: [6, -44], t: 4, h: 0, m: [18, -64], n: [30, -80], p: [-8, -5], l: [22, -5], cm: 1 },
+    { em: 0.24, q: [8, -34], t: 14, c: 6, h: 10, b: 0.3, m: [22, -66], n: [26, -86], p: [-4, -5], l: [24, -5] },
+    { em: 0.48, q: [4, -37], t: 44, c: 12, h: 24, b: 0.7, m: [40, -46], n: [46, -80], cm: 0.8 },
+    { em: 0.72, q: [-2, -43], t: 66, c: 14, h: 40, b: 1, m: [42, -30], n: [56, -69], p: [-10, -5], l: [18, -5] },
+    { em: 1.22, q: [-6, -44], t: 76, c: 16, h: 46, b: 1, m: [42, -26], n: [58, -58] },
+    { em: CAI, q: [-8, -40], t: 78, c: 14, h: 40, b: 1, m: [36, -20], n: [48, -22], p: [-10, -5], l: [18, -5] },
     { em: 1.8, q: [-10, -40], t: 60, c: 10, h: 20, b: 0.6, m: [38, -32], n: [34, -30], p: [-17, -12], l: [18, -5] },
     { em: 1.98, q: [-14, -43], t: 26, c: 4, h: 8, b: 0.3, m: [16, -48], n: [12, -48], p: [-22, -5], l: [2, -14] },
     { em: 2.16, f: 0.5, q: [-20, -46], t: -2, c: -2, h: 0, b: 0, m: [-6, -58], n: [-2, -58], p: [-22, -5], l: [-10, -5] },
@@ -17,7 +17,7 @@ const heroi = atuar([
     { em: 2.8, q: [-24, -46], t: 42, c: 8, h: 42 },
     { em: 3.2, f: 1, q: [-22, -46], t: 0, c: -2, h: -4, m: [-8, -56], n: [-4, -56] },
 ])
-const rival = atuar([
+export const rival = atuar([
     { em: 0, q: [-30, -45], t: 8, h: 0, m: [6, -88], n: [10, -86], p: [-44, -5], l: [-20, -5] },
     { em: 0.24, q: [-26, -50], t: 24, h: 4, m: [16, -94], n: [20, -90], p: [-42, -8], l: [-18, -8] },
     { em: 0.48, q: [-26, -86], t: 78, c: 8, h: 40, b: 0.6, m: [38, -92], n: [40, -86], p: [-66, -72], l: [-58, -56] },
@@ -30,7 +30,7 @@ const rival = atuar([
 ])
 
 /** The gi: lapels, belt and its two ends. */
-function quimono(ctx: CanvasRenderingContext2D, u: Corpo, cor: string, linha: string, t: number) {
+export function quimono(ctx: CanvasRenderingContext2D, u: Corpo, cor: string, linha: string, t: number) {
     const a = (u.inclinacao * Math.PI) / 180
     const em = (x: number, y: number) => {
         const [bx, by] = [u.quadril[0] * 0.45 + u.cintura[0] * 0.55, u.quadril[1] * 0.45 + u.cintura[1] * 0.55]
@@ -71,7 +71,7 @@ export const judo: Cena = {
         sombraNoChao(ctx, r.quadril[0] - 6, -r.quadril[1] - 20, 40)
         impacto(ctx, [70, -8], tau, 62, 4)
         urso(ctx, r, { tinta: tintaRival, roupa: (v) => quimono(ctx, v, cores.preto, cores.branco, t) })
-        urso(ctx, u, { bracoAtras: t < 1.62, roupa: (v) => quimono(ctx, v, cores.preto, cores.branco, t) })
+        urso(ctx, u, { roupa: (v) => quimono(ctx, v, cores.preto, cores.branco, t) })
         poeira(ctx, [70, 0], tau, 18, 0, 2)
         poeira(ctx, [100, 0], tau - 0.03, 13, 1, 6)
         estilhacos(ctx, [70, -4], tau, { n: 20, forca: 230, abertura: 160, tamanho: 3.4, forma: 'caco' })

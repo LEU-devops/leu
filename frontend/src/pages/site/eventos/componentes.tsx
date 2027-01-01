@@ -92,6 +92,7 @@ function NomeDoEvento({ nome, redes, sobreFoto }: { nome: string; redes?: RedesD
     if (!redes) return <h1 className={cx('m-0', sobreFoto && 'landscape:sobre-foto')}>{nome}</h1>
     const rede = {
         posicao: 'acima',
+        paraDireita: true,
         className: cx('-my-3 ml-1 align-middle sm:ml-2', sobreFoto ? 'portrait:hover:text-leu-red landscape:hover:text-leu-red-on-dark' : 'hover:text-leu-red-on-dark'),
         classeEtiqueta: sobreFoto ? 'portrait:bg-leu-black portrait:text-leu-paper' : undefined,
     } as const
@@ -302,7 +303,7 @@ export function CampeasPorAno({ evento, nome, online, semEdicao, children }: { e
 }
 
 /**
- * The atléticas that take part (all nine, but the ones in `fora`), side by side, only the shields: each one is a link, named for screen readers and in the browser's tip.
+ * The atléticas that take part (all nine, but the ones in `fora`), side by side: the shield and the nickname under it, in one link.
  * While the list is on its way, grey circles keep their places; if it does not come, the shields are the ones of the site itself.
  */
 export function AsAtleticas({ fora = [] }: { fora?: string[] }) {
@@ -310,12 +311,13 @@ export function AsAtleticas({ fora = [] }: { fora?: string[] }) {
     const carregando = atleticas.status === 'carregando'
     const participam = (atleticas.dados?.map((a) => a.siglaCompleta) ?? Object.keys(apelidosAtleticas)).filter((id) => !fora.includes(id))
     return (
-        <ul aria-hidden={carregando || undefined} className={cx('m-0 grid list-none grid-cols-3 justify-items-start gap-x-2 gap-y-6 p-0', participam.length > 7 ? 'sm:grid-cols-5 leu-md:grid-cols-9' : 'sm:grid-cols-4 leu-md:grid-cols-7')}>
+        <ul aria-hidden={carregando || undefined} className={cx('m-0 grid list-none grid-cols-3 justify-items-center gap-x-2 gap-y-6 p-0 sm:justify-items-start', participam.length > 7 ? 'sm:grid-cols-5 leu-md:grid-cols-9' : 'sm:grid-cols-4 leu-md:grid-cols-7')}>
             {participam.map((id) => (
                 <li key={id}>
                     {carregando ? <Esqueleto redondo largura={80} altura={80} className="inline-block!" /> : (
-                        <Link to={`/atleticas/${id}`} aria-label={`${apelidoDe(id)}, ${id}`} title={apelidoDe(id)} className="group block">
+                        <Link to={`/atleticas/${id}`} title={id} className="group block w-20 text-center text-leu-black hover:text-leu-red">
                             <EscudoAtletica atletica={escudoDe(id, atleticas.dados)} semMoldura decorativo className={cx('[--tamanho:80px]', escudoReage)} />
+                            <span className="condensada mt-2.5 block text-lg leading-none">{apelidoDe(id)}</span>
                         </Link>
                     )}
                 </li>
@@ -329,24 +331,19 @@ const paragrafo = cx(textoCorrido, 'max-w-none')
 /**
  * Opening of the pages of the competitions the LEU takes part in, always in the order of the LEU events (eventos-da-leu/PaginaDaLeu.tsx):
  * about (with who organises it), the results (`resultados`), how it works, who takes part and the modalities. The text is in
- * data/paginasEventos.ts. `children` goes under the opening text.
+ * data/paginasEventos.ts. `children`, when there is, takes the place of the line with who organises it and where.
  */
 export function AberturaEvento({ texto, resultados, children }: { texto: TextoEvento; resultados: ReactNode; children?: ReactNode }) {
     return (
         <>
             <Secao titulo="Sobre" id="sobre">
                 <Paragrafos texto={texto.sobre} className={paragrafo}>{(p) => <ComNegrito texto={p} />}</Paragrafos>
-                <div className="mt-8 flex items-center gap-4 leu-md:mt-10">
+                {children ?? <div className="mt-8 flex items-center gap-4 leu-md:mt-10">
                     {texto.organizacao.simbolo && <img src={texto.organizacao.simbolo} alt="" width={80} height={80} decoding="async" className="block size-[72px] shrink-0 object-contain leu-md:size-20" />}
                     <dl className="m-0 flex flex-wrap items-start gap-x-14 gap-y-6">
                         <div>
                             <dt className="text-leu-gray-700">Organização</dt>
                             {texto.organizacao.nome && <dd className="m-0 mt-1 max-w-[30ch] text-lg leading-snug font-semibold text-pretty">{texto.organizacao.nome}</dd>}
-                            {texto.organizacao.atleticas && (
-                                <dd className="m-0 mt-3 flex items-center gap-5">
-                                    {texto.organizacao.atleticas.map((a) => <img key={a.simbolo} src={a.simbolo} alt={a.nome} width={300} height={273} decoding="async" className="block h-24 w-auto leu-md:h-28" />)}
-                                </dd>
-                            )}
                         </div>
                         {texto.onde && (
                             <div>
@@ -355,8 +352,7 @@ export function AberturaEvento({ texto, resultados, children }: { texto: TextoEv
                             </div>
                         )}
                     </dl>
-                </div>
-                {children}
+                </div>}
             </Secao>
             {resultados}
             <Secao titulo="Como funciona" id="como-funciona">
@@ -381,17 +377,6 @@ export function OutrosEventos({ atual }: { atual: string }) {
         <Secao titulo="Outros campeonatos" id="outros-campeonatos">
             <ListaDeCampeonatos atual={atual} />
         </Secao>
-    )
-}
-
-/** Overall placings of the LEU, newest first: the year in the size of the other results. */
-export function ColocacaoGeral({ geral }: { geral: { ano: number; colocacao: string }[] }) {
-    return (
-        <ul className="m-0 flex list-none flex-wrap gap-x-14 gap-y-6 p-0">
-            {[...geral].sort((a, b) => b.ano - a.ano).map((g) => (
-                <li key={g.ano}><span className="num mb-1 block text-[28px] leading-none font-extrabold">{g.ano}</span><Colocacao texto={g.colocacao} /></li>
-            ))}
-        </ul>
     )
 }
 

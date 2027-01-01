@@ -1,6 +1,6 @@
 {
-  "id": "01953b4c-78e8-4e2f-aa34-b9508493a8e5",
-  "prevId": "dce5e8c3-9b21-4a9d-bc6a-355b439c33ba",
+  "id": "702bcba4-4c6b-4496-b74a-98530d356aaa",
+  "prevId": "77a613a6-cb9b-4761-9d65-1a0f95938fe9",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -63,9 +63,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "organization_positions_one_current": {
           "name": "organization_positions_one_current",
@@ -84,38 +84,38 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"organization_positions\".\"ended_on\" is null",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
         "organization_positions_organization_id_organizations_id_fk": {
           "name": "organization_positions_organization_id_organizations_id_fk",
           "tableFrom": "organization_positions",
+          "tableTo": "organizations",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organizations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "organization_positions_user_email_users_email_fk": {
           "name": "organization_positions_user_email_users_email_fk",
           "tableFrom": "organization_positions",
+          "tableTo": "users",
           "columnsFrom": [
             "user_email"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "email"
           ],
-          "onUpdate": "cascade",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -239,10 +239,10 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"organizations\".\"kind\" = 'leu'",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -250,24 +250,24 @@
       "uniqueConstraints": {
         "organizations_short_name_unique": {
           "name": "organizations_short_name_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "short_name"
-          ],
-          "nullsNotDistinct": false
+          ]
         },
         "organizations_name_unique": {
           "name": "organizations_name_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "name"
-          ],
-          "nullsNotDistinct": false
+          ]
         },
         "organizations_site_code_unique": {
           "name": "organizations_site_code_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "site_code"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -327,9 +327,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "sports_team_stints_one_current": {
           "name": "sports_team_stints_one_current",
@@ -354,38 +354,38 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"sports_team_stints\".\"ended_on\" is null",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
         "sports_team_stints_team_id_sports_teams_id_fk": {
           "name": "sports_team_stints_team_id_sports_teams_id_fk",
           "tableFrom": "sports_team_stints",
+          "tableTo": "sports_teams",
           "columnsFrom": [
             "team_id"
           ],
-          "tableTo": "sports_teams",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "sports_team_stints_user_email_users_email_fk": {
           "name": "sports_team_stints_user_email_users_email_fk",
           "tableFrom": "sports_team_stints",
+          "tableTo": "users",
           "columnsFrom": [
             "user_email"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "email"
           ],
-          "onUpdate": "cascade",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -422,26 +422,26 @@
         "sports_teams_organization_id_organizations_id_fk": {
           "name": "sports_teams_organization_id_organizations_id_fk",
           "tableFrom": "sports_teams",
+          "tableTo": "organizations",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organizations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "sports_teams_organization_id_name_unique": {
           "name": "sports_teams_organization_id_name_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "organization_id",
             "name"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -507,17 +507,17 @@
       "uniqueConstraints": {
         "users_ra_unique": {
           "name": "users_ra_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "ra"
-          ],
-          "nullsNotDistinct": false
+          ]
         },
         "users_cpf_unique": {
           "name": "users_cpf_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "cpf"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -572,26 +572,26 @@
         "copa_editions_cup_id_cups_id_fk": {
           "name": "copa_editions_cup_id_cups_id_fk",
           "tableFrom": "copa_editions",
+          "tableTo": "cups",
           "columnsFrom": [
             "cup_id"
           ],
-          "tableTo": "cups",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "copa_editions_cup_id_year_unique": {
           "name": "copa_editions_cup_id_year_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "cup_id",
             "year"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -621,10 +621,10 @@
       "uniqueConstraints": {
         "cups_name_unique": {
           "name": "cups_name_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "name"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -653,28 +653,28 @@
         "edition_modalities_edition_id_copa_editions_id_fk": {
           "name": "edition_modalities_edition_id_copa_editions_id_fk",
           "tableFrom": "edition_modalities",
+          "tableTo": "copa_editions",
           "columnsFrom": [
             "edition_id"
           ],
-          "tableTo": "copa_editions",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "edition_modalities_modality_code_modalities_code_fk": {
           "name": "edition_modalities_modality_code_modalities_code_fk",
           "tableFrom": "edition_modalities",
+          "tableTo": "modalities",
           "columnsFrom": [
             "modality_code"
           ],
-          "tableTo": "modalities",
           "columnsTo": [
             "code"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -733,28 +733,28 @@
         "edition_organizations_edition_id_copa_editions_id_fk": {
           "name": "edition_organizations_edition_id_copa_editions_id_fk",
           "tableFrom": "edition_organizations",
+          "tableTo": "copa_editions",
           "columnsFrom": [
             "edition_id"
           ],
-          "tableTo": "copa_editions",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "edition_organizations_organization_id_organizations_id_fk": {
           "name": "edition_organizations_organization_id_organizations_id_fk",
           "tableFrom": "edition_organizations",
+          "tableTo": "organizations",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organizations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -769,11 +769,11 @@
       "uniqueConstraints": {
         "edition_organizations_edition_id_display_name_unique": {
           "name": "edition_organizations_edition_id_display_name_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "edition_id",
             "display_name"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -814,28 +814,28 @@
         "edition_results_edition_id_copa_editions_id_fk": {
           "name": "edition_results_edition_id_copa_editions_id_fk",
           "tableFrom": "edition_results",
+          "tableTo": "copa_editions",
           "columnsFrom": [
             "edition_id"
           ],
-          "tableTo": "copa_editions",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "edition_results_organization_id_organizations_id_fk": {
           "name": "edition_results_organization_id_organizations_id_fk",
           "tableFrom": "edition_results",
+          "tableTo": "organizations",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organizations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -880,28 +880,28 @@
         "event_results_event_id_events_id_fk": {
           "name": "event_results_event_id_events_id_fk",
           "tableFrom": "event_results",
+          "tableTo": "events",
           "columnsFrom": [
             "event_id"
           ],
-          "tableTo": "events",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "event_results_team_id_organizations_id_fk": {
           "name": "event_results_team_id_organizations_id_fk",
           "tableFrom": "event_results",
+          "tableTo": "organizations",
           "columnsFrom": [
             "team_id"
           ],
-          "tableTo": "organizations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -998,53 +998,53 @@
         "events_edition_id_copa_editions_id_fk": {
           "name": "events_edition_id_copa_editions_id_fk",
           "tableFrom": "events",
+          "tableTo": "copa_editions",
           "columnsFrom": [
             "edition_id"
           ],
-          "tableTo": "copa_editions",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "events_modality_code_modalities_code_fk": {
           "name": "events_modality_code_modalities_code_fk",
           "tableFrom": "events",
+          "tableTo": "modalities",
           "columnsFrom": [
             "modality_code"
           ],
-          "tableTo": "modalities",
           "columnsTo": [
             "code"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "events_venue_id_venues_id_fk": {
           "name": "events_venue_id_venues_id_fk",
           "tableFrom": "events",
+          "tableTo": "venues",
           "columnsFrom": [
             "venue_id"
           ],
-          "tableTo": "venues",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "events_edition_id_modality_code_name_unique": {
           "name": "events_edition_id_modality_code_name_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "edition_id",
             "modality_code",
             "name"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -1183,132 +1183,132 @@
         "matches_edition_id_copa_editions_id_fk": {
           "name": "matches_edition_id_copa_editions_id_fk",
           "tableFrom": "matches",
+          "tableTo": "copa_editions",
           "columnsFrom": [
             "edition_id"
           ],
-          "tableTo": "copa_editions",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "matches_modality_code_modalities_code_fk": {
           "name": "matches_modality_code_modalities_code_fk",
           "tableFrom": "matches",
+          "tableTo": "modalities",
           "columnsFrom": [
             "modality_code"
           ],
-          "tableTo": "modalities",
           "columnsTo": [
             "code"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "matches_next_match_id_matches_id_fk": {
           "name": "matches_next_match_id_matches_id_fk",
           "tableFrom": "matches",
+          "tableTo": "matches",
           "columnsFrom": [
             "next_match_id"
           ],
-          "tableTo": "matches",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "matches_team_a_id_organizations_id_fk": {
           "name": "matches_team_a_id_organizations_id_fk",
           "tableFrom": "matches",
+          "tableTo": "organizations",
           "columnsFrom": [
             "team_a_id"
           ],
-          "tableTo": "organizations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         },
         "matches_team_b_id_organizations_id_fk": {
           "name": "matches_team_b_id_organizations_id_fk",
           "tableFrom": "matches",
+          "tableTo": "organizations",
           "columnsFrom": [
             "team_b_id"
           ],
-          "tableTo": "organizations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         },
         "matches_winner_id_organizations_id_fk": {
           "name": "matches_winner_id_organizations_id_fk",
           "tableFrom": "matches",
+          "tableTo": "organizations",
           "columnsFrom": [
             "winner_id"
           ],
-          "tableTo": "organizations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         },
         "matches_venue_id_venues_id_fk": {
           "name": "matches_venue_id_venues_id_fk",
           "tableFrom": "matches",
+          "tableTo": "venues",
           "columnsFrom": [
             "venue_id"
           ],
-          "tableTo": "venues",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "matches_redator_team_id_organizations_id_fk": {
           "name": "matches_redator_team_id_organizations_id_fk",
           "tableFrom": "matches",
+          "tableTo": "organizations",
           "columnsFrom": [
             "redator_team_id"
           ],
-          "tableTo": "organizations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         },
         "matches_mesario_team_id_organizations_id_fk": {
           "name": "matches_mesario_team_id_organizations_id_fk",
           "tableFrom": "matches",
+          "tableTo": "organizations",
           "columnsFrom": [
             "mesario_team_id"
           ],
-          "tableTo": "organizations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "matches_edition_id_modality_code_round_position_unique": {
           "name": "matches_edition_id_modality_code_round_position_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "edition_id",
             "modality_code",
             "round",
             "position"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -1342,19 +1342,6 @@
           "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true
-        },
-        "type": {
-          "name": "type",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "default_minutes": {
-          "name": "default_minutes",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 90
         }
       },
       "indexes": {},
@@ -1362,26 +1349,26 @@
         "modalities_sport_id_sports_id_fk": {
           "name": "modalities_sport_id_sports_id_fk",
           "tableFrom": "modalities",
+          "tableTo": "sports",
           "columnsFrom": [
             "sport_id"
           ],
-          "tableTo": "sports",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "modalities_sport_id_gender_unique": {
           "name": "modalities_sport_id_gender_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "sport_id",
             "gender"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -1422,41 +1409,41 @@
         "modality_results_edition_id_copa_editions_id_fk": {
           "name": "modality_results_edition_id_copa_editions_id_fk",
           "tableFrom": "modality_results",
+          "tableTo": "copa_editions",
           "columnsFrom": [
             "edition_id"
           ],
-          "tableTo": "copa_editions",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "modality_results_modality_code_modalities_code_fk": {
           "name": "modality_results_modality_code_modalities_code_fk",
           "tableFrom": "modality_results",
+          "tableTo": "modalities",
           "columnsFrom": [
             "modality_code"
           ],
-          "tableTo": "modalities",
           "columnsTo": [
             "code"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "modality_results_organization_id_organizations_id_fk": {
           "name": "modality_results_organization_id_organizations_id_fk",
           "tableFrom": "modality_results",
+          "tableTo": "organizations",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organizations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1502,41 +1489,41 @@
         "registrations_edition_id_copa_editions_id_fk": {
           "name": "registrations_edition_id_copa_editions_id_fk",
           "tableFrom": "registrations",
+          "tableTo": "copa_editions",
           "columnsFrom": [
             "edition_id"
           ],
-          "tableTo": "copa_editions",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "registrations_modality_code_modalities_code_fk": {
           "name": "registrations_modality_code_modalities_code_fk",
           "tableFrom": "registrations",
+          "tableTo": "modalities",
           "columnsFrom": [
             "modality_code"
           ],
-          "tableTo": "modalities",
           "columnsTo": [
             "code"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "registrations_team_id_organizations_id_fk": {
           "name": "registrations_team_id_organizations_id_fk",
           "tableFrom": "registrations",
+          "tableTo": "organizations",
           "columnsFrom": [
             "team_id"
           ],
-          "tableTo": "organizations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1569,6 +1556,20 @@
           "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'chaveamento'"
+        },
+        "default_minutes": {
+          "name": "default_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 90
         }
       },
       "indexes": {},
@@ -1577,10 +1578,10 @@
       "uniqueConstraints": {
         "sports_name_unique": {
           "name": "sports_name_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "name"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -1615,26 +1616,26 @@
         "time_slots_edition_id_copa_editions_id_fk": {
           "name": "time_slots_edition_id_copa_editions_id_fk",
           "tableFrom": "time_slots",
+          "tableTo": "copa_editions",
           "columnsFrom": [
             "edition_id"
           ],
-          "tableTo": "copa_editions",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "time_slots_edition_id_starts_at_unique": {
           "name": "time_slots_edition_id_starts_at_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "edition_id",
             "starts_at"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -1663,28 +1664,28 @@
         "venue_sports_venue_id_venues_id_fk": {
           "name": "venue_sports_venue_id_venues_id_fk",
           "tableFrom": "venue_sports",
+          "tableTo": "venues",
           "columnsFrom": [
             "venue_id"
           ],
-          "tableTo": "venues",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "venue_sports_sport_id_sports_id_fk": {
           "name": "venue_sports_sport_id_sports_id_fk",
           "tableFrom": "venue_sports",
+          "tableTo": "sports",
           "columnsFrom": [
             "sport_id"
           ],
-          "tableTo": "sports",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1735,26 +1736,26 @@
         "venues_parent_id_venues_id_fk": {
           "name": "venues_parent_id_venues_id_fk",
           "tableFrom": "venues",
+          "tableTo": "venues",
           "columnsFrom": [
             "parent_id"
           ],
-          "tableTo": "venues",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "venues_parent_id_name_unique": {
           "name": "venues_parent_id_name_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "parent_id",
             "name"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -1783,28 +1784,28 @@
         "award_recipients_award_id_awards_id_fk": {
           "name": "award_recipients_award_id_awards_id_fk",
           "tableFrom": "award_recipients",
+          "tableTo": "awards",
           "columnsFrom": [
             "award_id"
           ],
-          "tableTo": "awards",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "award_recipients_user_email_users_email_fk": {
           "name": "award_recipients_user_email_users_email_fk",
           "tableFrom": "award_recipients",
+          "tableTo": "users",
           "columnsFrom": [
             "user_email"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "email"
           ],
-          "onUpdate": "cascade",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -1892,41 +1893,41 @@
         "awards_organization_id_organizations_id_fk": {
           "name": "awards_organization_id_organizations_id_fk",
           "tableFrom": "awards",
+          "tableTo": "organizations",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organizations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "awards_sports_team_id_sports_teams_id_fk": {
           "name": "awards_sports_team_id_sports_teams_id_fk",
           "tableFrom": "awards",
+          "tableTo": "sports_teams",
           "columnsFrom": [
             "sports_team_id"
           ],
-          "tableTo": "sports_teams",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "awards_participation_id_participations_id_fk": {
           "name": "awards_participation_id_participations_id_fk",
           "tableFrom": "awards",
+          "tableTo": "participations",
           "columnsFrom": [
             "participation_id"
           ],
-          "tableTo": "participations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1957,28 +1958,28 @@
         "participation_athletes_participation_id_participations_id_fk": {
           "name": "participation_athletes_participation_id_participations_id_fk",
           "tableFrom": "participation_athletes",
+          "tableTo": "participations",
           "columnsFrom": [
             "participation_id"
           ],
-          "tableTo": "participations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "participation_athletes_user_email_users_email_fk": {
           "name": "participation_athletes_user_email_users_email_fk",
           "tableFrom": "participation_athletes",
+          "tableTo": "users",
           "columnsFrom": [
             "user_email"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "email"
           ],
-          "onUpdate": "cascade",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -2066,68 +2067,293 @@
         "participations_organization_id_organizations_id_fk": {
           "name": "participations_organization_id_organizations_id_fk",
           "tableFrom": "participations",
+          "tableTo": "organizations",
           "columnsFrom": [
             "organization_id"
           ],
-          "tableTo": "organizations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "participations_sports_team_id_sports_teams_id_fk": {
           "name": "participations_sports_team_id_sports_teams_id_fk",
           "tableFrom": "participations",
+          "tableTo": "sports_teams",
           "columnsFrom": [
             "sports_team_id"
           ],
-          "tableTo": "sports_teams",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "participations_edition_id_copa_editions_id_fk": {
           "name": "participations_edition_id_copa_editions_id_fk",
           "tableFrom": "participations",
+          "tableTo": "copa_editions",
           "columnsFrom": [
             "edition_id"
           ],
-          "tableTo": "copa_editions",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "participations_modality_code_modalities_code_fk": {
           "name": "participations_modality_code_modalities_code_fk",
           "tableFrom": "participations",
+          "tableTo": "modalities",
           "columnsFrom": [
             "modality_code"
           ],
-          "tableTo": "modalities",
           "columnsTo": [
             "code"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "participations_edition_id_modality_code_organization_id_unique": {
           "name": "participations_edition_id_modality_code_organization_id_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "edition_id",
             "modality_code",
             "organization_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.contatos": {
+      "name": "contatos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "assunto": {
+          "name": "assunto",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "origem": {
+          "name": "origem",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "telefone": {
+          "name": "telefone",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "empresa": {
+          "name": "empresa",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cargo": {
+          "name": "cargo",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "instituicao": {
+          "name": "instituicao",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "curso": {
+          "name": "curso",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "atletica": {
+          "name": "atletica",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "interesses": {
+          "name": "interesses",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "mensagem": {
+          "name": "mensagem",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "consentimento": {
+          "name": "consentimento",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "consentimento_em": {
+          "name": "consentimento_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'novo'"
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "ip_hash": {
+          "name": "ip_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "contatos_ip_recente": {
+          "name": "contatos_ip_recente",
+          "columns": [
+            {
+              "expression": "ip_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "criado_em",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.partidas_champions_leugue": {
+      "name": "partidas_champions_leugue",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(12)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "chave_casa": {
+          "name": "chave_casa",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chave_fora": {
+          "name": "chave_fora",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "atletica_casa": {
+          "name": "atletica_casa",
+          "type": "varchar(12)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "atletica_fora": {
+          "name": "atletica_fora",
+          "type": "varchar(12)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "versao": {
+          "name": "versao",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "mesa": {
+          "name": "mesa",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "atualizada_em": {
+          "name": "atualizada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "partidas_champions_leugue_paradas": {
+          "name": "partidas_champions_leugue_paradas",
+          "columns": [
+            {
+              "expression": "atualizada_em",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -2135,10 +2361,10 @@
   },
   "enums": {},
   "schemas": {},
-  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
+  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},

@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { darPatada } from './darPatada'
+import { acalmar, paginaPronta } from '../../../lib/paginaPronta'
+import { darPatada, ensaiarPatada } from './darPatada'
 import { tela } from './desenhoDaPata'
 import Pata from './Pata'
 import { useSimbolo } from './useSimbolo'
@@ -18,8 +19,8 @@ export interface PataNaFoto {
     tecido: readonly [string, string]
 }
 
-/** In ms: whoever arrives sees the photo first. */
-const ESPERA = 900
+/** In ms: the rehearsal, and a moment of rest after it. */
+const ENSAIO = 1200
 /** The pages where it already jumped: once in each, for each time the site is opened, not every time the visitor comes back. */
 const jaSaltou = new Set<string>()
 
@@ -50,19 +51,20 @@ export default function SimboloNoUniforme({ foto: [larguraFoto, alturaFoto], cen
         return () => observador.disconnect()
     }, [larguraFoto, alturaFoto, x, y, largura])
 
-    // It jumps out by itself once, for whoever is at the top of the page.
+    // It jumps out by itself once, for whoever is at the top of the page: only when the page has loaded for good, and after a rehearsal, because it moves the whole screen and would stutter.
     useEffect(() => {
-        const img = fotoDaCapa(botao.current)
         const pagina = location.pathname
-        if (jaSaltou.has(pagina) || !img) return
-        let relogio: number | undefined
-        const saltar = () => { relogio = window.setTimeout(() => { if (scrollY < 40 && darPatada(pata.current)) jaSaltou.add(pagina) }, ESPERA) }
-        if (img.complete) saltar()
-        else img.addEventListener('load', saltar, { once: true })
-        return () => {
-            window.clearTimeout(relogio)
-            img.removeEventListener('load', saltar)
+        if (jaSaltou.has(pagina)) return
+        const saida = new AbortController()
+        const noTopo = () => !saida.signal.aborted && scrollY < 40
+        const saltar = async () => {
+            await paginaPronta(saida.signal)
+            if (!noTopo() || !ensaiarPatada(pata.current)) return
+            await acalmar(saida.signal, ENSAIO)
+            if (noTopo() && darPatada(pata.current)) jaSaltou.add(pagina)
         }
+        void saltar()
+        return () => saida.abort()
     }, [pata])
 
     return (
@@ -74,7 +76,7 @@ export default function SimboloNoUniforme({ foto: [larguraFoto, alturaFoto], cen
             className="group/uniforme absolute grid size-[max(56px,calc(var(--pata)*1.7))] -translate-1/2 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 focus-visible:rounded-full"
             style={lugar ? { left: lugar.left, top: lugar.top, '--pata': `${lugar.largura}px` } as CSSProperties : { visibility: 'hidden' }}
         >
-            <span className="relative block w-(--pata) opacity-0 group-hover/uniforme:opacity-100 has-data-fora:opacity-100" style={{ transform: `rotate(${giro}deg) skewY(${inclina}deg) scaleY(${estica})` }}>
+            <span className="relative block w-(--pata) opacity-0 group-hover/uniforme:opacity-100 has-data-fora:opacity-100 has-data-ensaio:opacity-1" style={{ transform: `rotate(${giro}deg) skewY(${inclina}deg) scaleY(${estica})` }}>
                 <Pata className="block w-full" style={{ fill: `url(#${id})`, stroke: `url(#${id})` }} strokeWidth={115} strokeLinejoin="round">
                     <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={tela.largura} y2={tela.altura}>
                         <stop stopColor={tecido[0]} />

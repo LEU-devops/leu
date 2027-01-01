@@ -5,7 +5,7 @@ const SAI = 1.92
 const entrada: Ponto = [72, 0]
 
 /** From the block, stretched like an arrow, and then the butterfly that opens the water. */
-const heroi = atuar([
+export const heroi = atuar([
     { em: 0, q: [-86, -80], t: 70, c: 16, h: 28, m: [-58, -40], n: [-54, -40], p: [-94, -41], l: [-74, -41] },
     { em: 0.36, f: 0.5, q: [-92, -74], t: 74, c: 18, h: 30, m: [-60, -40], n: [-56, -40] },
     { em: 0.54, q: [-70, -86], t: 58, c: 0, h: 0, m: [-10, -112], n: [-6, -110], p: [-96, -44], l: [-84, -44], cm: 0.6, cn: 0.6 },

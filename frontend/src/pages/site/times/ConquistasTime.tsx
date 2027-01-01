@@ -43,15 +43,15 @@ function comParenteses(texto: string) {
 const ENTRE_TROFEUS = 90
 const ATRASO_LUZ = 380
 
-/** How many of each placing, in the voice of the titles: goes beside the title of the section. One result alone needs no count. */
-export function ContagemConquistas({ conquistas }: { conquistas: ConquistaTime[] }) {
+/** How many of each placing, in the voice of the titles: goes beside the title of the section or, `emColuna`, one under the other. One result alone needs no count. */
+export function ContagemConquistas({ conquistas, emColuna }: { conquistas: Pick<ConquistaTime, 'colocacao'>[]; emColuna?: boolean }) {
     if (conquistas.length < 2) return null
     return (
-        <ul role="list" className="m-0 flex list-none flex-wrap items-baseline gap-x-3 gap-y-1 p-0 sm:gap-x-5 leu-md:gap-x-7">
+        <ul role="list" className={cx('m-0 flex list-none flex-wrap items-baseline gap-x-3 gap-y-1 p-0 sm:gap-x-5 leu-md:gap-x-7', emColuna && 'leu-md:flex-col leu-md:gap-y-1.5')}>
             {(Object.keys(rotulos) as Medalha[]).map((medalha) => {
                 const n = conquistas.filter((c) => medalhaDaColocacao(c.colocacao) === medalha).length
                 return n > 0 && (
-                    <li key={medalha} className={cx('condensada text-[17px] leading-none sm:text-[20px] leu-md:text-[24px]', medalha === 'ouro' ? 'text-leu-red' : 'text-leu-gray-700')}>
+                    <li key={medalha} className={cx('condensada text-[17px] leading-none sm:text-[20px]', !emColuna && 'leu-md:text-[24px]', medalha === 'ouro' ? 'text-leu-red' : 'text-leu-gray-700')}>
                         {n} {rotulos[medalha][n === 1 ? 0 : 1]}
                     </li>
                 )

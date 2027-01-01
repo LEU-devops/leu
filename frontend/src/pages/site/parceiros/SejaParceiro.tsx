@@ -10,18 +10,20 @@ import type { PropostaParceria } from '../../../types/site'
 const t = textos.parceiros.sejaParceiro
 const cota = 'rounded-card bg-leu-paper p-6 text-leu-black'
 
-/** Red block: the invitation, with the way to the contact page, beside the reach numbers; then the tiers and the media kit. */
+/** Red block: the invitation, with the way to the contact page, beside four numbers about people and where they come from; then the tiers and the media kit. */
 export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<PropostaParceria> }) {
     const cotas = (proposta.dados?.cotas ?? []).filter((c) => temDado(c.contrapartidas))
     const itens = [
-        { rotulo: t.numeros.atleticas, valor: numerosParceiros.atleticas },
+        { rotulo: t.numeros.alunos, valor: numerosParceiros.milAlunos, sufixo: ' mil' },
+        { rotulo: t.numeros.calouros, valor: numerosParceiros.milCalourosPorAno, sufixo: ' mil' },
+        { rotulo: t.numeros.parte, valor: 1, sufixo: ' em 3' },
         { rotulo: t.numeros.seguidores, valor: numerosParceiros.milSeguidoresInstagram, prefixo: '+', sufixo: ' mil' },
     ]
 
     return (
         <section id="seja-parceiro" data-cor-menu className="on-dark scroll-mt-(--header-h) bg-leu-red py-(--section-y) text-leu-paper" aria-labelledby="seja-titulo">
             <div className="container-site">
-                <div className="grid gap-10 leu-md:grid-cols-[3fr_2fr] leu-md:items-center leu-md:gap-14">
+                <div className="grid gap-10 leu-md:grid-cols-2 leu-md:items-center leu-md:gap-14">
                     <div>
                         <h2 id="seja-titulo" className="m-0 max-w-[22ch]">{t.titulo}</h2>
                         <TextoLongo className="mt-4 max-w-[52ch] text-[17px] sm:text-lg leu-md:text-xl">{t.texto}</TextoLongo>
@@ -32,11 +34,13 @@ export default function SejaParceiro({ proposta }: { proposta: EstadoAsync<Propo
                         </TextoLongo>
                     </div>
 
-                    <ul className="m-0 grid list-none grid-cols-2 gap-4 border-t border-leu-paper/35 p-0 pt-8 leu-md:grid-cols-1 leu-md:gap-8 leu-md:border-t-0 leu-md:border-l leu-md:pt-0 leu-md:pl-10" aria-label="Números da LEU">
-                        {itens.map((i) => (
-                            <li key={i.rotulo}><StatNumber {...i} fundo="vermelho" /></li>
-                        ))}
-                    </ul>
+                    <div className="border-t border-leu-paper/35 pt-8 leu-md:border-t-0 leu-md:border-l leu-md:pt-0 leu-md:pl-10">
+                        <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-8 p-0 leu-md:gap-y-10" aria-label="Quem a LEU alcança">
+                            {itens.map((i) => (
+                                <li key={i.rotulo}><StatNumber {...i} fundo="vermelho" /></li>
+                            ))}
+                        </ul>
+                    </div>
                 </div>
 
                 {cotas.length > 0 && (

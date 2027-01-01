@@ -39,6 +39,7 @@ export const esportes: Record<string, Esporte> = {
     volei: { icone: IconBallVolleyball, apelidos: ['voleibol', 'volleyball'] },
     'volei-de-areia': { icone: IconBallVolleyball, apelidos: ['areia', 'praia', 'beach', 'voleibol'] },
     'beisebol-e-softbol': { icone: IconBallBaseball, apelidos: ['baseball', 'softball', 'beisebol', 'softbol', 'bs', 'taco'] },
+    rugby: { icone: IconRugby, apelidos: ['rugbi', 'sevens', 'bola oval', 'try'] },
     tenis: { icone: IconBallTennis, apelidos: ['tennis', 'raquete'] },
     'tenis-de-mesa': { icone: IconPingPong, apelidos: ['ping pong', 'pingpong', 'mesa', 'raquete'] },
     xadrez: { icone: IconChess, apelidos: ['chess', 'tabuleiro'] },

@@ -39,7 +39,7 @@ export const timesMock: Time[] = [
     time('Futebol de Campo', 'masculino', 'futcampo_leu'),
     time('Handebol', 'masculino', 'handleu_masc'), time('Handebol', 'feminino', 'handleu_fem'),
     time('Vôlei', 'masculino', 'voleimascleu'), time('Vôlei', 'feminino', 'voleifemleu'),
-    time('Beisebol & Softbol', 'misto', 'bs_unicamp'),
+    time('Beisebol & Softbol', 'misto', 'bs_unicamp'), time('Rugby', 'misto', 'unicamprugby'),
     time('Tênis', 'misto', 'tenisleu'), time('Tênis de Mesa', 'misto', 'tenisdemesaleu'),
     time('Xadrez', 'misto', 'xadrez_leu'),
     time('Atletismo', 'misto', 'atletismoleu'), time('Natação', 'misto', 'natacao.leu'),

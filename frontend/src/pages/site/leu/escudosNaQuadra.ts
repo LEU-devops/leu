@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react'
 import type { Pagina } from './quadras'
 
-/** Shields with dark parts that vanish on black: a thin white outline that follows the drawing or, when the shield has a single dark colour, its white version. */
+/** Shields with dark parts that vanish on black: a thin white outline that follows the drawing (the green one of the AAAFEAGRI, thinner, is in its file); when the shield has a single dark colour, its white version. The others keep only the outline of their own drawing, as in /atleticas (naCor.ts). */
 const contornoBranco = '[filter:drop-shadow(1px_0_#fff)_drop-shadow(-1px_0_#fff)_drop-shadow(0_1px_#fff)_drop-shadow(0_-1px_#fff)]'
-export const noPreto: Record<string, string> = { AAAMEC: 'brightness-0 invert', AAAFEA: contornoBranco, AAAFEAGRI: contornoBranco, AAAKI: contornoBranco }
+export const noPreto: Record<string, string> = { AAAMEC: 'brightness-0 invert', AAAFEA: contornoBranco }
 
 /** `yLarga`, on computers: where `y` gets to when the court has its full width, for who stands between two texts, which need less height there. */
 export type Ponto = readonly [x: number, y: number, yLarga?: number]
@@ -21,16 +21,16 @@ const noComputador: Record<Pagina, readonly Ponto[]> = {
     campeonatos: [[72, 320], [400, 320], [600, 100], [600, 540], [880, 320], [1128, 320], [1000, 320], [755, 165], [755, 475]],
     // Volleyball, five waiting for the serve in a W, three in front and two behind | four in a diamond, the base of the teams of four: one at the net, two wings, one at the back.
     // Each shield goes to the side of the court where it already is in the circle: 0 and 5 to 8 to the left, 1 to 4 to the right.
-    social: [[395, 118], [815, 118], [770, 320], [985, 320], [815, 522], [395, 522], [190, 376, 414], [375, 320], [190, 264, 226]],
-    // Handball, 3-3 attacking to the right: goalkeeper, centre back, two backs, two wings, pivot on the 6 m line | goalkeeper, who marks the pivot.
-    atleticas: [[72, 320], [775, 320], [720, 178], [720, 462], [804, 76], [804, 564], [970, 266], [1128, 320], [970, 374]],
+    social: [[190, 264, 226], [800, 118], [770, 320], [985, 320], [800, 522], [395, 522], [190, 376, 414], [375, 320], [395, 118]],
+    // Handball, 3-3 attacking to the right: goalkeeper, centre back, a back and a wing on each side (2 and 4, 5 and 3), pivot on the 6 m line | goalkeeper, who marks the pivot.
+    atleticas: [[72, 320], [775, 320], [720, 178], [804, 564], [804, 76], [720, 462], [970, 266], [1128, 320], [970, 374]],
 }
 
 const noCelular: typeof noComputador = {
     times: [[415, 320], [300, 95], [300, 545], [150, 225], [150, 415], [785, 320], [900, 95], [900, 545], [1050, 320]],
     campeonatos: [[72, 320], [390, 320], [600, 95], [600, 545], [862, 320], [1128, 320], [995, 320], [770, 175], [770, 465]],
     social: [[400, 320], [890, 110], [775, 320], [1055, 320], [890, 530], [400, 530], [185, 425], [185, 215], [400, 110]],
-    atleticas: [[72, 320], [785, 320], [800, 115], [800, 525], [1080, 92], [1080, 548], [960, 230], [1128, 320], [960, 410]],
+    atleticas: [[72, 320], [785, 320], [800, 115], [1080, 548], [1080, 92], [800, 525], [960, 230], [1128, 320], [960, 410]],
 }
 
 /** Shield `i` of nine in the centre circle, whose radius is `raio` (CSS length): distance from the centre of the court. */
@@ -39,7 +39,9 @@ function noCirculo(i: number, raio: string): [x: string, y: string] {
     return [`${raio} * ${Math.cos(angulo).toFixed(4)}`, `${raio} * ${Math.sin(angulo).toFixed(4)}`]
 }
 
-const mover = (x: string, y: string) => `calc(-50% + ${x}) calc(-50% + ${y})`
+/** On whole pixels: between two of them, the browser blurs the shield. Browsers without `round()` go without it. */
+const inteiros = typeof CSS !== 'undefined' && CSS.supports('width: round(1.5px, 1px)')
+const mover = (x: string, y: string) => (inteiros ? `calc(-50% + round(${x}, 1px)) calc(-50% + round(${y}, 1px))` : `calc(-50% + ${x}) calc(-50% + ${y})`)
 
 export type Tela = 'computador' | 'celular'
 
@@ -58,6 +60,31 @@ export function lugar(tela: Tela, [x, y, yLarga = y]: Ponto): string {
 export function lugarNoComputador(i: number, ativa: Pagina | null): CSSProperties {
     const jogador = ativa && noComputador[ativa][i]
     return { translate: jogador ? lugar('computador', jogador) : mover(...noCirculo(i, 'min(17cqw, 150px)')) }
+}
+
+/** While somebody chooses who plays the button football. */
+export interface Escolha {
+    /** The number of the shield of each side, or null. */
+    times: readonly [number | null, number | null]
+    aoEscolher: (i: number) => void
+    /** The other person chooses the second one, on another device: what goes in its place until then. Null: the two are chosen here. */
+    outro: string | null
+    /** The other person, who made the match, chooses first: here, nothing yet. */
+    esperando: boolean
+}
+
+/** A shield that cannot be chosen now, because it is of the person of the other device or because they have not chosen. */
+export const travada = ({ times, outro, esperando }: Escolha, i: number) => esperando || (outro !== null && times[1] === i)
+
+/** The side of shield `i`: 0 or 1, or -1 when nobody chose it. */
+export const ladoDe = (escolha: Escolha | undefined, i: number) => escolha?.times.indexOf(i) ?? -1
+
+/** Where the two shields of the button football wait, each one in the half it defends, while the other seven stay round the circle. */
+export const vagas: readonly [Ponto, Ponto] = [[160, 320], [1040, 320]]
+
+/** Computers, while somebody chooses who plays. `lado`: 0 or 1 when the shield is one of the two, else -1. */
+export function lugarNaEscolha(i: number, lado: number): CSSProperties {
+    return lado < 0 ? { translate: mover(...noCirculo(i, 'min(18.2cqw, 200px)')) } : { translate: lugar('computador', vagas[lado]), scale: 1.35 }
 }
 
 /** Phones, at rest: round the LEU in the whole height of the court, because in the centre circle there is no room for nine fingertips (44px each, from a court 280px wide on). */
