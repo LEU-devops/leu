@@ -60,6 +60,7 @@
 	--animate-romper: romper 240ms both;
 	--animate-descobrir: descobrir 300ms linear both;
 	--animate-entrar: entrar 320ms cubic-bezier(0.2, 0, 0, 1) both;
+	--animate-expandir: expandir 800ms cubic-bezier(0.2, 0, 0, 1) backwards;
 
 	@keyframes brilho {
 		from { background-position: 100% 0; }
@@ -83,6 +84,9 @@
 	}
 	@keyframes entrar {
 		from { opacity: 0; transform: translateY(8px); }
+	}
+	@keyframes expandir {
+		from { opacity: 0; transform: translateX(var(--de, 0)) scale(0.35); }
 	}
 	@keyframes assentar {
 		0% { opacity: 0; transform: translateY(-24px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }

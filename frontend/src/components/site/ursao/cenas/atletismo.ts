@@ -1,5 +1,15 @@
 import { atuar, chao, chapa, cores, estilhacos, foco, impacto, naQuadra, passagem, poeira, riscoNoChao, sombraNoChao, traco, trajeto, urso, valor, velocidade, type Cena, type Chave, type Ponto } from './motor'
 
+/** The hurdle, seen a little from the side. */
+export function obstaculo(ctx: CanvasRenderingContext2D) {
+    const em = (y: number, z: number) => naQuadra(barreira, y, z).join(' ')
+    const pes = `M${em(0, -60)}L${em(-54, -60)}M${em(0, 60)}L${em(-54, 60)}M${em(0, -60)}h-26M${em(0, 60)}h-26`
+    traco(ctx, pes, 6.6, cores.preto)
+    traco(ctx, pes, 3.2)
+    chapa(ctx, `M${em(-61, -66)}L${em(-61, 66)}L${em(-46, 66)}L${em(-46, -66)}Z`, cores.branco, 3.4)
+    for (const z of [-50, -10, 30]) chapa(ctx, `M${em(-61, z)}L${em(-61, z + 20)}L${em(-46, z + 20)}L${em(-46, z)}Z`, cores.preto)
+}
+
 /** Where the front foot lands, from where a step starts; from there to the push, that foot does not move. */
 const PISA = 31.5
 
@@ -25,7 +35,7 @@ const SALTO = 0.84
 const barreira = 218
 const fita = 462
 
-const heroi = atuar([
+export const heroi = atuar([
     ...passada(0, -20, true),
     ...passada(0.21, 42, false),
     ...passada(0.42, 104, true),
@@ -37,12 +47,12 @@ const heroi = atuar([
     ...passada(1.655, 336.5, true),
     ...passada(1.865, 398.5, false),
     { em: 2.075, q: [460, -43], t: 14, h: -6, b: 0.6, p: [484, -30], l: [430, -11], m: [440, -58], n: [488, -72] },
-    { em: FITA, q: [484, -44], t: -4, c: -10, h: -20, b: 1, p: [502, -5], l: [462, -30], m: [470, -96], n: [510, -98], cm: 0.6, cn: 0.7 },
-    { em: 2.3, q: [506, -42], t: -8, c: -12, h: -30, b: 1, p: [502, -5], l: [512, -22], m: [476, -112], n: [532, -112] },
-    { em: 2.44, q: [531, -43], l: [562, -9], p: [504, -10], m: [500, -112], n: [556, -112] },
+    { em: FITA, q: [484, -44], t: -4, c: -10, h: -20, b: 1, p: [502, -5], l: [462, -30], m: [446, -78], n: [510, -98], cm: -0.6, cn: 0.7 },
+    { em: 2.3, q: [506, -42], t: -8, c: -12, h: -30, b: 1, p: [502, -5], l: [512, -22], m: [468, -96], n: [532, -112] },
+    { em: 2.44, q: [531, -43], l: [562, -9], p: [504, -10], m: [492, -98], n: [556, -112] },
     { em: 2.5, q: [540, -43], l: [562, -5], p: [512, -22] },
-    { em: 2.64, q: [553, -44], t: -7, l: [562, -5], p: [540, -5], m: [522, -112], n: [578, -114] },
-    { em: 3.2, f: 1, q: [554, -45], t: -8, c: -10, h: -38, b: 1, l: [562, -5], p: [540, -5], m: [522, -114], n: [580, -114] },
+    { em: 2.64, q: [553, -44], t: -7, l: [562, -5], p: [540, -5], m: [512, -98], n: [578, -114] },
+    { em: 3.2, f: 1, q: [554, -45], t: -8, c: -10, h: -38, b: 1, l: [562, -5], p: [540, -5], m: [511, -100], n: [580, -114] },
 ])
 
 const camera = trajeto([[0, 4, -66], [0.42, 122, -68], [0.7, 192, -76], [SALTO, 214, -90], [1.22, 236, -102], [1.5, 300, -76], [1.86, 408, -68], [FITA, 486, -70], [2.7, 542, -72], [3.2, 546, -72]])
@@ -64,13 +74,7 @@ export const atletismo: Cena = {
         let marcas = ''
         for (let x = -240; x < 900; x += 60) marcas += riscoNoChao(x)
         traco(ctx, marcas, 1, 'rgb(255 255 255 / 0.2)')
-        // The hurdle it jumps.
-        const em = (y: number, z: number) => naQuadra(barreira, y, z).join(' ')
-        const pes = `M${em(0, -60)}L${em(-54, -60)}M${em(0, 60)}L${em(-54, 60)}M${em(0, -60)}h-26M${em(0, 60)}h-26`
-        traco(ctx, pes, 6.6, cores.preto)
-        traco(ctx, pes, 3.2)
-        chapa(ctx, `M${em(-61, -66)}L${em(-61, 66)}L${em(-46, 66)}L${em(-46, -66)}Z`, cores.branco, 3.4)
-        for (const z of [-50, -10, 30]) chapa(ctx, `M${em(-61, z)}L${em(-61, z + 20)}L${em(-46, z + 20)}L${em(-46, z)}Z`, cores.preto)
+        obstaculo(ctx)
         // The finish: two posts and the tape, that goes with the chest and flies.
         const chegada = (z: number) => `M${naQuadra(fita + 26, 0, z)}L${naQuadra(fita + 26, -104, z)}`
         traco(ctx, chegada(-46), 7, cores.preto)
@@ -87,7 +91,7 @@ export const atletismo: Cena = {
         poeira(ctx, [140, 0], t - 0.65, 11, -1)
         poeira(ctx, [306, 0], t - 1.5, 12)
         impacto(ctx, [fita + 36, -76], tau, 46, 3)
-        urso(ctx, u, { bracoAtras: tau > 0 })
+        urso(ctx, u)
         if (tau >= 0) {
             // The tape, on the chest, with the ends in the wind.
             const v = Math.sin(t * 24) * 7

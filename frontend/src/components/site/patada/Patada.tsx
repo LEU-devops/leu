@@ -12,7 +12,7 @@ import { centroSemTremor, tremerTela } from './tremerTela'
 /** The marks stay for a moment, so that they are seen, and are gone when the paw arrives. */
 const MARCAS_FICAM = 200
 
-interface Golpe { origem: SVGSVGElement; espelhado: boolean }
+interface Golpe { origem: SVGSVGElement; espelhado: boolean; ensaio?: boolean }
 
 const cores = {
     branco: 'fill-leu-paper stroke-leu-black',
@@ -22,7 +22,7 @@ const cores = {
 /**
  * The stage of the claw: any LEU symbol of the site (SimboloLeu.tsx, and the one on the shirt of the cover) lends its paw, which
  * grows, tears the screen from one side and then from the other, and goes back into the symbol. It is over everything and takes no
- * click: the page goes on working under it.
+ * click: the page goes on working under it. A rehearsal (ensaiarPatada) is the same, but nobody sees it, and a real blow takes its place.
  */
 export default function Patada() {
     const [golpe, setGolpe] = useState<Golpe | null>(null)
@@ -31,18 +31,21 @@ export default function Patada() {
     const pata = useRef<SVGSVGElement>(null)
     const quadro = useRef<HTMLDivElement>(null)
 
-    useEffect(() => montarPalco((origem) => {
+    useEffect(() => montarPalco((origem, ensaio) => {
         if (ocupada.current || document.hidden || menosMovimento()) return false
-        ocupada.current = true
-        espelhado.current = !espelhado.current
-        setGolpe({ origem, espelhado: espelhado.current })
+        if (!ensaio) {
+            ocupada.current = true
+            espelhado.current = !espelhado.current
+        }
+        setGolpe({ origem, espelhado: espelhado.current, ensaio })
         return true
     }), [])
 
     useLayoutEffect(() => {
         const [mao, marcas] = [pata.current, quadro.current]
         if (!golpe || !mao || !marcas) return
-        const { origem } = golpe
+        const { origem, ensaio } = golpe
+        ocupada.current = !ensaio
         const giro = golpe.espelhado ? -1 : 1
         const altura = Math.min(innerHeight * 0.46, innerWidth * 0.7)
         const largura = (altura * tela.largura) / tela.altura
@@ -75,11 +78,12 @@ export default function Patada() {
             marcas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: VOLTA - MARCAS_FICAM, delay: SUBIDA + DESCIDA + MARCAS_FICAM, fill: 'forwards' }),
         ]
         // The paw is out: the symbol waits for it empty.
-        origem.setAttribute('data-fora', '')
+        const marca = ensaio ? 'data-ensaio' : 'data-fora'
+        origem.setAttribute(marca, '')
 
         let pararTremor = () => {}
         const relogios = [
-            window.setTimeout(() => { pararTremor = tremerTela(document.querySelector('.site'), TREMOR) }, SUBIDA),
+            window.setTimeout(() => { pararTremor = tremerTela(document.querySelector('.site'), TREMOR, ensaio) }, SUBIDA),
             window.setTimeout(() => {
                 const casa = noSimbolo()
                 animacoes.push(mao.animate(casa ? [{ transform: embaixo }, { transform: casa }] : [{ transform: embaixo, opacity: 1 }, { transform: embaixo, opacity: 0 }], { duration: VOLTA, easing: casa ? VOLTANDO : 'ease-out', fill: 'forwards' }))
@@ -95,14 +99,14 @@ export default function Patada() {
             relogios.forEach((r) => window.clearTimeout(r))
             pararTremor()
             animacoes.forEach((a) => a.cancel())
-            origem.removeAttribute('data-fora')
+            origem.removeAttribute(marca)
             ocupada.current = false
         }
     }, [golpe])
 
     if (!golpe) return null
     return createPortal(
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-200 overflow-hidden [view-transition-name:patada]">
+        <div aria-hidden="true" className={cx('pointer-events-none fixed inset-0 z-200 overflow-hidden [view-transition-name:patada]', golpe.ensaio && 'opacity-[0.002]')}>
             <Marcas ref={quadro} espelhadas={golpe.espelhado} />
             {/* The outline keeps the paw in sight over a page of its own colour; in the symbol it is too thin to show. */}
             <Pata ref={pata} className={cx('absolute top-0 left-0', cores[golpe.origem.dataset.cor === 'preto' ? 'preto' : 'branco'])} strokeWidth={22} strokeLinejoin="round" paintOrder="stroke" />

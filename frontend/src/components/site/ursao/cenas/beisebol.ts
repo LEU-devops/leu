@@ -3,7 +3,9 @@ import { atuar, bola, chao, chapa, cores, entre, foco, impacto, levar, limitar, 
 const BATE = 1.4
 
 /** From here on the bat is let go. */
-const LARGA = 2.12
+const LARGA = 2.22
+/** The bat comes back over the head by the front: here it is up, clear of the body, and goes from behind it to before it. */
+const PASSA = 1.98
 
 /**
  * The stance of who waits for the ball: knees bent, weight on the back foot, the two hands together beside the back shoulder and
@@ -19,29 +21,30 @@ const corpo = atuar([
     { em: 1.31, g: 0.3, jl: -1, jp: -1, q: [-16, -38], t: 2, c: 0, h: 8, b: 1, m: [-10, -62], l: [-42, -7], p: [10, -5], cm: 0.7 },
     { em: BATE, g: 0, q: [-12, -39], t: -6, c: 2, h: 10, b: 1, m: [18, -66], l: [-36, -9], p: [10, -5], cm: 1 },
     { em: 1.5, q: [-11, -40], t: -10, c: -2, h: 2, b: 1, m: [22, -82], l: [-34, -10] },
-    { em: 1.66, q: [-11, -41], t: -12, c: -6, h: -14, b: 1, m: [6, -96], n: [14, -100], cm: 1 },
-    { em: 1.86, q: [-12, -42], t: -10, c: -6, h: -24, b: 0.6, m: [-2, -90], n: [10, -100], l: [-34, -8] },
+    { em: 1.66, q: [-11, -41], t: -12, c: -6, h: -14, b: 1, m: [20, -80], n: [14, -100], cm: 1 },
+    { em: 1.8, q: [-12, -42], t: -10, c: -6, h: -20, b: 0.6, m: [18, -79], n: [10, -100], l: [-34, -8] },
+    { em: PASSA, q: [-12, -43], t: -8, c: -5, h: -28, b: 0.5, m: [25, -68], n: [16, -90], cm: 1, cn: 0.8 },
     { em: LARGA, q: [-12, -44], t: -8, c: -4, h: -32, b: 0.5, m: [-40, -66], n: [18, -92], l: [-30, -5], p: [10, -5], cm: 0.4, cn: 0.8 },
     { em: 2.42, q: [-12, -45], t: -8, c: -6, h: -34, b: 1, m: [-48, -60], n: [24, -104], cm: -0.6, cn: 0.7 },
     { em: 3.2, f: 1, q: [-12, -44], t: -10, c: -8, h: -36, b: 1, m: [-49, -58], n: [24, -107] },
 ])
 /** Where the bat points to: round the body, in degrees (180 is back, 90 to whoever looks, 0 ahead, -90 away), and up. */
-const volta = valor([[0, 176], [0.24, 186], [0.46, 172], [0.74, 200], [1.2, 206], [1.31, 118], [BATE, 4], [1.5, -78], [1.66, -150], [1.86, -172], [LARGA, -180]])
-const ergue = valor([[0, 62], [0.24, 70], [0.46, 60], [0.74, 58], [1.02, 52], [1.2, 40], [1.31, -8], [BATE, -3], [1.5, 14], [1.66, 34], [1.86, 40], [LARGA, 62]])
+const volta = valor([[0, 176], [0.24, 186], [0.46, 172], [0.74, 200], [1.2, 206], [1.31, 118], [BATE, 4], [1.5, -78], [1.66, -150], [1.8, -160], [PASSA, 0], [2.08, 90], [LARGA, 180]])
+const ergue = valor([[0, 62], [0.24, 70], [0.46, 60], [0.74, 58], [1.02, 52], [1.2, 40], [1.31, -8], [BATE, -3], [1.5, 14], [1.66, 34], [1.8, 40], [PASSA, 82], [2.08, 34], [LARGA, 62]])
 /** The bat on the screen: one unit of it, that gets shorter when it points to whoever looks. */
-const rumo = (t: number): Ponto => {
+export const rumo = (t: number): Ponto => {
     const [v, e] = [(volta(t) * Math.PI) / 180, (ergue(t) * Math.PI) / 180]
     return naQuadra(Math.cos(v) * Math.cos(e), -Math.sin(e), Math.sin(v) * Math.cos(e))
 }
 /** The other hand is on the bat too, above the first one, until it is let go. */
-const heroi = (t: number): Corpo => {
+export const heroi = (t: number): Corpo => {
     const u = corpo(t)
     const [x, y] = rumo(t)
     const noTaco: Ponto = [u.maoP[0] + x * 9, u.maoP[1] + y * 9]
     return levar(u, 'L', entre(noTaco, u.maoL, passagem(t, 1.82, 1.98)), t < 1.25 ? -1 : 1)
 }
 
-function taco(ctx: CanvasRenderingContext2D, [x, y]: Ponto, [rx, ry]: Ponto) {
+export function taco(ctx: CanvasRenderingContext2D, [x, y]: Ponto, [rx, ry]: Ponto) {
     const comprido = Math.hypot(rx, ry)
     const giro = Math.atan2(ry, rx)
     ctx.save()
@@ -108,9 +111,9 @@ export const beisebol: Cena = {
         impacto(ctx, encontro, t - BATE, 50, 5)
         if (t > 1.22 && t < 1.74) rastro(ctx, (s) => ponta(s), t, 0.12, 13, cores.branco, 0.75)
         const solta = t > LARGA
-        const longeDele = t > BATE + 0.05 && t < LARGA - 0.12
+        const longeDele = t > BATE + 0.05 && t < PASSA
         const comTaco = () => { if (!solta) taco(ctx, u.maoP, rumo(t)) }
-        urso(ctx, u, { bracoAtras: t > 1.56 && t < 2.02, naMaoDeLonge: longeDele ? comTaco : undefined, naMao: longeDele ? undefined : comTaco })
+        urso(ctx, u, { naMaoDeLonge: longeDele ? comTaco : undefined, naMao: longeDele ? undefined : comTaco })
         if (solta) taco(ctx, largado(Math.min(t, LARGA + CAIU)), rodando(Math.min(t, LARGA + CAIU)))
         rastro(ctx, ondeBola, t, t < BATE ? 0.12 : 0.16, 7, cores.branco, t < BATE ? 0.5 : 0.9)
         if (t < 2.2) bola(ctx, ondeBola(t), 5.6, t * 16, linhasDaBola.costura)

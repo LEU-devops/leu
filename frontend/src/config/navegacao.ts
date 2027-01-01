@@ -38,6 +38,9 @@ export const menuEventos: ItemMenu[] = todosEventos.filter((i) => eventosPublica
 export const rotasConta = {
     entrar: '/entrar',
     criarConta: '/criar-conta',
+    esqueciSenha: '/esqueci-a-senha',
+    /** Where the link of the e-mail opens (backend/src/config/recuperacao.ts). */
+    novaSenha: '/nova-senha',
     minhaArea: '/minha-area',
     gestao: '/gestao',
     entidade: '/entidade',

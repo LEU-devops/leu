@@ -10,9 +10,9 @@ const linha: Ponto = [128, -8]
 const heroi = atuar([
     { em: 0, q: [-44, -45], t: 8, h: 8, m: [-12, -62], n: [-10, -60], p: [-60, -5], l: [-32, -5] },
     { em: 0.3, q: [-44, -43], t: 6, h: 0, m: [-52, -40], n: [-10, -64], p: [-60, -5], l: [-32, -5], cm: -0.4 },
-    { em: 0.6, q: [-40, -42], t: -8, c: -6, h: -40, m: [-82, -78], n: [-4, -122], cm: -1, cn: 0.6 },
-    { em: 0.9, q: [-36, -36], t: -16, c: -10, h: -54, m: [-72, -112], n: [-4, -130], p: [-58, -5], l: [-30, -5], cm: -1 },
-    { em: 1.24, f: 0.6, q: [-34, -34], t: -18, c: -14, h: -56, b: 0.7, m: [-68, -114], n: [-2, -132], cm: -1 },
+    { em: 0.6, q: [-40, -42], t: -8, c: -6, h: -40, m: [-80, -74], n: [-4, -122], cm: -1, cn: 0.6 },
+    { em: 0.9, q: [-36, -36], t: -16, c: -10, h: -54, m: [-78, -80], n: [-4, -130], p: [-58, -5], l: [-30, -5], cm: -1 },
+    { em: 1.24, f: 0.6, q: [-34, -34], t: -18, c: -14, h: -56, b: 0.7, m: [-77, -80], n: [-2, -132], cm: -1 },
     { em: 1.36, q: [-24, -58], t: -6, c: -10, h: -48, b: 1, m: [-40, -122], n: [6, -104], p: [-46, -18], l: [-28, -12], cm: -0.8, cn: 1 },
     { em: BATE, q: [-18, -72], t: 2, c: -4, h: -42, b: 1, m: [10, -136], n: [2, -84], p: [-46, -36], l: [-26, -28], cm: 0.2 },
     { em: 1.54, q: [-14, -66], t: 30, c: 12, h: 4, b: 1, m: [22, -92], n: [-18, -70], p: [-50, -44], l: [-16, -22], cm: 0.6 },
@@ -24,8 +24,8 @@ const heroi = atuar([
 ])
 const angulo = valor([[0, -20], [0.3, 60], [0.6, 170], [0.9, 250], [1.24, 252], [1.36, 120], [BATE, 294], [1.54, 372], [1.7, 470], [1.9, 400], [2.04, 350], [2.4, 296], [3, 290]])
 
-/** Racket in the near hand; `giro` is where it points to, in degrees. */
-function raquete(ctx: CanvasRenderingContext2D, u: Corpo, giro: number) {
+/** Racket in the near hand; `giro` is where it points to, in degrees; `corda`, the colour of the strings. */
+export function raquete(ctx: CanvasRenderingContext2D, u: Corpo, giro: number, corda: string = cores.branco) {
     ctx.save()
     ctx.translate(u.maoP[0], u.maoP[1])
     ctx.rotate((giro * Math.PI) / 180)
@@ -34,7 +34,7 @@ function raquete(ctx: CanvasRenderingContext2D, u: Corpo, giro: number) {
     traco(ctx, aro, 7, cores.preto)
     ctx.fillStyle = 'rgb(255 255 255 / 0.3)'
     ctx.fill(aro)
-    traco(ctx, 'M26 -9V9M32 -11V11M38 -11V11M44 -9V9M21 -5H50M19 0H52M21 5H50', 0.8)
+    traco(ctx, 'M26 -9V9M32 -11V11M38 -11V11M44 -9V9M21 -5H50M19 0H52M21 5H50', 0.8, corda)
     traco(ctx, 'M0 0H20', 3)
     traco(ctx, aro, 3.4)
     ctx.restore()
@@ -78,7 +78,7 @@ export const tenis: Cena = {
         poeira(ctx, [-2, 0], t - 1.7, 9)
         if (t > BATE - 0.12 && t < BATE + 0.32) rastro(ctx, ponta, t, 0.13, 12, cores.branco, 0.6)
         impacto(ctx, encontro, t - BATE, 34, 7)
-        urso(ctx, u, { bracoAtras: t > 0.5 && t < 1.42, naMao: (v) => raquete(ctx, v, angulo(t)) })
+        urso(ctx, u, { naMao: (v) => raquete(ctx, v, angulo(t)) })
         if (t <= BATE) bola(ctx, ondeBola(t), 5, t * 12, linhasDaBola.costura)
     },
 }

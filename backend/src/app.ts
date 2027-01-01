@@ -20,6 +20,8 @@ import championsRoutes from "./modules/results/routes";
 import participationsRoutes from "./modules/participations/routes";
 import siteRoutes from "./modules/site/routes";
 import contactsRoutes from "./modules/contacts/routes";
+import passwordResetRoutes from "./modules/password-reset/routes";
+import botaoRoutes from "./modules/botao/routes";
 
 import { errorMiddleware } from "./middlewares/error.middleware";
 config({ quiet: true });
@@ -60,6 +62,7 @@ app.get("/", (_, res) => {
 });
 
 app.use("/auth", authRoutes);
+app.use("/password-reset", passwordResetRoutes);
 app.use("/modalities", modalitiesRoutes);
 app.use("/modalities", eventsRoutes); // atletismo, natação: registrations and internal events
 app.use("/matches", matchesRoutes);
@@ -74,6 +77,7 @@ app.use("/cups", cupsRouter);
 app.use("/copa-editions", editionsRoutes);
 app.use("/champions", championsRoutes);
 app.use("/participations", participationsRoutes);
+app.use("/botao", botaoRoutes); // the online button football
 app.use("/", contactsRoutes); // POST /contato, GET /contatos
 app.use("/", siteRoutes); // institutional site: /atleticas, /diretorias
 
