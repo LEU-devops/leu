@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { EMPTY_BOX, ERROR_BOX, PANEL_TITLE, WARNING_BOX } from '../../../components/copas/estilos'
 import { Navigate, useParams } from 'react-router-dom'
 import CabecalhoPagina from '../../../components/copas/CabecalhoPagina'
@@ -11,12 +11,14 @@ import EventsStandingsTable from '../../../components/events/EventsStandingsTabl
 import NewEventForm from '../../../components/events/NewEventForm'
 import RegistrationsSection from '../../../components/events/RegistrationsSection'
 import { Carregando } from '../../../components/ui'
-import { getEventsView, getModalities, getTeams, getTimeSlots, getVenues, type EventsView } from '../../../services/competition'
+import { getEventsView, getModalities, getTeams, getTimeSlots, getVenues } from '../../../services/competition'
+import { useEdicaoOtimista } from '../../../hooks/useEdicaoOtimista'
+import { salvamentosConcluidos } from '../../../lib/salvamentos'
 import { isEventsModality, type Modality, type Team, type TimeSlot, type Venue } from '../../../types/competition'
 
 /** Mounted with a key per edition and modality, so every state below starts fresh when the modality changes. */
 function ModalityEvents({ modality, canEdit }: { modality: Modality; canEdit: boolean }) {
-    const [view, setView] = useState<EventsView | null>(null)
+    const { dados: view, confirmado, salvando, definir, editar } = useEdicaoOtimista(useCallback(() => getEventsView(modality), [modality]))
     const [allTeams, setAllTeams] = useState<Team[]>([])
     const [venues, setVenues] = useState<Venue[]>([])
     const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([])
@@ -24,10 +26,11 @@ function ModalityEvents({ modality, canEdit }: { modality: Modality; canEdit: bo
 
     useEffect(() => {
         let cancelled = false
-        Promise.all([getEventsView(modality), getTeams(modality.edition_id), getVenues(), getTimeSlots(modality.edition_id)])
+        salvamentosConcluidos()
+            .then(() => Promise.all([getEventsView(modality), getTeams(modality.edition_id), getVenues(), getTimeSlots(modality.edition_id)]))
             .then(([data, teams, allVenues, slots]) => {
                 if (cancelled) return
-                setView(data)
+                definir(data)
                 setAllTeams(teams)
                 setVenues(allVenues)
                 setTimeSlots(slots)
@@ -38,10 +41,10 @@ function ModalityEvents({ modality, canEdit }: { modality: Modality; canEdit: bo
         return () => {
             cancelled = true
         }
-    }, [modality])
+    }, [modality, definir])
 
     if (error) return <p className={ERROR_BOX}>{error}</p>
-    if (view === null) return <Carregando />
+    if (view === null || confirmado === null) return <Carregando />
 
     const finishedCount = view.events.filter((e) => e.finished).length
     const tiebreakEvent = view.events.find((e) => e.desempate)
@@ -58,11 +61,11 @@ function ModalityEvents({ modality, canEdit }: { modality: Modality; canEdit: bo
                 <p className="mt-0.5 mb-0 text-sm text-leu-gray-700">{summary}</p>
             </div>
 
-            <RegistrationsSection modality={modality} registered={view.teams} allTeams={allTeams} canEdit={canEdit} onChange={setView} />
+            <RegistrationsSection modality={modality} registered={view.teams} allTeams={allTeams} canEdit={canEdit} editar={editar} />
 
             <section className="space-y-3">
                 <div>
-                    <h4 className={PANEL_TITLE}>Classificação</h4>
+                    <h4 className={PANEL_TITLE}>Classificação{salvando ? <span className="ml-2 text-sm font-normal text-leu-gray-700">Atualizando…</span> : null}</h4>
                     <p className="text-sm text-leu-gray-700">
                         Soma dos pontos das provas encerradas. A colocação final aqui é o que pontua na tabela geral; enquanto houver provas abertas, todos os times ficam com faixas em aberto.
                     </p>
@@ -74,11 +77,12 @@ function ModalityEvents({ modality, canEdit }: { modality: Modality; canEdit: bo
                 {canEdit && view.events.length > 0 && !tiebreakEvent ? (
                     <p className={WARNING_BOX}>Nenhuma prova está marcada como desempate. Edite uma prova e marque a opção Desempate.</p>
                 ) : null}
-                {view.error ? <p className={WARNING_BOX}>{view.error}</p> : null}
-                {view.teams.length === 0 ? (
+                {/* Os pontos são do servidor: a tabela inteira muda junto, quando ele responde. */}
+                {confirmado.error ? <p className={WARNING_BOX}>{confirmado.error}</p> : null}
+                {confirmado.teams.length === 0 ? (
                     <p className="text-sm text-leu-gray-700">Nenhum time inscrito.</p>
-                ) : view.standings ? (
-                    <EventsStandingsTable teams={view.teams} events={view.events} standings={view.standings} />
+                ) : confirmado.standings ? (
+                    <EventsStandingsTable teams={confirmado.teams} events={confirmado.events} standings={confirmado.standings} />
                 ) : null}
             </section>
 
@@ -91,14 +95,14 @@ function ModalityEvents({ modality, canEdit }: { modality: Modality; canEdit: bo
                     </p>
                 </div>
 
-                {canEdit ? <NewEventForm modality={modality} onChange={setView} /> : null}
+                {canEdit ? <NewEventForm modality={modality} editar={editar} /> : null}
 
                 {view.events.length === 0 ? (
                     <p className="text-sm text-leu-gray-700">Nenhuma prova cadastrada.</p>
                 ) : (
                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                         {view.events.map((event) => (
-                            <EventCard key={event.id} modality={modality} event={event} teams={view.teams} canEdit={canEdit} onChange={setView}
+                            <EventCard key={event.id} modality={modality} event={event} teams={view.teams} canEdit={canEdit} editar={editar}
                                 schedule={{ events: view.events, venues, timeSlots, defaultMinutes: modality.default_minutes, sportId: modality.sport_id }} />
                         ))}
                     </div>

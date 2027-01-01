@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { formatMinutes } from '../schedule/time'
+import type { Editar } from '../../hooks/useEdicaoOtimista'
 import { useGerenciaCopas } from '../../auth/useAuth'
 import { formatSchedule, stageLabel, type BracketMatch, type Team, type TimeSlot, type Venue } from '../../types/competition'
 import BracketLayout, { type BracketRound } from './BracketLayout'
@@ -57,13 +58,13 @@ interface Props {
     /** The modality's default match duration, in minutes, and its sport (which picks the venues). */
     defaultMinutes: number
     sportId: number
-    /** Called with the updated bracket after a match is edited. */
-    onChange?: (matches: BracketMatch[]) => void
+    /** Changes a match; without it the bracket is read-only. */
+    editar?: Editar<BracketMatch[]>
 }
 
-export default function BracketView({ matches, venues, timeSlots, teams, defaultMinutes, sportId, onChange }: Props) {
+export default function BracketView({ matches, venues, timeSlots, teams, defaultMinutes, sportId, editar }: Props) {
     const [editingId, setEditingId] = useState<number | null>(null)
-    const canEdit = useGerenciaCopas() && onChange !== undefined
+    const canEdit = useGerenciaCopas() && editar !== undefined
     const venueById = new Map(venues.map((v) => [v.id, v]))
 
     const totalRounds = Math.max(...matches.map((m) => m.round))
@@ -89,7 +90,7 @@ export default function BracketView({ matches, venues, timeSlots, teams, default
     return (
         <>
             <BracketLayout rounds={rounds} />
-            {editing && onChange ? (
+            {editing && editar ? (
                 <MatchDialog
                     key={editing.id}
                     match={editing}
@@ -101,7 +102,7 @@ export default function BracketView({ matches, venues, timeSlots, teams, default
                     sportId={sportId}
                     allTeams={teams}
                     onClose={() => setEditingId(null)}
-                    onChange={onChange}
+                    editar={editar}
                 />
             ) : null}
         </>

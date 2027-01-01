@@ -1,16 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ERROR_BOX, INPUT_CLASS, SMALL_BUTTON, SMALL_PRIMARY } from '../copas/estilos'
-import { clearMatchResult, setMatchResult, setMatchSchedule } from '../../services/competition'
-import type { BracketMatch as MatchRow, ModalityRef } from '../../types/competition'
-
-/** The modality (in its edition) a match belongs to. */
-function modalityOf(match: MatchRow): ModalityRef {
-    return { code: match.modality_code, edition_id: match.edition_id }
-}
+import { INPUT_CLASS, SMALL_BUTTON, SMALL_PRIMARY } from '../copas/estilos'
+import type { Editar } from '../../hooks/useEdicaoOtimista'
 import type { BracketMatch, Team, TimeSlot, Venue } from '../../types/competition'
 import Select from '../Select'
 import ScheduleFields from '../schedule/ScheduleFields'
 import { joinLocal, scheduleProblem, splitLocal, type ScheduleValue } from '../schedule/time'
+import { agendarPartida, darResultado, desfazerResultado } from './edicoes'
 import TeamLogo from './TeamLogo'
 
 type Side = 'a' | 'b'
@@ -26,13 +21,6 @@ function impliedWinner(scoreA: string, scoreB: string): Side | null {
     const b = leadingNumber(scoreB)
     if (a === null || b === null || a === b) return null
     return a > b ? 'a' : 'b'
-}
-
-function errorMessage(error: unknown): string {
-    const text = error instanceof Error ? error.message : ''
-    if (text.includes('status: 403')) return 'Você não tem permissão para editar partidas.'
-    const match = text.match(/"message":"([^"]+)"/)
-    return match ? match[1] : 'Não foi possível salvar. Tente novamente.'
 }
 
 const SECTION_TITLE = 'mb-2 text-xs font-bold uppercase tracking-label text-leu-gray-700'
@@ -51,10 +39,10 @@ interface Props {
     /** Every registered team, to pick the neutral teams (redator, mesário) from. */
     allTeams: Team[]
     onClose: () => void
-    onChange: (matches: BracketMatch[]) => void
+    editar: Editar<BracketMatch[]>
 }
 
-export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots, defaultMinutes, sportId, allTeams, onClose, onChange }: Props) {
+export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots, defaultMinutes, sportId, allTeams, onClose, editar }: Props) {
     const hasTeams = match.team_a_id !== null && match.team_b_id !== null
     const isFinished = match.winner_id !== null
     const isLocked = nextMatch !== null && nextMatch.winner_id !== null
@@ -72,9 +60,6 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
     const [isWalkover, setIsWalkover] = useState(match.walkover)
     // Once the user picks a winner by hand, the scores stop driving the toggle.
     const [isOverridden, setIsOverridden] = useState(isFinished)
-
-    const [error, setError] = useState<string | null>(null)
-    const [isSaving, setIsSaving] = useState(false)
 
     useEffect(() => {
         function onKeyDown(event: KeyboardEvent) {
@@ -108,45 +93,25 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
     const originalWinner: Side | null = isFinished ? (match.winner_id === match.team_a_id ? 'a' : 'b') : null
     const resultChanged = hasTeams && !isLocked && (scoreA !== String(match.score_a ?? '') || scoreB !== String(match.score_b ?? '') || winner !== originalWinner || isWalkover !== match.walkover)
     const resultProblem = resultChanged && winner === null ? (isWalkover ? 'Escolha quem venceu por W.O.' : 'Preencha os placares ou escolha o vencedor.') : null
-    const canSave = (scheduleChanged || resultChanged) && problem === null && resultProblem === null && !isSaving
+    const canSave = (scheduleChanged || resultChanged) && problem === null && resultProblem === null
 
-    /** Saves what changed: the schedule, then the result. A failure keeps the dialog open with what was already saved. */
-    async function save() {
-        setError(null)
-        setIsSaving(true)
-        let saved: BracketMatch[] | null = null
-        try {
-            if (scheduleChanged)
-                saved = await setMatchSchedule(modalityOf(match), match.id, {
-                    scheduledAt,
-                    durationMinutes: schedule.minutes,
-                    venueId: schedule.venueId,
-                    redatorTeamId: neutralId(redatorId),
-                    mesarioTeamId: neutralId(mesarioId),
-                })
-            if (resultChanged && winner)
-                saved = await setMatchResult(modalityOf(match), match.id, { scoreA, scoreB, winner, walkover: isWalkover })
-            if (saved) onChange(saved)
-            onClose()
-        } catch (saveError) {
-            if (saved) onChange(saved)
-            setError(errorMessage(saveError))
-        } finally {
-            setIsSaving(false)
-        }
+    /** Salva o que mudou e fecha: a chave já mostra a mudança, e uma falha aparece no aviso do pé da tela. */
+    function save() {
+        if (scheduleChanged)
+            editar(agendarPartida(match, {
+                scheduledAt,
+                durationMinutes: schedule.minutes,
+                venueId: schedule.venueId,
+                redatorTeamId: neutralId(redatorId),
+                mesarioTeamId: neutralId(mesarioId),
+            }, allTeams, venues))
+        if (resultChanged && winner) editar(darResultado(match, { scoreA, scoreB, winner, walkover: isWalkover }))
+        onClose()
     }
 
-    async function undoResult() {
-        setError(null)
-        setIsSaving(true)
-        try {
-            onChange(await clearMatchResult(modalityOf(match), match.id))
-            onClose()
-        } catch (undoError) {
-            setError(errorMessage(undoError))
-        } finally {
-            setIsSaving(false)
-        }
+    function undoResult() {
+        editar(desfazerResultado(match))
+        onClose()
     }
 
     // The neutral teams are other teams: the ones playing this match are not offered.
@@ -252,7 +217,7 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
                         ) : null}
 
                         {isFinished ? (
-                            <button type="button" className={`${SMALL_BUTTON} mt-2 -ml-3`} disabled={isLocked || isSaving} onClick={() => void undoResult()}>
+                            <button type="button" className={`${SMALL_BUTTON} mt-2 -ml-3`} disabled={isLocked} onClick={undoResult}>
                                 Desfazer resultado
                             </button>
                         ) : null}
@@ -262,12 +227,10 @@ export default function MatchDialog({ match, nextMatch, stage, venues, timeSlots
                 )}
                 </div>
 
-                {error ? <p className={`mt-3 ${ERROR_BOX}`}>{error}</p> : null}
-
                 <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-leu-gray-200 pt-3">
                     {resultProblem ? <span className="mr-auto text-xs text-leu-gray-700">{resultProblem}</span> : null}
                     <button type="button" className={SMALL_BUTTON} onClick={onClose}>{scheduleChanged || resultChanged ? 'Cancelar' : 'Fechar'}</button>
-                    <button type="button" className={SMALL_PRIMARY} disabled={!canSave} onClick={() => void save()}>{isSaving ? 'Salvando...' : 'Salvar'}</button>
+                    <button type="button" className={SMALL_PRIMARY} disabled={!canSave} onClick={save}>Salvar</button>
                 </div>
             </div>
         </div>

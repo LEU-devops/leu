@@ -55,7 +55,7 @@ function PointsCell({ cell }: { cell: StandingsCell | null }) {
 }
 
 /** On/off switch for the supporters bonus. */
-function BonusToggle({ team, disabled, onChange }: { team: StandingsTeam; disabled: boolean; onChange: (earned: boolean) => void }) {
+function BonusToggle({ team, onChange }: { team: StandingsTeam; onChange: (earned: boolean) => void }) {
     const earned = team.bonus_torcida.earned
     return (
         <button
@@ -63,9 +63,8 @@ function BonusToggle({ team, disabled, onChange }: { team: StandingsTeam; disabl
             role="switch"
             aria-checked={earned}
             aria-label={`Bônus de torcida de ${team.name}`}
-            disabled={disabled}
             onClick={() => onChange(!earned)}
-            className={`inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition ${
                 earned ? 'border-emerald-700 bg-emerald-700' : 'border-leu-gray-400 bg-leu-gray-200'
             }`}
         >
@@ -76,9 +75,9 @@ function BonusToggle({ team, disabled, onChange }: { team: StandingsTeam; disabl
 
 /**
  * Numeric box for the penalty. The value is sent when the box loses focus or on Enter.
- * Rendered with `key={team.penalty_points}` so the draft resets whenever the server value changes.
+ * Rendered with `key={team.penalty_points}` so the draft resets whenever the saved value changes, or a failed change is undone.
  */
-function PenaltyInput({ team, disabled, onChange }: { team: StandingsTeam; disabled: boolean; onChange: (points: number) => void }) {
+function PenaltyInput({ team, onChange }: { team: StandingsTeam; onChange: (points: number) => void }) {
     const [draft, setDraft] = useState(String(team.penalty_points))
 
     function commit() {
@@ -105,12 +104,11 @@ function PenaltyInput({ team, disabled, onChange }: { team: StandingsTeam; disab
             step={1}
             inputMode="numeric"
             value={draft}
-            disabled={disabled}
             aria-label={`Penalidade de ${team.name}`}
             onChange={(event) => setDraft(event.target.value)}
             onBlur={commit}
             onKeyDown={onKeyDown}
-            className={`w-16 rounded-lg border px-2 py-1 text-center tabular-nums transition focus:border-leu-red disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`w-16 rounded-lg border px-2 py-1 text-center tabular-nums transition focus:border-leu-red ${
                 team.penalty_points > 0 ? 'border-leu-red bg-leu-red-soft font-semibold text-leu-red' : 'border-leu-gray-400 bg-white text-leu-gray-700'
             }`}
         />
@@ -120,12 +118,10 @@ function PenaltyInput({ team, disabled, onChange }: { team: StandingsTeam; disab
 interface Props {
     standings: Standings
     /** When set, the bonus and penalty columns become editable. */
-    onScoringChange?: (teamId: number, scoring: { bonusTorcida?: boolean; penaltyPoints?: number }) => Promise<void>
-    /** Id of the team whose scoring is being saved. */
-    savingTeamId?: number | null
+    onScoringChange?: (team: StandingsTeam, scoring: { bonusTorcida?: boolean; penaltyPoints?: number }) => void
 }
 
-export default function StandingsTable({ standings, onScoringChange, savingTeamId = null }: Props) {
+export default function StandingsTable({ standings, onScoringChange }: Props) {
     const teams = [...standings.teams].sort(compareTeams)
     const modalities = standings.modalities
     const canEdit = onScoringChange !== undefined
@@ -148,9 +144,8 @@ export default function StandingsTable({ standings, onScoringChange, savingTeamI
                 </thead>
                 <tbody>
                     {teams.map((team, index) => {
-                        const isSaving = savingTeamId === team.id
                         return (
-                            <tr key={team.id} className={`group border-b border-leu-gray-200 last:border-0 hover:bg-leu-gray-100 ${isSaving ? 'opacity-60' : ''}`}>
+                            <tr key={team.id} className="group border-b border-leu-gray-200 last:border-0 hover:bg-leu-gray-100">
                                 <td className={`${STICKY_COLUMN} px-2 py-2 text-right text-xs tabular-nums text-leu-gray-700`}>{index + 1}</td>
                                 <th scope="row" className={`${STICKY_COLUMN} left-8 px-2 py-2 text-left font-medium text-leu-black`}>
                                     <span className="flex items-center gap-2">
@@ -164,7 +159,7 @@ export default function StandingsTable({ standings, onScoringChange, savingTeamI
                                 <td className="border-l border-leu-gray-200 px-2 py-1.5 text-center align-middle">
                                     {canEdit ? (
                                         <span className="inline-flex items-center justify-center gap-2">
-                                            <BonusToggle team={team} disabled={isSaving} onChange={(earned) => onScoringChange(team.id, { bonusTorcida: earned })} />
+                                            <BonusToggle team={team} onChange={(earned) => onScoringChange(team, { bonusTorcida: earned })} />
                                             <span className={`w-6 text-left text-xs tabular-nums ${team.bonus_torcida.earned ? 'font-semibold text-emerald-700' : 'text-leu-gray-700/80'}`}>
                                                 {team.bonus_torcida.earned ? `+${team.bonus_torcida.points}` : '–'}
                                             </span>
@@ -177,7 +172,7 @@ export default function StandingsTable({ standings, onScoringChange, savingTeamI
                                 </td>
                                 <td className="px-2 py-1.5 text-center align-middle">
                                     {canEdit ? (
-                                        <PenaltyInput key={team.penalty_points} team={team} disabled={isSaving} onChange={(points) => onScoringChange(team.id, { penaltyPoints: points })} />
+                                        <PenaltyInput key={team.penalty_points} team={team} onChange={(points) => onScoringChange(team, { penaltyPoints: points })} />
                                     ) : team.penalty_points > 0 ? (
                                         <span className="font-semibold tabular-nums text-leu-red">−{team.penalty_points}</span>
                                     ) : (
