@@ -9,7 +9,7 @@ Tudo em português: este arquivo, nomes de branch, mensagens de commit, descriç
 ## Repositório
 
 - `frontend/`: React 19 + Vite + Tailwind 4 (TypeScript).
-- `backend/`: Express 5 + Drizzle ORM + PostgreSQL (TypeScript). O banco local roda com Docker (`npm run db:up`).
+- `backend/`: Express 5 + Drizzle ORM + PostgreSQL (TypeScript). O banco fica no Supabase, com um projeto para desenvolvimento e outro para produção. `npm run db:seed` limpa e preenche o banco de forma interativa.
 - `docs/`: documentação do projeto (`LEU.md`, `schema.md`).
 - Deploy na Vercel (`vercel.json`).
 
@@ -67,8 +67,10 @@ Mantenha o estilo atual: uma frase descritiva em português, sem prefixo, dizend
 
 ## Banco de dados e migrations
 
-- Durante o desenvolvimento, altere o schema à vontade, mas não commite migrations intermediárias.
-- Gere a migration (`npm run migrate:generate`) e commite só quando a mudança estiver pronta para ir para a `main`, de preferência uma migration por PR.
+- Cada versão que vai para produção tem no máximo **uma** migration nova para rodar, com todas as mudanças de schema desde a versão anterior.
+- Durante o desenvolvimento, altere o schema à vontade e gere migrations locais se precisar, mas não commite nada de `backend/data/migrations/` (SQL, snapshots e `_journal.json`).
+- Gere (`npm run db:generate`) e commite a migration e o snapshot só ao preparar a ida para produção. Antes de gerar, descarte as migrations locais que não foram commitadas, para que tudo saia em uma só.
+- Se um PR muda o schema e não inclui a migration, avise isso na descrição.
 - Regra geral: não edite migrations antigas que já estão na `main`. Crie uma nova.
 
 ## Testes

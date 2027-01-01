@@ -2,7 +2,7 @@ import type { cups, organizations, sports, venues } from "../src/db/schema";
 import { GENDER_NAMES, type CatalogRow, type Gender } from "../src/types/competition";
 
 /**
- * The real data every database starts with, used by the production seed and by the sample one.
+ * The real data every database starts with, used by both options of the seed (necessary data and full example).
  * Nothing made up goes here: placeholders belong to data/seeds.
  */
 

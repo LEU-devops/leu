@@ -39,13 +39,13 @@ function students(organizationId: number, people: PersonKey[], startedOn = "2025
     return people.map((person) => position(organizationId, person, "aluno", null, startedOn));
 }
 
-export async function seedOrganizations(): Promise<void> {
+/** `president`: e-mail of the LEU president, already registered. */
+export async function seedOrganizations(president: string): Promise<void> {
     await db.insert(organizations).values(SAMPLE_ORGANIZATIONS);
     await syncSequences(organizations);
 
-    await db.insert(organization_positions).values([
+    const positions = [
         // --- LEU, 2026 ---
-        position(ORG.LEU, "dev", "presidente"),
         position(ORG.LEU, "mariana", "vice"),
         position(ORG.LEU, "rafael", "diretor", "Esportes"),
         position(ORG.LEU, "beatriz", "diretor", "Secretaria"),
@@ -102,5 +102,10 @@ export async function seedOrganizations(): Promise<void> {
         position(ORG.ETA, "daniela", "presidente"),
         position(ORG.FEAGRI, "eduardo", "presidente"),
         position(ORG.FEQ, "sofia", "presidente"),
+    ];
+    // One current position per person: a sample person who is the president loses their other LEU position.
+    await db.insert(organization_positions).values([
+        { organization_id: ORG.LEU, user_email: president, role: "presidente", started_on: CURRENT },
+        ...positions.filter((row) => !(row.organization_id === ORG.LEU && row.user_email === president && row.ended_on === null)),
     ]);
 }

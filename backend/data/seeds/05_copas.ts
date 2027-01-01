@@ -7,7 +7,7 @@ import { updateTeam } from "../../src/modules/teams/controller";
 import { db } from "../../src/services/db";
 import type { ModalityRef } from "../../src/types/competition";
 import { CUP, CUPS, MODALITIES, SPORTS, VENUE_SPORTS, VENUES } from "../catalog";
-import { AAAS, DEV_EMAIL, email, ORG, type PersonKey, syncSequences } from "../seed-utils";
+import { AAAS, email, ORG, type PersonKey, syncSequences } from "../seed-utils";
 
 /**
  * The Copas, from the catalog to the champions history:
@@ -100,13 +100,13 @@ async function logResults(editionId: number, overall: (number | [number, number]
 }
 
 /** Athletes of an AAA in a Copa modality, with awards given there. */
-async function copaAthletes(editionId: number, code: string, organizationId: number, people: PersonKey[], awards: [string, PersonKey[]][] = []) {
-    const participation = await setCopaAthletes(DEV_EMAIL, editionId, { modality_code: code, organization_id: organizationId, athletes: people.map(email) });
+async function copaAthletes(president: string, editionId: number, code: string, organizationId: number, people: PersonKey[], awards: [string, PersonKey[]][] = []) {
+    const participation = await setCopaAthletes(president, editionId, { modality_code: code, organization_id: organizationId, athletes: people.map(email) });
     for (const [title, recipients] of awards)
-        await addParticipationAward(DEV_EMAIL, participation.id!, { title, recipients: recipients.map(email) });
+        await addParticipationAward(president, participation.id!, { title, recipients: recipients.map(email) });
 }
 
-export async function seedCopas(): Promise<void> {
+export async function seedCopas(president: string): Promise<void> {
     // --- Catalog, venues, cups, editions ---
     await db.insert(sports).values(SPORTS);
     await db.insert(modalities).values(MODALITIES);
@@ -205,11 +205,11 @@ export async function seedCopas(): Promise<void> {
     await updateTeam(ED.ENG_2026, MEC, { penaltyPoints: 3 });
 
     // Who played for the AAAs, with awards.
-    await copaAthletes(ED.ENG_2026, "VM", FEE, ["dev", "arthur", "leonardo", "victor", "marcelo", "joao"], [["MVP da Final", ["dev"]]]);
-    await copaAthletes(ED.ENG_2026, "FM", FEE, ["leonardo", "arthur", "victor", "marcelo", "bruno"], [["MVP da Semifinal", ["leonardo"]]]);
-    await copaAthletes(ED.ENG_2026, "FF", FEE, ["gabriela", "anaclara", "paula", "renata", "juliana"]);
-    await copaAthletes(ED.ENG_2026, "ATM", FEE, ["arthur", "victor"], [["Recorde dos 100m", ["arthur"]]]);
-    await copaAthletes(ED.ENG_2026, "FM", FEA, ["diego", "henrique", "gustavo"]);
+    await copaAthletes(president, ED.ENG_2026, "VM", FEE, ["dev", "arthur", "leonardo", "victor", "marcelo", "joao"], [["MVP da Final", ["dev"]]]);
+    await copaAthletes(president, ED.ENG_2026, "FM", FEE, ["leonardo", "arthur", "victor", "marcelo", "bruno"], [["MVP da Semifinal", ["leonardo"]]]);
+    await copaAthletes(president, ED.ENG_2026, "FF", FEE, ["gabriela", "anaclara", "paula", "renata", "juliana"]);
+    await copaAthletes(president, ED.ENG_2026, "ATM", FEE, ["arthur", "victor"], [["Recorde dos 100m", ["arthur"]]]);
+    await copaAthletes(president, ED.ENG_2026, "FM", FEA, ["diego", "henrique", "gustavo"]);
 
     // --- Copa Bixo 2026: fully played, then closed ---
     await bracket(ED.BIXO_2026, "FM", [FEA, null, KI, MEC, XD, FEQ, FEE, null], [
@@ -226,7 +226,7 @@ export async function seedCopas(): Promise<void> {
         { name: "Revezamento 4x100m", revezamento: true, positions: [FEA, FEE, KI, MEC], finished: true },
     ]);
     await updateTeam(ED.BIXO_2026, FEA, { bonusTorcida: true });
-    await copaAthletes(ED.BIXO_2026, "VF", FEE, ["anaclara", "paula", "renata"], [["Destaque do Campeonato", ["paula"]]]);
+    await copaAthletes(president, ED.BIXO_2026, "VF", FEE, ["anaclara", "paula", "renata"], [["Destaque do Campeonato", ["paula"]]]);
     await closeEdition(ED.BIXO_2026);
 
     // --- Editions logged afterwards: results only ---
@@ -238,7 +238,7 @@ export async function seedCopas(): Promise<void> {
     await logResults(ED.ENG_2023, [MEC, FEA, KI], { FM: [MEC, KI, FEA, FEE], VM: [XD, FEE, MEC] });
     await logResults(ED.BIXO_2025, [MEC, KI, FEA], { FM: [KI, MEC, XD], VF: [FEA, FEE, KI] });
 
-    await copaAthletes(ED.ENG_2025, "VM", FEE, ["dev", "thiago", "arthur", "leonardo"], [["Melhor Jogador", ["dev"]]]);
-    await copaAthletes(ED.ENG_2023, "FM", FEE, ["dev", "leonardo"]);
-    await copaAthletes(ED.INTER_2026, "FM", LEU, ["rafael", "pedro", "lucas", "dev"], [["Artilheiro", ["rafael"]]]);
+    await copaAthletes(president, ED.ENG_2025, "VM", FEE, ["dev", "thiago", "arthur", "leonardo"], [["Melhor Jogador", ["dev"]]]);
+    await copaAthletes(president, ED.ENG_2023, "FM", FEE, ["dev", "leonardo"]);
+    await copaAthletes(president, ED.INTER_2026, "FM", LEU, ["rafael", "pedro", "lucas", "dev"], [["Artilheiro", ["rafael"]]]);
 }

@@ -5,43 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1797628358337,
-      "tag": "0000_initial",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1797631183859,
-      "tag": "0001_site_fields",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1797632233047,
-      "tag": "0002_organization_kind",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1797839578661,
-      "tag": "0003_contatos",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1798656593564,
-      "tag": "0004_partidas_champions_leugue",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1798765440504,
-      "tag": "0005_copas",
+      "when": 1798781002702,
+      "tag": "0000_gray_lizard",
       "breakpoints": true
     }
   ]

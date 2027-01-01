@@ -24,13 +24,15 @@ export function isUniqueViolation(error: unknown): boolean {
     return code === UNIQUE_VIOLATION || cause?.code === UNIQUE_VIOLATION;
 }
 
+export const MIGRATIONS_FOLDER = path.resolve(process.cwd(), "data", "migrations");
+
 export async function runMigrations(): Promise<void> {
-    await migrate(db, { migrationsFolder: path.resolve(process.cwd(), "data", "migrations") });
+    await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
 }
 
 /**
  * In development the schema is migrated automatically on boot.
- * In production run `npm run migrate` as a deploy step instead.
+ * In production run `npm run db:migrate` as a deploy step instead.
  */
 export async function initDatabase() {
     if (process.env.NODE_ENV !== "production")
