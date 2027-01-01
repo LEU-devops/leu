@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import RotaProtegida from './auth/RotaProtegida'
 import AvisoCookies from './components/site/AvisoCookies'
-import { rotasConta, rotasCopa } from './config/navegacao'
+import { rotasConta, rotasCopa, rotasMarketing } from './config/navegacao'
 import SiteLayout from './layouts/SiteLayout'
 import LeuPage from './pages/site/leu/LeuPage'
 
@@ -17,6 +17,10 @@ const ManagePage = lazy(() => import('./pages/site/copas/ManagePage'))
 const OrganizationCopasPage = lazy(() => import('./pages/site/copas/OrganizationCopasPage'))
 const SchedulePage = lazy(() => import('./pages/site/copas/SchedulePage'))
 const StandingsPage = lazy(() => import('./pages/site/copas/StandingsPage'))
+const MarketingLayout = lazy(() => import('./layouts/MarketingLayout'))
+const MarketingChaveamentoPage = lazy(() => import('./pages/site/copas/marketing/ChaveamentoPage'))
+const MarketingTabelaPage = lazy(() => import('./pages/site/copas/marketing/TabelaPage'))
+const MarketingEntrevistaPage = lazy(() => import('./pages/site/copas/marketing/EntrevistaPage'))
 const AtleticasPage = lazy(() => import('./pages/site/atleticas/AtleticasPage'))
 const PaginaConta = lazy(() => import('./pages/site/conta/PaginaConta'))
 const EsqueciSenhaPage = lazy(() => import('./pages/site/conta/EsqueciSenhaPage'))
@@ -108,6 +112,14 @@ export default function App() {
                     <Route path="gerenciar" element={<RotaProtegida exige="copas"><ManagePage /></RotaProtegida>} />
                     <Route path="gerenciar/edicoes/nova" element={<RotaProtegida exige="copas"><EditionSetupPage /></RotaProtegida>} />
                     <Route path="gerenciar/edicoes/:id" element={<RotaProtegida exige="copas"><EditionSetupPage /></RotaProtegida>} />
+                </Route>
+
+                {/* Marketing tools: no link points here, only the direct address */}
+                <Route path={rotasMarketing.inicio} element={<MarketingLayout />}>
+                    <Route index element={<Navigate to={rotasMarketing.chaveamento} replace />} />
+                    <Route path="chaveamento" element={<MarketingChaveamentoPage />} />
+                    <Route path="tabela" element={<MarketingTabelaPage />} />
+                    <Route path="entrevista" element={<MarketingEntrevistaPage />} />
                 </Route>
 
                 <Route path="/entrar" element={<PaginaConta key="entrar" modo="entrar" />} />
