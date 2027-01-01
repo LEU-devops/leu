@@ -8,6 +8,7 @@ import { editionLabel, useEdition } from '../../../contexts/edition'
 import { getOrganization } from '../../../services/competition'
 import { getOrganizationPermissions } from '../../../services/organizations'
 import { getCopaEntries, getSportsTeams } from '../../../services/sports'
+import { salvamentosConcluidos } from '../../../lib/salvamentos'
 import type { OrganizationHierarchy } from '../../../types/organizations'
 import type { Athlete, Participation, SportsTeam } from '../../../types/sports'
 
@@ -53,7 +54,8 @@ export default function OrganizationCopasPage() {
         if (invalidId || !edition)
             return
         let cancelled = false
-        getCopaEntries(id, edition.id)
+        salvamentosConcluidos()
+            .then(() => getCopaEntries(id, edition.id))
             .then((entries) => !cancelled && setLoaded({ editionId: edition.id, entries }))
             .catch(() => !cancelled && setError('Não foi possível carregar as modalidades da Copa.'))
         return () => {

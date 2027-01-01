@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useGerenciaCopas } from '../../../auth/useAuth'
 import { EMPTY_BOX, ERROR_BOX, SMALL_PRIMARY } from '../../../components/copas/estilos'
 import { Link, Navigate, useParams } from 'react-router-dom'
@@ -9,12 +9,14 @@ import { editionLabel, useEdition } from '../../../contexts/edition'
 import BracketView from '../../../components/bracket/BracketView'
 import { Carregando } from '../../../components/ui'
 import { getBracket, getMatches, getModalities, getTeams, getTimeSlots, getVenues } from '../../../services/competition'
-import { type BracketMatch, type Modality, type Team, type TimeSlot, type Venue } from '../../../types/competition'
+import { useEdicaoOtimista } from '../../../hooks/useEdicaoOtimista'
+import { salvamentosConcluidos } from '../../../lib/salvamentos'
+import { type Modality, type Team, type TimeSlot, type Venue } from '../../../types/competition'
 
 /** Mounted with a key per edition and modality, so every state below starts fresh when the modality changes. */
 function ModalityContent({ modality }: { modality: Modality }) {
     const canManage = useGerenciaCopas()
-    const [matches, setMatches] = useState<BracketMatch[] | null>(null)
+    const { dados: matches, definir, editar } = useEdicaoOtimista(useCallback(() => getBracket(modality), [modality]))
     const [teams, setTeams] = useState<Team[]>([])
     const [venues, setVenues] = useState<Venue[]>([])
     const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([])
@@ -23,10 +25,11 @@ function ModalityContent({ modality }: { modality: Modality }) {
     useEffect(() => {
         let cancelled = false
 
-        Promise.all([getBracket(modality), getTeams(modality.edition_id), getVenues(), getTimeSlots(modality.edition_id)])
+        salvamentosConcluidos()
+            .then(() => Promise.all([getBracket(modality), getTeams(modality.edition_id), getVenues(), getTimeSlots(modality.edition_id)]))
             .then(([bracket, allTeams, allVenues, allSlots]) => {
                 if (cancelled) return
-                setMatches(bracket)
+                definir(bracket)
                 setTeams(allTeams)
                 setVenues(allVenues)
                 setTimeSlots(allSlots)
@@ -38,7 +41,7 @@ function ModalityContent({ modality }: { modality: Modality }) {
         return () => {
             cancelled = true
         }
-    }, [modality])
+    }, [modality, definir])
 
     if (error) return <p className={ERROR_BOX}>{error}</p>
     if (matches === null) return <Carregando />
@@ -61,7 +64,7 @@ function ModalityContent({ modality }: { modality: Modality }) {
                     {matches.every((match) => match.winner_id === null) ? <Link to={setupLink} className="font-semibold text-leu-red hover:text-leu-red-hover">Editar chaveamento</Link> : null}
                 </p>
             ) : null}
-            <BracketView matches={matches} venues={venues} timeSlots={timeSlots} teams={teams} defaultMinutes={modality.default_minutes} sportId={modality.sport_id} onChange={setMatches} />
+            <BracketView matches={matches} venues={venues} timeSlots={timeSlots} teams={teams} defaultMinutes={modality.default_minutes} sportId={modality.sport_id} editar={editar} />
         </>
     )
 }

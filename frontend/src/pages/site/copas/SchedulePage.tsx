@@ -6,6 +6,7 @@ import { useEdition } from '../../../contexts/edition'
 import ScheduleGrid from '../../../components/schedule/ScheduleGrid'
 import { buildColumns, buildDays, scheduleItems } from '../../../components/schedule/layout'
 import { getMatches, getScheduledEvents, getTimeSlots, getVenues } from '../../../services/competition'
+import { salvamentosConcluidos } from '../../../lib/salvamentos'
 import type { ScheduledEvent, ScheduledMatch, TimeSlot, Venue } from '../../../types/competition'
 
 export default function SchedulePage() {
@@ -20,7 +21,8 @@ export default function SchedulePage() {
         if (!edition)
             return
         let cancelled = false
-        Promise.all([getMatches(edition.id), getScheduledEvents(edition.id), getVenues(), getTimeSlots(edition.id)])
+        salvamentosConcluidos()
+            .then(() => Promise.all([getMatches(edition.id), getScheduledEvents(edition.id), getVenues(), getTimeSlots(edition.id)]))
             .then(([allMatches, allEvents, allVenues, allSlots]) => {
                 if (cancelled) return
                 setMatches(allMatches)

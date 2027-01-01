@@ -5,6 +5,7 @@ import { Carregando } from '../ui'
 import Select from '../Select'
 import { editionLabel, useEdition } from '../../contexts/edition'
 import { closeEdition, getEditionResults, getTeams, reopenEdition, setEditionResults } from '../../services/competition'
+import { salvamentosConcluidos } from '../../lib/salvamentos'
 import type { EditionResults, ResultEntry, Team } from '../../types/competition'
 
 
@@ -174,7 +175,7 @@ export default function ResultsSection({ editionId }: { editionId: number }) {
                     confirmLabel="Encerrar"
                     busy={busy}
                     onCancel={() => !busy && setConfirmClose(false)}
-                    onConfirm={() => void run(() => closeEdition(editionId), () => void reload()).then(() => setConfirmClose(false))}
+                    onConfirm={() => void run(() => salvamentosConcluidos().then(() => closeEdition(editionId)), () => void reload()).then(() => setConfirmClose(false))}
                 >
                     <p>
                         A pontuação atual da <strong className="text-leu-black">{editionLabel(results.edition)}</strong> vira o resultado final: classificação geral e colocações já

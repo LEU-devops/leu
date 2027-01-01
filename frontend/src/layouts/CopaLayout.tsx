@@ -1,6 +1,7 @@
 import { IconArrowLeft } from '@tabler/icons-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useGerenciaCopas } from '../auth/useAuth'
+import AvisosSalvamento from '../components/copas/AvisosSalvamento'
 import EditionProvider from '../components/EditionProvider'
 import EditionSelect from '../components/EditionSelect'
 import { Badge } from '../components/ui'
@@ -76,6 +77,7 @@ export default function CopaLayout() {
             <div className="container-site min-h-[60vh] py-5 leu-md:py-7">
                 <Outlet />
             </div>
+            <AvisosSalvamento />
         </EditionProvider>
     )
 }
