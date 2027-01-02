@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import { cx } from '../../../lib/cx'
-import { INPUT_CLASS, SECONDARY_BUTTON } from '../../copas/estilos'
+import { INPUT_CLASS, SECONDARY_BUTTON, SMALL_BUTTON } from '../../copas/estilos'
+import { LUGAR_PADRAO, type Lugar } from './estilo'
 
 const ROTULO = 'text-sm font-bold text-leu-black'
 
@@ -141,5 +142,20 @@ export function EscolherArquivo({ children, aceita, onArquivo }: { children: Rea
             />
             <label htmlFor={id} className={cx(SECONDARY_BUTTON, 'peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-leu-red')}>{children}</label>
         </>
+    )
+}
+
+/** Size and place of a part of the art. */
+export function PosicaoDaParte({ nome, lugar, onChange }: { nome: string; lugar: Lugar; onChange: (lugar: Lugar) => void }) {
+    return (
+        <fieldset className="m-0 min-w-0 space-y-2 border-0 p-0">
+            <legend className="mb-1 flex w-full items-center justify-between p-0 font-bold">
+                {nome}
+                <button type="button" className={SMALL_BUTTON} onClick={() => onChange(LUGAR_PADRAO)}>Restaurar<span className="sr-only"> {nome}</span></button>
+            </legend>
+            <Deslizante rotulo="Tamanho" valor={lugar.tamanho} min={0.3} max={2} onChange={(tamanho) => onChange({ ...lugar, tamanho })} />
+            <Deslizante rotulo="Horizontal" valor={lugar.x} min={-1} max={1} onChange={(x) => onChange({ ...lugar, x })} />
+            <Deslizante rotulo="Vertical" valor={lugar.y} min={-1} max={1} onChange={(y) => onChange({ ...lugar, y })} />
+        </fieldset>
     )
 }

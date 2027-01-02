@@ -5,11 +5,11 @@ import { ERROR_BOX, INPUT_CLASS, PRIMARY_BUTTON, SECONDARY_BUTTON, SMALL_BUTTON,
 import EditionSelect from '../../EditionSelect'
 import Select from '../../Select'
 import { abrirFonte, abrirImagem, ErroDeArquivo } from './arquivos'
-import { CampoNumero, CampoTexto, Cor, Deslizante, EscolherArquivo, Grupo, Marcar, Opcoes, Pilula } from './Controles'
+import { CampoNumero, CampoTexto, Cor, Deslizante, EscolherArquivo, Grupo, Marcar, Opcoes, Pilula, PosicaoDaParte } from './Controles'
 import type { Recursos, Slide } from './desenhar'
 import {
-    ESTILO_INICIAL, FONTES_DO_SITE, FORMATOS, LUGAR_PADRAO, MAIOR_LADO, MENOR_LADO, PALETAS, medidaDaArte, proporcaoDiferente,
-    type Estilo, type Fonte, type Lugar, type Parte,
+    ESTILO_INICIAL, FONTES_DO_SITE, FORMATOS, MAIOR_LADO, MENOR_LADO, PALETAS, medidaDaArte, proporcaoDiferente,
+    type Estilo, type Fonte, type Parte,
 } from './estilo'
 import { baixar, TIPOS, type TipoDeArquivo } from './exportar'
 import { lugarDoFundo, medidaDaImagem, reduzir } from './fundo'
@@ -38,20 +38,6 @@ const PARTES: { valor: Parte; rotulo: string }[] = [
     { valor: 'logo', rotulo: 'Logo' },
 ]
 const CAMPO_DO_LUGAR = { titulo: 'lugarTitulo', chave: 'lugarChave', logo: 'lugarLogo' } as const
-
-function PosicaoDaParte({ nome, lugar, onChange }: { nome: string; lugar: Lugar; onChange: (lugar: Lugar) => void }) {
-    return (
-        <fieldset className="m-0 min-w-0 space-y-2 border-0 p-0">
-            <legend className="mb-1 flex w-full items-center justify-between p-0 font-bold">
-                {nome}
-                <button type="button" className={SMALL_BUTTON} onClick={() => onChange(LUGAR_PADRAO)}>Restaurar<span className="sr-only"> {nome}</span></button>
-            </legend>
-            <Deslizante rotulo="Tamanho" valor={lugar.tamanho} min={0.3} max={2} onChange={(tamanho) => onChange({ ...lugar, tamanho })} />
-            <Deslizante rotulo="Horizontal" valor={lugar.x} min={-1} max={1} onChange={(x) => onChange({ ...lugar, x })} />
-            <Deslizante rotulo="Vertical" valor={lugar.y} min={-1} max={1} onChange={(y) => onChange({ ...lugar, y })} />
-        </fieldset>
-    )
-}
 
 /** Builds the bracket posts of an edition: choices on one side, the finished image on the other. */
 export default function Editor({ dados }: { dados: Dados }) {

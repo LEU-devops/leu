@@ -26,7 +26,7 @@ const dia = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' 
 const hora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
 /** Writes a text in at most `largura`: smaller first, down to `minimo` of the size, and then cut with "…". */
-function escrever(ctx: CanvasRenderingContext2D, texto: string, x: number, y: number, largura: number, tamanho: number, fonte: (px: number) => string, minimo = 0.65) {
+export function escrever(ctx: CanvasRenderingContext2D, texto: string, x: number, y: number, largura: number, tamanho: number, fonte: (px: number) => string, minimo = 0.65) {
     if (largura <= 0 || !texto) return
     ctx.font = fonte(tamanho)
     const real = ctx.measureText(texto).width
@@ -41,7 +41,7 @@ function escrever(ctx: CanvasRenderingContext2D, texto: string, x: number, y: nu
     ctx.fillText(texto, x, y)
 }
 
-function desenharImagem(ctx: CanvasRenderingContext2D, imagem: Imagem, cx: number, cy: number, lado: number) {
+export function desenharImagem(ctx: CanvasRenderingContext2D, imagem: Imagem, cx: number, cy: number, lado: number) {
     const { largura, altura } = medidaDaImagem(imagem)
     const escala = lado / Math.max(largura, altura)
     ctx.drawImage(imagem, cx - (largura * escala) / 2, cy - (altura * escala) / 2, largura * escala, altura * escala)

@@ -25,7 +25,7 @@ interface Pedido {
     qualidade: number
 }
 
-function nomeDeArquivo(texto: string): string {
+export function nomeDeArquivo(texto: string): string {
     return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'chaveamento'
 }
 
@@ -45,7 +45,7 @@ async function gerar({ slides, arte, partes, estilo, recursos, tipo, qualidade }
     return { nome: `${ordem}${nomeDeArquivo(slides[indice].titulo)}.${EXTENSOES[blob.type] ?? 'png'}`, blob }
 }
 
-function salvar(blob: Blob, nome: string) {
+export function salvar(blob: Blob, nome: string) {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
